@@ -228,7 +228,7 @@ namespace TorreControl.Controllers
             {
                 using (var db = new iRouteEntities())
                 {
-                    preAsignados = db.PedidoHeader.Where(w => w.status_id == 1 && (w.create_date >= vlFechaIni && w.create_date <= vlFechaFin)).Count();
+                    preAsignados = db.PedidoHeader.Where(w => w.status_id == 1 && (w.last_update >= vlFechaIni && w.create_date <= vlFechaFin)).Count();
                     porAceptar = db.PedidoHeader.Where(w => w.status_id == 2 && (w.create_date >= vlFechaIni && w.create_date <= vlFechaFin)).Count();
                     preparacion = db.PedidoHeader.Where(w => w.status_id == 4 && (w.create_date >= vlFechaIni && w.create_date <= vlFechaFin) || w.status_id == 6 && w.create_date >= vlFechaIni && w.create_date <= vlFechaFin).Count();
                     transito = db.PedidoHeader.Where(w => w.status_id == 13 && (w.create_date >= vlFechaIni && w.create_date <= vlFechaFin)).Count();
