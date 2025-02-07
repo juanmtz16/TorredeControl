@@ -1,0 +1,2957 @@
+﻿using ClosedXML.Excel;
+using DocumentFormat.OpenXml.Drawing.Charts;
+using DocumentFormat.OpenXml.EMMA;
+using Microsoft.Ajax.Utilities;
+using Renci.SshNet;
+using System;
+using System.Collections.Generic;
+using System.Configuration;
+using System.Data;
+using System.Data.Entity;
+using System.Data.Entity.Core.Metadata.Edm;
+using System.Data.SqlClient;
+using System.DirectoryServices;
+using System.Globalization;
+using System.Linq;
+using System.Runtime;
+using System.Runtime.Remoting.Messaging;
+using System.Text.Json;
+using System.Threading.Tasks;
+using System.Web;
+using System.Web.Mvc;
+using TorreControl.Models;
+using TorreControl.Services;
+
+namespace TorreControl.Controllers
+{
+    public class HomeController : Controller
+    {
+        //Variables Globales de fechas        
+        private static DateTime vgFechaFin = DateTime.Today.AddDays(1);
+        private static DateTime vgFechaIni = vgFechaFin.AddDays(-1);
+        public ActionResult LogIn()
+        {
+            return View();
+        }
+
+        // POST: Login
+        [HttpPost]
+        [AllowAnonymous]
+        [ValidateAntiForgeryToken]
+        public ActionResult LogIn(Usuarios model, string returnUrl)
+        {
+            var db = new iRouteEntities();
+
+            string vlUsername = model.Username;
+            string vlPassword = model.Password;
+
+            Usuarios login = new Usuarios();
+
+            login = db.Usuarios.Where(w => w.Username == vlUsername).FirstOrDefault();
+
+            if (login != null)
+            {
+                if (ActiveDirectoryValidation(vlUsername, vlPassword))
+                //if (login.Password == vlPassword)
+                {
+                    int rol = db.Perfil_Usuarios.Where(w => w.Perfil_ID == login.Perfil_ID).Select(s => s.Perfil_ID).FirstOrDefault();
+                    HttpContext.Session["Usuario_ID"] = rol;
+                    HttpContext.Session["Usuario"] = vlUsername;
+                    return RedirectToAction("IndexPedidos");
+                }
+                else
+                {
+                    ModelState.AddModelError("", "Error en Credenciales");
+                }
+            }
+            else
+            {
+                ModelState.AddModelError("", "No se encontro el usuario");
+            }
+
+
+            return View();
+        }
+
+        protected bool ActiveDirectoryValidation(string username, string password)
+        {
+            string appSetting1 = ConfigurationManager.AppSettings["Domain"];
+            string appSetting2 = ConfigurationManager.AppSettings["LDAP"];
+            string str = username;
+            string username1 = appSetting1 + "\\" + str;
+            DirectoryEntry searchRoot = new DirectoryEntry(appSetting2, username1, password);
+            try
+            {
+                SearchResult one = new DirectorySearcher(searchRoot)
+                {
+                    Filter = string.Format("(&(objectCategory=person)(objectClass=user)(samaccountname={0}*))", (object)username)
+                }.FindOne();
+                if (one == null)
+                    return false;
+                this.Session["user"] = (object)one.Properties["samaccountname"][0].ToString();
+                this.Session["userName"] = (object)one.Properties["displayname"][0].ToString();
+                return true;
+            }
+            catch (Exception ex)
+            {
+
+                //ex.ToString();
+                return false;
+            }
+        }
+
+        public ActionResult IndexPedidos()
+        {
+            if (HttpContext.Session["Usuario_ID"] == null)
+                return RedirectToAction("LogIn");
+
+            DateTime fechaFin = DateTime.Today.AddDays(1);
+            DateTime fechaIni = fechaFin.AddDays(-1);
+            ViewBag.FechaActual = DateTime.Now.Date;
+            ViewBag.Usuario_ID = HttpContext.Session["Usuario_ID"];
+            int preparacion = 0;
+            int transito = 0;
+            int entregados = 0;
+            int cancelados = 0;
+            int porAceptar = 0;
+            int preAsignados = 0;
+            int retrasoRecoleccion = 0;
+            int retrasoEntrega = 0;
+            int shipping = 0;
+            int canceladasprepickup = 0;
+            int canceladaspostpickup = 0;
+            List<PedidoHeader> pedidoscancelados = new List<PedidoHeader>();
+            List<RappiIncidencias> incidencias = new List<RappiIncidencias>();
+            vgFechaFin = DateTime.Today.AddDays(1);
+            vgFechaIni = vgFechaFin.AddDays(-1);
+
+            try
+            {
+                using (var db = new iRouteEntities())
+                {
+                    preAsignados = db.PedidoHeader.Where(w => w.status_id == 1 && (w.create_date >= fechaIni && w.create_date <= fechaFin)).Count();
+                    porAceptar = db.PedidoHeader.Where(w => w.status_id == 2 && (w.create_date >= fechaIni && w.create_date <= fechaFin)).Count();
+                    preparacion = db.PedidoHeader.Where(w => w.status_id == 4 && (w.create_date >= fechaIni && w.create_date <= fechaFin) || w.status_id == 6 && w.create_date >= fechaIni && w.create_date <= fechaFin).Count();
+                    transito = db.PedidoHeader.Where(w => w.status_id == 13 && (w.create_date >= fechaIni && w.create_date <= fechaFin)).Count();
+                    entregados = db.PedidoHeader.Where(w => w.status_id == 14 && (w.create_date >= fechaIni && w.create_date <= fechaFin)).Count();
+                    cancelados = db.PedidoHeader.Where(w => w.status_id == 9 && (w.create_date >= fechaIni && w.create_date <= fechaFin) || w.status_id == 10 && (w.create_date >= fechaIni && w.create_date <= fechaFin)).Count();
+                    List<SP_ReporteEnTiempo_Result> result = db.SP_ReporteEnTiempo(fechaIni, fechaFin).ToList();
+                    //retrasoRecoleccion = Convert.ToInt32(result[0].PedidosFueraTiempo);
+                    shipping = db.PedidoHeader.Where(w => w.status_id == 8 && (w.create_date >= fechaIni && w.create_date <= fechaFin)).Count();
+                    //retrasoRecoleccion = Convert.ToInt32(result.Where(w=>w.PedidosEnTiempo != "NA").Select(s=>s.PedidosFueraTiempo).FirstOrDefault().ToString());
+
+                    pedidoscancelados = db.PedidoHeader.Where(w => w.status_id == 9 && (w.create_date >= fechaIni && w.create_date <= fechaFin)).ToList();
+
+                    incidencias = db.RappiIncidencias.Where(w => w.fecha_acept >= fechaIni && w.fecha_acept <= fechaFin).ToList();
+
+                    foreach (var item in incidencias)
+                    {
+                        HistoricoEstatusRappi historico = new HistoricoEstatusRappi();
+
+                        PedidoHeader pedido = db.PedidoHeader.Where(w => w.no_pedido == item.no_pedido).FirstOrDefault();
+
+                        if (pedido.status_id == 4 || pedido.status_id == 6)
+                        {
+                            historico = db.HistoricoEstatusRappi.Where(w => w.no_pedido == item.no_pedido && w.estatus_rappi == "9").FirstOrDefault();
+
+                            if (historico == null)
+                            {
+                                retrasoRecoleccion = retrasoRecoleccion + 1;
+                                preparacion = preparacion - 1;
+                            }
+                        }
+                    }
+
+                    foreach (var pedido in pedidoscancelados)
+                    {
+                        HistoricoEstatusRappi registro = new HistoricoEstatusRappi();
+
+                        registro = db.HistoricoEstatusRappi.Where(w => w.no_pedido == pedido.no_pedido && w.estatus_rappi == "9").FirstOrDefault();
+
+                        if (registro == null)
+                            canceladasprepickup = canceladasprepickup + 1;
+                        else
+                            canceladaspostpickup = canceladaspostpickup + 1;
+                    }
+
+                }
+
+                ViewBag.FechaHoy = "" + DateTime.Now.Year.ToString() + "-" + DateTime.Now.Month.ToString("D2") + "-" + DateTime.Now.Day.ToString("D2");
+
+                ViewBag.preAsignados = preAsignados;
+                ViewBag.PorAceptar = porAceptar;
+                ViewBag.Preparacion = preparacion;
+                ViewBag.Transito = transito;
+                ViewBag.Entregados = entregados;
+                ViewBag.Cancelados = cancelados;
+                ViewBag.retrasoRecoleccion = retrasoRecoleccion;
+                ViewBag.retrasoEntrega = retrasoEntrega;
+                ViewBag.Shipping = shipping;
+
+                ViewBag.canceladasprepickup = canceladasprepickup;
+                ViewBag.canceladaspostpickup = canceladaspostpickup;
+
+                ViewBag.Total = preAsignados + porAceptar + shipping + preparacion + transito + entregados + retrasoRecoleccion + retrasoEntrega + canceladaspostpickup + canceladasprepickup;
+            }
+            catch (Exception ex)
+            {
+                throw new Exception(ex.Message);
+            }
+
+            ViewBag.Tiempo = 0;
+
+            return View();
+        }
+
+        public ActionResult IndexPedidosRefresh(DateTime prmFechaIni, DateTime prmFechaFin)
+        {
+            //DateTime fechaFin = prmFechaIni.AddDays(1);
+            DateTime vlFechaIni = prmFechaIni.Date;
+            DateTime vlFechaFin = prmFechaFin.Date.AddDays(1);
+            ViewBag.FechaActual = DateTime.Now.Date;
+            int preparacion = 0;
+            int transito = 0;
+            int entregados = 0;
+            int cancelados = 0;
+            int porAceptar = 0;
+            int preAsignados = 0;
+            int retrasoRecoleccion = 0;
+            int retrasoEntrega = 0;
+            int shipping = 0;
+            int canceladasprepickup = 0;
+            int canceladaspostpickup = 0;
+            List<PedidoHeader> pedidoscancelados = new List<PedidoHeader>();
+            vgFechaIni = vlFechaIni;
+            vgFechaFin = vlFechaFin;
+
+            try
+            {
+                using (var db = new iRouteEntities())
+                {
+                    preAsignados = db.PedidoHeader.Where(w => w.status_id == 1 && (w.create_date >= vlFechaIni && w.create_date <= vlFechaFin)).Count();
+                    porAceptar = db.PedidoHeader.Where(w => w.status_id == 2 && (w.create_date >= vlFechaIni && w.create_date <= vlFechaFin)).Count();
+                    preparacion = db.PedidoHeader.Where(w => w.status_id == 4 && (w.create_date >= vlFechaIni && w.create_date <= vlFechaFin) || w.status_id == 6 && w.create_date >= vlFechaIni && w.create_date <= vlFechaFin).Count();
+                    transito = db.PedidoHeader.Where(w => w.status_id == 13 && (w.create_date >= vlFechaIni && w.create_date <= vlFechaFin)).Count();
+                    entregados = db.PedidoHeader.Where(w => w.status_id == 14 && (w.create_date >= vlFechaIni && w.create_date <= vlFechaFin)).Count();
+                    cancelados = db.PedidoHeader.Where(w => w.status_id == 9 && (w.create_date >= vlFechaIni && w.create_date <= vlFechaFin) || w.status_id == 10 && (w.create_date >= vlFechaIni && w.create_date <= vlFechaFin)).Count();
+                    List<SP_ReporteEnTiempo_Result> result = db.SP_ReporteEnTiempo(vlFechaIni, vlFechaFin).ToList();
+                    retrasoRecoleccion = Convert.ToInt32(result[0].PedidosFueraTiempo);
+                    shipping = db.PedidoHeader.Where(w => w.status_id == 8 && (w.create_date >= vlFechaIni && w.create_date <= vlFechaFin)).Count();
+                    //retrasoRecoleccion = Convert.ToInt32(result.Where(w=>w.PedidosEnTiempo != "NA").Select(s=>s.PedidosFueraTiempo).FirstOrDefault().ToString());
+
+                    pedidoscancelados = db.PedidoHeader.Where(w => w.status_id == 9 && (w.create_date >= vlFechaIni && w.create_date <= vlFechaFin)).ToList();
+
+                    foreach (var pedido in pedidoscancelados)
+                    {
+                        HistoricoEstatusRappi registro = new HistoricoEstatusRappi();
+
+                        registro = db.HistoricoEstatusRappi.Where(w => w.no_pedido == pedido.no_pedido && w.estatus_rappi == "9").FirstOrDefault();
+
+                        if (registro == null)
+                            canceladasprepickup = canceladasprepickup + 1;
+                        else
+                            canceladaspostpickup = canceladaspostpickup + 1;
+                    }
+                }
+
+                ViewBag.FechaIni = prmFechaIni.Date.ToShortDateString();
+                ViewBag.FechaFin = prmFechaFin.Date.ToShortDateString();
+
+                ViewBag.preAsignados = preAsignados;
+                ViewBag.PorAceptar = porAceptar;
+                ViewBag.Preparacion = preparacion;
+                ViewBag.Transito = transito;
+                ViewBag.Entregados = entregados;
+                ViewBag.Cancelados = cancelados;
+                ViewBag.retrasoRecoleccion = retrasoRecoleccion;
+                ViewBag.retrasoEntrega = retrasoEntrega;
+                ViewBag.Shipping = shipping;
+
+                ViewBag.canceladasprepickup = canceladasprepickup;
+                ViewBag.canceladaspostpickup = canceladaspostpickup;
+
+                ViewBag.Total = preAsignados + porAceptar + shipping + preparacion + transito + entregados + retrasoRecoleccion + retrasoEntrega + canceladaspostpickup + canceladasprepickup;
+            }
+            catch (Exception ex)
+            {
+                throw new Exception(ex.Message);
+            }
+
+            ViewBag.Tiempo = 0;
+            return View();
+        }
+
+        public ActionResult IndexCuadricular(DateTime prmFechaIni, DateTime prmFechaFin)
+        {
+            DateTime vlFechaIni = prmFechaIni.Date;
+            DateTime vlFechaFin = prmFechaFin.Date.AddDays(1);
+            List<PedidoHeader> pedidoscancelados = new List<PedidoHeader>();
+            List<ViewModelIndexCuadricular> model = new List<ViewModelIndexCuadricular>();
+
+            try
+            {
+                using (var db = new iRouteEntities())
+                {
+
+                    for (DateTime fecha = vlFechaIni; fecha < vlFechaFin; fecha = fecha.AddDays(1))
+                    {
+                        ViewModelIndexCuadricular reg = new ViewModelIndexCuadricular();
+                        DateTime vlfechacicloFin = fecha.Date.AddDays(1);
+
+                        reg.Fecha = fecha.ToString("dd-MMM");
+
+                        reg.PorAsignar = db.PedidoHeader.Where(w => w.status_id == 1 && (w.create_date >= fecha && w.create_date <= vlfechacicloFin)).Count();
+                        reg.ReasignadosOmni = db.PedidoHeader.Where(w => w.status_id == 8 && (w.create_date >= fecha && w.create_date <= vlfechacicloFin)).Count();
+                        reg.PorAceptar = db.PedidoHeader.Where(w => w.status_id == 2 && (w.create_date >= fecha && w.create_date <= vlfechacicloFin)).Count();
+                        reg.Preparacion = db.PedidoHeader.Where(w => w.status_id == 4 && (w.create_date >= fecha && w.create_date <= vlfechacicloFin) || w.status_id == 6 && w.last_update >= fecha && w.last_update <= vlfechacicloFin).Count();
+                        reg.RetrasoRecoleccion = Convert.ToInt32(db.SP_ReporteEnTiempo(fecha, vlfechacicloFin).Select(s => s.PedidosFueraTiempo).FirstOrDefault());
+                        reg.CanceladasPrePickup = 0;
+                        reg.CanceladasPostPickup = 0;
+                        reg.Transito = db.PedidoHeader.Where(w => w.status_id == 13 && (w.create_date >= fecha && w.create_date <= vlfechacicloFin)).Count();
+                        reg.RetrasoEntrega = 0;
+                        reg.Entregados = db.PedidoHeader.Where(w => w.status_id == 14 && (w.create_date >= fecha && w.create_date <= vlfechacicloFin)).Count();
+
+                        pedidoscancelados = db.PedidoHeader.Where(w => w.status_id == 9 && (w.create_date >= fecha && w.create_date <= vlfechacicloFin)).ToList();
+
+                        foreach (var pedido in pedidoscancelados)
+                        {
+                            HistoricoEstatusRappi registro = new HistoricoEstatusRappi();
+
+                            registro = db.HistoricoEstatusRappi.Where(w => w.no_pedido == pedido.no_pedido && w.estatus_rappi == "9").FirstOrDefault();
+
+                            if (registro == null)
+                                reg.CanceladasPrePickup = reg.CanceladasPrePickup + 1;
+                            else
+                                reg.CanceladasPostPickup = reg.CanceladasPostPickup + 1;
+                        }
+                        model.Add(reg);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                throw new Exception(ex.Message);
+            }
+
+            return View(model);
+        }
+
+        public ActionResult IndexPorcentajes(DateTime prmFechaIni, DateTime prmFechaFin)
+        {
+            if (HttpContext.Session["Usuario_ID"] == null)
+                return RedirectToAction("LogIn");
+            DateTime fechaIni = prmFechaIni.Date;
+            DateTime fechaFin = prmFechaFin.Date.AddDays(1);
+            ViewBag.FechaActual = DateTime.Now.Date;
+            ViewBag.Usuario_ID = HttpContext.Session["Usuario_ID"];
+            int preparacion = 0;
+            int transito = 0;
+            int entregados = 0;
+            int cancelados = 0;
+            int porAceptar = 0;
+            int preAsignados = 0;
+            int retrasoRecoleccion = 0;
+            int retrasoEntrega = 0;
+            int shipping = 0;
+            int canceladasprepickup = 0;
+            int canceladaspostpickup = 0;
+            List<PedidoHeader> pedidoscancelados = new List<PedidoHeader>();
+            List<RappiIncidencias> incidencias = new List<RappiIncidencias>();
+
+            try
+            {
+                using (var db = new iRouteEntities())
+                {
+                    preAsignados = db.PedidoHeader.Where(w => w.status_id == 1 && (w.last_update >= fechaIni && w.last_update <= fechaFin)).Count();
+                    porAceptar = db.PedidoHeader.Where(w => w.status_id == 2 && (w.last_update >= fechaIni && w.last_update <= fechaFin)).Count();
+                    preparacion = db.PedidoHeader.Where(w => w.status_id == 4 && (w.last_update >= fechaIni && w.last_update <= fechaFin) || w.status_id == 6 && w.last_update >= fechaIni && w.last_update <= fechaFin).Count();
+                    transito = db.PedidoHeader.Where(w => w.status_id == 13 && (w.last_update >= fechaIni && w.last_update <= fechaFin)).Count();
+                    entregados = db.PedidoHeader.Where(w => w.status_id == 14 && (w.last_update >= fechaIni && w.last_update <= fechaFin)).Count();
+                    cancelados = db.PedidoHeader.Where(w => w.status_id == 9 && (w.last_update >= fechaIni && w.last_update <= fechaFin) || w.status_id == 10 && (w.last_update >= fechaIni && w.last_update <= fechaFin)).Count();
+                    List<SP_ReporteEnTiempo_Result> result = db.SP_ReporteEnTiempo(fechaIni, fechaFin).ToList();
+                    //retrasoRecoleccion = Convert.ToInt32(result[0].PedidosFueraTiempo);
+                    shipping = db.PedidoHeader.Where(w => w.status_id == 8 && (w.last_update >= fechaIni && w.last_update <= fechaFin)).Count();
+                    //retrasoRecoleccion = Convert.ToInt32(result.Where(w=>w.PedidosEnTiempo != "NA").Select(s=>s.PedidosFueraTiempo).FirstOrDefault().ToString());
+
+                    pedidoscancelados = db.PedidoHeader.Where(w => w.status_id == 9 && (w.last_update >= fechaIni && w.last_update <= fechaFin)).ToList();
+
+                    incidencias = db.RappiIncidencias.Where(w => w.fecha_acept >= fechaIni && w.fecha_acept <= fechaFin).ToList();
+
+
+
+                    foreach (var pedido in pedidoscancelados)
+                    {
+                        HistoricoEstatusRappi registro = new HistoricoEstatusRappi();
+
+                        registro = db.HistoricoEstatusRappi.Where(w => w.no_pedido == pedido.no_pedido && w.estatus_rappi == "9").FirstOrDefault();
+
+                        if (registro == null)
+                            canceladasprepickup = canceladasprepickup + 1;
+                        else
+                            canceladaspostpickup = canceladaspostpickup + 1;
+                    }
+
+                }
+
+                ViewBag.FechaHoy = "" + DateTime.Now.Year.ToString() + "-" + DateTime.Now.Month.ToString("D2") + "-" + DateTime.Now.Day.ToString("D2");
+
+
+                ViewBag.Total = preAsignados + porAceptar + shipping + preparacion + transito + entregados + retrasoRecoleccion + retrasoEntrega + canceladaspostpickup + canceladasprepickup;
+
+
+                ViewBag.preAsignados = Math.Round((float)(preAsignados / (float)(ViewBag.Total)) * 100, 2);
+                ViewBag.PorAceptar = Math.Round((float)(porAceptar / (float)(ViewBag.Total)) * 100, 2);
+                ViewBag.Preparacion = Math.Round((float)(preparacion / (float)(ViewBag.Total)) * 100, 2);
+                ViewBag.Transito = Math.Round((float)(transito / (float)(ViewBag.Total)) * 100, 2);
+                var vlEntregados = Math.Round((float)(entregados / (float)(ViewBag.Total)) * 100, 2);
+                ViewBag.Entregados = Math.Round((float)(entregados / (float)ViewBag.Total) * 100, 2);
+                ViewBag.Cancelados = Math.Round((float)(cancelados / ViewBag.Total) * 100, 2);
+                ViewBag.retrasoRecoleccion = Math.Round((float)(retrasoRecoleccion / (float)(ViewBag.Total)) * 100, 2);
+                ViewBag.retrasoEntrega = Math.Round((float)(retrasoEntrega / (float)(ViewBag.Total)) * 100, 2);
+                ViewBag.Shipping = Math.Round((float)(shipping / (float)ViewBag.Total) * 100, 2);
+                ViewBag.canceladasprepickup = Math.Round((float)(canceladasprepickup / (float)ViewBag.Total) * 100, 2);
+                ViewBag.canceladaspostpickup = Math.Round((float)(canceladaspostpickup / (float)ViewBag.Total) * 100, 2);
+
+            }
+            catch (Exception ex)
+            {
+                throw new Exception(ex.Message);
+            }
+
+            return View();
+        }
+
+        public ActionResult Index(int? op, DateTime prmFechaIni, DateTime prmFechaFin)
+        {
+            if (HttpContext.Session["Usuario_ID"] == null)
+                return RedirectToAction("LogIn");
+            DateTime fechaIni = new DateTime();
+            DateTime fechaFin = new DateTime();
+            if (prmFechaIni != null && prmFechaFin != null)
+            {
+                fechaFin = Convert.ToDateTime(prmFechaFin).Date.AddDays(1);
+                fechaIni = Convert.ToDateTime(prmFechaIni).Date;
+            }
+            else
+            {
+                fechaFin = DateTime.Today.AddDays(1);
+                fechaIni = fechaFin.AddDays(-1);
+            }
+            if (op != null)
+                ViewBag.op = op;
+            else
+                ViewBag.op = 0;
+            List<PedidoHeader> pedidos = new List<PedidoHeader>();
+            List<ViewModelOrdenesDistancia> headers = new List<ViewModelOrdenesDistancia>();
+
+            using (var db = new iRouteEntities())
+            {
+                pedidos = db.PedidoHeader.Where(w => w.status_id == 9 && (w.last_update >= fechaIni && w.last_update <= fechaFin) || w.status_id == 10 && w.last_update >= fechaIni && w.last_update <= fechaFin).ToList();
+
+                foreach (var reg in pedidos)
+                {
+                    HistoricoEstatusRappi historico = new HistoricoEstatusRappi();
+
+                    historico = db.HistoricoEstatusRappi.Where(w => w.no_pedido == reg.no_pedido && w.estatus_rappi == "9").FirstOrDefault();
+
+                    if (historico == null)
+                    {
+                        ViewModelOrdenesDistancia header = new ViewModelOrdenesDistancia();
+                        ExternalDestination external = new ExternalDestination();
+                        external = db.ExternalDestination.Where(w => w.no_pedido == reg.no_pedido).FirstOrDefault();
+                        header.Orden = reg.no_pedido;
+                        header.Tienda_ID = reg.id_tienda_origen;
+                        if (reg.id_tienda_origen != 0 || reg.id_tienda_origen != null)
+                            header.TiendaAsignada = header.Tienda_ID + " - " + db.Tienda.Where(w => w.store_code == reg.id_tienda_origen).Select(s => s.description).FirstOrDefault();
+                        else
+                            header.TiendaAsignada = "No tiene Tienda asignada";
+                        header.Piezas = reg.cantidad_articulos;
+                        DateTime vlFechaComprada = (DateTime)external.fecha_creacion;
+                        header.FechaComprada = vlFechaComprada;
+                        header.FechaAceptado = reg.acepted_date;
+                        header.FechaEntrega = reg.last_update;
+                        header.Distancia = Math.Round(decimal.Parse(reg.distancia, CultureInfo.InvariantCulture), 2);
+
+                        ViewBag.Status_ID = reg.status_id;
+
+                        headers.Add(header);
+                    }
+                    else
+                    {
+                        ViewModelOrdenesDistancia header = new ViewModelOrdenesDistancia();
+                        ExternalDestination external = new ExternalDestination();
+                        external = db.ExternalDestination.Where(w => w.no_pedido == reg.no_pedido).FirstOrDefault();
+                        header.Orden = reg.no_pedido;
+                        header.Tienda_ID = reg.id_tienda_origen;
+                        if (reg.id_tienda_origen != 0 || reg.id_tienda_origen != null)
+                            header.TiendaAsignada = header.Tienda_ID + " - " + db.Tienda.Where(w => w.store_code == reg.id_tienda_origen).Select(s => s.description).FirstOrDefault();
+                        else
+                            header.TiendaAsignada = "No tiene Tienda asignada";
+                        header.Piezas = reg.cantidad_articulos;
+                        DateTime vlFechaComprada = (DateTime)external.fecha_creacion;
+                        header.FechaComprada = vlFechaComprada;
+                        header.FechaAceptado = reg.acepted_date;
+                        header.FechaRecolectada = db.HistoricoEstatusRappi.Where(w => w.no_pedido == header.Orden && w.estatus_rappi == "9").Select(s => s.create_date).FirstOrDefault();
+                        DateTime vltiempo = new DateTime();
+                        vltiempo = Convert.ToDateTime(db.HistoricoEstatusRappi.Where(w => w.no_pedido == header.Orden && (w.estatus_rappi == "14" || w.estatus_rappi == "17")).Select(s => s.create_date).FirstOrDefault());
+                        //TimeSpan spam = Convert.ToDateTime(header.FechaEntrega).Subtract(vltiempo);
+                        //header.Tiempo = Convert.ToInt32(spam.TotalMinutes);                        
+                        header.FechaEntrega = vltiempo;
+                        header.Distancia = Math.Round(decimal.Parse(reg.distancia, CultureInfo.InvariantCulture), 2);
+
+                        ViewBag.Status_ID = reg.status_id;
+
+                        headers.Add(header);
+                    }
+                }
+            }
+
+            ViewBag.FechaIni = "" + prmFechaIni.Year.ToString() + "-" + prmFechaIni.Month.ToString("D2") + "-" + prmFechaIni.Day.ToString("D2");
+            ViewBag.FechaFin = "" + prmFechaFin.Year.ToString() + "-" + prmFechaFin.Month.ToString("D2") + "-" + prmFechaFin.Day.ToString("D2");
+
+            return View(headers);
+        }
+
+        public ActionResult CancelarRefresh(DateTime FechaIni, DateTime FechaFin)
+        {
+            DateTime vlFechaIni = FechaIni.Date;
+            DateTime vlFechaFin = FechaFin.Date.AddDays(1);
+            List<PedidoHeader> pedidos = new List<PedidoHeader>();
+            List<ViewModelOrdenesDistancia> headers = new List<ViewModelOrdenesDistancia>();
+
+            using (var db = new iRouteEntities())
+            {
+                pedidos = db.PedidoHeader.Where(w => w.status_id == 9 && (w.last_update >= vlFechaIni && w.last_update <= vlFechaFin) || w.status_id == 10 && w.last_update >= vlFechaIni && w.last_update <= vlFechaFin).ToList();
+
+                foreach (var reg in pedidos)
+                {
+                    HistoricoEstatusRappi historico = new HistoricoEstatusRappi();
+
+                    historico = db.HistoricoEstatusRappi.Where(w => w.no_pedido == reg.no_pedido && w.estatus_rappi == "9").FirstOrDefault();
+
+                    if (historico != null)
+                    {
+                        ViewModelOrdenesDistancia header = new ViewModelOrdenesDistancia();
+                        ExternalDestination external = new ExternalDestination();
+                        external = db.ExternalDestination.Where(w => w.no_pedido == reg.no_pedido).FirstOrDefault();
+                        header.Orden = reg.no_pedido;
+                        header.Tienda_ID = reg.id_tienda_origen;
+                        if (reg.id_tienda_origen != 0 || reg.id_tienda_origen != null)
+                            header.TiendaAsignada = header.Tienda_ID + " - " + db.Tienda.Where(w => w.store_code == reg.id_tienda_origen).Select(s => s.description).FirstOrDefault();
+                        else
+                            header.TiendaAsignada = "No tiene Tienda asignada";
+                        header.Piezas = reg.cantidad_articulos;
+                        DateTime vlFechaComprada = (DateTime)external.fecha_creacion;
+                        header.FechaComprada = vlFechaComprada;
+                        header.FechaAceptado = reg.acepted_date;
+                        header.FechaRecolectada = db.HistoricoEstatusRappi.Where(w => w.no_pedido == header.Orden && w.estatus_rappi == "9").Select(s => s.create_date).FirstOrDefault();
+                        DateTime vltiempo = new DateTime();
+                        vltiempo = Convert.ToDateTime(db.HistoricoEstatusRappi.Where(w => w.no_pedido == header.Orden && (w.estatus_rappi == "14" || w.estatus_rappi == "17")).Select(s => s.create_date).FirstOrDefault());
+                        TimeSpan spam = Convert.ToDateTime(header.FechaEntrega).Subtract(vltiempo);
+                        header.Tiempo = Convert.ToInt32(spam.TotalMinutes);
+                        header.FechaEntrega = vltiempo;
+                        header.Distancia = Math.Round(decimal.Parse(reg.distancia, CultureInfo.InvariantCulture), 2);
+
+                        ViewBag.Status_ID = reg.status_id;
+
+                        headers.Add(header);
+                    }
+                }
+            }
+
+            ViewBag.FechaIni = "" + vlFechaIni.Year.ToString() + "-" + vlFechaIni.Month.ToString("D2") + "-" + vlFechaIni.Day.ToString("D2");
+            ViewBag.FechaFin = "" + vlFechaFin.Year.ToString() + "-" + vlFechaFin.Month.ToString("D2") + "-" + vlFechaFin.Day.ToString("D2");
+
+            return View(headers);
+        }
+
+        public JsonResult CancelarTorreControl(string no_pedido)
+        {
+            try
+            {
+                using (var db = new iRouteEntities())
+                {
+                    var order = db.PedidoHeader.Where(x => x.no_pedido == no_pedido).FirstOrDefault();
+
+                    order.status_id = 10;
+                    order.last_update = DateTime.Now;
+
+                    db.SaveChanges();
+                }
+                return Json(1, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(ex.Message, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        public JsonResult CancelarRappi(string no_pedido)
+        {
+            bool result = false;
+            try
+            {
+                BOrders bo = new BOrders();
+
+                result = bo.CancelarOrdenRappi(no_pedido);
+
+            }
+            catch (Exception ex)
+            {
+                throw new Exception(ex.Message);
+            }
+
+            return Json(result, JsonRequestBehavior.AllowGet);
+        }
+
+        public JsonResult Recuperar(string no_pedido)
+        {
+            try
+            {
+                BOrders bo = new BOrders();
+                var db = new iRouteEntities();
+                Serializer S = new Serializer();
+                GetXMLFile filex = new GetXMLFile();
+
+                PedidoHeader header = db.PedidoHeader.Where(w => w.no_pedido == no_pedido).FirstOrDefault();
+                Models.Orders oredn = S.SerializeXMLtoObject(header.file_xml);
+                header.no_pedido_nuevo = "9" + no_pedido.Substring(1);
+                header.last_update = DateTime.Now;
+                header.status_id = 7;
+                oredn.order.OrderExternalOrderID = header.no_pedido_nuevo;
+                string shippingxml = filex.GenerateXML(oredn);
+
+
+                DateTime t = DateTime.Now;
+                bo.GuardarXML_OUT_Shipping(shippingxml, String.Format("{0}_{1}{2}{3}{4}{5}{6}_OUT.xml", header.no_pedido_nuevo, t.Year, t.Month, t.Day, t.Hour, t.Minute, t.Second));
+                db.SaveChanges();
+
+                return Json(1, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(ex.Message, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        public ActionResult Transito(int? op)
+        {
+            if (HttpContext.Session["Usuario_ID"] == null)
+                return RedirectToAction("LogIn");
+            if (op != null)
+                ViewBag.op = op;
+            else
+                ViewBag.op = 0;
+            DateTime fechaFin = DateTime.Today.AddDays(1);
+            DateTime fechaIni = fechaFin.AddDays(-1);
+            List<ViewModelEnTransito> enTransito = new List<ViewModelEnTransito>();
+            List<PedidoHeader> pedidos = new List<PedidoHeader>();
+            List<ViewModelOrdenesDistancia> viewmodel = new List<ViewModelOrdenesDistancia>();
+
+            using (var db = new iRouteEntities())
+            {
+                pedidos = db.PedidoHeader.Where(w => w.status_id == 13 && (w.last_update >= fechaIni && w.last_update <= fechaFin)).ToList();
+
+                foreach (var item in pedidos)
+                {
+                    ViewModelOrdenesDistancia reg = new ViewModelOrdenesDistancia();
+                    ExternalDestination external = new ExternalDestination();
+                    external = db.ExternalDestination.Where(w => w.no_pedido == item.no_pedido).FirstOrDefault();
+                    reg.Orden = item.no_pedido;
+                    reg.Tienda_ID = item.id_tienda_origen;
+                    reg.TiendaAsignada = db.Tienda.Where(w => w.store_code == item.id_tienda_origen).Select(s => s.description).FirstOrDefault();
+                    reg.Piezas = item.cantidad_articulos;
+                    DateTime vlFechaComprada = (DateTime)external.fecha_creacion;
+                    reg.FechaComprada = vlFechaComprada;
+                    reg.FechaAceptado = item.acepted_date;
+                    reg.FechaRecolectada = item.last_update;
+                    DateTime vlAceptado = (DateTime)reg.FechaAceptado;
+                    DateTime vlRecolecata = (DateTime)reg.FechaRecolectada;
+                    TimeSpan spam = vlRecolecata.Subtract(vlAceptado);
+                    reg.Tiempo = Convert.ToInt32(spam.TotalMinutes);
+                    reg.Distancia = Math.Round(decimal.Parse(item.distancia, CultureInfo.InvariantCulture), 2);
+                    //TimeSpan spam = (DateTime)item.last_update.Subtract(DateTime.Now);
+                    //reg.TiempoEnTransito = Convert.ToInt32(spam.TotalMinutes) * -1;
+                    //reg.tracking_url = item.tracking_url;
+
+                    viewmodel.Add(reg);
+                }
+            }
+
+            return View(viewmodel);
+        }
+
+        public ActionResult TransitoRefresh(DateTime FechaIni, DateTime FechaFin)
+        {
+            List<ViewModelEnTransito> enTransito = new List<ViewModelEnTransito>();
+            List<PedidoHeader> pedidos = new List<PedidoHeader>();
+
+            using (var db = new iRouteEntities())
+            {
+                pedidos = db.PedidoHeader.Where(w => w.status_id == 13 && (w.last_update >= FechaIni.Date && w.last_update <= FechaFin)).ToList();
+
+                foreach (var item in pedidos)
+                {
+                    ViewModelEnTransito reg = new ViewModelEnTransito();
+
+                    reg.no_pedido = item.no_pedido;
+                    reg.id_tienda_origen = item.id_tienda_origen;
+                    reg.tienda = db.Tienda.Where(w => w.store_code == item.id_tienda_origen).Select(s => s.description).FirstOrDefault();
+                    reg.cantidad_articulos = item.cantidad_articulos;
+                    reg.last_update = (DateTime)item.last_update;
+                    TimeSpan spam = reg.last_update.Subtract(DateTime.Now);
+                    reg.TiempoEnTransito = Convert.ToInt32(spam.TotalMinutes);
+                    reg.tracking_url = item.tracking_url;
+
+                    enTransito.Add(reg);
+                }
+            }
+
+            return View(enTransito);
+        }
+
+        public ActionResult Detalle(string no_pedido, int? tienda)
+        {
+            ViewBag.no_pedido = no_pedido;
+
+            List<PedidoDetail> detalles = new List<PedidoDetail>();
+            List<ViewModelDetalle> modelDetalles = new List<ViewModelDetalle>();
+            List<SeguimientoRappi> seguimientos = new List<SeguimientoRappi>();
+            List<HistoricoEstatusRappi> estatusRappis = new List<HistoricoEstatusRappi>();
+            PedidoHeader pedidoHeader = new PedidoHeader();
+
+            using (var db = new iRouteEntities())
+            {
+                ViewBag.no_pedido = no_pedido;
+                if (tienda != 0 || tienda != null)
+                    ViewBag.tienda = tienda.ToString() + "-" + db.Tienda.Where(w => w.store_code == tienda).Select(s => s.description).FirstOrDefault().ToString();
+                else
+                    ViewBag.tienda = "";
+                detalles = db.PedidoDetail.Where(w => w.no_pedido == no_pedido).ToList();
+                pedidoHeader = db.PedidoHeader.Where(w => w.no_pedido == no_pedido).First();
+                ViewBag.hanoff_code = pedidoHeader.handoff_code;
+                ViewBag.Url = pedidoHeader.tracking_url;
+                foreach (var item in detalles)
+                {
+                    ViewModelDetalle viewModel = new ViewModelDetalle()
+                    {
+                        sku = item.sku,
+                        cantidad = item.cantidad,
+                        Descripcion = db.Producto.Where(w => w.sku == item.sku).Select(s => s.description).FirstOrDefault(),
+                        precio = (decimal?)Math.Round(Convert.ToDouble(item.precio), 2)
+                    };
+
+                    modelDetalles.Add(viewModel);
+                }
+
+                estatusRappis = db.HistoricoEstatusRappi.Where(w => w.no_pedido == no_pedido).ToList();
+
+                foreach (var reg in estatusRappis)
+                {
+                    var estatusrappiId = Convert.ToInt32(reg.estatus_rappi);
+                    SeguimientoRappi seguimiento = new SeguimientoRappi()
+                    {
+                        Fecha = reg.create_date,
+                        EstatusRappi = db.EstatusPedidoRappi.Where(w => w.id == estatusrappiId).Select(s => s.status_rappi).FirstOrDefault().ToString(),
+                    };
+                    seguimientos.Add(seguimiento);
+                }
+
+                ViewBag.Seguimiento = seguimientos;
+            }
+
+            return View(modelDetalles);
+        }
+
+        public ActionResult DetalleCanceladosPost(string no_pedido)
+        {
+            ViewBag.no_pedido = no_pedido;
+
+            List<PedidoDetail> detalles = new List<PedidoDetail>();
+            List<ViewModelDetalle> modelDetalles = new List<ViewModelDetalle>();
+            List<SeguimientoRappi> seguimientos = new List<SeguimientoRappi>();
+            List<HistoricoEstatusRappi> estatusRappis = new List<HistoricoEstatusRappi>();
+            PedidoHeader pedidoHeader = new PedidoHeader();
+
+            using (var db = new iRouteEntities())
+            {
+                ViewBag.no_pedido = no_pedido;
+                ViewBag.tienda = "";
+                detalles = db.PedidoDetail.Where(w => w.no_pedido == no_pedido).ToList();
+                pedidoHeader = db.PedidoHeader.Where(w => w.no_pedido == no_pedido).First();
+                ViewBag.hanoff_code = pedidoHeader.handoff_code;
+                ViewBag.Url = pedidoHeader.tracking_url;
+                foreach (var item in detalles)
+                {
+                    ViewModelDetalle viewModel = new ViewModelDetalle()
+                    {
+                        sku = item.sku,
+                        cantidad = item.cantidad,
+                        Descripcion = db.Producto.Where(w => w.sku == item.sku).Select(s => s.description).FirstOrDefault(),
+                        precio = (decimal?)Math.Round(Convert.ToDouble(item.precio), 2)
+                    };
+
+                    modelDetalles.Add(viewModel);
+                }
+
+                estatusRappis = db.HistoricoEstatusRappi.Where(w => w.no_pedido == no_pedido).ToList();
+
+                foreach (var reg in estatusRappis)
+                {
+                    var estatusrappiId = Convert.ToInt32(reg.estatus_rappi);
+                    SeguimientoRappi seguimiento = new SeguimientoRappi()
+                    {
+                        Fecha = reg.create_date,
+                        EstatusRappi = db.EstatusPedidoRappi.Where(w => w.id == estatusrappiId).Select(s => s.status_rappi).FirstOrDefault().ToString(),
+                    };
+                    seguimientos.Add(seguimiento);
+                }
+
+                ViewBag.Seguimiento = seguimientos;
+            }
+
+            return View(modelDetalles);
+        }
+
+        public ActionResult DetalleCancelacion(string no_pedido)
+        {
+            ViewBag.no_pedido = no_pedido;
+
+            List<PedidoDetail> detalles = new List<PedidoDetail>();
+            List<ViewModelDetalle> modelDetalles = new List<ViewModelDetalle>();
+            List<SeguimientoRappi> seguimientos = new List<SeguimientoRappi>();
+            List<HistoricoEstatusRappi> estatusRappis = new List<HistoricoEstatusRappi>();
+            PedidoHeader pedidoHeader = new PedidoHeader();
+
+            using (var db = new iRouteEntities())
+            {
+                ViewBag.no_pedido = no_pedido;
+                ViewBag.tienda = "";
+                detalles = db.PedidoDetail.Where(w => w.no_pedido == no_pedido).ToList();
+                pedidoHeader = db.PedidoHeader.Where(w => w.no_pedido == no_pedido).First();
+                ViewBag.hanoff_code = pedidoHeader.handoff_code;
+                ViewBag.Url = pedidoHeader.tracking_url;
+                foreach (var item in detalles)
+                {
+                    ViewModelDetalle viewModel = new ViewModelDetalle()
+                    {
+                        sku = item.sku,
+                        cantidad = item.cantidad,
+                        Descripcion = db.Producto.Where(w => w.sku == item.sku).Select(s => s.description).FirstOrDefault(),
+                        precio = (decimal?)Math.Round(Convert.ToDouble(item.precio), 2)
+                    };
+
+                    modelDetalles.Add(viewModel);
+                }
+
+                ViewBag.Log = db.LogCancelacion.Where(w => w.no_pedido == no_pedido).ToList();
+
+                estatusRappis = db.HistoricoEstatusRappi.Where(w => w.no_pedido == no_pedido).ToList();
+
+                foreach (var reg in estatusRappis)
+                {
+                    var estatusrappiId = Convert.ToInt32(reg.estatus_rappi);
+                    SeguimientoRappi seguimiento = new SeguimientoRappi()
+                    {
+                        Fecha = reg.create_date,
+                        EstatusRappi = db.EstatusPedidoRappi.Where(w => w.id == estatusrappiId).Select(s => s.status_rappi).FirstOrDefault().ToString(),
+                    };
+                    seguimientos.Add(seguimiento);
+                }
+
+                ViewBag.Seguimiento = seguimientos;
+            }
+
+            return View(modelDetalles);
+        }
+
+        public ActionResult DetalleTransito(string no_pedido, int? tienda)
+        {
+
+            List<PedidoDetail> detalles = new List<PedidoDetail>();
+            List<ViewModelDetalle> modelDetalles = new List<ViewModelDetalle>();
+            List<SeguimientoRappi> seguimientos = new List<SeguimientoRappi>();
+            List<HistoricoEstatusRappi> estatusRappis = new List<HistoricoEstatusRappi>();
+            PedidoHeader pedidoHeader = new PedidoHeader();
+
+            using (var db = new iRouteEntities())
+            {
+                ViewBag.no_pedido = no_pedido;
+                if (tienda != 0 || tienda != null)
+                    ViewBag.tienda = tienda.ToString() + "-" + db.Tienda.Where(w => w.store_code == tienda).Select(s => s.description).FirstOrDefault().ToString();
+                else
+                    ViewBag.tienda = "";
+                detalles = db.PedidoDetail.Where(w => w.no_pedido == no_pedido).ToList();
+                pedidoHeader = db.PedidoHeader.Where(w => w.no_pedido == no_pedido).First();
+                ViewBag.hanoff_code = pedidoHeader.handoff_code;
+                ViewBag.Url = pedidoHeader.tracking_url;
+                foreach (var item in detalles)
+                {
+                    ViewModelDetalle viewModel = new ViewModelDetalle()
+                    {
+                        sku = item.sku,
+                        cantidad = item.cantidad,
+                        Descripcion = db.Producto.Where(w => w.sku == item.sku).Select(s => s.description).FirstOrDefault(),
+                        precio = (decimal?)Math.Round(Convert.ToDouble(item.precio), 2)
+                    };
+
+                    modelDetalles.Add(viewModel);
+                }
+
+                estatusRappis = db.HistoricoEstatusRappi.Where(w => w.no_pedido == no_pedido).ToList();
+
+                foreach (var reg in estatusRappis)
+                {
+                    var estatusrappiId = Convert.ToInt32(reg.estatus_rappi);
+                    SeguimientoRappi seguimiento = new SeguimientoRappi()
+                    {
+                        Fecha = reg.create_date,
+                        EstatusRappi = db.EstatusPedidoRappi.Where(w => w.id == estatusrappiId).Select(s => s.status_rappi).FirstOrDefault().ToString(),
+                    };
+                    seguimientos.Add(seguimiento);
+                }
+
+                ViewBag.Seguimiento = seguimientos;
+            }
+
+            return View(modelDetalles);
+        }
+
+        public ActionResult DetalleEntregados(string no_pedido)
+        {
+            using (var db = new iRouteEntities())
+            {
+                ViewModelDetalleEntregados registro = new ViewModelDetalleEntregados();
+                ExternalDestination header = new ExternalDestination();
+
+                header = db.ExternalDestination.Where(w => w.no_pedido == no_pedido).FirstOrDefault();
+
+                registro.cliente = header.nombre + header.apellido;
+                registro.direccion = header.address1;
+                registro.telefono = header.telefono;
+                registro.email = header.email;
+            }
+
+            return View();
+        }
+
+        public ActionResult CambioIndicadores(DateTime FechaIndicadores)
+        {
+            DateTime fechaFin = FechaIndicadores;
+            DateTime fechaIni = fechaFin.AddDays(-1);
+
+            int preparacion = 0;
+            int transito = 0;
+            int entregados = 0;
+            int cancelados = 0;
+            int porAceptar = 0;
+            int preAsignados = 0;
+            int retrasoRecoleccion = 0;
+            int retrasoEntrega = 0;
+            int shipping = 0;
+
+            try
+            {
+                using (var db = new iRouteEntities())
+                {
+                    preAsignados = db.PedidoHeader.Where(w => w.status_id == 1 && (w.last_update >= fechaIni && w.last_update <= fechaFin)).Count();
+                    porAceptar = db.PedidoHeader.Where(w => w.status_id == 2 && (w.last_update >= fechaIni && w.last_update <= fechaFin)).Count();
+                    preparacion = db.PedidoHeader.Where(w => w.status_id == 4 && (w.last_update >= fechaIni && w.last_update <= fechaFin) || w.status_id == 6 && w.last_update >= fechaIni && w.last_update <= fechaFin).Count();
+                    transito = db.PedidoHeader.Where(w => w.status_id == 13 && (w.last_update >= fechaIni && w.last_update <= fechaFin)).Count();
+                    entregados = db.PedidoHeader.Where(w => w.status_id == 14 && (w.last_update >= fechaIni && w.last_update <= fechaFin)).Count();
+                    cancelados = db.PedidoHeader.Where(w => w.status_id == 9 && (w.last_update >= fechaIni && w.last_update <= fechaFin) || w.status_id == 10 && (w.last_update >= fechaIni && w.last_update <= fechaFin)).Count();
+                    List<SP_ReporteEnTiempo_Result> result = db.SP_ReporteEnTiempo(fechaIni, fechaFin).ToList();
+                    retrasoRecoleccion = Convert.ToInt32(result[0].PedidosFueraTiempo);
+                    shipping = db.PedidoHeader.Where(w => w.status_id == 8 && (w.last_update >= fechaIni && w.last_update <= fechaFin)).Count();
+                    //retrasoRecoleccion = Convert.ToInt32(result.Where(w=>w.PedidosEnTiempo != "NA").Select(s=>s.PedidosFueraTiempo).FirstOrDefault().ToString());
+                }
+
+                ViewBag.FechaHoy = DateTime.Now.Date;
+
+                ViewBag.preAsignados = preAsignados;
+                ViewBag.PorAceptar = porAceptar;
+                ViewBag.Preparacion = preparacion;
+                ViewBag.Transito = transito;
+                ViewBag.Entregados = entregados;
+                ViewBag.Cancelados = cancelados;
+                ViewBag.retrasoRecoleccion = retrasoRecoleccion;
+                ViewBag.retrasoEntrega = retrasoEntrega;
+            }
+            catch (Exception ex)
+            {
+                throw new Exception(ex.Message);
+            }
+
+            ViewBag.Tiempo = 0;
+
+            return View();
+        }
+
+        public ActionResult PedidosShipping(int? op)
+        {
+            DateTime fechaFin = DateTime.Today.AddDays(1);
+            DateTime fechaIni = fechaFin.AddDays(-1);
+            List<PedidoHeader> pedidos = new List<PedidoHeader>();
+            if (op != null)
+                ViewBag.op = op;
+            else
+                ViewBag.op = 0;
+
+            using (var db = new iRouteEntities())
+            {
+                pedidos = db.PedidoHeader.Where(w => w.status_id == 8 && (w.last_update >= fechaIni && w.last_update <= fechaFin)).ToList();
+            }
+
+            return View(pedidos);
+        }
+
+        public ActionResult PedidosShippingRefresh(DateTime FechaIni, DateTime FechaFin)
+        {
+            List<PedidoHeader> pedidos = new List<PedidoHeader>();
+
+            using (var db = new iRouteEntities())
+            {
+                pedidos = db.PedidoHeader.Where(w => w.status_id == 8 && (w.last_update >= FechaIni && w.last_update <= FechaFin)).ToList();
+            }
+
+            return View(pedidos);
+        }
+
+        public ActionResult DetalleShipping(string no_pedido)
+        {
+            ViewBag.no_pedido = no_pedido;
+
+            List<PedidoDetail> detalles = new List<PedidoDetail>();
+            List<ViewModelDetalle> modelDetalles = new List<ViewModelDetalle>();
+            PedidoHeader pedidoHeader = new PedidoHeader();
+            LogEstatusTienda log = new LogEstatusTienda();
+            List<LogEstatusInventario> inventario = new List<LogEstatusInventario>();
+            List<ViewModelProductosReasignados> productosReasignados = new List<ViewModelProductosReasignados>();
+
+            using (var db = new iRouteEntities())
+            {
+                detalles = db.PedidoDetail.Where(w => w.no_pedido == no_pedido).ToList();
+                pedidoHeader = db.PedidoHeader.Where(w => w.no_pedido == no_pedido).First();
+                ViewBag.Url = pedidoHeader.tracking_url;
+                //ViewBag.Fecha = db.ExternalDestination.Where(w=>w.no_pedido)
+                log = db.LogEstatusTienda.Where(w => w.no_pedido == no_pedido).ToList().LastOrDefault();
+                inventario = db.LogEstatusInventario.Where(w => w.no_pedido == no_pedido).ToList();
+                if (log != null)
+                    ViewBag.Motivo = log.motivo;
+                else
+                {
+                    ViewBag.Motivo = db.LogEventosRappi.Where(w => w.no_pedido == no_pedido).Select(s => s.service_response).FirstOrDefault().ToString();
+                }
+
+                ViewBag.Fecha = db.ExternalDestination.Where(w => w.no_pedido == no_pedido).Select(s => s.fecha_creacion).FirstOrDefault();
+
+                if (db.LogEstatusTienda.Where(w => w.no_pedido == no_pedido).Select(s => s.motivo).FirstOrDefault() == "No hay inventario suficiente")
+                {
+                    foreach (var item in inventario)
+                    {
+                        if (item.inventario_teorico < item.ordenado)
+                        {
+                            ViewModelProductosReasignados prod = new ViewModelProductosReasignados();
+
+                            prod.Tienda = item.store_no + " - " + db.Tienda.Where(w => w.store_code == item.store_no).Select(s => s.description).FirstOrDefault();
+                            prod.CodigoProducto = item.sku;
+                            prod.Descripcion = db.Producto.Where(w => w.sku == item.sku).Select(s => s.description).FirstOrDefault();
+                            prod.cantidad = item.ordenado;
+                            prod.InventarioTeorico = item.inventario_teorico;
+
+                            productosReasignados.Add(prod);
+                        }
+                    }
+                    ViewBag.inventario = productosReasignados;
+                }
+                else
+                {
+                    ViewBag.inventario = null;
+                }
+
+
+
+                foreach (var item in detalles)
+                {
+                    ViewModelDetalle viewModel = new ViewModelDetalle()
+                    {
+                        sku = item.sku,
+                        cantidad = item.cantidad,
+                        Descripcion = db.Producto.Where(w => w.sku == item.sku).Select(s => s.description).FirstOrDefault(),
+                        precio = (decimal?)Math.Round(Convert.ToDouble(item.precio), 2),
+                        inventario = db.LogEstatusInventario.Where(w => w.no_pedido == no_pedido && w.sku == item.sku).Select(s => s.inventario_teorico).FirstOrDefault()
+                    };
+
+                    modelDetalles.Add(viewModel);
+                }
+            }
+
+            return View(modelDetalles);
+        }
+
+        public ActionResult Preparacion(int? op)
+        {
+            if (HttpContext.Session["Usuario_ID"] == null)
+                return RedirectToAction("LogIn");
+            if (op != null)
+                ViewBag.op = op;
+            else
+                ViewBag.op = 0;
+            DateTime fechaFin = DateTime.Today.AddDays(1);
+            DateTime fechaIni = fechaFin.AddDays(-1);
+            List<PedidoHeader> pedidos = new List<PedidoHeader>();
+            List<ViewModelOrdenesDistancia> viewmodel = new List<ViewModelOrdenesDistancia>();
+            try
+            {
+                using (var db = new iRouteEntities())
+                {
+
+                    pedidos = db.PedidoHeader.Where(w => w.status_id == 4 && (w.last_update >= fechaIni && w.last_update <= fechaFin) || w.status_id == 6 && w.last_update >= fechaIni && w.last_update <= fechaFin).ToList();
+
+                    foreach (var pedido in pedidos)
+                    {
+                        ExternalDestination external = new ExternalDestination();
+                        ViewModelOrdenesDistancia model = new ViewModelOrdenesDistancia();
+                        external = db.ExternalDestination.Where(w => w.no_pedido == pedido.no_pedido).FirstOrDefault();
+
+                        model.Orden = pedido.no_pedido;
+                        DateTime vlFechaComprada = (DateTime)external.fecha_creacion;
+                        model.FechaComprada = vlFechaComprada;
+                        model.Tienda_ID = pedido.id_tienda_origen;
+                        model.TiendaAsignada = db.Tienda.Where(w => w.store_code == pedido.id_tienda_origen).Select(s => s.description).FirstOrDefault(); ;
+                        model.FechaAceptado = pedido.acepted_date;
+                        model.Distancia = Math.Round(decimal.Parse(pedido.distancia, CultureInfo.InvariantCulture), 2);
+                        TimeSpan spam = DateTime.Now.Subtract(Convert.ToDateTime(model.FechaAceptado));
+                        model.TiempoEspera = Convert.ToInt32(spam.TotalMinutes);
+
+                        model.Piezas = pedido.cantidad_articulos;
+                        //model.TiempoEspera
+
+                        RappiIncidencias incidencias = new RappiIncidencias();
+
+                        incidencias = db.RappiIncidencias.Where(w => w.no_pedido == model.Orden).FirstOrDefault();
+
+                        if (incidencias == null)
+                            viewmodel.Add(model);
+                    }
+
+
+                }
+            }
+            catch (Exception ex)
+            {
+                throw new Exception(ex.Message);
+            }
+
+            return View(viewmodel);
+        }
+
+        public ActionResult PreparacionRefresh(DateTime FechaIni, DateTime FechaFin)
+        {
+            List<PedidoHeader> pedidos = new List<PedidoHeader>();
+            try
+            {
+                using (var db = new iRouteEntities())
+                {
+                    pedidos = db.PedidoHeader.Where(w => w.status_id == 4 && (w.last_update >= FechaIni && w.last_update <= FechaFin) || w.status_id == 6 && w.last_update >= FechaIni && w.last_update <= FechaFin).ToList();
+                }
+            }
+            catch (Exception ex)
+            {
+                throw new Exception(ex.Message);
+            }
+
+            return View(pedidos);
+        }
+
+        public ActionResult PreAsignados()
+        {
+            if (HttpContext.Session["Usuario_ID"] == null)
+                return RedirectToAction("LogIn");
+            DateTime fechaFin = DateTime.Today.AddDays(1);
+            DateTime fechaIni = fechaFin.AddDays(-1);
+            List<PedidoHeader> pedidos = new List<PedidoHeader>();
+
+            try
+            {
+                using (var db = new iRouteEntities())
+                {
+                    pedidos = db.PedidoHeader.Where(w => w.status_id == 1 && w.last_update >= fechaIni && w.last_update <= fechaFin).ToList();
+                }
+            }
+            catch (Exception ex)
+            {
+                throw new Exception(ex.Message);
+            }
+
+            return View(pedidos);
+        }
+
+        public ActionResult PreAsignadosRefresh(DateTime FechaIni, DateTime FechaFin)
+        {
+            List<PedidoHeader> pedidos = new List<PedidoHeader>();
+
+            try
+            {
+                using (var db = new iRouteEntities())
+                {
+                    pedidos = db.PedidoHeader.Where(w => w.status_id == 1 && (w.last_update >= FechaIni && w.last_update <= FechaFin)).ToList();
+                }
+            }
+            catch (Exception ex)
+            {
+                throw new Exception(ex.Message);
+            }
+
+            return View(pedidos);
+        }
+
+        public ActionResult ReporteIncidencias()
+        {
+            //12:00:000
+            DateTime fechaFin = DateTime.Today.AddDays(1);
+            DateTime fechaIni = fechaFin.AddDays(-1);
+
+            List<SP_ReporteIncidencias_Result> Incidencias_Result = new List<SP_ReporteIncidencias_Result>();
+
+            using (var db = new iRouteEntities())
+            {
+                Incidencias_Result = db.SP_ReporteIncidencias(fechaIni, fechaFin).ToList();
+            }
+
+            return View(Incidencias_Result);
+        }
+
+        public ActionResult ReporteIncidenciasRefresh(DateTime FechaIni, DateTime FechaFin)
+        {
+            List<SP_ReporteIncidencias_Result> Incidencias_Result = new List<SP_ReporteIncidencias_Result>();
+
+            using (var db = new iRouteEntities())
+            {
+                Incidencias_Result = db.SP_ReporteIncidencias(FechaIni, FechaFin).ToList();
+            }
+
+            return View(Incidencias_Result);
+        }
+
+        public ActionResult ReporteDiarioEntregas()
+        {
+            DateTime fechaFin = DateTime.Today.AddDays(1);
+            DateTime fechaIni = fechaFin.AddDays(-1);
+
+            List<SP_ReporteDiarioEntregas_Result> result = new List<SP_ReporteDiarioEntregas_Result>();
+
+            using (var db = new iRouteEntities())
+            {
+                result = db.SP_ReporteDiarioEntregas(fechaIni, fechaFin).ToList();
+            }
+
+            ViewBag.Entregados = result[0].Entregados;
+
+            ViewBag.PorEntregar = result[1].PorEntregar;
+
+            return View();
+        }
+
+        public ActionResult PedidosPorAceptar(int? op)
+        {
+            if (HttpContext.Session["Usuario_ID"] == null)
+                return RedirectToAction("LogIn");
+            if (op != null)
+                ViewBag.op = op;
+            else
+                ViewBag.op = 0;
+            DateTime fechaFin = DateTime.Today.AddDays(1);
+            DateTime fechaIni = fechaFin.AddDays(-1);
+            List<PedidoHeader> pedidos = new List<PedidoHeader>();
+            List<ViewModelOrdenesDistancia> headers = new List<ViewModelOrdenesDistancia>();
+
+            using (var db = new iRouteEntities())
+            {
+                pedidos = db.PedidoHeader.Where(w => w.status_id == 2 && (w.last_update >= fechaIni && w.last_update <= fechaFin)).ToList();
+
+                foreach (var reg in pedidos)
+                {
+                    ViewModelOrdenesDistancia viewmodel = new ViewModelOrdenesDistancia();
+                    ExternalDestination external = new ExternalDestination();
+                    external = db.ExternalDestination.Where(w => w.no_pedido == reg.no_pedido).FirstOrDefault();
+                    viewmodel.Orden = reg.no_pedido;
+                    viewmodel.Tienda_ID = reg.id_tienda_origen;
+                    if (reg.id_tienda_origen != 0 || reg.id_tienda_origen != null)
+                        viewmodel.TiendaAsignada = db.Tienda.Where(w => w.store_code == reg.id_tienda_origen).Select(s => s.description).FirstOrDefault();
+                    else
+                        viewmodel.TiendaAsignada = "No tiene Tienda asignada";
+                    viewmodel.Piezas = reg.cantidad_articulos;
+                    DateTime vlFechaComprada = (DateTime)external.fecha_creacion;
+                    viewmodel.FechaComprada = vlFechaComprada;
+
+                    TimeSpan spam = DateTime.Now.Subtract(Convert.ToDateTime(reg.last_update));
+                    viewmodel.TiempoEspera = Convert.ToInt32(spam.TotalMinutes);
+
+                    viewmodel.Distancia = Math.Round(decimal.Parse(reg.distancia, CultureInfo.InvariantCulture), 2);
+
+                    headers.Add(viewmodel);
+                }
+            }
+
+            ViewBag.FechaHasta = DateTime.Now;
+
+            return View(headers);
+        }
+
+        public ActionResult PedidosEntregados(int? op, DateTime prmFechaIni, DateTime prmFechaFin)
+        {
+            DateTime fechaIni = new DateTime();
+            DateTime fechaFin = new DateTime();
+            if (prmFechaIni != null && prmFechaFin != null)
+            {
+                fechaFin = Convert.ToDateTime(prmFechaFin).Date.AddDays(1);
+                fechaIni = Convert.ToDateTime(prmFechaIni).Date;
+            }
+            else
+            {
+                fechaFin = DateTime.Today.AddDays(1);
+                fechaIni = fechaFin.AddDays(-1);
+            }
+            if (op != null)
+                ViewBag.op = op;
+            else
+                ViewBag.op = 0;
+
+            List<PedidoHeader> pedidos = new List<PedidoHeader>();
+            List<ViewModelOrdenesDistancia> headers = new List<ViewModelOrdenesDistancia>();
+
+            using (var db = new iRouteEntities())
+            {
+                //ViewBag.Estados = db.Tienda.DistinctBy(d => d.state).Select(s => s.state).ToList();
+                List<string> vlEstados = new List<string>();
+                vlEstados.Add("Todos");
+                vlEstados.AddRange(db.Estado.Select(s => s.state_description).ToList());
+                ViewBag.Estados = vlEstados;
+
+
+                pedidos = db.PedidoHeader.Where(w => w.status_id == 14 && (w.last_update >= fechaIni && w.last_update <= fechaFin)).ToList();
+
+                foreach (var reg in pedidos)
+                {
+                    ViewModelOrdenesDistancia header = new ViewModelOrdenesDistancia();
+                    ExternalDestination external = new ExternalDestination();
+                    external = db.ExternalDestination.Where(w => w.no_pedido == reg.no_pedido).FirstOrDefault();
+                    header.Orden = reg.no_pedido;
+                    header.Tienda_ID = reg.id_tienda_origen;
+                    if (reg.id_tienda_origen != 0 || reg.id_tienda_origen != null)
+                    {
+                        Tienda tienda = new Tienda();
+                        tienda = db.Tienda.Where(w => w.store_code == reg.id_tienda_origen).FirstOrDefault();
+                        header.TiendaAsignada = reg.id_tienda_origen.ToString() + "-" + tienda.description;
+                        header.Estado = tienda.state;
+                    }
+                    else
+                        header.TiendaAsignada = "No tiene Tienda asignada";
+                    header.Piezas = reg.cantidad_articulos;
+                    DateTime vlFechaComprada = (DateTime)external.fecha_creacion;
+                    header.FechaComprada = vlFechaComprada;
+                    header.FechaAceptado = reg.acepted_date;
+                    header.FechaEntrega = reg.last_update;
+                    header.FechaRecolectada = db.HistoricoEstatusRappi.Where(w => w.no_pedido == reg.no_pedido && w.estatus_rappi == "9").Select(s => s.create_date).FirstOrDefault();
+
+                    DateTime vlRecolecata = new DateTime();
+                    if (header.FechaRecolectada != null)
+                    {
+                        vlRecolecata = (DateTime)header.FechaRecolectada;
+                    }
+                    else
+                    {
+                        //vlRecolecata = null;
+                    }
+
+                    var dbDatalake = new EOMNotifyEntities();
+
+                    DateTime vlPreparacion = Convert.ToDateTime(dbDatalake.EOMNotification_Detail.Where(w => w.order_number == header.Orden && w.item_status_description == "Fulfilled").Select(s => s.fecha_creacion).FirstOrDefault());
+                    DateTime vlEntregada = (DateTime)header.FechaEntrega;
+                    TimeSpan spam = vlEntregada.Subtract(vlRecolecata);
+                    TimeSpan spamRecoleccion = vlPreparacion.Subtract(Convert.ToDateTime(header.FechaAceptado));
+                    TimeSpan timeSpan = Convert.ToDateTime(header.FechaRecolectada).Subtract(Convert.ToDateTime(header.FechaAceptado));
+                    TimeSpan spantime = Convert.ToDateTime(header.FechaEntrega).Subtract(Convert.ToDateTime(header.FechaComprada));
+                    header.Tiempo = Convert.ToInt32(spam.TotalMinutes);
+                    header.TiempoEspera = Convert.ToInt32(timeSpan.TotalMinutes);
+                    header.TiempoTotal = Convert.ToInt32(spantime.TotalMinutes);
+                    header.TiempoRecoleccion = Convert.ToInt32(spamRecoleccion.TotalMinutes);
+                    header.Distancia = Math.Round(decimal.Parse(reg.distancia, CultureInfo.InvariantCulture), 2);
+                    using (var merch = new me_xpr_01Entities())
+                    {
+                        string vlstorecode = Convert.ToInt32(reg.id_tienda_origen).ToString("D4");
+
+                        ATARI_LOCATION_REGION_ZONE_V region_zona = new ATARI_LOCATION_REGION_ZONE_V();
+                        region_zona = merch.ATARI_LOCATION_REGION_ZONE_V.Where(w => w.location_code == vlstorecode).FirstOrDefault();
+                        header.Region = region_zona.Region;
+                        header.Zona = region_zona.Zona;
+                    }
+                    header.Estado = db.Estado.Where(w => w.state_code == db.Tienda.Where(t => t.store_code == reg.id_tienda_origen).Select(s => s.state).FirstOrDefault()).Select(s => s.state_description).FirstOrDefault();
+
+                    headers.Add(header);
+                }
+            }
+
+            ViewBag.FechaIni = "" + prmFechaIni.Year.ToString() + "-" + prmFechaIni.Month.ToString("D2") + "-" + prmFechaIni.Day.ToString("D2");
+            ViewBag.FechaFin = "" + prmFechaFin.Year.ToString() + "-" + prmFechaFin.Month.ToString("D2") + "-" + prmFechaFin.Day.ToString("D2");
+
+            return View(headers);
+        }
+
+        public ActionResult PedidosEntregadosRefresh(DateTime prmFechaIni, DateTime prmFechaFin, string prmEstado)
+        {
+            DateTime fechaIni = new DateTime();
+            DateTime fechaFin = new DateTime();
+            if (prmFechaIni != null && prmFechaFin != null)
+            {
+                fechaFin = Convert.ToDateTime(prmFechaFin).Date.AddDays(1);
+                fechaIni = Convert.ToDateTime(prmFechaIni).Date;
+            }
+            else
+            {
+                fechaFin = DateTime.Today.AddDays(1);
+                fechaIni = fechaFin.AddDays(-1);
+            }
+
+
+            List<PedidoHeader> pedidos = new List<PedidoHeader>();
+            List<ViewModelOrdenesDistancia> headers = new List<ViewModelOrdenesDistancia>();
+
+            using (var db = new iRouteEntities())
+            {
+
+                pedidos = db.PedidoHeader.Where(w => w.status_id == 14 && (w.last_update >= fechaIni && w.last_update <= fechaFin)).ToList();
+
+                foreach (var reg in pedidos)
+                {
+                    ViewModelOrdenesDistancia header = new ViewModelOrdenesDistancia();
+                    ExternalDestination external = new ExternalDestination();
+                    external = db.ExternalDestination.Where(w => w.no_pedido == reg.no_pedido).FirstOrDefault();
+                    header.Orden = reg.no_pedido;
+                    header.Tienda_ID = reg.id_tienda_origen;
+                    if (reg.id_tienda_origen != 0 || reg.id_tienda_origen != null)
+                    {
+                        Tienda tienda = new Tienda();
+                        tienda = db.Tienda.Where(w => w.store_code == reg.id_tienda_origen).FirstOrDefault();
+                        header.TiendaAsignada = reg.id_tienda_origen.ToString() + "-" + tienda.description;
+                        header.Estado = db.Estado.Where(w => w.state_code == tienda.state).Select(s => s.state_description).FirstOrDefault();
+                    }
+                    else
+                        header.TiendaAsignada = "No tiene Tienda asignada";
+                    header.Piezas = reg.cantidad_articulos;
+                    DateTime vlFechaComprada = (DateTime)external.fecha_creacion;
+                    header.FechaComprada = vlFechaComprada;
+                    header.FechaAceptado = reg.acepted_date;
+                    header.FechaEntrega = reg.last_update;
+                    header.FechaRecolectada = db.HistoricoEstatusRappi.Where(w => w.no_pedido == reg.no_pedido && w.estatus_rappi == "9").Select(s => s.create_date).FirstOrDefault();
+
+                    DateTime vlRecolecata = new DateTime();
+                    if (header.FechaRecolectada != null)
+                    {
+                        vlRecolecata = (DateTime)header.FechaRecolectada;
+                    }
+                    else
+                    {
+                        //vlRecolecata = null;
+                    }
+
+                    var dbDatalake = new EOMNotifyEntities();
+
+                    DateTime vlPreparacion = Convert.ToDateTime(dbDatalake.EOMNotification_Detail.Where(w => w.order_number == header.Orden && w.item_status_description == "Fulfilled").Select(s => s.fecha_creacion).FirstOrDefault());
+                    DateTime vlEntregada = (DateTime)header.FechaEntrega;
+                    TimeSpan spam = vlEntregada.Subtract(vlRecolecata);
+                    TimeSpan spamRecoleccion = vlPreparacion.Subtract(Convert.ToDateTime(header.FechaAceptado));
+                    TimeSpan timeSpan = Convert.ToDateTime(header.FechaRecolectada).Subtract(Convert.ToDateTime(header.FechaAceptado));
+                    TimeSpan spantime = Convert.ToDateTime(header.FechaEntrega).Subtract(Convert.ToDateTime(header.FechaComprada));
+                    header.Tiempo = Convert.ToInt32(spam.TotalMinutes);
+                    header.TiempoEspera = Convert.ToInt32(timeSpan.TotalMinutes);
+                    header.TiempoTotal = Convert.ToInt32(spantime.TotalMinutes);
+                    header.TiempoRecoleccion = Convert.ToInt32(spamRecoleccion.TotalMinutes);
+                    header.Distancia = Math.Round(decimal.Parse(reg.distancia, CultureInfo.InvariantCulture), 2);
+
+                    if (prmEstado == "Todos")
+                        headers.Add(header);
+                    else
+                    {
+                        if (header.Estado == prmEstado)
+                            headers.Add(header);
+                    }
+
+                }
+            }
+
+            ViewBag.FechaIni = "" + prmFechaIni.Year.ToString() + "-" + prmFechaIni.Month.ToString("D2") + "-" + prmFechaIni.Day.ToString("D2");
+            ViewBag.FechaFin = "" + prmFechaFin.Year.ToString() + "-" + prmFechaFin.Month.ToString("D2") + "-" + prmFechaFin.Day.ToString("D2");
+
+            return View(headers);
+        }
+
+        public ActionResult ReasignadasOmni(int? op, DateTime prmFechaIni, DateTime prmFechaFin)
+        {
+            if (HttpContext.Session["Usuario_ID"] == null)
+                return RedirectToAction("LogIn");
+            DateTime fechaIni = new DateTime();
+            DateTime fechaFin = new DateTime();
+            if (prmFechaIni != null && prmFechaFin != null)
+            {
+                fechaFin = Convert.ToDateTime(prmFechaFin).Date.AddDays(1);
+                fechaIni = Convert.ToDateTime(prmFechaIni).Date;
+            }
+            else
+            {
+                fechaFin = DateTime.Today.AddDays(1);
+                fechaIni = fechaFin.AddDays(-1);
+            }
+
+            if (op != null)
+                ViewBag.op = op;
+            else
+                ViewBag.op = 0;
+
+            if (prmFechaIni != null && prmFechaFin != null)
+            {
+                fechaFin = Convert.ToDateTime(prmFechaFin).Date.AddDays(1);
+                fechaIni = Convert.ToDateTime(prmFechaIni).Date;
+            }
+            else
+            {
+                fechaFin = DateTime.Today.AddDays(1);
+                fechaIni = fechaFin.AddDays(-1);
+            }
+
+            List<LogEstatusTienda> log = new List<LogEstatusTienda>();
+            List<LogEventosRappi> rappilog = new List<LogEventosRappi>();
+            List<ViewModelReasignadasOmni> viewmodel = new List<ViewModelReasignadasOmni>();
+            List<MotivosReasignacion> motivos = new List<MotivosReasignacion>();
+            List<SP_GetCountMotivosShipping_Result> listamotivos = new List<SP_GetCountMotivosShipping_Result>();
+            var eom = new EOMNotifyEntities();
+
+            using (var db = new iRouteEntities())
+            {
+                log = db.LogEstatusTienda.Where(w => (w.fecha >= fechaIni && w.fecha <= fechaFin)).DistinctBy(d => d.no_pedido).OrderBy(o => o.no_pedido).ToList();
+
+                var logsec = db.LogEstatusTienda.Where(w => (w.fecha >= fechaIni && w.fecha <= fechaFin)).OrderBy(o => o.no_pedido).ToList();
+
+                //listamotivos = db.SP_GetCountMotivosShipping(fechaIni, fechaFin).ToList();                                
+
+                foreach (var l in log)
+                {
+                    if (l.no_pedido != "_" && l.no_pedido != null)
+                    {
+                        ViewModelReasignadasOmni reg = new ViewModelReasignadasOmni();
+                        PedidoHeader pedido = new PedidoHeader();
+                        pedido = db.PedidoHeader.Where(w => w.no_pedido == l.no_pedido).FirstOrDefault();
+                        ExternalDestination external = db.ExternalDestination.Where(w => w.no_pedido == l.no_pedido).FirstOrDefault();
+
+                        reg.Orden = l.no_pedido;
+                        reg.ReasignadaID = l.store_no;
+                        if (l.store_no != null && l.store_no != 0)
+                            reg.ReasignadaNombre = reg.ReasignadaID + " - " + db.Tienda.Where(w => w.store_code == l.store_no).Select(s => s.description).FirstOrDefault().ToString() + " - " + l.detalle;
+                        else
+                            reg.ReasignadaNombre = l.detalle;
+
+                        //hacer un count de las ordenes por motivos                    
+                        reg.Motivo = l.motivo;
+
+                        if (external != null)
+                        {
+                            DateTime vlFechaComprada = (DateTime)external.fecha_creacion;
+                            reg.FechaComprado = vlFechaComprada;
+                        }
+
+
+                        //reg.TiendaShippingId = eom.EOMNotification_Header.Where(w => w.orden_number == pedido.no_pedido).Select(s => s.affiliate_externalid).FirstOrDefault();
+                        int vltiendaShipping = Convert.ToInt32(eom.EOMNotification_Detail.Where(w => w.order_number == reg.Orden && w.item_status_description == "Fulfilled").Select(s => s.supplier_name).FirstOrDefault());
+                        if (vltiendaShipping != 0)
+                            reg.TiendaShippingId = vltiendaShipping.ToString() + " - " + db.Tienda.Where(w => w.store_code == vltiendaShipping).Select(s => s.description).FirstOrDefault().ToString();
+                        else
+                            reg.TiendaShippingId = "";
+
+                        if (pedido != null)
+                        {
+                            reg.Piezas = pedido.cantidad_articulos;
+                            if (reg.Motivo.Contains("Los datos enviados son inválidos"))
+                                reg.Motivo = "Los datos enviados son inválidos";
+                            if (reg.Motivo.Contains("El punto de recogida es inválido"))
+                                reg.Motivo = "El punto de recogida es inválido";
+                            if (reg.Motivo.Contains("No hay cobertura en esta dirección"))
+                                reg.Motivo = "Pedido fuera de cobertura";
+                            if (reg.Motivo.Contains("Lo sentimos, no hay repartidores disponibles en la zona por el momento"))
+                                reg.Motivo = "No hay repartidores disponibles";
+                            if (reg.Motivo.Contains("(km) excede el máximo permitido"))
+                                reg.Motivo = "Pedido fuera de cobertura";
+
+                            if (pedido.status_id == 8)
+                                viewmodel.Add(reg);
+                        }
+                        else
+                        {
+                            //viewmodel.Add(reg);
+                        }
+                    }
+                }
+
+                rappilog = db.LogEventosRappi.Where(w => w.execution_date >= fechaIni && w.execution_date <= fechaFin).ToList();
+
+                foreach (var rapp in rappilog)
+                {
+                    if (rapp.no_pedido != null && rapp.no_pedido != "_")
+                    {
+                        ViewModelReasignadasOmni reg = new ViewModelReasignadasOmni();
+                        PedidoHeader pedido = new PedidoHeader();
+                        pedido = db.PedidoHeader.Where(w => w.no_pedido == rapp.no_pedido).FirstOrDefault();
+                        ExternalDestination external = db.ExternalDestination.Where(w => w.no_pedido == rapp.no_pedido).FirstOrDefault();
+                        if (pedido != null)
+                        {
+                            reg.Orden = rapp.no_pedido;
+                            reg.ReasignadaNombre = "Error en el servicio de Rappi";
+                            reg.Motivo = rapp.service_response;
+                            if (external != null)
+                            {
+                                DateTime vlFechaComprada = (DateTime)external.fecha_creacion;
+                                reg.FechaComprado = vlFechaComprada;
+                            }
+
+                            //reg.TiendaShippingId = eom.EOMNotification_Header.Where(w => w.orden_number == pedido.no_pedido).Select(s => s.affiliate_externalid).FirstOrDefault();
+                            int vltiendaShipping = Convert.ToInt32(eom.EOMNotification_Detail.Where(w => w.order_number == reg.Orden && w.item_status_description == "Fulfilled").Select(s => s.supplier_name).FirstOrDefault());
+                            if (vltiendaShipping != 0)
+                                reg.TiendaShippingId = vltiendaShipping.ToString() + " - " + db.Tienda.Where(w => w.store_code == vltiendaShipping).Select(s => s.description).FirstOrDefault().ToString();
+                            else
+                                reg.TiendaShippingId = "";
+
+
+                            reg.Piezas = pedido.cantidad_articulos;
+                            if (reg.Motivo.Contains("Los datos enviados son inválidos"))
+                                reg.Motivo = "Los datos enviados son inválidos";
+                            if (reg.Motivo.Contains("El punto de recogida es inválido"))
+                                reg.Motivo = "El punto de recogida es inválido";
+                            if (reg.Motivo.Contains("No hay cobertura en esta dirección"))
+                                reg.Motivo = "Pedido fuera de cobertura";
+                            if (reg.Motivo.Contains("Lo sentimos, no hay repartidores disponibles en la zona por el momento"))
+                                reg.Motivo = "No hay repartidores disponibles";
+                            if (reg.Motivo.Contains("(km) excede el máximo permitido"))
+                                reg.Motivo = "Pedido fuera de cobertura";
+
+
+                            if (pedido.status_id == 8)
+                                viewmodel.Add(reg);
+                        }
+                    }
+                }
+
+                List<ViewModelReasignadasOmni> viewmodelOrdenado = viewmodel.OrderBy(b => b.Orden).ToList();
+
+                string vlno_pedidoCiclo = "";
+                for (int i = 0; i < viewmodelOrdenado.Count(); i++)
+                {
+                    if (i != 0)
+                    {
+                        if (vlno_pedidoCiclo == viewmodelOrdenado[i].Orden)
+                        {
+                            viewmodelOrdenado.Remove(viewmodelOrdenado[i]);
+
+                        }
+                        else
+                        {
+                            vlno_pedidoCiclo = viewmodelOrdenado[i].Orden;
+                        }
+                    }
+                    else
+                    {
+                        vlno_pedidoCiclo = viewmodelOrdenado[i].Orden;
+                    }
+                }
+                var motivoCount = new Dictionary<string, int>();
+
+                foreach (var i in viewmodelOrdenado)
+                {
+                    if (motivoCount.ContainsKey(i.Motivo))
+                    {
+                        motivoCount[i.Motivo]++;
+                    }
+                    else
+                    {
+                        motivoCount[i.Motivo] = 1;
+                    }
+                }
+
+                foreach (var kvp in motivoCount)
+                {
+                    SP_GetCountMotivosShipping_Result reg = new SP_GetCountMotivosShipping_Result
+                    {
+                        motivo = kvp.Key,
+                        cant = kvp.Value
+                    };
+
+                    listamotivos.Add(reg);
+                }
+
+                int vltotal = 0;
+                foreach (var item in listamotivos)
+                {
+                    vltotal = vltotal + Convert.ToInt32(item.cant);
+                }
+
+                SP_GetCountMotivosShipping_Result total = new SP_GetCountMotivosShipping_Result();
+
+                total.motivo = "Total";
+                total.cant = vltotal;
+                listamotivos = listamotivos.OrderByDescending(b => b.cant).ToList();
+                listamotivos.Add(total);
+
+            }
+
+            List<string> dropMotivos = new List<string>();
+            List<string> CantMotivos = new List<string>();
+
+            dropMotivos.Add("Todos");
+
+            foreach (var item in listamotivos)
+            {
+                if (item.motivo != "Total")
+                {
+                    dropMotivos.Add(item.motivo);
+                    CantMotivos.Add(item.cant.ToString());
+                }
+
+            }
+
+
+            List<string> vlMotivosGrafica = new List<string>();
+
+            foreach (var item in dropMotivos)
+            {
+                if (item != "Todos")
+                    vlMotivosGrafica.Add(item);
+            }
+
+            ViewBag.dropMotivos = dropMotivos;
+            ViewBag.MotivosGrafica = JsonSerializer.Serialize(vlMotivosGrafica.ToArray());
+            ViewBag.CantMotivos = JsonSerializer.Serialize(CantMotivos.ToArray());
+            ViewBag.motivos = listamotivos;
+            ViewBag.FechaIni = "" + prmFechaIni.Year.ToString() + "-" + prmFechaIni.Month.ToString("D2") + "-" + prmFechaIni.Day.ToString("D2");
+            ViewBag.FechaFin = "" + prmFechaFin.Year.ToString() + "-" + prmFechaFin.Month.ToString("D2") + "-" + prmFechaFin.Day.ToString("D2");
+
+            return View(viewmodel);
+            //return Redirect("ReasignadasOmni");
+        }
+
+        public ActionResult ReasignadasOmniRefresh(DateTime prmFechaIni, DateTime prmFechaFin, string prmMotivo)
+        {
+            if (HttpContext.Session["Usuario_ID"] == null)
+                return RedirectToAction("LogIn");
+            DateTime fechaIni = new DateTime();
+            DateTime fechaFin = new DateTime();
+            if (prmFechaIni != null && prmFechaFin != null)
+            {
+                fechaFin = Convert.ToDateTime(prmFechaFin).Date.AddDays(1);
+                fechaIni = Convert.ToDateTime(prmFechaIni).Date;
+            }
+            else
+            {
+                fechaFin = DateTime.Today.AddDays(1);
+                fechaIni = fechaFin.AddDays(-1);
+            }
+
+            if (prmFechaIni != null && prmFechaFin != null)
+            {
+                fechaFin = Convert.ToDateTime(prmFechaFin).Date.AddDays(1);
+                fechaIni = Convert.ToDateTime(prmFechaIni).Date;
+            }
+            else
+            {
+                fechaFin = DateTime.Today.AddDays(1);
+                fechaIni = fechaFin.AddDays(-1);
+            }
+
+            List<LogEstatusTienda> log = new List<LogEstatusTienda>();
+            List<LogEventosRappi> rappilog = new List<LogEventosRappi>();
+            List<ViewModelReasignadasOmni> viewmodel = new List<ViewModelReasignadasOmni>();
+            List<MotivosReasignacion> motivos = new List<MotivosReasignacion>();
+            List<SP_GetCountMotivosShipping_Result> listamotivos = new List<SP_GetCountMotivosShipping_Result>();
+            var eom = new EOMNotifyEntities();
+
+            using (var db = new iRouteEntities())
+            {
+                log = db.LogEstatusTienda.Where(w => (w.fecha >= fechaIni && w.fecha <= fechaFin)).DistinctBy(d => d.no_pedido).OrderBy(o => o.no_pedido).ToList();
+
+                var logsec = db.LogEstatusTienda.Where(w => (w.fecha >= fechaIni && w.fecha <= fechaFin)).OrderBy(o => o.no_pedido).ToList();
+
+                //listamotivos = db.SP_GetCountMotivosShipping(fechaIni, fechaFin).ToList();                                
+
+                foreach (var l in log)
+                {
+                    if (l.no_pedido != "_" && l.no_pedido != null)
+                    {
+                        ViewModelReasignadasOmni reg = new ViewModelReasignadasOmni();
+                        PedidoHeader pedido = new PedidoHeader();
+                        pedido = db.PedidoHeader.Where(w => w.no_pedido == l.no_pedido).FirstOrDefault();
+                        ExternalDestination external = db.ExternalDestination.Where(w => w.no_pedido == l.no_pedido).FirstOrDefault();
+
+                        reg.Orden = l.no_pedido;
+                        reg.ReasignadaID = l.store_no;
+                        if (l.store_no != null && l.store_no != 0)
+                            reg.ReasignadaNombre = reg.ReasignadaID + " - " + db.Tienda.Where(w => w.store_code == l.store_no).Select(s => s.description).FirstOrDefault().ToString() + " - " + l.detalle;
+                        else
+                            reg.ReasignadaNombre = l.detalle;
+
+                        //hacer un count de las ordenes por motivos                    
+                        reg.Motivo = l.motivo;
+
+                        if (external != null)
+                        {
+                            DateTime vlFechaComprada = (DateTime)external.fecha_creacion;
+                            reg.FechaComprado = vlFechaComprada;
+                        }
+
+
+                        //reg.TiendaShippingId = eom.EOMNotification_Header.Where(w => w.orden_number == pedido.no_pedido).Select(s => s.affiliate_externalid).FirstOrDefault();
+                        int vltiendaShipping = Convert.ToInt32(eom.EOMNotification_Detail.Where(w => w.order_number == reg.Orden && w.item_status_description == "Fulfilled").Select(s => s.supplier_name).FirstOrDefault());
+                        if (vltiendaShipping != 0)
+                            reg.TiendaShippingId = vltiendaShipping.ToString() + " - " + db.Tienda.Where(w => w.store_code == vltiendaShipping).Select(s => s.description).FirstOrDefault().ToString();
+                        else
+                            reg.TiendaShippingId = "";
+                        if (reg.Motivo.Contains("Los datos enviados son inválidos"))
+                            reg.Motivo = "Los datos enviados son inválidos";
+                        if (reg.Motivo.Contains("El punto de recogida es inválido"))
+                            reg.Motivo = "El punto de recogida es inválido";
+                        if (reg.Motivo.Contains("No hay cobertura en esta dirección"))
+                            reg.Motivo = "Pedido fuera de cobertura";
+                        if (reg.Motivo.Contains("Lo sentimos, no hay repartidores disponibles en la zona por el momento"))
+                            reg.Motivo = "No hay repartidores disponibles";
+                        if (reg.Motivo.Contains("(km) excede el máximo permitido"))
+                            reg.Motivo = "Pedido fuera de cobertura";
+
+                        if (pedido != null)
+                        {
+                            reg.Piezas = pedido.cantidad_articulos;
+
+                            if (prmMotivo == "Todos" && pedido.status_id == 8)
+                                viewmodel.Add(reg);
+                            else
+                            {
+                                if (pedido.status_id == 8 && reg.Motivo == prmMotivo)
+                                    viewmodel.Add(reg);
+                            }
+                        }
+                        else
+                        {
+                            //viewmodel.Add(reg);
+                        }
+                    }
+                }
+
+                rappilog = db.LogEventosRappi.Where(w => w.execution_date >= fechaIni && w.execution_date <= fechaFin).ToList();
+
+                foreach (var rapp in rappilog)
+                {
+                    if (rapp.no_pedido != null && rapp.no_pedido != "_")
+                    {
+                        ViewModelReasignadasOmni reg = new ViewModelReasignadasOmni();
+                        PedidoHeader pedido = new PedidoHeader();
+                        pedido = db.PedidoHeader.Where(w => w.no_pedido == rapp.no_pedido).FirstOrDefault();
+                        ExternalDestination external = db.ExternalDestination.Where(w => w.no_pedido == rapp.no_pedido).FirstOrDefault();
+                        if (pedido != null)
+                        {
+                            reg.Orden = rapp.no_pedido;
+                            reg.ReasignadaNombre = "Error en el servicio de Rappi";
+                            reg.Motivo = rapp.service_response;
+                            if (reg.Motivo.Contains("Los datos enviados son inválidos"))
+                                reg.Motivo = "Los datos enviados son inválidos";
+                            if (reg.Motivo.Contains("El punto de recogida es inválido"))
+                                reg.Motivo = "El punto de recogida es inválido";
+                            if (reg.Motivo.Contains("No hay cobertura en esta dirección"))
+                                reg.Motivo = "Pedido fuera de cobertura";
+                            if (reg.Motivo.Contains("Lo sentimos, no hay repartidores disponibles en la zona por el momento"))
+                                reg.Motivo = "No hay repartidores disponibles";
+                            if (reg.Motivo.Contains("(km) excede el máximo permitido"))
+                                reg.Motivo = "Pedido fuera de cobertura";
+                            if (external != null)
+                            {
+                                DateTime vlFechaComprada = (DateTime)external.fecha_creacion;
+                                reg.FechaComprado = vlFechaComprada;
+                            }
+
+                            //reg.TiendaShippingId = eom.EOMNotification_Header.Where(w => w.orden_number == pedido.no_pedido).Select(s => s.affiliate_externalid).FirstOrDefault();
+                            int vltiendaShipping = Convert.ToInt32(eom.EOMNotification_Detail.Where(w => w.order_number == reg.Orden && w.item_status_description == "Fulfilled").Select(s => s.supplier_name).FirstOrDefault());
+                            if (vltiendaShipping != 0)
+                                reg.TiendaShippingId = vltiendaShipping.ToString() + " - " + db.Tienda.Where(w => w.store_code == vltiendaShipping).Select(s => s.description).FirstOrDefault().ToString();
+                            else
+                                reg.TiendaShippingId = "";
+
+
+                            reg.Piezas = pedido.cantidad_articulos;
+
+                            if (prmMotivo == "Todos" && pedido.status_id == 8)
+                                viewmodel.Add(reg);
+                            else
+                            {
+                                if (pedido.status_id == 8 && reg.Motivo == prmMotivo)
+                                    viewmodel.Add(reg);
+                            }
+
+
+                        }
+                    }
+                }
+
+                List<ViewModelReasignadasOmni> viewmodelOrdenado = viewmodel.OrderBy(b => b.Orden).ToList();
+
+                string vlno_pedidoCiclo = "";
+                for (int i = 0; i < viewmodelOrdenado.Count(); i++)
+                {
+                    if (i != 0)
+                    {
+                        if (vlno_pedidoCiclo == viewmodelOrdenado[i].Orden)
+                        {
+                            viewmodelOrdenado.Remove(viewmodelOrdenado[i]);
+
+                        }
+                        else
+                        {
+                            vlno_pedidoCiclo = viewmodelOrdenado[i].Orden;
+                        }
+                    }
+                    else
+                    {
+                        vlno_pedidoCiclo = viewmodelOrdenado[i].Orden;
+                    }
+                }
+                var motivoCount = new Dictionary<string, int>();
+
+                foreach (var i in viewmodelOrdenado)
+                {
+                    if (motivoCount.ContainsKey(i.Motivo))
+                    {
+                        motivoCount[i.Motivo]++;
+                    }
+                    else
+                    {
+                        motivoCount[i.Motivo] = 1;
+                    }
+                }
+
+                foreach (var kvp in motivoCount)
+                {
+                    SP_GetCountMotivosShipping_Result reg = new SP_GetCountMotivosShipping_Result
+                    {
+                        motivo = kvp.Key,
+                        cant = kvp.Value
+                    };
+
+                    listamotivos.Add(reg);
+                }
+
+                int vltotal = 0;
+                foreach (var item in listamotivos)
+                {
+                    vltotal = vltotal + Convert.ToInt32(item.cant);
+                }
+
+                SP_GetCountMotivosShipping_Result total = new SP_GetCountMotivosShipping_Result();
+
+                total.motivo = "Total";
+                total.cant = vltotal;
+
+                listamotivos.Add(total);
+
+            }
+
+            List<string> dropMotivos = new List<string>();
+
+            dropMotivos.Add("Todos");
+
+            foreach (var item in listamotivos)
+            {
+                if (item.motivo != "Total")
+                    dropMotivos.Add(item.motivo);
+            }
+
+            ViewBag.dropMotivos = dropMotivos;
+            ViewBag.motivos = listamotivos;
+            ViewBag.FechaIni = "" + prmFechaIni.Year.ToString() + "-" + prmFechaIni.Month.ToString("D2") + "-" + prmFechaIni.Day.ToString("D2");
+            ViewBag.FechaFin = "" + prmFechaFin.Year.ToString() + "-" + prmFechaFin.Month.ToString("D2") + "-" + prmFechaFin.Day.ToString("D2");
+
+            return View(viewmodel);
+        }
+
+        public ActionResult ReasignadasPorFaltaInventario(DateTime? prmFechaIni, DateTime? prmFechaFin)
+        {
+            if (HttpContext.Session["Usuario_ID"] == null)
+                return RedirectToAction("LogIn");
+            DateTime fechaIni = new DateTime();
+            DateTime fechaFin = new DateTime();
+            if (prmFechaIni != null && prmFechaFin != null)
+            {
+                fechaFin = Convert.ToDateTime(prmFechaFin).Date.AddDays(1);
+                fechaIni = Convert.ToDateTime(prmFechaIni).Date;
+            }
+            else
+            {
+                if (vgFechaIni.Date.ToString("d") != "01/01/0001" && vgFechaIni != null)
+                {
+                    fechaFin = vgFechaFin;
+                    fechaIni = vgFechaIni;
+                }
+                else
+                {
+                    fechaFin = DateTime.Today.AddDays(1);
+                    fechaIni = fechaFin.AddDays(-1);
+                }
+
+            }
+
+            List<SP_GetTopTiendasSinInventario_Result> result = new List<SP_GetTopTiendasSinInventario_Result>();
+            List<SP_ReporteDesgloseReasignadasSinInventario_Result> model = new List<SP_ReporteDesgloseReasignadasSinInventario_Result>();
+
+            try
+            {
+                using (var db = new iRouteEntities())
+                {
+                    result = db.SP_GetTopTiendasSinInventario(fechaIni, fechaFin).ToList();
+
+                    model = db.SP_ReporteDesgloseReasignadasSinInventario(fechaIni, fechaFin).ToList();
+
+                    ViewBag.TopTiendas = result;
+                }
+            }
+            catch (Exception ex)
+            {
+                throw new Exception(ex.Message);
+            }
+
+            ViewBag.FechaIni = "" + fechaIni.Year.ToString() + "-" + fechaIni.Month.ToString("D2") + "-" + fechaIni.Day.ToString("D2");
+            ViewBag.FechaFin = "" + fechaFin.Year.ToString() + "-" + fechaFin.Month.ToString("D2") + "-" + fechaFin.Day.ToString("D2");
+
+            return View(model);
+        }
+
+        public ActionResult ReasignadasPorFaltaInventarioRefresh(DateTime prmFechaIni, DateTime prmFechaFin)
+        {
+            if (HttpContext.Session["Usuario_ID"] == null)
+                return RedirectToAction("LogIn");
+            DateTime fechaIni = new DateTime();
+            DateTime fechaFin = new DateTime();
+            if (prmFechaIni != null && prmFechaFin != null)
+            {
+                fechaFin = Convert.ToDateTime(prmFechaFin).Date.AddDays(1);
+                fechaIni = Convert.ToDateTime(prmFechaIni).Date;
+            }
+            else
+            {
+                fechaFin = DateTime.Today.AddDays(1);
+                fechaIni = fechaFin.AddDays(-1);
+            }
+
+            if (prmFechaIni != null && prmFechaFin != null)
+            {
+                fechaFin = Convert.ToDateTime(prmFechaFin).Date.AddDays(1);
+                fechaIni = Convert.ToDateTime(prmFechaIni).Date;
+            }
+            else
+            {
+                fechaFin = DateTime.Today.AddDays(1);
+                fechaIni = fechaFin.AddDays(-1);
+            }
+
+            List<SP_GetTopTiendasSinInventario_Result> result = new List<SP_GetTopTiendasSinInventario_Result>();
+            List<SP_ReporteDesgloseReasignadasSinInventario_Result> model = new List<SP_ReporteDesgloseReasignadasSinInventario_Result>();
+
+            try
+            {
+                using (var db = new iRouteEntities())
+                {
+                    result = db.SP_GetTopTiendasSinInventario(fechaIni, fechaFin).ToList();
+
+                    model = db.SP_ReporteDesgloseReasignadasSinInventario(fechaIni, fechaFin).ToList();
+
+                    ViewBag.TopTiendas = result;
+                }
+            }
+            catch (Exception ex)
+            {
+                throw new Exception(ex.Message);
+            }
+
+            ViewBag.FechaIni = "" + prmFechaIni.Year.ToString() + "-" + prmFechaIni.Month.ToString("D2") + "-" + prmFechaIni.Day.ToString("D2");
+            ViewBag.FechaFin = "" + prmFechaFin.Year.ToString() + "-" + prmFechaFin.Month.ToString("D2") + "-" + prmFechaFin.Day.ToString("D2");
+
+            return View(model);
+        }
+
+        public ActionResult DetalleTienda(string no_pedido)
+        {
+            ViewModelPedidoDetallado detalle = new ViewModelPedidoDetallado();
+            List<PedidoDetail> pedidoDetails = new List<PedidoDetail>();
+            List<HistoricoEstatusRappi> estatusRappis = new List<HistoricoEstatusRappi>();
+            detalle.detalle = new List<ViewModelDetalle>();
+            var dbdatalake = new EOMNotifyEntities();
+            List<SeguimientoRappi> seguimientos = new List<SeguimientoRappi>();
+
+            Tienda tienda = new Tienda();
+            using (var db = new iRouteEntities())
+            {
+                PedidoHeader pedido = new PedidoHeader();
+
+                pedido = db.PedidoHeader.Where(W => W.no_pedido == no_pedido).FirstOrDefault();
+                ViewBag.Url = pedido.tracking_url;
+                detalle.no_pedido = no_pedido;
+
+                detalle.externalDestination = db.ExternalDestination.Where(w => w.no_pedido == pedido.no_pedido).FirstOrDefault();
+                List<GetStoreDistanceList_Result> gettiendas = new List<GetStoreDistanceList_Result>();
+                gettiendas = db.GetStoreDistanceList(detalle.externalDestination.latitud, detalle.externalDestination.longitud, "").ToList();
+                if (pedido.id_tienda_origen == 0 || pedido.id_tienda_origen == null)
+                {
+                    var vlTiendaShipping = Convert.ToInt32(dbdatalake.EOMNotification_Detail.Where(w => w.order_number == no_pedido && w.item_status_description == "Fulfilled").Select(s => s.supplier_name).FirstOrDefault());
+                    detalle.tienda = db.Tienda.Where(w => w.store_code == vlTiendaShipping).FirstOrDefault();
+                }
+                else
+                {
+                    detalle.tienda = db.Tienda.Where(w => w.store_code == pedido.id_tienda_origen).FirstOrDefault();
+                    foreach (var d in gettiendas)
+                    {
+                        if (d.store_code == detalle.tienda.store_code)
+                            detalle.Distancia = Math.Round((double)d.distance, 2);
+                    }
+                }
+
+                if (pedido.id_tienda_origen == null)
+                    pedido.id_tienda_origen = 0;
+                ViewBag.Tienda_ID = pedido.id_tienda_origen;
+
+                pedidoDetails = db.PedidoDetail.Where(w => w.no_pedido == pedido.no_pedido).ToList();
+                foreach (var item in pedidoDetails)
+                {
+                    ViewModelDetalle product = new ViewModelDetalle();
+
+                    product.sku = item.sku;
+                    product.Descripcion = db.Producto.Where(w => w.sku == item.sku).Select(s => s.description).FirstOrDefault();
+                    product.cantidad = item.cantidad;
+
+                    detalle.detalle.Add(product);
+                }
+
+                estatusRappis = db.HistoricoEstatusRappi.Where(w => w.no_pedido == no_pedido).ToList();
+
+                foreach (var reg in estatusRappis)
+                {
+                    var estatusrappiId = Convert.ToInt32(reg.estatus_rappi);
+                    SeguimientoRappi seguimiento = new SeguimientoRappi()
+                    {
+                        Fecha = reg.create_date,
+                        EstatusRappi = db.EstatusPedidoRappi.Where(w => w.id == estatusrappiId).Select(s => s.status_rappi).FirstOrDefault().ToString(),
+                    };
+                    seguimientos.Add(seguimiento);
+                }
+
+                ViewBag.Seguimiento = seguimientos;
+            }
+
+            return View(detalle);
+        }
+
+        public ActionResult PedidosRetrasoRecoleccion(int? op, DateTime prmFechaIni, DateTime prmFechaFin)
+        {
+            DateTime fechaIni = new DateTime();
+            DateTime fechaFin = new DateTime();
+            if (prmFechaIni != null && prmFechaFin != null)
+            {
+                fechaFin = Convert.ToDateTime(prmFechaFin).Date.AddDays(1);
+                fechaIni = Convert.ToDateTime(prmFechaIni).Date;
+            }
+            else
+            {
+                fechaFin = DateTime.Today.AddDays(1);
+                fechaIni = fechaFin.AddDays(-1);
+            }
+
+            if (op != null)
+                ViewBag.op = op;
+            else
+                ViewBag.op = 0;
+
+            List<PedidoHeader> pedidos = new List<PedidoHeader>();
+            List<ViewModelOrdenesDistancia> listado = new List<ViewModelOrdenesDistancia>();
+            List<RappiIncidencias> retrasos = new List<RappiIncidencias>();
+            using (var db = new iRouteEntities())
+            {
+
+                pedidos = db.PedidoHeader.Where(w => w.status_id == 4 && (w.last_update >= fechaIni && w.last_update <= fechaFin) || w.status_id == 6 && w.last_update >= fechaIni && w.last_update <= fechaFin).ToList();
+
+                retrasos = db.RappiIncidencias.Where(w => w.fecha_acept >= fechaIni && w.fecha_acept <= fechaFin).ToList();
+
+                foreach (var pedido in pedidos)
+                {
+                    ExternalDestination external = new ExternalDestination();
+                    ViewModelOrdenesDistancia model = new ViewModelOrdenesDistancia();
+                    external = db.ExternalDestination.Where(w => w.no_pedido == pedido.no_pedido).FirstOrDefault();
+
+                    model.Orden = pedido.no_pedido;
+                    DateTime vlFechaComprada = (DateTime)external.fecha_creacion;
+                    model.FechaComprada = vlFechaComprada;
+                    model.Tienda_ID = pedido.id_tienda_origen;
+                    model.TiendaAsignada = db.Tienda.Where(w => w.store_code == pedido.id_tienda_origen).Select(s => s.description).FirstOrDefault(); ;
+                    model.FechaAceptado = pedido.acepted_date;
+                    model.Distancia = Math.Round(decimal.Parse(pedido.distancia, CultureInfo.InvariantCulture), 2);
+
+                    TimeSpan spam = DateTime.Now.Subtract(Convert.ToDateTime(model.FechaAceptado));
+                    model.TiempoEspera = Convert.ToInt32(spam.TotalMinutes);
+
+                    model.Piezas = pedido.cantidad_articulos;
+                    //model.TiempoEspera
+
+                    RappiIncidencias incidencias = new RappiIncidencias();
+
+                    incidencias = db.RappiIncidencias.Where(w => w.no_pedido == model.Orden).FirstOrDefault();
+
+                    if (incidencias != null)
+                    {
+                        //model.Tiempo = 
+                        TimeSpan timeSpan = DateTime.Now.Subtract(Convert.ToDateTime(incidencias.inicioIncidencia));
+                        model.Tiempo = Convert.ToInt32(timeSpan.TotalMinutes);
+
+                        listado.Add(model);
+                    }
+
+                }
+            }
+
+            return View(listado);
+        }
+
+        public ActionResult PedidosRetrasoEntrega(int? op)
+        {
+            return View();
+        }
+
+        public ActionResult CanceladosPostPickup(int? op, DateTime prmFechaIni, DateTime prmFechaFin)
+        {
+            if (op != null)
+                ViewBag.op = op;
+            else
+                ViewBag.op = 0;
+
+            DateTime fechaIni = new DateTime();
+            DateTime fechaFin = new DateTime();
+            if (prmFechaIni != null && prmFechaFin != null)
+            {
+                fechaFin = Convert.ToDateTime(prmFechaFin).Date.AddDays(1);
+                fechaIni = Convert.ToDateTime(prmFechaIni).Date;
+            }
+            else
+            {
+                fechaFin = DateTime.Today.AddDays(1);
+                fechaIni = fechaFin.AddDays(-1);
+            }
+
+            if (op != null)
+                ViewBag.op = op;
+            else
+                ViewBag.op = 0;
+
+
+
+            if (prmFechaIni != null && prmFechaFin != null)
+            {
+                fechaFin = Convert.ToDateTime(prmFechaFin).Date.AddDays(1);
+                fechaIni = Convert.ToDateTime(prmFechaIni).Date;
+            }
+            else
+            {
+                fechaFin = DateTime.Today.AddDays(1);
+                fechaIni = fechaFin.AddDays(-1);
+            }
+            List<PedidoHeader> pedidosPost = new List<PedidoHeader>();
+            List<ViewModelOrdenesDistancia> headers = new List<ViewModelOrdenesDistancia>();
+
+            using (var db = new iRouteEntities())
+            {
+                pedidosPost = db.PedidoHeader.Where(w => w.status_id == 9 && (w.last_update >= fechaIni && w.last_update <= fechaFin) || w.status_id == 10 && w.last_update >= fechaIni && w.last_update <= fechaFin).ToList();
+
+                foreach (var reg in pedidosPost)
+                {
+                    HistoricoEstatusRappi historico = new HistoricoEstatusRappi();
+
+                    historico = db.HistoricoEstatusRappi.Where(w => w.no_pedido == reg.no_pedido && w.estatus_rappi == "9").FirstOrDefault();
+
+                    if (historico != null)
+                    {
+                        ViewModelOrdenesDistancia header = new ViewModelOrdenesDistancia();
+                        ExternalDestination external = new ExternalDestination();
+                        external = db.ExternalDestination.Where(w => w.no_pedido == reg.no_pedido).FirstOrDefault();
+                        header.Orden = reg.no_pedido;
+                        header.Tienda_ID = reg.id_tienda_origen;
+                        if (reg.id_tienda_origen != 0 || reg.id_tienda_origen != null)
+                            header.TiendaAsignada = header.Tienda_ID + " - " + db.Tienda.Where(w => w.store_code == reg.id_tienda_origen).Select(s => s.description).FirstOrDefault();
+                        else
+                            header.TiendaAsignada = "No tiene Tienda asignada";
+                        header.Piezas = reg.cantidad_articulos;
+                        DateTime vlFechaComprada = (DateTime)external.fecha_creacion;
+                        header.FechaComprada = vlFechaComprada;
+                        header.FechaAceptado = reg.acepted_date;
+                        header.FechaRecolectada = db.HistoricoEstatusRappi.Where(w => w.no_pedido == header.Orden && w.estatus_rappi == "9").Select(s => s.create_date).FirstOrDefault();
+                        DateTime vltiempo = new DateTime();
+                        vltiempo = Convert.ToDateTime(db.HistoricoEstatusRappi.Where(w => w.no_pedido == header.Orden && (w.estatus_rappi == "14" || w.estatus_rappi == "17")).Select(s => s.create_date).FirstOrDefault());
+                        TimeSpan spam = Convert.ToDateTime(header.FechaEntrega).Subtract(vltiempo);
+                        header.Tiempo = Convert.ToInt32(spam.TotalMinutes);
+                        header.FechaEntrega = vltiempo;
+                        header.Distancia = Math.Round(decimal.Parse(reg.distancia, CultureInfo.InvariantCulture), 2);
+                        header.Motivo = db.LogCancelacion.Where(w => w.no_pedido == header.Orden).Select(s => s.motivo).ToList().LastOrDefault();
+                        if (reg.id_tienda_origen != 0 && reg.id_tienda_origen != null)
+                        {
+                            using (var merch = new me_xpr_01Entities())
+                            {
+                                string vlstorecode = Convert.ToInt32(reg.id_tienda_origen).ToString("D4");
+
+                                ATARI_LOCATION_REGION_ZONE_V region_zona = new ATARI_LOCATION_REGION_ZONE_V();
+                                region_zona = merch.ATARI_LOCATION_REGION_ZONE_V.Where(w => w.location_code == vlstorecode).FirstOrDefault();
+                                header.Region = region_zona.Region;
+                                header.Zona = region_zona.Zona;
+                            }
+                        }
+                        ViewBag.Status_ID = reg.status_id;
+
+                        headers.Add(header);
+                    }
+                }
+            }
+
+            ViewBag.FechaIni = "" + prmFechaIni.Year.ToString() + "-" + prmFechaIni.Month.ToString("D2") + "-" + prmFechaIni.Day.ToString("D2");
+            ViewBag.FechaFin = "" + prmFechaFin.Year.ToString() + "-" + prmFechaFin.Month.ToString("D2") + "-" + prmFechaFin.Day.ToString("D2");
+
+            return View(headers);
+        }
+
+        public ActionResult CanceladosPostPickupRefresh(DateTime FechaIni, DateTime FechaFin)
+        {
+
+            List<PedidoHeader> pedidos = new List<PedidoHeader>();
+            List<ViewModelOrdenesDistancia> headers = new List<ViewModelOrdenesDistancia>();
+
+            using (var db = new iRouteEntities())
+            {
+                pedidos = db.PedidoHeader.Where(w => w.status_id == 9 && (w.last_update >= FechaIni && w.last_update <= FechaFin) || w.status_id == 10 && w.last_update >= FechaIni && w.last_update <= FechaFin).ToList();
+
+                foreach (var reg in pedidos)
+                {
+                    HistoricoEstatusRappi historico = new HistoricoEstatusRappi();
+
+                    historico = db.HistoricoEstatusRappi.Where(w => w.no_pedido == reg.no_pedido && w.estatus_rappi == "9").FirstOrDefault();
+
+                    if (historico != null)
+                    {
+                        ViewModelOrdenesDistancia header = new ViewModelOrdenesDistancia();
+                        ExternalDestination external = new ExternalDestination();
+                        external = db.ExternalDestination.Where(w => w.no_pedido == reg.no_pedido).FirstOrDefault();
+                        header.Orden = reg.no_pedido;
+                        header.Tienda_ID = reg.id_tienda_origen;
+                        if (reg.id_tienda_origen != 0 || reg.id_tienda_origen != null)
+                            header.TiendaAsignada = header.Tienda_ID + db.Tienda.Where(w => w.store_code == reg.id_tienda_origen).Select(s => s.description).FirstOrDefault();
+                        else
+                            header.TiendaAsignada = "No tiene Tienda asignada";
+                        header.Piezas = reg.cantidad_articulos;
+                        DateTime vlFechaComprada = (DateTime)external.fecha_creacion;
+                        header.FechaComprada = vlFechaComprada;
+                        header.FechaAceptado = reg.acepted_date;
+                        header.Distancia = Math.Round(decimal.Parse(reg.distancia, CultureInfo.InvariantCulture), 2);
+
+                        ViewBag.Status_ID = reg.status_id;
+
+                        headers.Add(header);
+                    }
+                }
+            }
+
+            ViewBag.FechaHasta = DateTime.Now;
+            return View();
+        }
+
+        public ActionResult CanceladosPrePickup(int? op, DateTime prmFechaIni, DateTime prmFechaFin)
+        {
+            if (HttpContext.Session["Usuario_ID"] == null)
+                return RedirectToAction("LogIn");
+            DateTime fechaIni = new DateTime();
+            DateTime fechaFin = new DateTime();
+            if (prmFechaIni != null && prmFechaFin != null)
+            {
+                fechaFin = Convert.ToDateTime(prmFechaFin).Date.AddDays(1);
+                fechaIni = Convert.ToDateTime(prmFechaIni).Date;
+            }
+            else
+            {
+                fechaFin = DateTime.Today.AddDays(1);
+                fechaIni = fechaFin.AddDays(-1);
+            }
+            if (op != null)
+                ViewBag.op = op;
+            else
+                ViewBag.op = 0;
+            List<PedidoHeader> pedidos = new List<PedidoHeader>();
+            List<ViewModelOrdenesDistancia> headers = new List<ViewModelOrdenesDistancia>();
+
+            using (var db = new iRouteEntities())
+            {
+                pedidos = db.PedidoHeader.Where(w => w.status_id == 9 && (w.last_update >= fechaIni && w.last_update <= fechaFin) || w.status_id == 10 && w.last_update >= fechaIni && w.last_update <= fechaFin).ToList();
+
+                foreach (var reg in pedidos)
+                {
+                    HistoricoEstatusRappi historico = new HistoricoEstatusRappi();
+
+                    historico = db.HistoricoEstatusRappi.Where(w => w.no_pedido == reg.no_pedido && w.estatus_rappi == "9").FirstOrDefault();
+
+                    if (historico == null)
+                    {
+                        ViewModelOrdenesDistancia header = new ViewModelOrdenesDistancia();
+                        ExternalDestination external = new ExternalDestination();
+                        external = db.ExternalDestination.Where(w => w.no_pedido == reg.no_pedido).FirstOrDefault();
+                        header.Orden = reg.no_pedido;
+                        header.Tienda_ID = reg.id_tienda_origen;
+                        if (reg.id_tienda_origen != 0 || reg.id_tienda_origen != null)
+                            header.TiendaAsignada = header.Tienda_ID + " - " + db.Tienda.Where(w => w.store_code == reg.id_tienda_origen).Select(s => s.description).FirstOrDefault();
+                        else
+                            header.TiendaAsignada = "No tiene Tienda asignada";
+                        header.Piezas = reg.cantidad_articulos;
+                        DateTime vlFechaComprada = (DateTime)external.fecha_creacion;
+                        header.FechaComprada = vlFechaComprada;
+                        header.FechaAceptado = reg.acepted_date;
+                        header.FechaEntrega = reg.last_update;
+                        header.Distancia = Math.Round(decimal.Parse(reg.distancia, CultureInfo.InvariantCulture), 2);
+                        header.Motivo = db.LogCancelacion.Where(w => w.no_pedido == header.Orden).Select(s => s.motivo).ToList().LastOrDefault();
+                        if (reg.id_tienda_origen != 0 && reg.id_tienda_origen != null)
+                        {
+                            using (var merch = new me_xpr_01Entities())
+                            {
+                                string vlstorecode = Convert.ToInt32(reg.id_tienda_origen).ToString("D4");
+
+                                ATARI_LOCATION_REGION_ZONE_V region_zona = new ATARI_LOCATION_REGION_ZONE_V();
+                                region_zona = merch.ATARI_LOCATION_REGION_ZONE_V.Where(w => w.location_code == vlstorecode).FirstOrDefault();
+                                header.Region = region_zona.Region;
+                                header.Zona = region_zona.Zona;
+                            }
+                        }
+
+                        ViewBag.Status_ID = reg.status_id;
+
+                        headers.Add(header);
+                    }
+                }
+            }
+
+            ViewBag.FechaIni = "" + prmFechaIni.Year.ToString() + "-" + prmFechaIni.Month.ToString("D2") + "-" + prmFechaIni.Day.ToString("D2");
+            ViewBag.FechaFin = "" + prmFechaFin.Year.ToString() + "-" + prmFechaFin.Month.ToString("D2") + "-" + prmFechaFin.Day.ToString("D2");
+
+            return View(headers);
+        }
+
+        public ActionResult ReporteUTF()
+        {
+            if (HttpContext.Session["Usuario_ID"] == null)
+                return RedirectToAction("LogIn");
+            DateTime fechaIni = new DateTime();
+            DateTime fechaFin = new DateTime();
+
+            if (vgFechaIni.Date.ToString("d") != "01/01/0001" && vgFechaIni != null)
+            {
+                fechaFin = vgFechaFin;
+                fechaIni = vgFechaIni;
+            }
+            else
+            {
+                fechaFin = DateTime.Today.AddDays(1);
+                fechaIni = fechaFin.AddDays(-1);
+            }
+
+
+            List<SP_ReporteUTF_Result> result = new List<SP_ReporteUTF_Result>();
+            try
+            {
+                using (var db = new iRouteEntities())
+                {
+                    result = db.SP_ReporteUTF(fechaIni, fechaFin).ToList();
+                }
+
+            }
+            catch (Exception ex)
+            {
+                throw new Exception(ex.Message);
+            }
+
+            ViewBag.FechaIni = "" + fechaIni.Year.ToString() + "-" + fechaIni.Month.ToString("D2") + "-" + fechaIni.Day.ToString("D2");
+            ViewBag.FechaFin = "" + fechaFin.Year.ToString() + "-" + fechaFin.Month.ToString("D2") + "-" + fechaFin.Day.ToString("D2");
+
+
+            return View(result);
+        }
+
+        public ActionResult ReporteUTFRefresh(DateTime prmFechaIni, DateTime prmFechaFin)
+        {
+            if (HttpContext.Session["Usuario_ID"] == null)
+                return RedirectToAction("LogIn");
+            DateTime fechaIni = new DateTime();
+            DateTime fechaFin = new DateTime();
+            if (prmFechaIni != null && prmFechaFin != null)
+            {
+                fechaFin = Convert.ToDateTime(prmFechaFin).Date.AddDays(1);
+                fechaIni = Convert.ToDateTime(prmFechaIni).Date;
+            }
+            else
+            {
+                fechaFin = DateTime.Today.AddDays(1);
+                fechaIni = fechaFin.AddDays(-1);
+            }
+            List<SP_ReporteUTF_Result> result = new List<SP_ReporteUTF_Result>();
+
+            try
+            {
+                using (var db = new iRouteEntities())
+                {
+                    result = db.SP_ReporteUTF(fechaIni, fechaFin).ToList();
+                }
+            }
+            catch (Exception ex)
+            {
+                throw new Exception(ex.Message);
+            }
+
+            return View(result);
+        }
+
+        public ActionResult OrdenesUTF(DateTime prmFechaIni, DateTime prmFechaFin)
+        {
+            if (HttpContext.Session["Usuario_ID"] == null)
+                return RedirectToAction("LogIn");
+            DateTime fechaIni = new DateTime();
+            DateTime fechaFin = new DateTime();
+            if (prmFechaIni != null && prmFechaFin != null)
+            {
+                fechaFin = Convert.ToDateTime(prmFechaFin).Date.AddDays(1);
+                fechaIni = Convert.ToDateTime(prmFechaIni).Date;
+            }
+            else
+            {
+                if (vgFechaIni.Date.ToString("d") != "01/01/0001" && vgFechaIni != null)
+                {
+                    fechaFin = vgFechaFin;
+                    fechaIni = vgFechaIni;
+                }
+                else
+                {
+                    fechaFin = DateTime.Today.AddDays(1);
+                    fechaIni = fechaFin.AddDays(-1);
+                }
+
+            }
+
+            List<SP_ReporteUTF_Ordenes_Result> list = new List<SP_ReporteUTF_Ordenes_Result>();
+            List<VMReporteUTF> model = new List<VMReporteUTF>();
+
+            using (var db = new EOMNotifyEntities())
+            {
+                list = db.SP_ReporteUTF_Ordenes(fechaIni, fechaFin).ToList();
+            }
+
+            using (var db = new iRouteEntities())
+            {
+                foreach (var item in list)
+                {
+                    VMReporteUTF reg = new VMReporteUTF();
+
+                    int vlStoreCode = Convert.ToInt32(item.affiliate_externalid);
+
+                    reg.fecha_compra = (DateTime)item.FechaCompra;
+                    reg.orden = item.orden_number;
+                    reg.metodo_compra = item.MetodoCompra;
+                    reg.tienda_vende = db.Tienda.Where(w => w.store_code == vlStoreCode).Select(s => s.description).FirstOrDefault();
+                    reg.total = Math.Round((decimal)item.order_total, 2);
+
+                    model.Add(reg);
+                }
+            }
+
+
+            return View(model);
+        }
+
+        public ActionResult ProductosUTF(DateTime prmFechaIni, DateTime prmFechaFin)
+        {
+            if (HttpContext.Session["Usuario_ID"] == null)
+                return RedirectToAction("LogIn");
+            DateTime fechaIni = new DateTime();
+            DateTime fechaFin = new DateTime();
+            if (prmFechaIni != null && prmFechaFin != null)
+            {
+                fechaFin = Convert.ToDateTime(prmFechaFin).Date.AddDays(1);
+                fechaIni = Convert.ToDateTime(prmFechaIni).Date;
+            }
+            else
+            {
+                if (vgFechaIni.Date.ToString("d") != "01/01/0001" && vgFechaIni != null)
+                {
+                    fechaFin = vgFechaFin;
+                    fechaIni = vgFechaIni;
+                }
+                else
+                {
+                    fechaFin = DateTime.Today.AddDays(1);
+                    fechaIni = fechaFin.AddDays(-1);
+                }
+
+            }
+
+            try
+            {
+                List<SP_ReporteUTF_Productos_Result> list = new List<SP_ReporteUTF_Productos_Result>();
+                List<VMReporteUTF> model = new List<VMReporteUTF>();
+
+                using (var db = new EOMNotifyEntities())
+                {
+                    list = db.SP_ReporteUTF_Productos(fechaIni, fechaFin).ToList();
+                }
+
+                using (var db = new iRouteEntities())
+                {
+                    VMReporteUTF reg = new VMReporteUTF();
+                    foreach (var item in list)
+                    {
+                        int vlStoreCode = Convert.ToInt32(item.TiendaVende);
+                        reg.sku = item.sku;
+                        reg.desctription = db.Producto.Where(w => w.sku == item.sku).Select(s => s.description).FirstOrDefault();
+                        reg.item_precio = (decimal)item.item_price;
+                        reg.fecha_compra = (DateTime)item.FechaCompra;
+                        reg.orden = item.orden_number;
+                        reg.metodo_compra = item.MetodoCompra;
+                        reg.tienda_vende = db.Tienda.Where(w => w.store_code == vlStoreCode).Select(s => s.description).FirstOrDefault();
+                        reg.total = Math.Round((decimal)item.order_total, 2);
+
+                        model.Add(reg);
+                    }
+                }
+                return View(model);
+            }
+            catch (Exception ex)
+            {
+                throw new Exception(ex.Message);
+            }
+
+        }
+
+        public int GuardarXML_OUT_PickUp(string xml, string filename)
+        {
+            string pathLocal = @"C://GNCMexico/EOM OUT PickUp/";
+            int minutosSession = 10;
+
+            DateTime date = new DateTime();
+            DateTime date1 = date.AddMinutes(minutosSession);
+            //SftpClient client = new SftpClient(Settings.Default.host, 22, Settings.Default.usuario, Settings.Default.pass);
+            //client.Connect();
+
+            return 1;
+        }
+
+        public void ExportarReasignadosExcel(DateTime prmFechaIni, DateTime prmFechaFin)
+        {
+
+            DateTime fechaIni = new DateTime();
+            DateTime fechaFin = new DateTime();
+            if (prmFechaIni != null && prmFechaFin != null)
+            {
+                fechaFin = Convert.ToDateTime(prmFechaFin).Date.AddDays(1);
+                fechaIni = Convert.ToDateTime(prmFechaIni).Date;
+            }
+            else
+            {
+                fechaFin = DateTime.Today.AddDays(1);
+                fechaIni = fechaFin.AddDays(-1);
+            }
+
+            try
+            {
+                System.Data.DataTable dt = new System.Data.DataTable();
+                dt.Columns.Add("Orden", typeof(string));
+                dt.Columns.Add("Piezas", typeof(int));
+                dt.Columns.Add("FechaComprado", typeof(DateTime));
+                dt.Columns.Add("ReasignadaID", typeof(int));
+                dt.Columns.Add("ReasignadaNombre", typeof(string));
+                dt.Columns.Add("TiendaShippingId", typeof(string));
+                dt.Columns.Add("Motivo", typeof(string));
+
+                List<LogEstatusTienda> log = new List<LogEstatusTienda>();
+                List<LogEventosRappi> rappilog = new List<LogEventosRappi>();
+                List<ViewModelReasignadasOmni> viewmodel = new List<ViewModelReasignadasOmni>();
+                var eom = new EOMNotifyEntities();
+
+                using (var db = new iRouteEntities())
+                {
+                    log = db.LogEstatusTienda.Where(w => (w.fecha >= fechaIni && w.fecha <= fechaFin)).ToList();
+
+                    foreach (var l in log)
+                    {
+                        ViewModelReasignadasOmni reg = new ViewModelReasignadasOmni();
+                        PedidoHeader pedido = new PedidoHeader();
+                        pedido = db.PedidoHeader.Where(w => w.no_pedido == l.no_pedido).FirstOrDefault();
+                        ExternalDestination external = db.ExternalDestination.Where(w => w.no_pedido == l.no_pedido).FirstOrDefault();
+
+
+                        reg.Orden = l.no_pedido;
+                        reg.ReasignadaID = l.store_no;
+                        if (l.store_no != null && l.store_no != 0)
+                            reg.ReasignadaNombre = reg.ReasignadaID + " - " + db.Tienda.Where(w => w.store_code == l.store_no).Select(s => s.description).FirstOrDefault().ToString() + " - " + l.detalle;
+                        else
+                            reg.ReasignadaNombre = l.detalle;
+                        reg.Motivo = l.motivo;
+                        if (external != null)
+                        {
+                            DateTime vlFechaComprada = (DateTime)external.fecha_creacion;
+                            reg.FechaComprado = vlFechaComprada;
+                        }
+                        reg.Piezas = pedido.cantidad_articulos;
+
+                        //reg.TiendaShippingId = eom.EOMNotification_Header.Where(w => w.orden_number == pedido.no_pedido).Select(s => s.affiliate_externalid).FirstOrDefault();
+                        int vltiendaShipping = Convert.ToInt32(eom.EOMNotification_Detail.Where(w => w.order_number == reg.Orden && w.item_status_description == "Fulfilled").Select(s => s.supplier_name).FirstOrDefault());
+                        if (vltiendaShipping != 0)
+                            reg.TiendaShippingId = vltiendaShipping.ToString() + " - " + db.Tienda.Where(w => w.store_code == vltiendaShipping).Select(s => s.description).FirstOrDefault().ToString();
+                        else
+                            reg.TiendaShippingId = "";
+
+                        if (pedido.status_id == 8)
+                            viewmodel.Add(reg);
+                    }
+
+                    rappilog = db.LogEventosRappi.Where(w => w.execution_date >= fechaIni && w.execution_date <= fechaFin).ToList();
+
+                    foreach (var rapp in rappilog)
+                    {
+                        if (rapp.no_pedido != null)
+                        {
+                            ViewModelReasignadasOmni reg = new ViewModelReasignadasOmni();
+                            PedidoHeader pedido = new PedidoHeader();
+                            pedido = db.PedidoHeader.Where(w => w.no_pedido == rapp.no_pedido).FirstOrDefault();
+                            ExternalDestination external = db.ExternalDestination.Where(w => w.no_pedido == rapp.no_pedido).FirstOrDefault();
+
+                            reg.Orden = rapp.no_pedido;
+                            reg.ReasignadaNombre = "Error en el servicio de Rappi";
+                            reg.Motivo = rapp.service_response;
+                            if (external != null)
+                            {
+                                DateTime vlFechaComprada = (DateTime)external.fecha_creacion;
+                                reg.FechaComprado = vlFechaComprada;
+                            }
+
+                            reg.Piezas = pedido.cantidad_articulos;
+
+                            //reg.TiendaShippingId = eom.EOMNotification_Header.Where(w => w.orden_number == pedido.no_pedido).Select(s => s.affiliate_externalid).FirstOrDefault();
+                            int vltiendaShipping = Convert.ToInt32(eom.EOMNotification_Detail.Where(w => w.order_number == reg.Orden && w.item_status_description == "Fulfilled").Select(s => s.supplier_name).FirstOrDefault());
+                            if (vltiendaShipping != 0)
+                                reg.TiendaShippingId = vltiendaShipping.ToString() + " - " + db.Tienda.Where(w => w.store_code == vltiendaShipping).Select(s => s.description).FirstOrDefault().ToString();
+                            else
+                                reg.TiendaShippingId = "";
+
+                            if (pedido.status_id == 8)
+                                viewmodel.Add(reg);
+                        }
+                    }
+
+                    string vlno_pedidoCiclo = "";
+                    for (int i = 0; i < viewmodel.Count(); i++)
+                    {
+                        if (i != 0)
+                        {
+                            if (vlno_pedidoCiclo == viewmodel[i].Orden)
+                            {
+                                viewmodel[i].Orden = "";
+                                viewmodel[i].Piezas = null;
+                            }
+                            else
+                            {
+                                vlno_pedidoCiclo = viewmodel[i].Orden;
+                            }
+                        }
+                        else
+                        {
+                            vlno_pedidoCiclo = viewmodel[i].Orden;
+                        }
+                    }
+                }
+
+                foreach (var item in viewmodel)
+                {
+                    DataRow dr = dt.NewRow();
+                    dr["Orden"] = item.Orden;
+                    if (item.Piezas != null)
+                        dr["Piezas"] = item.Piezas;
+                    dr["FechaComprado"] = item.FechaComprado;
+                    if (item.ReasignadaID != null)
+                        dr["ReasignadaID"] = item.ReasignadaID;
+                    else
+                        dr["ReasignadaID"] = 0;
+                    dr["ReasignadaNombre"] = item.ReasignadaNombre;
+                    dr["TiendaShippingId"] = item.TiendaShippingId;
+                    dr["Motivo"] = item.Motivo;
+
+                    dt.Rows.Add(dr);
+                }
+
+                string filename = "PedidosReasignadosOmni.xlsx";
+
+                var wb = new XLWorkbook();
+
+                wb.AddWorksheet("ReasignadosOmni");
+                wb.Worksheet("ReasignadosOmni").Cell(1, 1).InsertTable(dt);
+                wb.SaveAs(@"C:\Descargas\" + filename);
+
+            }
+            catch (Exception ex)
+            {
+                throw new Exception(ex.Message);
+            }
+        }
+
+        public ActionResult DetallePedidosShipping(string no_pedido)
+        {
+            ViewModelPedidoDetallado detalle = new ViewModelPedidoDetallado();
+            List<PedidoDetail> pedidoDetails = new List<PedidoDetail>();
+            List<HistoricoEstatusRappi> estatusRappis = new List<HistoricoEstatusRappi>();
+            detalle.detalle = new List<ViewModelDetalle>();
+            var dbdatalake = new EOMNotifyEntities();
+            List<SeguimientoRappi> seguimientos = new List<SeguimientoRappi>();
+
+            Tienda tienda = new Tienda();
+            using (var db = new iRouteEntities())
+            {
+                PedidoHeader pedido = new PedidoHeader();
+
+                pedido = db.PedidoHeader.Where(W => W.no_pedido == no_pedido).FirstOrDefault();
+                ViewBag.Url = pedido.tracking_url;
+                detalle.no_pedido = no_pedido;
+
+                detalle.externalDestination = db.ExternalDestination.Where(w => w.no_pedido == pedido.no_pedido).FirstOrDefault();
+                List<GetStoreDistanceList_Result> gettiendas = new List<GetStoreDistanceList_Result>();
+                gettiendas = db.GetStoreDistanceList(detalle.externalDestination.latitud, detalle.externalDestination.longitud, "").ToList();
+                if (pedido.id_tienda_origen == 0 || pedido.id_tienda_origen == null)
+                {
+                    var vlTiendaShipping = Convert.ToInt32(dbdatalake.EOMNotification_Detail.Where(w => w.order_number == no_pedido && w.item_status_description == "Fulfilled").Select(s => s.supplier_name).FirstOrDefault());
+                    if (vlTiendaShipping != 0)
+                    {
+                        detalle.tienda = db.Tienda.Where(w => w.store_code == vlTiendaShipping).FirstOrDefault();
+                        ViewBag.TieneTienda = 1;
+                    }
+                    else
+                    {
+                        Tienda vltienda = new Tienda();
+                        vltienda.store_code = 0;
+                        vltienda.description = "";
+                        vltienda.latitude = 0;
+                        vltienda.longitude = 0;
+                        detalle.tienda = vltienda;
+                        ViewBag.TieneTienda = 0;
+                    }
+
+                }
+                else
+                {
+                    detalle.tienda = db.Tienda.Where(w => w.store_code == pedido.id_tienda_origen).FirstOrDefault();
+                    foreach (var d in gettiendas)
+                    {
+                        if (d.store_code == detalle.tienda.store_code)
+                            detalle.Distancia = Math.Round((double)d.distance, 2);
+                    }
+                }
+
+                if (pedido.id_tienda_origen == null)
+                    pedido.id_tienda_origen = 0;
+                ViewBag.Tienda_ID = pedido.id_tienda_origen;
+
+                pedidoDetails = db.PedidoDetail.Where(w => w.no_pedido == pedido.no_pedido).ToList();
+                foreach (var item in pedidoDetails)
+                {
+                    ViewModelDetalle product = new ViewModelDetalle();
+
+                    product.sku = item.sku;
+                    product.Descripcion = db.Producto.Where(w => w.sku == item.sku).Select(s => s.description).FirstOrDefault();
+                    product.cantidad = item.cantidad;
+
+                    detalle.detalle.Add(product);
+                }
+
+                estatusRappis = db.HistoricoEstatusRappi.Where(w => w.no_pedido == no_pedido).ToList();
+
+                foreach (var reg in estatusRappis)
+                {
+                    var estatusrappiId = Convert.ToInt32(reg.estatus_rappi);
+                    SeguimientoRappi seguimiento = new SeguimientoRappi()
+                    {
+                        Fecha = reg.create_date,
+                        EstatusRappi = db.EstatusPedidoRappi.Where(w => w.id == estatusrappiId).Select(s => s.status_rappi).FirstOrDefault().ToString(),
+                    };
+                    seguimientos.Add(seguimiento);
+                }
+
+                List<LogEstatusTienda> log = new List<LogEstatusTienda>();
+
+                log = db.LogEstatusTienda.Where(w => w.no_pedido == no_pedido).ToList();
+
+                ViewBag.Seguimiento = seguimientos;
+                ViewBag.LogEstatusTienda = log;
+            }
+
+            return View(detalle);
+        }
+
+        public ActionResult GraficaPastel()
+        {
+            return View();
+        }
+
+        public ActionResult SLADashboard()
+        {
+            if (vgFechaIni.Date.ToString("d") != "01/01/0001" && vgFechaIni.Date != vgFechaFin.Date.AddDays(-1))
+            {
+                string parametros = "http://approeprs/ReportServer?%2FATARI%2FConsultas%2FReporte_Cumplimiento_Servicio_Entrega_Express";//       ";
+                string vlFechaIni = vgFechaIni.Date.ToString("d");
+                string vlFechaFin = vgFechaFin.Date.ToString("d");
+                var vlsplit = vlFechaIni.Split('/');
+                parametros += "&FechaIni=" + vlsplit[0] + "%2F" + vlsplit[1] + "%2F" + vlsplit[2] + "%2012%3A00%3A00%20a.m.";
+                vlsplit = vlFechaFin.Split('/');
+                parametros += "&FechaFin=" + vlsplit[0] + "%2F" + vlsplit[1] + "%2F" + vlsplit[2] + "%2011%3A59%3A00%20p.m.&rs%3AParameterLanguage=es-MX";
+                ViewBag.url = parametros;
+            }
+            else
+            {
+                ViewBag.url = "http://approeprs/ReportServer/Pages/ReportViewer.aspx?/ATARI/Consultas/Reporte_Cumplimiento_Servicio_Entrega_Express";
+            }
+
+            return View();
+        }
+
+        public async Task<JsonResult> EnvioEmail(string no_pedido)
+        {
+            EmailModel model = new EmailModel();
+            EmailService service = new EmailService();
+            try
+            {
+                model.no_pedido = no_pedido;
+                using (var db = new iRouteEntities())
+                {
+                    PedidoHeader header = new PedidoHeader();
+                    ExternalDestination externalDestination = new ExternalDestination();
+                    header = db.PedidoHeader.Where(w => w.no_pedido == no_pedido).FirstOrDefault();
+                    externalDestination = db.ExternalDestination.Where(w => w.no_pedido == no_pedido).FirstOrDefault();
+                    model.cliente = db.ExternalDestination.Where(w => w.no_pedido == no_pedido).Select(s => s.nombre).FirstOrDefault();
+                    model.origen = db.Tienda.Where(w => w.store_code == header.id_tienda_origen).Select(s => s.description).FirstOrDefault();
+                    model.destino = externalDestination.address1 + ", " + externalDestination.address2 + ", " + externalDestination.ciudad + ", " + externalDestination.estado;
+                    model.startdate = DateTime.Now;
+                    model.enddate = DateTime.Now.AddMinutes(15);
+                    model.motivo = "Correo de test torre de control";
+                }
+
+                var email = await service.SendEmail(model);
+                return Json("OK", JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(ex.Message, JsonRequestBehavior.AllowGet);
+            }
+        }
+    }
+}

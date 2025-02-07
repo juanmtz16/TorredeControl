@@ -1,0 +1,147 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title</title>
+    @Scripts.Render("~/bundles/jquery")
+    @Scripts.Render("~/bundles/bootstrap")
+    @Styles.Render("~/Content/css")
+    @Scripts.Render("~/bundles/modernizr")
+    <link href="@Url.Content("~/Content/kendo/2016.1.112/kendo.common.min.css")" rel="stylesheet" type="text/css" />
+    <link href="@Url.Content("~/Content/kendo/2016.1.112/kendo.mobile.all.min.css")" rel="stylesheet" type="text/css" />
+    <link href="@Url.Content("~/Content/kendo/2016.1.112/kendo.dataviz.min.css")" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" href="http://kendo.cdn.telerik.com/2016.1.112/styles/kendo.common.min.css" />
+    <link rel="stylesheet" href="http://kendo.cdn.telerik.com/2016.1.112/styles/kendo.rtl.min.css" />
+    <link rel="stylesheet" href="http://kendo.cdn.telerik.com/2016.1.112/styles/kendo.silver.min.css" />
+    <link rel="stylesheet" href="http://kendo.cdn.telerik.com/2016.1.112/styles/kendo.mobile.all.min.css" />
+    @*<link rel="stylesheet" href="@Url.Content("~/Content/style.css")" />*@
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.5.0/chart.min.js" integrity="sha512-asxKqQghC1oBShyhiBwA+YgotaSYKxGP1rcSYTDrB0U6DxwlJjU59B67U8+5/++uFjcuVM8Hh5cokLjZlhm3Vg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-datalabels/2.0.0/chartjs-plugin-datalabels.min.js" integrity="sha512-R/QOHLpV1Ggq22vfDAWYOaMd5RopHrJNMxi8/lJu8Oihwi4Ho4BRFeiMiCefn9rasajKjnx9/fTQ/xkWnkDACg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="http://code.jquery.com/jquery-1.9.1.min.js"></script>
+    <script src="http://kendo.cdn.telerik.com/2016.1.112/js/kendo.all.min.js"></script>
+    <script src="@Url.Content("~/Scripts/kendo/2016.1.112/jquery.min.js")"></script>
+    <script src="@Url.Content("~/Scripts/kendo/2016.1.112/jszip.min.js")"></script>
+    <script src="@Url.Content("~/Scripts/kendo/2016.1.112/kendo.all.min.js")"></script>
+    <script src="@Url.Content("~/Scripts/kendo/2016.1.112/kendo.aspnetmvc.min.js")"></script>
+    <link href="~/Content/plugins/slick/slick.css" rel="stylesheet" />
+    <link href="~/Content/plugins/slick/slick-theme.css" rel="stylesheet" />
+    <link href="~/Content/plugins/slick/slides.css" rel="stylesheet" />
+    <link href="@Url.Content("~/Content/kendo/2016.1.112/kendo.custom.less")" rel="stylesheet" type="text/css" />
+    <link href="@Url.Content("~/Content/kendo/2016.1.112/kendo.custom.css")" rel="stylesheet" type="text/css" />
+    <script src="@Url.Content("~/Content/kendo/2016.1.112/kendo.custom.js")"></script>
+    <link href="@Url.Content("~/Content/common.css")" rel="stylesheet" type="text/css" />
+    <link href="~/Content/kendo/2016.1.112/all.css" rel="stylesheet" />
+    <link href="@Url.Content("~/Content/kendo/2016.1.112/all.css")" rel="stylesheet" />
+
+    @*<link rel="shortcut icon" href="~/Content/logos/Logotipo-06.png" />*@
+    <link rel="shortcut icon" href="~/Content/logos/GNCDeliveryV1.png" />
+</head>
+<body>
+    <div class="navbar navbar-default navbar-fixed-top" id="nav-top">
+        <div style="padding-left:160px !important;" id="HeadContentToHide">
+            <div class="navbar-header">
+                <button type="button" class="navbar-toggle" data-toggle="collapse" data-target=".navbar-collapse">
+                    <span class="icon-bar"></span>
+                    <span class="icon-bar"></span>
+                    <span class="icon-bar"></span>
+                </button>
+                <div class="navbar-header">
+                    <a class="navbar-brand" href="#">
+                        <span><img alt="GNC VIVE MEJOR" onclick="document.location.href = '@Url.Action("IndexPedidos", "Home")';" src="~/Content/logos/Logotipo-06.png" id="logo" /></span>
+                        <span style="color:#a12222;padding-left:30px">@($"iDelivery")</span>
+                    </a>
+
+                </div>
+            </div>
+            <div class="navbar-collapse collapse">
+                @Html.Partial("_LoginPartial")
+            </div>
+        </div>
+    </div>
+    <div>
+        <div class="navbar navbar-inverse navbar-fixed-left" id="nav-left" style="margin-top: -68px; height: 110%; overflow-y: scroll;">
+            <ul class="nav navbar-nav">
+                <br />
+                <br />
+                <br />
+
+                @if (Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) != 6)
+                {
+                    <label>
+                        Consulta Pedidos
+                    </label>
+                    <li><a href="@Url.Action("ConsultaPedidos", "EnvioEstandar")">Consulta Pedidos</a></li>
+                    @*<li><a href="javascript:void(0);" onclick="window.open('http://mensajesinapp.gnc.mx/mivit-support/orders', '_blank');">Consulta Pedidos</a></li>*@
+
+                    <br />
+                }
+
+                @if (Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) != 3)
+                {
+                    <label>Envío estándar</label>
+                    <li><a href="@Url.Action("Dashboard", "EnvioEstandar")">Dashboard</a></li>
+                    if (Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) != 4 && Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) != 6)
+                    {
+                        <li><a href="@Url.Action("Pendientes", "EnvioEstandar")">Pendientes</a></li>
+                        <li><a href="@Url.Action("Tiempos", "EnvioEstandar")">Tiempos</a></li>
+                        <li><a href="@Url.Action("Ordenes", "EnvioEstandar")">Ordenes</a></li>
+                        <li><a href="@Url.Action("Detalle", "EnvioEstandar")">Detalle</a></li>
+                        <li><a href="@Url.Action("ReporteUTF", "Home")">UTF</a></li>
+                    }
+                    <br />
+                }
+
+
+                <label>Envío express</label>
+                @if (Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) != 6)
+                {
+                    <li><a href="@Url.Action("IndexPedidos", "Home")">Torre de Control</a></li>
+                }
+                @if (Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 1)
+                {
+                    <li><a href="@Url.Action("SLADashboard", "Home")">SLAs</a></li>
+                    <li><a href="@Url.Action("ReasignadasPorFaltaInventario", "Home")">StockOut</a></li>
+
+                }
+                <br />
+
+
+                @if (Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 1 || Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 4)
+                {
+                    <label>Recoger en Tienda</label>
+                    <li><a href="@Url.Action("Pendientes", "RecogerTienda")">Pendientes</a></li>
+                    <li><a href="@Url.Action("Tiempos", "RecogerTienda")">Tiempos</a></li>
+                    <li><a href="@Url.Action("Upselling", "RecogerTienda")">Upselling</a></li>
+                }
+                <br />
+
+                @if (Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 1 || Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 3)
+                {
+                    <label>SAC</label>
+                    <li><a href="@Url.Action("Index", "iDelivery2")">iConvert</a></li>
+                    <li><a href="@Url.Action("RepConvertidos", "iDelivery2")">Rep. Convertidos</a></li>
+                    <li><a href="@Url.Action("PedidosMarketplace", "iDelivery2")">Pedidos Marketplace</a></li>
+                    <li><a href="@Url.Action("ConversionAutomatica", "iDelivery2")">Conversion Automatica</a></li>
+                }
+                <br />
+                <br />
+                <br />
+
+            </ul>
+        </div>
+    </div>
+
+
+    <div class="body-content" style="margin-top:-30px; padding-left:180px !important;" id="bodyContentToHide">
+        <div class="space-md-top" style="padding-top:30px; margin-left: 20px;">
+            @RenderBody()
+        </div>
+        <footer style="background-color:gainsboro; bottom:0; position:fixed; right:0; left:0; z-index:1030; width:100%;">
+            <p style="font-size:14px; color:dimgray; text-align:right; padding-right:10px; margin-bottom:0px;">&copy; @DateTime.Now.Year - GNC  VIVE MEJOR</p>
+        </footer>
+    </div>
+    @RenderSection("scripts", required: false)
+</body>
+</html>

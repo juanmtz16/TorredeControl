@@ -1,0 +1,52 @@
+﻿@model List<TorreControl.Models.ViewModelDetalle>
+@{
+    Layout = null;
+}
+<br />
+<div class="row">
+    <div class="col-md-4">
+        <label class="col-form-label">Numero de Pedido: @ViewBag.no_pedido</label>
+    </div>
+    <div class="col-md-1"></div>
+    <div class="col-md-2">
+        <label class="col-form-label">Tienda: @ViewBag.tienda</label>
+    </div>
+</div>
+<br />
+<div class="row">
+    <div class="table-responsive">
+        <table class="table table-bordered" id="table" style="text-align: center;">
+            <thead style="background: rgb(29, 28, 28); color:white; margin-left: 20px; text-align: center;">
+                <tr>
+                    <th>SKU</th>
+                    <th>Descripcion</th>
+                    <th>Cantidad</th>
+                    <th>Precio</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.sku</td>
+                        <td>@item.Descripcion</td>
+                        <td>@item.cantidad</td>
+                        <td>$ @item.precio</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<br />
+<br />
+@*<div id="Mapa">
+    <object type="text/html" data="https://cargo-tracking.dev.rappi.com/?id=ee4e7dcb129154fead" width="670px;" height="500px;" style="overflow:auto;border:5px ridge blue">
+    </object>
+</div>*@
+
+<script>
+
+
+    //$("#Mapa").html('<object data="https://cargo-tracking.dev.rappi.com/?id=ee4e7dcb129154fead"/>');
+</script>

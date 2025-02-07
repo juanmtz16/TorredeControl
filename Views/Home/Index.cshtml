@@ -1,0 +1,259 @@
+﻿@model List<TorreControl.Models.ViewModelOrdenesDistancia>
+@{
+    ViewBag.Title = "Cancelados";
+    if (ViewBag.op == 1)
+    {
+        Layout = null;
+    }
+
+}
+@*<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.css" />*@
+<div id="windowForAssign">
+
+</div>
+
+<br />
+<div id="Load">
+
+</div>
+<h1>Canceladas</h1>
+<br />
+<div class="row">
+    <div class="col-md-2">
+        <label class="col-form-label">Fecha desde:</label>
+    </div>
+    <div class="col-md-2">
+        <input type="date" id="FechaDesde" value="@ViewBag.FechaIni" />
+    </div>
+    <div class="col-md-1"></div>
+    <div class="col-md-2">
+        <label class="col-form-label">Fecha Hasta:</label>
+    </div>
+    <div class="col-md-1">
+        <input type="date" id="FechaHasta" value="@ViewBag.FechaFin" />
+    </div>
+    <div class="col-md-1"></div>
+    <div class="col-md-1">
+        <button type="button" onclick="Refresh()">Buscar</button>
+    </div>
+</div>
+<br />
+<br />
+<div class="row" id="Refresh">
+    <div class="table-responsive">
+        <table class="table table-bordered" id="table" style="text-align: center;">
+            <thead style="background: rgb(29, 28, 28); color:white; margin-left: 20px; text-align: center;">
+                <tr>
+                    <th>Orden</th>
+                    <th>Tienda Origen</th>
+                    <th>Distancia</th>
+                    <th>Piezas</th>
+                    <th>Comprada</th>
+                    <th>Aceptada</th>
+                    <th>Recolectada</th>
+                    @*<th>Tiempo en transito</th>*@
+                    <th>Cancelada</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var reg in Model)
+                {
+                    <tr>
+                        <td>@reg.Orden</td>
+                        <td>@reg.TiendaAsignada</td>
+                        <td>@reg.Distancia Km</td>
+                        <td>@reg.Piezas</td>
+                        <td>@reg.FechaComprada</td>
+                        <td>@reg.FechaAceptado</td>
+                        <td>@reg.FechaRecolectada</td>
+                        @*<td>@reg.Tiempo</td>*@
+                        <td>@reg.FechaEntrega</td>
+                        <td>
+                            <button type="button" onclick="btnDetalle('@reg.Orden', @reg.Tienda_ID)">Seguir</button>
+                            @if (ViewBag.Status_ID != 10 && Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 1)
+                            {
+                                <button type="button" onclick="btnCancelar('@reg.Orden')">Cancelar</button>
+                                <button type="button" onclick="btnRecuperar('@reg.Orden')">Recuperar</button>
+                            }
+
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<br />
+<br />
+<div class="row">
+    <div class="col-md-10"></div>
+    <div class="col-md-2">
+        <button type="button" onclick="htmlExcel()">Exportar a Excel</button>
+    </div>
+</div>
+<br />
+<br />
+<br />
+<script>
+    $(document).ready(function () {
+        //resizeGrid();
+    });
+    //$(document).ready(function () {
+    //    //$('#table').DataTable();
+    //    new DataTable('#table', {
+    //        layout: {
+    //            topStart: {
+    //                buttons: ['copy', 'csv', 'excel', 'pdf', 'print']
+    //            }
+    //        }
+    //    })
+    //});
+    var kendoWindowAssign = $("#windowForAssign");
+    var vltitle = "Detalle";
+
+    function createAndShowPopup() {
+        kendoWindowAssign.kendoWindow({
+            width: "50%",
+            height: "50%",
+            modal: true,
+            iframe: true,
+            resizable: false,
+            title: vltitle,
+            visible: false
+        });
+
+        var popup = $("#windowForAssign").data('kendoWindow');
+        popup.open();
+        popup.center();
+    }
+
+    function btnDetalle(no_pedido, id_tienda_origen) {
+        $("#windowForAssign").empty();
+        var vlNo_pedido = no_pedido;
+        var vlidTienda = id_tienda_origen;
+
+        $.ajax({
+            url: '@Url.Action("Detalle")',
+            cache: false,
+            type: 'GET',
+            dataType: 'html',
+            data: {
+                no_pedido: vlNo_pedido,
+                tienda: vlidTienda
+            },
+            contentType: "application/x-www-form-urlencoded",
+            success: function (response) {
+                $("#windowForAssign").html(response);
+            }
+        })
+
+        createAndShowPopup();
+    }
+
+    function btnCancelar(no_pedido) {
+
+        if (confirm("¿Desea Cancelar el pedido?")) {
+            var vlNo_pedido = no_pedido;
+            $.ajax({
+
+                url: '@Url.Action("CancelarTorreControl")',
+                cache: false,
+                type: 'GET',
+                dataType: 'html',
+                data: {
+                    no_pedido: vlNo_pedido
+                },
+                beforeSend: function () {
+                    $("#Load").html("Procesando, espere por favor...");
+                },
+                success: function (response) {
+                    alert("Se ha cancelado correctamente el pedido: " + vlNo_pedido);
+                }
+            })
+        }
+    }
+
+    function btnRecuperar(no_pedido) {
+        let conf = confirm("¿Estas seguro de Recuperar pedido?");
+
+        if (conf) {
+            var vlnoPedido = no_pedido;
+            $.ajax({
+                url: '@Url.Action("Recuperar")',
+                cache: false,
+                type: 'GET',
+                dataType: 'html',
+                data: {
+                    no_pedido: vlnoPedido
+                },
+                beforeSend: function () {
+                    $("#Load").html("Procesando, espere por favor...");
+                },
+                success: function (response) {
+                    if (response = 1)
+                        alert("Se recupero el pedido correctamente");
+                    else
+                        alert(response);
+
+                    window.location.href = "@Url.Action("IndexPedidos")";
+                }
+            })
+        }
+
+    }
+
+    function Refresh() {
+        var vlFechaIni = $('#FechaDesde').val();
+        var vlFechaFin = $('#FechaHasta').val();
+
+        $.ajax({
+            url: '@Url.Action("CancelarRefresh")',
+            cache: false,
+            type: 'GET',
+            dataType: 'html',
+            data: {
+                FechaIni: vlFechaIni,
+                FechaFin: vlFechaFin
+            },
+            contentType: "application/x-www-form-urlencoded",
+            success: function (response) {
+                $("#Refresh").html(response);
+            }
+        })
+    }
+
+    function htmlExcel(nombreArchivo = '') {
+        let linkDescarga;
+        let tipoDatos = 'application/vnd.ms-excel';
+        let tablaDatos = document.getElementById("Refresh");
+        let tablaHTML = tablaDatos.outerHTML.replace(/ /g, '%20');
+
+        // Nombre del archivo
+        nombreArchivo = nombreArchivo ? nombreArchivo + '.xlsx' : 'PedidosCancelados.xlsx';
+
+        // Crear el link de descarga
+        linkDescarga = document.createElement("a");
+
+        document.body.appendChild(linkDescarga);
+
+        if (navigator.msSaveOrOpenBlob) {
+            let blob = new Blob(['\ufeff', tablaHTML], {
+                type: tipoDatos
+            });
+            navigator.msSaveOrOpenBlob(blob, nombreArchivo);
+        } else {
+            // Crear el link al archivo
+            linkDescarga.href = 'data:' + tipoDatos + ', ' + tablaHTML;
+
+            // Setear el nombre de archivo
+            linkDescarga.download = nombreArchivo;
+
+            //Ejecutar la función
+            linkDescarga.click();
+        }
+    }
+
+</script>
+
+@*<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.js"></script>*@

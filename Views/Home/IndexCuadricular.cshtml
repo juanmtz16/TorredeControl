@@ -1,0 +1,43 @@
+﻿@model List<TorreControl.Models.ViewModelIndexCuadricular>
+@{
+    Layout = null;
+}
+
+<div class="table-responsive">
+    <table class="table table-bordered" id="table" style="text-align: center;">
+        <thead style="background: rgb(29, 28, 28); color:white; margin-left: 20px; text-align: center;">
+            <tr>
+                <th>Fecha</th>
+                <th>Por asignar</th>
+                <th>Reasignados a Omni</th>
+                <th>Por Aceptar</th>
+                <th>En Preparacion</th>
+                <th>Retraso en Recoleccion</th>
+                <th>Canceladas pre-pickup</th>
+                <th>En Transito</th>
+                <th>Retraso en entrega</th>
+                <th>Entregados</th>
+                <th>Canceladas post-pickup</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var reg in Model)
+            {
+                <tr>
+
+                    <td style="background-color: white;">@reg.Fecha</td>
+                    <td style="background-color: white;">@reg.PorAsignar</td>
+                    <td style="background-color: white;">@reg.ReasignadosOmni</td>
+                    <td style="background-color: white;">@reg.PorAceptar</td>
+                    <td style="background-color: white;">@reg.Preparacion</td>
+                    <td style="background-color: white;">@reg.RetrasoRecoleccion</td>
+                    <td style="background-color: white;">@reg.CanceladasPrePickup</td>
+                    <td style="background-color: white;">@reg.Transito</td>
+                    <td style="background-color: white;">@reg.RetrasoEntrega</td>
+                    <td style="background-color: white;">@reg.Entregados</td>
+                    <td style="background-color: white;">@reg.CanceladasPostPickup</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

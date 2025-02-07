@@ -1,0 +1,74 @@
+﻿.btnBgc2 {
+    color: #ffffff;
+    background-color: #e68a00;
+    background-image: linear-gradient(to bottom, #e68a00, #e68a00);
+    border-color: #428bca;
+    min-width: 70px;
+}
+.ButtonGridColor {
+    color: #a12222;
+}
+
+.btnBgc {
+    background-color: #a12222;
+    color: #ffffff;
+}
+.alignContent {
+    text-align: center
+}
+
+.alignContent:hover {
+        background-color: #a12222;
+        color:#ffffff;
+    }
+
+.btnBgcKendo {
+    background-color: #a12222;
+    background-image: linear-gradient(to bottom, #a12222, #a12222);
+    color: #fff;
+    border-color: #428bca;
+    min-width: 70px;
+}
+.textBox {
+    width: 100%;
+    border: .5px solid black;
+    border-radius: 5px;
+}
+
+.cursorHand {
+    cursor: pointer;
+}
+.actionHide {
+     display:none;
+}
+.polaroid {
+    box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
+    text-align: center;
+    color:#ffffff
+}
+.polaroidColorB {
+    box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
+    text-align: center;
+    color: black
+}
+
+.alignContentChangeImageAud {
+    text-align: center
+}
+
+    .alignContentChangeImageAud:hover {
+        background-color: #a12222;
+        color: #ffffff;
+        /*background: url('images/AuditRed.png');*/
+        /*background: url("images/AuditRed.png") no-repeat;*/
+    }
+.alignContentChangeImageProd {
+    text-align: center
+}
+
+.alignContentChangeImageProd:hover {
+    background-color: #a12222;
+    color: #ffffff;
+   /*background: url('images/ProductivityRed.png');*/
+}
+

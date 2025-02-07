@@ -1,0 +1,200 @@
+﻿@model List<TorreControl.Models.ViewModeliDeliveryAlterno>
+@{
+    ViewBag.Title = "iDeliverySAC";
+    if (ViewBag.op == 1)
+    {
+        Layout = null;
+    }
+}
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.css" />
+
+<div id="windowForAssign">
+
+</div>
+<br />
+<br />
+<div id="Load">
+
+</div>
+<h1>Ordenes con método de envío estándar</h1>
+<br />
+<br />
+<br />
+<div class="row" id="Refresh">
+    <div class="table-responsive">
+        <table class="table table-bordered" id="table" style="text-align: center;">
+            <thead style="background: rgb(29, 28, 28); color:white; margin-left: 20px; text-align: center;">
+                <tr>
+                    <th>Numero de Orden</th>
+                    <th>Cantidad de Productos</th>
+                    <th>Cliente</th>
+                    <th>Contacto</th>
+                    <th>Monto</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody id="DataContent" style="text-align: center;">
+                @foreach (var reg in Model)
+                {
+                    <tr>
+
+                        <td style="background-color: white;"><a onclick="btnDetalleCliente('@reg.Orden')">@reg.Orden</a></td>
+                        <td style="background-color: white;">@reg.Cant</td>
+                        <td style="background-color: white;">@reg.Cliente</td>
+                        <td style="background-color: white;">@reg.Telefono</td>
+                        <td style="background-color: white;">$ @reg.Monto</td>
+                        <td style="background-color: white;">
+                            <button type="button" onclick="btnAceptar('@reg.Orden')">Convertir a Pedido Express</button>
+                            <button type="button" onclick="btnRechazar('@reg.Orden')">Ignorar</button>
+                            <button type="button" onclick="btnDetalle('@reg.Orden')">Ver Productos</button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<script>
+    $(document).ready(function () {
+        $('#table').DataTable();
+    });
+
+    var kendoWindowAssign = $("#windowForAssign");
+    var vltitle = "Detalle";
+
+    function createAndShowPopup() {
+        kendoWindowAssign.kendoWindow({
+            width: "55%",
+            height: "10%",
+            modal: true,
+            iframe: true,
+            resizable: false,
+            title: vltitle,
+            visible: false
+        });
+
+        var popup = $("#windowForAssign").data('kendoWindow');
+        popup.open();
+        popup.center();
+    }
+
+    function btnDetalle(no_pedido) {
+    $("#windowForAssign").empty();
+
+
+    var vlNo_pedido = "";
+    vlNo_pedido = String(no_pedido);
+    vltitle = vlNo_pedido;
+
+    $.ajax({
+        url: '@Url.Action("Detalle")',
+        cache: false,
+        type: 'GET',
+        dataType: 'html',
+        data: {
+            no_pedido: vlNo_pedido
+        },
+
+        contentType: "application/x-www-form-urlencoded",
+        success: function (response) {
+            $("#windowForAssign").html(response);
+        }
+    })
+    createAndShowPopup();
+}
+
+    function btnAceptar(no_pedido) {
+
+        var vlnoPedido = no_pedido;
+        let resultado = confirm("¿Estas Seguro?");
+
+
+        if (resultado) {
+            $.ajax({
+                url: '@Url.Action("Aceptar")',
+                cache: false,
+                type: 'GET',
+                dataType: 'html',
+                data: {
+                    no_pedido: vlnoPedido
+                },
+                beforeSend: function () {
+                    $("#Load").html("Procesando, espere por favor...");                    
+                },
+                success: function (response) {
+                    if (response == 1) {
+                        alert("Se recupero el pedido correctamente");
+                        window.location.href = "@Url.Action("Index")";
+                    }
+                    else {
+                        alert(response);
+                        window.location.href = "@Url.Action("Index")";
+                    }
+                }
+            })
+        }
+
+    }
+
+    function btnRechazar(no_pedido) {
+        var vlnoPedido = no_pedido;
+        let resultado = confirm("¿Estas Seguro?");
+
+
+        if (resultado) {
+            $.ajax({
+                url: '@Url.Action("Rechazar")',
+                cache: false,
+                type: 'GET',
+                dataType: 'html',
+                data: {
+                    no_pedido: vlnoPedido
+                },
+                beforeSend: function () {
+                    $("#Load").html("Procesando, espere por favor...");
+                },
+                success: function (response) {
+                    if (response == 1) {
+                        alert("Se rechazo correctamente");
+                        window.location.href = "@Url.Action("Index")";
+                    }
+                    else {
+                        alert(response);
+                        window.location.href = "@Url.Action("Index")";
+                    }
+                }
+            })
+        }
+    }
+
+
+    function btnDetalleCliente(Orden) {
+        $("#windowForAssign").empty();
+
+        var vlorden = Orden;
+
+        $.ajax({
+            url: '@Url.Action("DetalleCliente")',
+            cache: false,
+            type: 'GET',
+            dataType: 'html',
+            data: {
+                no_pedido: vlorden
+            },
+            contentType: "application/x-www-form-urlencoded",
+            success: function (response) {
+                $("#windowForAssign").html(response);
+            }
+        })
+        createAndShowPopup();
+    }
+
+    // Función para refrescar la página
+    function refrescarPantalla() {
+        location.reload();
+    }
+
+    // Crear un temporizador que refresque la página cada 30 segundos
+    setInterval(refrescarPantalla, 150000);
+</script>
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.js"></script>

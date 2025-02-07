@@ -1,0 +1,123 @@
+﻿@model List<TorreControl.Models.ViewModelConvertidos>
+@{ 
+    ViewBag.Title = "Rep. Convertidos";
+    Layout = null;
+}
+
+<div class="table-responsive">
+    <table class="table table-bordered" id="table" style="text-align: center;">
+        <thead style="background: rgb(29, 28, 28); color:white; margin-left: 20px; text-align: center;">
+            <tr>
+                <th>Orden</th>
+                <th>Fecha Convertido</th>
+                <th>Cliente</th>
+                <th>Cantidad de Productos</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var reg in Model)
+            {
+                <tr>
+                    <td>@reg.no_pedido</td>
+                    <td>@reg.FechaConvertido</td>
+                    <td>@reg.Cliente</td>
+                    <td>@reg.CantProd</td>
+                    <td>$ @reg.Total</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+<script>
+    $(document).ready(function () {
+        //resizeGrid();
+    });
+    $(document).ready(function () {
+        //$('#table').DataTable();
+        new DataTable('#table', {
+            layout: {
+                topStart: {
+                    buttons: ['copy', 'csv', 'excel', 'pdf', 'print']
+                }
+            }
+        })
+    });
+
+    var kendoWindowAssign = $("#windowForAssign");
+    var vltitle = "Detalle";
+
+    function createAndShowPopup() {
+        $("#windowForAssign").kendoWindow({
+            width: "75%",
+            height: "50%",
+            modal: true,
+            iframe: true,
+            resizable: false,
+            title: vltitle,
+            visible: false
+        });
+
+        //var popup = $("#windowForAssign").data('kendoWindow');
+        //popup.open();
+        //popup.center();
+        $("#windowForAssign").data('kendoWindow').open().center();
+    }
+
+        function Refresh() {
+        var vlFechaIni = $('#FechaDesde').val();
+        var vlFechaFin = $('#FechaHasta').val();
+
+        $.ajax({
+            url: '@Url.Action("RepConvertidosRefresh")',
+            cache: false,
+            type: 'GET',
+            dataType: 'html',
+            data: {
+                prmFechaIni: vlFechaIni,
+                prmFechaFin: vlFechaFin
+            },
+            contentType: "application/x-www-form-urlencoded",
+            beforeSend: function () {
+                // Muestra el elemento de carga
+                $("#loading").show();
+            },
+            success: function (response) {
+                $("#loading").hide();
+                $("#Refresh").html(response);
+            }
+        })
+    }
+
+    function htmlExcel(nombreArchivo = '') {
+        let linkDescarga;
+        let tipoDatos = 'application/vnd.ms-excel';
+        let tablaDatos = document.getElementById("Refresh");
+        let tablaHTML = tablaDatos.outerHTML.replace(/ /g, '%20');
+
+        // Nombre del archivo
+        nombreArchivo = nombreArchivo ? nombreArchivo + '.xls' : 'PedidosEntregados.xls';
+
+        // Crear el link de descarga
+        linkDescarga = document.createElement("a");
+
+        document.body.appendChild(linkDescarga);
+
+        if (navigator.msSaveOrOpenBlob) {
+            let blob = new Blob(['\ufeff', tablaHTML], {
+                type: tipoDatos
+            });
+            navigator.msSaveOrOpenBlob(blob, nombreArchivo);
+        } else {
+            // Crear el link al archivo
+            linkDescarga.href = 'data:' + tipoDatos + ', ' + tablaHTML;
+
+            // Setear el nombre de archivo
+            linkDescarga.download = nombreArchivo;
+
+            //Ejecutar la función
+            linkDescarga.click();
+        }
+    }
+</script>
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.js"></script>

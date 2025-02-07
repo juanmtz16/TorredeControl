@@ -1,0 +1,276 @@
+﻿@{
+    Layout = null;
+}
+<body>
+    <div class="container">
+        <main>
+
+            <div class="row">
+                <div class="pedidos">
+                    <div class="info">
+                        <div class="contenedor-imagen">
+                            <img src="~/Content/images/RutaExpress.jpeg" class="imagen">
+                        </div>
+                    </div>
+                    <div class="porasignar">
+                        <div class="info" onclick="evPorAsignar()">
+                            <h2 style="text-align: center;">Por asignar</h2>
+                            <h1 style="text-align: center;">@ViewBag.preAsignados %</h1>
+                        </div>
+                    </div>
+                    <div class="reasignadosomni">
+                        <div class="info" onclick="evReasignadosOmni()">
+                            <h2 style="text-align: center;">Asignación a envío estándar</h2>
+                            <h1 style="color: orange; text-align: center;">@ViewBag.shipping %</h1>
+                        </div>
+                    </div>
+
+                    <div class="TotalOrdenes">
+                        <div class="info">
+                            <h2 style="text-align: center;">Total Ordenes</h2>
+                            <h1 style="color: green; text-align: center;">@ViewBag.Total</h1>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <br />
+            <div class="row">
+                <div class="pedidos">
+                    <div class="contenedor-imagen">
+                        <img src="~/Content/images/TiendaExpress.jpeg" class="imagen">
+                    </div>
+                    <div class="paceptar">
+                        <div class="info" onclick="evPorAceptar()">
+                            <h2 style="text-align: center;">Por Aceptar</h2>
+                            <h1 style="color: orange; text-align: center;">@ViewBag.porAceptar %</h1>
+                        </div>
+                    </div>
+                    <div class="enpreparacion">
+                        <div class="info" onclick="evEnPreparacion()">
+                            <h2 style="text-align: center;">En preparación</h2>
+                            <h1 style="color: skyblue; text-align: center;">@ViewBag.preparacion %</h1>
+                        </div>
+                    </div>
+                    <div class="retrasorecoleccion">
+                        <div class="info" onclick="evRetrasoRecoleccion()">
+                            <h2 style="text-align: center;">Retraso en recolección</h2>
+                            <h1 style="color: red; text-align: center;">@ViewBag.retrasoRecoleccion %</h1>
+                        </div>
+                    </div>
+                    <div class="canceladasprepickup">
+                        <div class="info" onclick="evCanceladasPrePickup()">
+                            <h2 style="text-align: center;">Canceladas pre-pickup</h2>
+                            <h1 style="color: red; text-align: center;">@ViewBag.canceladasprepickup %</h1>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <br />
+            <div class="row">
+                <div class="pedidos">
+                    <div class="contenedor-imagen">
+                        <img src="~/Content/images/MotoExpress.jpeg" class="imagen">
+                    </div>
+                    <div class="entransito">
+                        <div class="info" onclick="evEntransito()">
+                            <h2 style="text-align: center;">En tránsito</h2>
+                            <h1 style="color: blue; text-align: center;">@ViewBag.transito %</h1>
+                        </div>
+                    </div>
+                    <div class="retrasoentrega">
+                        <div class="info" onclick="evRetrasoEntrega()">
+                            <h2 style="text-align: center;">Retraso en entrega</h2>
+                            <h1 style="color: red; text-align: center;">@ViewBag.retrasoEntrega %</h1>
+                        </div>
+                    </div>
+                    <div class="entregados">
+                        <div class="info" onclick="evEntregados()">
+                            <h2 style="text-align: center;">Entregados</h2>
+                            <h1 style="color: green; text-align: center;">@ViewBag.entregados %</h1>
+                        </div>
+                    </div>
+                    <div class="canceladaspostpickup">
+                        <div class="info" onclick="evCanceladasPostPickup()">
+                            <h2 style="text-align: center;">Canceladas Post-Pickup</h2>
+                            <h1 style="color: red; text-align: center;">@ViewBag.canceladaspostpickup %</h1>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+<br />
+<br />
+<br />
+
+<script>
+
+
+    function CambioIndicadores() {
+        var vlFechaIni = $('#FechaIni').val();
+        var vlFechaFin = $('#FechaFin').val();
+
+        $.ajax({
+
+            url: '@Url.Action("IndexPedidosRefresh")',
+            cache: false,
+            type: 'GET',
+            dataType: 'html',
+            data: {
+                prmFechaIni: vlFechaIni,
+                prmFechaFin: vlFechaFin
+            },
+            contentType: "application/x-www-form-urlencoded",
+            success: function (response) {
+                $("#Refresh").html(response);
+            }
+        })
+
+
+        //document.location.href = '@Url.Action("IndexPedidosRefresh","Home")';
+    }
+
+    function CambioPorcentajes() {
+    var vlFechaIni = $('#FechaIni').val();
+    var vlFechaFin = $('#FechaFin').val();
+
+    $.ajax({
+
+        url: '@Url.Action("IndexPorcentajes")',
+        cache: false,
+        type: 'GET',
+        dataType: 'html',
+        data: {
+            prmFechaIni: vlFechaIni,
+            prmFechaFin: vlFechaFin
+        },
+        contentType: "application/x-www-form-urlencoded",
+        success: function (response) {
+            $("#Refresh").html(response);
+        }
+    })
+
+
+    //document.location.href = '@Url.Action("IndexPedidosRefresh","Home")';
+}
+
+    function evTransito() {
+        document.location.href = '@Url.Action("Transito","Home")';
+    }
+
+    function evPorAsignar() {
+        document.location.href = '@Url.Action("PreAsignados","Home")';
+    }
+
+    function evReasignadosOmni() {
+
+        var vlFechaIni = $('#FechaIni').val();
+        var vlFechaFin = $('#FechaFin').val();
+
+
+        $.ajax({
+            url: '@Url.Action("ReasignadasOmni")',
+            cache: false,
+            type: 'GET',
+            dataType: 'html',
+            data: {
+                op: 1,
+                prmFechaIni: vlFechaIni,
+                prmFechaFin: vlFechaFin
+            },
+            contentType: "application/x-www-form-urlencoded",
+            success: function (response) {
+                $("#Pantalla").html(response);
+            }
+        })
+
+        //document.location.href = '@Url.Action("ReasignadasOmni", "Home")';
+    }
+    function evPorAceptar() {
+        document.location.href = '@Url.Action("PedidosPorAceptar", "Home")';
+    }
+    function evEnPreparacion() {
+        document.location.href = '@Url.Action("Preparacion","Home")';
+    }
+    function evRetrasoRecoleccion() {
+        //document.location.href = '@Url.Action("PedidosRetrasoRecoleccion", "Home")';
+    }
+        function evCanceladasPrePickup() {
+                debugger
+        vlRefresh = false;
+
+        var vlFechaIni = $('#FechaIni').val();
+        var vlFechaFin = $('#FechaFin').val();
+
+$.ajax({
+    url: '@Url.Action("Index")',
+    cache: false,
+    type: 'GET',
+    dataType: 'html',
+    data: {
+        op: 1,
+        prmFechaIni: vlFechaIni,
+        prmFechaFin: vlFechaFin
+    },
+    contentType: "application/x-www-form-urlencoded",
+    success: function (response) {
+        $("#Pantalla").html(response);
+    }
+})
+    }
+    function evEntransito() {
+        document.location.href = '@Url.Action("Transito","Home")';
+    }
+    function evRetrasoEntrega() {
+        //document.location.href = '@Url.Action("PedidosRetrasoEntrega", "Home")';
+    }
+    function evEntregados() {
+    debugger
+    vlRefresh = false;
+    var vlFechaIni = $('#FechaIni').val();
+    var vlFechaFin = $('#FechaFin').val();
+
+    $.ajax({
+        url: '@Url.Action("PedidosEntregados")',
+        cache: false,
+        type: 'GET',
+        dataType: 'html',
+        data: {
+            op: 1,
+            prmFechaIni: vlFechaIni,
+            prmFechaFin: vlFechaFin
+        },
+        contentType: "application/x-www-form-urlencoded",
+        success: function (response) {
+            $("#Pantalla").html(response);
+        }
+    })
+      //document.location.href = '@Url.Action("PedidosEntregados","Home")';
+}
+        function evCanceladasPostPickup() {
+        debugger
+        vlRefresh = false;
+
+        var vlFechaIni = $('#FechaIni').val();
+        var vlFechaFin = $('#FechaFin').val();
+
+$.ajax({
+    url: '@Url.Action("Index")',
+    cache: false,
+    type: 'GET',
+    dataType: 'html',
+    data: {
+        op: 1,
+        prmFechaIni: vlFechaIni,
+        prmFechaFin: vlFechaFin
+    },
+    contentType: "application/x-www-form-urlencoded",
+    success: function (response) {
+        $("#Pantalla").html(response);
+    }
+})
+
+    }
+
+</script>

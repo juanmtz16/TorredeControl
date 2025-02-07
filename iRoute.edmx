@@ -1,0 +1,1356 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+  <!-- EF Runtime content -->
+  <edmx:Runtime>
+    <!-- SSDL content -->
+    <edmx:StorageModels>
+    <Schema Namespace="iRouteModel.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+        <EntityType Name="ConfigRappi">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="Campo" Type="varchar" MaxLength="255" Nullable="false" />
+          <Property Name="Value" Type="varchar" MaxLength="255" />
+        </EntityType>
+        <EntityType Name="Estado">
+          <Key>
+            <PropertyRef Name="state_code" />
+          </Key>
+          <Property Name="state_code" Type="char" MaxLength="2" Nullable="false" />
+          <Property Name="state_description" Type="varchar" MaxLength="50" Nullable="false" />
+        </EntityType>
+        <EntityType Name="EstatusPedido">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="descripcion" Type="nvarchar" MaxLength="255" />
+        </EntityType>
+        <EntityType Name="EstatusPedido_Alterno">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="descripcion" Type="nvarchar" MaxLength="255" />
+        </EntityType>
+        <EntityType Name="EstatusPedidoRappi">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="int" Nullable="false" />
+          <Property Name="status_rappi" Type="nvarchar" MaxLength="255" />
+        </EntityType>
+        <EntityType Name="ExternalDestination">
+          <Key>
+            <PropertyRef Name="id_externaldestination" />
+          </Key>
+          <Property Name="id_externaldestination" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="customer_external_id" Type="bigint" />
+          <Property Name="no_pedido" Type="nvarchar" MaxLength="255" />
+          <Property Name="nombre" Type="nvarchar" MaxLength="255" />
+          <Property Name="apellido" Type="nvarchar" MaxLength="255" />
+          <Property Name="telefono" Type="nvarchar" MaxLength="255" />
+          <Property Name="email" Type="nvarchar" MaxLength="255" />
+          <Property Name="estado" Type="nvarchar" MaxLength="255" />
+          <Property Name="ciudad" Type="nvarchar" MaxLength="255" />
+          <Property Name="address1" Type="nvarchar" MaxLength="255" />
+          <Property Name="address2" Type="nvarchar" MaxLength="255" />
+          <Property Name="codigo_postal" Type="varchar" MaxLength="7" />
+          <Property Name="pais" Type="nvarchar" MaxLength="255" />
+          <Property Name="latitud" Type="float" />
+          <Property Name="longitud" Type="float" />
+          <Property Name="referencia" Type="nvarchar" MaxLength="255" />
+          <Property Name="fecha_creacion" Type="datetime" />
+        </EntityType>
+        <EntityType Name="ExternalDestination_Alterno">
+          <Key>
+            <PropertyRef Name="id_externaldestination" />
+          </Key>
+          <Property Name="id_externaldestination" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="customer_external_id" Type="bigint" />
+          <Property Name="no_pedido" Type="nvarchar" MaxLength="255" />
+          <Property Name="nombre" Type="nvarchar" MaxLength="255" />
+          <Property Name="apellido" Type="nvarchar" MaxLength="255" />
+          <Property Name="telefono" Type="nvarchar" MaxLength="255" />
+          <Property Name="email" Type="nvarchar" MaxLength="255" />
+          <Property Name="estado" Type="nvarchar" MaxLength="255" />
+          <Property Name="ciudad" Type="nvarchar" MaxLength="255" />
+          <Property Name="address1" Type="nvarchar" MaxLength="255" />
+          <Property Name="address2" Type="nvarchar" MaxLength="255" />
+          <Property Name="codigo_postal" Type="varchar" MaxLength="7" />
+          <Property Name="pais" Type="nvarchar" MaxLength="255" />
+          <Property Name="latitud" Type="float" />
+          <Property Name="longitud" Type="float" />
+          <Property Name="referencia" Type="nvarchar" MaxLength="255" />
+          <Property Name="fecha_creacion" Type="datetime" />
+        </EntityType>
+        <EntityType Name="HistoricoEstatusRappi">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="no_pedido" Type="nvarchar" MaxLength="255" />
+          <Property Name="create_date" Type="datetime" />
+          <Property Name="estatus_rappi" Type="nvarchar" MaxLength="255" />
+        </EntityType>
+        <EntityType Name="Inventario">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="int" Nullable="false" />
+          <Property Name="store" Type="int" />
+          <Property Name="sku" Type="nvarchar" MaxLength="255" />
+          <Property Name="balance" Type="int" />
+          <Property Name="status" Type="nvarchar" MaxLength="255" />
+          <Property Name="last_update" Type="datetime" />
+        </EntityType>
+        <EntityType Name="LastMiller">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="description" Type="varchar" MaxLength="200" />
+          <Property Name="token" Type="varchar(max)" />
+          <Property Name="url_base" Type="varchar(max)" />
+          <Property Name="endpoint_validate" Type="varchar(max)" />
+          <Property Name="endpoint_create" Type="varchar(max)" />
+          <Property Name="endpoint_tracking" Type="varchar(max)" />
+          <Property Name="endpoint_cancel" Type="varchar(max)" />
+        </EntityType>
+        <EntityType Name="LogCancelacion">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="no_pedido" Type="nvarchar" MaxLength="255" Nullable="false" />
+          <Property Name="store_no" Type="int" />
+          <Property Name="motivo" Type="varchar" MaxLength="200" />
+          <Property Name="fecha" Type="datetime" />
+        </EntityType>
+        <EntityType Name="LogEstatusInventario">
+          <Key>
+            <PropertyRef Name="no_pedido" />
+            <PropertyRef Name="store_no" />
+            <PropertyRef Name="sku" />
+          </Key>
+          <Property Name="no_pedido" Type="varchar" MaxLength="25" Nullable="false" />
+          <Property Name="store_no" Type="int" Nullable="false" />
+          <Property Name="fecha" Type="datetime" Nullable="false" />
+          <Property Name="sku" Type="varchar" MaxLength="20" Nullable="false" />
+          <Property Name="ordenado" Type="int" Nullable="false" />
+          <Property Name="inventario_teorico" Type="int" Nullable="false" />
+          <Property Name="catalogo_activo" Type="int" />
+        </EntityType>
+        <EntityType Name="LogEstatusInventario_Alterno">
+          <Key>
+            <PropertyRef Name="no_pedido" />
+            <PropertyRef Name="store_no" />
+            <PropertyRef Name="sku" />
+          </Key>
+          <Property Name="no_pedido" Type="varchar" MaxLength="25" Nullable="false" />
+          <Property Name="store_no" Type="int" Nullable="false" />
+          <Property Name="fecha" Type="datetime" Nullable="false" />
+          <Property Name="sku" Type="varchar" MaxLength="20" Nullable="false" />
+          <Property Name="ordenado" Type="int" Nullable="false" />
+          <Property Name="inventario_teorico" Type="int" Nullable="false" />
+          <Property Name="catalogo_activo" Type="int" />
+        </EntityType>
+        <EntityType Name="LogEstatusTienda">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="no_pedido" Type="nvarchar" MaxLength="255" Nullable="false" />
+          <Property Name="store_no" Type="int" />
+          <Property Name="status_id" Type="int" />
+          <Property Name="motivo" Type="varchar" MaxLength="200" />
+          <Property Name="fecha" Type="datetime" />
+          <Property Name="detalle" Type="varchar" MaxLength="250" />
+        </EntityType>
+        <EntityType Name="LogEstatusTienda_Alterno">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="no_pedido" Type="nvarchar" MaxLength="255" Nullable="false" />
+          <Property Name="store_no" Type="int" />
+          <Property Name="status_id" Type="int" />
+          <Property Name="motivo" Type="varchar" MaxLength="200" />
+          <Property Name="fecha" Type="datetime" />
+          <Property Name="detalle" Type="varchar" MaxLength="250" />
+        </EntityType>
+        <EntityType Name="LogEventosRappi">
+          <Key>
+            <PropertyRef Name="execution_id" />
+          </Key>
+          <Property Name="execution_id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="service_id" Type="int" />
+          <Property Name="execution_date" Type="datetime" />
+          <Property Name="service_is_error" Type="bit" />
+          <Property Name="error_description" Type="text" />
+          <Property Name="service_response" Type="text" />
+          <Property Name="no_pedido" Type="nvarchar" MaxLength="255" />
+        </EntityType>
+        <EntityType Name="MotivosRechazos">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="Motivo" Type="varchar" MaxLength="50" Nullable="false" />
+        </EntityType>
+        <EntityType Name="PedidoDetail">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="no_pedido" Type="nvarchar" MaxLength="255" />
+          <Property Name="sku" Type="nvarchar" MaxLength="255" />
+          <Property Name="cantidad" Type="int" />
+          <Property Name="precio" Type="money" />
+          <Property Name="impuesto" Type="money" />
+        </EntityType>
+        <EntityType Name="PedidoDetail_Alterno">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="no_pedido" Type="nvarchar" MaxLength="255" />
+          <Property Name="sku" Type="nvarchar" MaxLength="255" />
+          <Property Name="cantidad" Type="int" />
+          <Property Name="precio" Type="money" />
+          <Property Name="impuesto" Type="money" />
+        </EntityType>
+        <EntityType Name="PedidoHeader">
+          <Key>
+            <PropertyRef Name="no_pedido" />
+          </Key>
+          <Property Name="id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="no_pedido" Type="nvarchar" MaxLength="255" Nullable="false" />
+          <Property Name="cargo_order_id" Type="nvarchar" MaxLength="255" />
+          <Property Name="rappi_order_id" Type="nvarchar" MaxLength="255" />
+          <Property Name="tracking_url" Type="nvarchar" MaxLength="255" />
+          <Property Name="handoff_code" Type="nvarchar" MaxLength="255" />
+          <Property Name="handshake_code" Type="nvarchar" MaxLength="255" />
+          <Property Name="rappitendero_id" Type="int" />
+          <Property Name="rappitendero_nombre" Type="nvarchar" MaxLength="255" />
+          <Property Name="id_tienda_origen" Type="int" />
+          <Property Name="cantidad_articulos" Type="int" />
+          <Property Name="total_peso" Type="numeric" Precision="5" Scale="2" />
+          <Property Name="total_ancho" Type="numeric" Precision="5" Scale="2" />
+          <Property Name="total_alto" Type="numeric" Precision="5" Scale="2" />
+          <Property Name="total_profundidad" Type="numeric" Precision="5" Scale="2" />
+          <Property Name="total_pedido" Type="money" />
+          <Property Name="status_id" Type="int" />
+          <Property Name="no_pedido_nuevo" Type="nvarchar" MaxLength="255" />
+          <Property Name="create_date" Type="datetime" />
+          <Property Name="last_update" Type="datetime" />
+          <Property Name="file_xml" Type="text" />
+          <Property Name="intento" Type="int" />
+          <Property Name="estatus_EOM" Type="varchar" MaxLength="50" />
+          <Property Name="acepted_date" Type="datetime" />
+          <Property Name="distancia" Type="varchar" MaxLength="50" />
+          <Property Name="distancia_lineal" Type="varchar" MaxLength="50" />
+          <Property Name="iConvert_auto" Type="bit" />
+        </EntityType>
+        <EntityType Name="PedidoHeader_Alterno">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="no_pedido" Type="nvarchar" MaxLength="255" />
+          <Property Name="id_tienda_origen" Type="int" />
+          <Property Name="cantidad_articulos" Type="int" />
+          <Property Name="total_peso" Type="numeric" Precision="5" Scale="2" />
+          <Property Name="total_ancho" Type="numeric" Precision="5" Scale="2" />
+          <Property Name="total_alto" Type="numeric" Precision="5" Scale="2" />
+          <Property Name="total_profundidad" Type="numeric" Precision="5" Scale="2" />
+          <Property Name="total_pedido" Type="money" />
+          <Property Name="status_id" Type="int" />
+          <Property Name="create_date" Type="datetime" />
+          <Property Name="last_update" Type="datetime" />
+          <Property Name="file_xml" Type="text" />
+          <Property Name="distancia" Type="varchar" MaxLength="50" />
+          <Property Name="distancia_lineal" Type="varchar" MaxLength="50" />
+        </EntityType>
+        <EntityType Name="PedidoHeader_ExternalDestination">
+          <Key>
+            <PropertyRef Name="PedidoHeader_externalDestination_id" />
+            <PropertyRef Name="ExternalDestination_id_externaldestination" />
+          </Key>
+          <Property Name="PedidoHeader_externalDestination_id" Type="int" Nullable="false" />
+          <Property Name="ExternalDestination_id_externaldestination" Type="int" Nullable="false" />
+        </EntityType>
+        <EntityType Name="Perfil_Usuarios">
+          <Key>
+            <PropertyRef Name="Perfil_ID" />
+          </Key>
+          <Property Name="Perfil_ID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="Perfil_Nombre" Type="varchar" MaxLength="50" Nullable="false" />
+        </EntityType>
+        <EntityType Name="Producto">
+          <Key>
+            <PropertyRef Name="sku" />
+          </Key>
+          <Property Name="sku" Type="nvarchar" MaxLength="10" Nullable="false" />
+          <Property Name="description" Type="nvarchar" MaxLength="255" />
+          <Property Name="width" Type="numeric" Precision="5" Scale="2" />
+          <Property Name="height" Type="numeric" Precision="5" Scale="2" />
+          <Property Name="depth" Type="numeric" Precision="5" Scale="2" />
+          <Property Name="weight" Type="numeric" Precision="5" Scale="2" />
+          <Property Name="status" Type="nvarchar" MaxLength="50" />
+          <Property Name="category_id" Type="nvarchar" MaxLength="50" />
+          <Property Name="subcategory_id" Type="nvarchar" MaxLength="50" />
+          <Property Name="upc" Type="nvarchar" MaxLength="255" />
+          <Property Name="service_no" Type="numeric" Precision="5" Scale="2" />
+          <Property Name="recommended_intake" Type="int" />
+          <Property Name="image_url" Type="nvarchar" MaxLength="255" />
+          <Property Name="clasification_product" Type="nvarchar" MaxLength="255" />
+        </EntityType>
+        <EntityType Name="RappiIncidencias">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="no_pedido" Type="varchar(max)" />
+          <Property Name="fecha_acept" Type="datetime" />
+          <Property Name="inicioIncidencia" Type="datetime" />
+          <Property Name="fechaRecoleccion" Type="datetime" />
+        </EntityType>
+        <EntityType Name="Tienda">
+          <Key>
+            <PropertyRef Name="store_code" />
+          </Key>
+          <Property Name="store_code" Type="int" Nullable="false" />
+          <Property Name="picking_point" Type="int" />
+          <Property Name="description" Type="nvarchar" MaxLength="255" />
+          <Property Name="zipcode" Type="int" />
+          <Property Name="address1" Type="nvarchar" MaxLength="255" />
+          <Property Name="address2" Type="nvarchar" MaxLength="255" />
+          <Property Name="city" Type="nvarchar" MaxLength="255" />
+          <Property Name="state" Type="nvarchar" MaxLength="255" />
+          <Property Name="email" Type="nvarchar" MaxLength="255" />
+          <Property Name="rappi_store_flag" Type="bit" />
+          <Property Name="rappi_store_status" Type="bit" />
+          <Property Name="opening_hour" Type="nvarchar" MaxLength="255" />
+          <Property Name="closing_hour" Type="nvarchar" MaxLength="255" />
+          <Property Name="opening_hour_rappi" Type="nvarchar" MaxLength="255" />
+          <Property Name="closing_hour_rappi" Type="nvarchar" MaxLength="255" />
+          <Property Name="latitude" Type="float" />
+          <Property Name="longitude" Type="float" />
+          <Property Name="last_update_date" Type="datetime" />
+          <Property Name="clasification_store" Type="nvarchar" MaxLength="255" />
+          <Property Name="phone" Type="varchar" MaxLength="200" />
+        </EntityType>
+        <!--Errores durante la generación:
+advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ninguna clave principal. Se ha inferido la clave y la definición se creado como una vista o tabla de solo lectura.-->
+        <EntityType Name="Usuarios">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="Username" Type="varchar" MaxLength="50" />
+          <Property Name="Password" Type="varchar(max)" />
+          <Property Name="Perfil_ID" Type="int" />
+        </EntityType>
+        <Function Name="GetStoreDistanceList" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="LAT" Type="float" Mode="In" />
+          <Parameter Name="LNG" Type="float" Mode="In" />
+          <Parameter Name="customer_zipcode" Type="varchar" Mode="In" />
+        </Function>
+        <Function Name="SP_GetCountMotivosShipping" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="FechaIni" Type="datetime" Mode="In" />
+          <Parameter Name="FechaFin" Type="datetime" Mode="In" />
+        </Function>
+        <Function Name="SP_GetTopTiendasSinInventario" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="FechaIni" Type="datetime" Mode="In" />
+          <Parameter Name="FechaFin" Type="datetime" Mode="In" />
+        </Function>
+        <Function Name="SP_ReporteDesgloseReasignadasSinInventario" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="FechaIni" Type="datetime" Mode="In" />
+          <Parameter Name="FechaFin" Type="datetime" Mode="In" />
+        </Function>
+        <Function Name="SP_ReporteDiarioEntregas" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="FechaIni" Type="datetime" Mode="In" />
+          <Parameter Name="FechaFin" Type="datetime" Mode="In" />
+        </Function>
+        <Function Name="SP_ReporteEnTiempo" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="FechaIni" Type="datetime" Mode="In" />
+          <Parameter Name="FechaFin" Type="datetime" Mode="In" />
+        </Function>
+        <Function Name="SP_ReporteIncidencias" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="FechaIni" Type="datetime" Mode="In" />
+          <Parameter Name="FechaFin" Type="datetime" Mode="In" />
+        </Function>
+        <Function Name="SP_ReporteUTF" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="FechaIni" Type="date" Mode="In" />
+          <Parameter Name="FechaFin" Type="date" Mode="In" />
+        </Function>
+        <EntityContainer Name="iRouteModelStoreContainer">
+          <EntitySet Name="ConfigRappi" EntityType="Self.ConfigRappi" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Estado" EntityType="Self.Estado" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="EstatusPedido" EntityType="Self.EstatusPedido" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="EstatusPedido_Alterno" EntityType="Self.EstatusPedido_Alterno" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="EstatusPedidoRappi" EntityType="Self.EstatusPedidoRappi" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="ExternalDestination" EntityType="Self.ExternalDestination" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="ExternalDestination_Alterno" EntityType="Self.ExternalDestination_Alterno" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="HistoricoEstatusRappi" EntityType="Self.HistoricoEstatusRappi" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Inventario" EntityType="Self.Inventario" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="LastMiller" EntityType="Self.LastMiller" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="LogCancelacion" EntityType="Self.LogCancelacion" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="LogEstatusInventario" EntityType="Self.LogEstatusInventario" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="LogEstatusInventario_Alterno" EntityType="Self.LogEstatusInventario_Alterno" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="LogEstatusTienda" EntityType="Self.LogEstatusTienda" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="LogEstatusTienda_Alterno" EntityType="Self.LogEstatusTienda_Alterno" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="LogEventosRappi" EntityType="Self.LogEventosRappi" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="MotivosRechazos" EntityType="Self.MotivosRechazos" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="PedidoDetail" EntityType="Self.PedidoDetail" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="PedidoDetail_Alterno" EntityType="Self.PedidoDetail_Alterno" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="PedidoHeader" EntityType="Self.PedidoHeader" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="PedidoHeader_Alterno" EntityType="Self.PedidoHeader_Alterno" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="PedidoHeader_ExternalDestination" EntityType="Self.PedidoHeader_ExternalDestination" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Perfil_Usuarios" EntityType="Self.Perfil_Usuarios" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Producto" EntityType="Self.Producto" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="RappiIncidencias" EntityType="Self.RappiIncidencias" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Tienda" EntityType="Self.Tienda" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Usuarios" EntityType="Self.Usuarios" store:Type="Tables" store:Schema="dbo">
+            <DefiningQuery>SELECT 
+    [Usuarios].[id] AS [id], 
+    [Usuarios].[Username] AS [Username], 
+    [Usuarios].[Password] AS [Password], 
+    [Usuarios].[Perfil_ID] AS [Perfil_ID]
+    FROM [dbo].[Usuarios] AS [Usuarios]</DefiningQuery>
+          </EntitySet>
+        </EntityContainer>
+      </Schema></edmx:StorageModels>
+    <!-- CSDL content -->
+    <edmx:ConceptualModels>
+      <Schema Namespace="iRouteModel" Alias="Self" annotation:UseStrongSpatialTypes="false" xmlns:annotation="http://schemas.microsoft.com/ado/2009/02/edm/annotation" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm">
+        <EntityType Name="ConfigRappi">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="Campo" Type="String" MaxLength="255" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="Value" Type="String" MaxLength="255" FixedLength="false" Unicode="false" />
+        </EntityType>
+        <EntityType Name="EstatusPedido">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="descripcion" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+        </EntityType>
+        <EntityType Name="EstatusPedido_Alterno">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="descripcion" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+        </EntityType>
+        <EntityType Name="EstatusPedidoRappi">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="Int32" Nullable="false" />
+          <Property Name="status_rappi" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+        </EntityType>
+        <EntityType Name="ExternalDestination">
+          <Key>
+            <PropertyRef Name="id_externaldestination" />
+          </Key>
+          <Property Name="id_externaldestination" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="customer_external_id" Type="Int64" />
+          <Property Name="no_pedido" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="nombre" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="apellido" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="telefono" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="email" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="estado" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="ciudad" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="address1" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="address2" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="codigo_postal" Type="String" MaxLength="7" FixedLength="false" Unicode="false" />
+          <Property Name="pais" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="latitud" Type="Double" />
+          <Property Name="longitud" Type="Double" />
+          <Property Name="referencia" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="fecha_creacion" Type="DateTime" Precision="3" />
+        </EntityType>
+        <EntityType Name="ExternalDestination_Alterno">
+          <Key>
+            <PropertyRef Name="id_externaldestination" />
+          </Key>
+          <Property Name="id_externaldestination" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="customer_external_id" Type="Int64" />
+          <Property Name="no_pedido" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="nombre" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="apellido" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="telefono" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="email" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="estado" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="ciudad" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="address1" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="address2" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="codigo_postal" Type="String" MaxLength="7" FixedLength="false" Unicode="false" />
+          <Property Name="pais" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="latitud" Type="Double" />
+          <Property Name="longitud" Type="Double" />
+          <Property Name="referencia" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="fecha_creacion" Type="DateTime" Precision="3" />
+        </EntityType>
+        <EntityType Name="HistoricoEstatusRappi">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="no_pedido" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="create_date" Type="DateTime" Precision="3" />
+          <Property Name="estatus_rappi" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+        </EntityType>
+        <EntityType Name="Inventario">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="Int32" Nullable="false" />
+          <Property Name="store" Type="Int32" />
+          <Property Name="sku" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="balance" Type="Int32" />
+          <Property Name="status" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="last_update" Type="DateTime" Precision="3" />
+        </EntityType>
+        <EntityType Name="LastMiller">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="description" Type="String" MaxLength="200" FixedLength="false" Unicode="false" />
+          <Property Name="token" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="url_base" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="endpoint_validate" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="endpoint_create" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="endpoint_tracking" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="endpoint_cancel" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+        </EntityType>
+        <EntityType Name="LogCancelacion">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="no_pedido" Type="String" MaxLength="255" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="store_no" Type="Int32" />
+          <Property Name="motivo" Type="String" MaxLength="200" FixedLength="false" Unicode="false" />
+          <Property Name="fecha" Type="DateTime" Precision="3" />
+        </EntityType>
+        <EntityType Name="LogEstatusInventario">
+          <Key>
+            <PropertyRef Name="no_pedido" />
+            <PropertyRef Name="store_no" />
+            <PropertyRef Name="sku" />
+          </Key>
+          <Property Name="no_pedido" Type="String" MaxLength="25" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="store_no" Type="Int32" Nullable="false" />
+          <Property Name="fecha" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="sku" Type="String" MaxLength="20" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="ordenado" Type="Int32" Nullable="false" />
+          <Property Name="inventario_teorico" Type="Int32" Nullable="false" />
+          <Property Name="catalogo_activo" Type="Int32" />
+        </EntityType>
+        <EntityType Name="LogEstatusInventario_Alterno">
+          <Key>
+            <PropertyRef Name="no_pedido" />
+            <PropertyRef Name="store_no" />
+            <PropertyRef Name="sku" />
+          </Key>
+          <Property Name="no_pedido" Type="String" MaxLength="25" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="store_no" Type="Int32" Nullable="false" />
+          <Property Name="fecha" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="sku" Type="String" MaxLength="20" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="ordenado" Type="Int32" Nullable="false" />
+          <Property Name="inventario_teorico" Type="Int32" Nullable="false" />
+          <Property Name="catalogo_activo" Type="Int32" />
+        </EntityType>
+        <EntityType Name="LogEstatusTienda">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="no_pedido" Type="String" MaxLength="255" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="store_no" Type="Int32" />
+          <Property Name="status_id" Type="Int32" />
+          <Property Name="motivo" Type="String" MaxLength="200" FixedLength="false" Unicode="false" />
+          <Property Name="fecha" Type="DateTime" Precision="3" />
+          <Property Name="detalle" Type="String" MaxLength="250" FixedLength="false" Unicode="false" />
+        </EntityType>
+        <EntityType Name="LogEstatusTienda_Alterno">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="no_pedido" Type="String" MaxLength="255" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="store_no" Type="Int32" />
+          <Property Name="status_id" Type="Int32" />
+          <Property Name="motivo" Type="String" MaxLength="200" FixedLength="false" Unicode="false" />
+          <Property Name="fecha" Type="DateTime" Precision="3" />
+          <Property Name="detalle" Type="String" MaxLength="250" FixedLength="false" Unicode="false" />
+        </EntityType>
+        <EntityType Name="LogEventosRappi">
+          <Key>
+            <PropertyRef Name="execution_id" />
+          </Key>
+          <Property Name="execution_id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="service_id" Type="Int32" />
+          <Property Name="execution_date" Type="DateTime" Precision="3" />
+          <Property Name="service_is_error" Type="Boolean" />
+          <Property Name="error_description" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="service_response" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="no_pedido" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+        </EntityType>
+        <EntityType Name="MotivosRechazos">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="Motivo" Type="String" MaxLength="50" FixedLength="false" Unicode="false" Nullable="false" />
+        </EntityType>
+        <EntityType Name="PedidoDetail">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="no_pedido" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="sku" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="cantidad" Type="Int32" />
+          <Property Name="precio" Type="Decimal" Precision="19" Scale="4" />
+          <Property Name="impuesto" Type="Decimal" Precision="19" Scale="4" />
+        </EntityType>
+        <EntityType Name="PedidoDetail_Alterno">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="no_pedido" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="sku" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="cantidad" Type="Int32" />
+          <Property Name="precio" Type="Decimal" Precision="19" Scale="4" />
+          <Property Name="impuesto" Type="Decimal" Precision="19" Scale="4" />
+        </EntityType>
+        <EntityType Name="PedidoHeader">
+          <Key>
+            <PropertyRef Name="no_pedido" />
+          </Key>
+          <Property Name="id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="no_pedido" Type="String" MaxLength="255" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="cargo_order_id" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="rappi_order_id" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="tracking_url" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="handoff_code" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="handshake_code" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="rappitendero_id" Type="Int32" />
+          <Property Name="rappitendero_nombre" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="id_tienda_origen" Type="Int32" />
+          <Property Name="cantidad_articulos" Type="Int32" />
+          <Property Name="total_peso" Type="Decimal" Precision="5" Scale="2" />
+          <Property Name="total_ancho" Type="Decimal" Precision="5" Scale="2" />
+          <Property Name="total_alto" Type="Decimal" Precision="5" Scale="2" />
+          <Property Name="total_profundidad" Type="Decimal" Precision="5" Scale="2" />
+          <Property Name="total_pedido" Type="Decimal" Precision="19" Scale="4" />
+          <Property Name="status_id" Type="Int32" />
+          <Property Name="no_pedido_nuevo" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="create_date" Type="DateTime" Precision="3" />
+          <Property Name="last_update" Type="DateTime" Precision="3" />
+          <Property Name="file_xml" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="intento" Type="Int32" />
+          <Property Name="estatus_EOM" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+          <Property Name="acepted_date" Type="DateTime" Precision="3" />
+          <Property Name="distancia" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+          <Property Name="distancia_lineal" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+          <Property Name="iConvert_auto" Type="Boolean" />
+        </EntityType>
+        <EntityType Name="PedidoHeader_Alterno">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="no_pedido" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="id_tienda_origen" Type="Int32" />
+          <Property Name="cantidad_articulos" Type="Int32" />
+          <Property Name="total_peso" Type="Decimal" Precision="5" Scale="2" />
+          <Property Name="total_ancho" Type="Decimal" Precision="5" Scale="2" />
+          <Property Name="total_alto" Type="Decimal" Precision="5" Scale="2" />
+          <Property Name="total_profundidad" Type="Decimal" Precision="5" Scale="2" />
+          <Property Name="total_pedido" Type="Decimal" Precision="19" Scale="4" />
+          <Property Name="status_id" Type="Int32" />
+          <Property Name="create_date" Type="DateTime" Precision="3" />
+          <Property Name="last_update" Type="DateTime" Precision="3" />
+          <Property Name="file_xml" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="distancia" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+          <Property Name="distancia_lineal" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+        </EntityType>
+        <EntityType Name="PedidoHeader_ExternalDestination">
+          <Key>
+            <PropertyRef Name="PedidoHeader_externalDestination_id" />
+            <PropertyRef Name="ExternalDestination_id_externaldestination" />
+          </Key>
+          <Property Name="PedidoHeader_externalDestination_id" Type="Int32" Nullable="false" />
+          <Property Name="ExternalDestination_id_externaldestination" Type="Int32" Nullable="false" />
+        </EntityType>
+        <EntityType Name="Perfil_Usuarios">
+          <Key>
+            <PropertyRef Name="Perfil_ID" />
+          </Key>
+          <Property Name="Perfil_ID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="Perfil_Nombre" Type="String" MaxLength="50" FixedLength="false" Unicode="false" Nullable="false" />
+        </EntityType>
+        <EntityType Name="Producto">
+          <Key>
+            <PropertyRef Name="sku" />
+          </Key>
+          <Property Name="sku" Type="String" MaxLength="10" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="description" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="width" Type="Decimal" Precision="5" Scale="2" />
+          <Property Name="height" Type="Decimal" Precision="5" Scale="2" />
+          <Property Name="depth" Type="Decimal" Precision="5" Scale="2" />
+          <Property Name="weight" Type="Decimal" Precision="5" Scale="2" />
+          <Property Name="status" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="category_id" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="subcategory_id" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="upc" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="service_no" Type="Decimal" Precision="5" Scale="2" />
+          <Property Name="recommended_intake" Type="Int32" />
+          <Property Name="image_url" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="clasification_product" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+        </EntityType>
+        <EntityType Name="RappiIncidencias">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="no_pedido" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="fecha_acept" Type="DateTime" Precision="3" />
+          <Property Name="inicioIncidencia" Type="DateTime" Precision="3" />
+          <Property Name="fechaRecoleccion" Type="DateTime" Precision="3" />
+        </EntityType>
+        <EntityType Name="Tienda">
+          <Key>
+            <PropertyRef Name="store_code" />
+          </Key>
+          <Property Name="store_code" Type="Int32" Nullable="false" />
+          <Property Name="picking_point" Type="Int32" />
+          <Property Name="description" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="zipcode" Type="Int32" />
+          <Property Name="address1" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="address2" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="city" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="state" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="email" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="rappi_store_flag" Type="Boolean" />
+          <Property Name="rappi_store_status" Type="Boolean" />
+          <Property Name="opening_hour" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="closing_hour" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="opening_hour_rappi" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="closing_hour_rappi" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="latitude" Type="Double" />
+          <Property Name="longitude" Type="Double" />
+          <Property Name="last_update_date" Type="DateTime" Precision="3" />
+          <Property Name="clasification_store" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="phone" Type="String" MaxLength="200" FixedLength="false" Unicode="false" />
+        </EntityType>
+        <EntityType Name="Usuarios">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="Username" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+          <Property Name="Password" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="Perfil_ID" Type="Int32" />
+        </EntityType>
+        <EntityContainer Name="iRouteEntities" annotation:LazyLoadingEnabled="true">
+          <EntitySet Name="ConfigRappi" EntityType="Self.ConfigRappi" />
+          <EntitySet Name="EstatusPedido" EntityType="Self.EstatusPedido" />
+          <EntitySet Name="EstatusPedido_Alterno" EntityType="Self.EstatusPedido_Alterno" />
+          <EntitySet Name="EstatusPedidoRappi" EntityType="Self.EstatusPedidoRappi" />
+          <EntitySet Name="ExternalDestination" EntityType="Self.ExternalDestination" />
+          <EntitySet Name="ExternalDestination_Alterno" EntityType="Self.ExternalDestination_Alterno" />
+          <EntitySet Name="HistoricoEstatusRappi" EntityType="Self.HistoricoEstatusRappi" />
+          <EntitySet Name="Inventario" EntityType="Self.Inventario" />
+          <EntitySet Name="LastMiller" EntityType="Self.LastMiller" />
+          <EntitySet Name="LogCancelacion" EntityType="Self.LogCancelacion" />
+          <EntitySet Name="LogEstatusInventario" EntityType="Self.LogEstatusInventario" />
+          <EntitySet Name="LogEstatusInventario_Alterno" EntityType="Self.LogEstatusInventario_Alterno" />
+          <EntitySet Name="LogEstatusTienda" EntityType="Self.LogEstatusTienda" />
+          <EntitySet Name="LogEstatusTienda_Alterno" EntityType="Self.LogEstatusTienda_Alterno" />
+          <EntitySet Name="LogEventosRappi" EntityType="Self.LogEventosRappi" />
+          <EntitySet Name="MotivosRechazos" EntityType="Self.MotivosRechazos" />
+          <EntitySet Name="PedidoDetail" EntityType="Self.PedidoDetail" />
+          <EntitySet Name="PedidoDetail_Alterno" EntityType="Self.PedidoDetail_Alterno" />
+          <EntitySet Name="PedidoHeader" EntityType="Self.PedidoHeader" />
+          <EntitySet Name="PedidoHeader_Alterno" EntityType="Self.PedidoHeader_Alterno" />
+          <EntitySet Name="PedidoHeader_ExternalDestination" EntityType="Self.PedidoHeader_ExternalDestination" />
+          <EntitySet Name="Perfil_Usuarios" EntityType="Self.Perfil_Usuarios" />
+          <EntitySet Name="Producto" EntityType="Self.Producto" />
+          <EntitySet Name="RappiIncidencias" EntityType="Self.RappiIncidencias" />
+          <EntitySet Name="Tienda" EntityType="Self.Tienda" />
+          <EntitySet Name="Usuarios" EntityType="Self.Usuarios" />
+          <FunctionImport Name="GetStoreDistanceList" ReturnType="Collection(iRouteModel.GetStoreDistanceList_Result)">
+            <Parameter Name="LAT" Mode="In" Type="Double" />
+            <Parameter Name="LNG" Mode="In" Type="Double" />
+            <Parameter Name="customer_zipcode" Mode="In" Type="String" />
+          </FunctionImport>
+          <FunctionImport Name="SP_GetCountMotivosShipping" ReturnType="Collection(iRouteModel.SP_GetCountMotivosShipping_Result)">
+            <Parameter Name="FechaIni" Mode="In" Type="DateTime" />
+            <Parameter Name="FechaFin" Mode="In" Type="DateTime" />
+          </FunctionImport>
+          <FunctionImport Name="SP_GetTopTiendasSinInventario" ReturnType="Collection(iRouteModel.SP_GetTopTiendasSinInventario_Result)">
+            <Parameter Name="FechaIni" Mode="In" Type="DateTime" />
+            <Parameter Name="FechaFin" Mode="In" Type="DateTime" />
+          </FunctionImport>
+          <FunctionImport Name="SP_ReporteDesgloseReasignadasSinInventario" ReturnType="Collection(iRouteModel.SP_ReporteDesgloseReasignadasSinInventario_Result)">
+            <Parameter Name="FechaIni" Mode="In" Type="DateTime" />
+            <Parameter Name="FechaFin" Mode="In" Type="DateTime" />
+          </FunctionImport>
+          <FunctionImport Name="SP_ReporteDiarioEntregas" ReturnType="Collection(iRouteModel.SP_ReporteDiarioEntregas_Result)">
+            <Parameter Name="FechaIni" Mode="In" Type="DateTime" />
+            <Parameter Name="FechaFin" Mode="In" Type="DateTime" />
+          </FunctionImport>
+          <FunctionImport Name="SP_ReporteEnTiempo" ReturnType="Collection(iRouteModel.SP_ReporteEnTiempo_Result)">
+            <Parameter Name="FechaIni" Mode="In" Type="DateTime" />
+            <Parameter Name="FechaFin" Mode="In" Type="DateTime" />
+          </FunctionImport>
+          <FunctionImport Name="SP_ReporteIncidencias" ReturnType="Collection(iRouteModel.SP_ReporteIncidencias_Result)">
+            <Parameter Name="FechaIni" Mode="In" Type="DateTime" />
+            <Parameter Name="FechaFin" Mode="In" Type="DateTime" />
+          </FunctionImport>
+          <FunctionImport Name="SP_ReporteUTF" ReturnType="Collection(iRouteModel.SP_ReporteUTF_Result)">
+            <Parameter Name="FechaIni" Mode="In" Type="DateTime" />
+            <Parameter Name="FechaFin" Mode="In" Type="DateTime" />
+          </FunctionImport>
+          <EntitySet Name="Estado" EntityType="iRouteModel.Estado" />
+        </EntityContainer>
+        <ComplexType Name="GetStoreDistanceList_Result">
+          <Property Type="String" Name="description" Nullable="true" MaxLength="255" />
+          <Property Type="Int32" Name="store_code" Nullable="false" />
+          <Property Type="Double" Name="distance" Nullable="true" />
+        </ComplexType>
+        <ComplexType Name="SP_GetCountMotivosShipping_Result">
+          <Property Type="String" Name="motivo" Nullable="true" MaxLength="200" />
+          <Property Type="Int32" Name="cant" Nullable="true" />
+        </ComplexType>
+        <ComplexType Name="SP_GetTopTiendasSinInventario_Result">
+          <Property Type="String" Name="TiendaAnalizada" Nullable="true" MaxLength="308" />
+          <Property Type="Int32" Name="cant" Nullable="true" />
+        </ComplexType>
+        <ComplexType Name="SP_ReporteDesgloseReasignadasSinInventario_Result">
+          <Property Type="String" Name="Orden" Nullable="false" MaxLength="25" />
+          <Property Type="DateTime" Name="FechaOrden" Nullable="true" Precision="23" />
+          <Property Type="String" Name="TiendaAnalizada" Nullable="true" MaxLength="308" />
+          <Property Type="String" Name="sku" Nullable="false" MaxLength="20" />
+          <Property Type="String" Name="description" Nullable="true" MaxLength="255" />
+          <Property Type="Int32" Name="ordenado" Nullable="false" />
+          <Property Type="Int32" Name="inventario_teorico" Nullable="false" />
+          <Property Type="Int32" Name="Diferencia" Nullable="true" />
+        </ComplexType>
+        <ComplexType Name="SP_ReporteDiarioEntregas_Result">
+          <Property Type="Int32" Name="Entregados" Nullable="true" />
+          <Property Type="Int32" Name="PorEntregar" Nullable="true" />
+        </ComplexType>
+        <ComplexType Name="SP_ReporteEnTiempo_Result">
+          <Property Type="String" Name="PedidosFueraTiempo" Nullable="true" MaxLength="2" />
+          <Property Type="String" Name="PedidosEnTiempo" Nullable="true" MaxLength="2" />
+        </ComplexType>
+        <ComplexType Name="SP_ReporteIncidencias_Result">
+          <Property Type="String" Name="no_pedido" Nullable="false" MaxLength="255" />
+          <Property Type="DateTime" Name="inicioIncidencia" Nullable="true" Precision="23" />
+          <Property Type="DateTime" Name="fechaRecoleccion" Nullable="true" Precision="23" />
+        </ComplexType>
+        <ComplexType Name="SP_ReporteUTF_Result">
+          <Property Type="DateTime" Name="Fecha" Nullable="true" />
+          <Property Type="Int32" Name="OrdenesUTF" Nullable="true" />
+          <Property Type="Double" Name="MontoUTF" Nullable="true" />
+          <Property Type="Int32" Name="OrdenesRecuperadas" Nullable="true" />
+          <Property Type="Decimal" Name="MontoRecuperadas" Nullable="true" Precision="19" />
+          <Property Type="Int32" Name="OrdenesCanceladas" Nullable="true" />
+          <Property Type="Decimal" Name="MontoCanceladas" Nullable="true" Precision="19" />
+        </ComplexType>
+        <EntityType Name="Estado">
+          <Key>
+            <PropertyRef Name="state_code" />
+          </Key>
+          <Property Name="state_code" Type="String" Nullable="false" MaxLength="2" FixedLength="true" Unicode="false" />
+          <Property Name="state_description" Type="String" Nullable="false" MaxLength="50" FixedLength="false" Unicode="false" />
+        </EntityType>
+      </Schema>
+    </edmx:ConceptualModels>
+    <!-- C-S mapping content -->
+    <edmx:Mappings>
+      <Mapping Space="C-S" xmlns="http://schemas.microsoft.com/ado/2009/11/mapping/cs">
+        <EntityContainerMapping StorageEntityContainer="iRouteModelStoreContainer" CdmEntityContainer="iRouteEntities">
+          <EntitySetMapping Name="ConfigRappi">
+            <EntityTypeMapping TypeName="iRouteModel.ConfigRappi">
+              <MappingFragment StoreEntitySet="ConfigRappi">
+                <ScalarProperty Name="id" ColumnName="id" />
+                <ScalarProperty Name="Campo" ColumnName="Campo" />
+                <ScalarProperty Name="Value" ColumnName="Value" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="EstatusPedido">
+            <EntityTypeMapping TypeName="iRouteModel.EstatusPedido">
+              <MappingFragment StoreEntitySet="EstatusPedido">
+                <ScalarProperty Name="id" ColumnName="id" />
+                <ScalarProperty Name="descripcion" ColumnName="descripcion" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="EstatusPedido_Alterno">
+            <EntityTypeMapping TypeName="iRouteModel.EstatusPedido_Alterno">
+              <MappingFragment StoreEntitySet="EstatusPedido_Alterno">
+                <ScalarProperty Name="id" ColumnName="id" />
+                <ScalarProperty Name="descripcion" ColumnName="descripcion" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="EstatusPedidoRappi">
+            <EntityTypeMapping TypeName="iRouteModel.EstatusPedidoRappi">
+              <MappingFragment StoreEntitySet="EstatusPedidoRappi">
+                <ScalarProperty Name="id" ColumnName="id" />
+                <ScalarProperty Name="status_rappi" ColumnName="status_rappi" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="ExternalDestination">
+            <EntityTypeMapping TypeName="iRouteModel.ExternalDestination">
+              <MappingFragment StoreEntitySet="ExternalDestination">
+                <ScalarProperty Name="id_externaldestination" ColumnName="id_externaldestination" />
+                <ScalarProperty Name="customer_external_id" ColumnName="customer_external_id" />
+                <ScalarProperty Name="no_pedido" ColumnName="no_pedido" />
+                <ScalarProperty Name="nombre" ColumnName="nombre" />
+                <ScalarProperty Name="apellido" ColumnName="apellido" />
+                <ScalarProperty Name="telefono" ColumnName="telefono" />
+                <ScalarProperty Name="email" ColumnName="email" />
+                <ScalarProperty Name="estado" ColumnName="estado" />
+                <ScalarProperty Name="ciudad" ColumnName="ciudad" />
+                <ScalarProperty Name="address1" ColumnName="address1" />
+                <ScalarProperty Name="address2" ColumnName="address2" />
+                <ScalarProperty Name="codigo_postal" ColumnName="codigo_postal" />
+                <ScalarProperty Name="pais" ColumnName="pais" />
+                <ScalarProperty Name="latitud" ColumnName="latitud" />
+                <ScalarProperty Name="longitud" ColumnName="longitud" />
+                <ScalarProperty Name="referencia" ColumnName="referencia" />
+                <ScalarProperty Name="fecha_creacion" ColumnName="fecha_creacion" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="ExternalDestination_Alterno">
+            <EntityTypeMapping TypeName="iRouteModel.ExternalDestination_Alterno">
+              <MappingFragment StoreEntitySet="ExternalDestination_Alterno">
+                <ScalarProperty Name="id_externaldestination" ColumnName="id_externaldestination" />
+                <ScalarProperty Name="customer_external_id" ColumnName="customer_external_id" />
+                <ScalarProperty Name="no_pedido" ColumnName="no_pedido" />
+                <ScalarProperty Name="nombre" ColumnName="nombre" />
+                <ScalarProperty Name="apellido" ColumnName="apellido" />
+                <ScalarProperty Name="telefono" ColumnName="telefono" />
+                <ScalarProperty Name="email" ColumnName="email" />
+                <ScalarProperty Name="estado" ColumnName="estado" />
+                <ScalarProperty Name="ciudad" ColumnName="ciudad" />
+                <ScalarProperty Name="address1" ColumnName="address1" />
+                <ScalarProperty Name="address2" ColumnName="address2" />
+                <ScalarProperty Name="codigo_postal" ColumnName="codigo_postal" />
+                <ScalarProperty Name="pais" ColumnName="pais" />
+                <ScalarProperty Name="latitud" ColumnName="latitud" />
+                <ScalarProperty Name="longitud" ColumnName="longitud" />
+                <ScalarProperty Name="referencia" ColumnName="referencia" />
+                <ScalarProperty Name="fecha_creacion" ColumnName="fecha_creacion" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="HistoricoEstatusRappi">
+            <EntityTypeMapping TypeName="iRouteModel.HistoricoEstatusRappi">
+              <MappingFragment StoreEntitySet="HistoricoEstatusRappi">
+                <ScalarProperty Name="id" ColumnName="id" />
+                <ScalarProperty Name="no_pedido" ColumnName="no_pedido" />
+                <ScalarProperty Name="create_date" ColumnName="create_date" />
+                <ScalarProperty Name="estatus_rappi" ColumnName="estatus_rappi" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Inventario">
+            <EntityTypeMapping TypeName="iRouteModel.Inventario">
+              <MappingFragment StoreEntitySet="Inventario">
+                <ScalarProperty Name="id" ColumnName="id" />
+                <ScalarProperty Name="store" ColumnName="store" />
+                <ScalarProperty Name="sku" ColumnName="sku" />
+                <ScalarProperty Name="balance" ColumnName="balance" />
+                <ScalarProperty Name="status" ColumnName="status" />
+                <ScalarProperty Name="last_update" ColumnName="last_update" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="LastMiller">
+            <EntityTypeMapping TypeName="iRouteModel.LastMiller">
+              <MappingFragment StoreEntitySet="LastMiller">
+                <ScalarProperty Name="id" ColumnName="id" />
+                <ScalarProperty Name="description" ColumnName="description" />
+                <ScalarProperty Name="token" ColumnName="token" />
+                <ScalarProperty Name="url_base" ColumnName="url_base" />
+                <ScalarProperty Name="endpoint_validate" ColumnName="endpoint_validate" />
+                <ScalarProperty Name="endpoint_create" ColumnName="endpoint_create" />
+                <ScalarProperty Name="endpoint_tracking" ColumnName="endpoint_tracking" />
+                <ScalarProperty Name="endpoint_cancel" ColumnName="endpoint_cancel" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="LogCancelacion">
+            <EntityTypeMapping TypeName="iRouteModel.LogCancelacion">
+              <MappingFragment StoreEntitySet="LogCancelacion">
+                <ScalarProperty Name="id" ColumnName="id" />
+                <ScalarProperty Name="no_pedido" ColumnName="no_pedido" />
+                <ScalarProperty Name="store_no" ColumnName="store_no" />
+                <ScalarProperty Name="motivo" ColumnName="motivo" />
+                <ScalarProperty Name="fecha" ColumnName="fecha" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="LogEstatusInventario">
+            <EntityTypeMapping TypeName="iRouteModel.LogEstatusInventario">
+              <MappingFragment StoreEntitySet="LogEstatusInventario">
+                <ScalarProperty Name="no_pedido" ColumnName="no_pedido" />
+                <ScalarProperty Name="store_no" ColumnName="store_no" />
+                <ScalarProperty Name="fecha" ColumnName="fecha" />
+                <ScalarProperty Name="sku" ColumnName="sku" />
+                <ScalarProperty Name="ordenado" ColumnName="ordenado" />
+                <ScalarProperty Name="inventario_teorico" ColumnName="inventario_teorico" />
+                <ScalarProperty Name="catalogo_activo" ColumnName="catalogo_activo" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="LogEstatusInventario_Alterno">
+            <EntityTypeMapping TypeName="iRouteModel.LogEstatusInventario_Alterno">
+              <MappingFragment StoreEntitySet="LogEstatusInventario_Alterno">
+                <ScalarProperty Name="no_pedido" ColumnName="no_pedido" />
+                <ScalarProperty Name="store_no" ColumnName="store_no" />
+                <ScalarProperty Name="fecha" ColumnName="fecha" />
+                <ScalarProperty Name="sku" ColumnName="sku" />
+                <ScalarProperty Name="ordenado" ColumnName="ordenado" />
+                <ScalarProperty Name="inventario_teorico" ColumnName="inventario_teorico" />
+                <ScalarProperty Name="catalogo_activo" ColumnName="catalogo_activo" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="LogEstatusTienda">
+            <EntityTypeMapping TypeName="iRouteModel.LogEstatusTienda">
+              <MappingFragment StoreEntitySet="LogEstatusTienda">
+                <ScalarProperty Name="id" ColumnName="id" />
+                <ScalarProperty Name="no_pedido" ColumnName="no_pedido" />
+                <ScalarProperty Name="store_no" ColumnName="store_no" />
+                <ScalarProperty Name="status_id" ColumnName="status_id" />
+                <ScalarProperty Name="motivo" ColumnName="motivo" />
+                <ScalarProperty Name="fecha" ColumnName="fecha" />
+                <ScalarProperty Name="detalle" ColumnName="detalle" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="LogEstatusTienda_Alterno">
+            <EntityTypeMapping TypeName="iRouteModel.LogEstatusTienda_Alterno">
+              <MappingFragment StoreEntitySet="LogEstatusTienda_Alterno">
+                <ScalarProperty Name="id" ColumnName="id" />
+                <ScalarProperty Name="no_pedido" ColumnName="no_pedido" />
+                <ScalarProperty Name="store_no" ColumnName="store_no" />
+                <ScalarProperty Name="status_id" ColumnName="status_id" />
+                <ScalarProperty Name="motivo" ColumnName="motivo" />
+                <ScalarProperty Name="fecha" ColumnName="fecha" />
+                <ScalarProperty Name="detalle" ColumnName="detalle" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="LogEventosRappi">
+            <EntityTypeMapping TypeName="iRouteModel.LogEventosRappi">
+              <MappingFragment StoreEntitySet="LogEventosRappi">
+                <ScalarProperty Name="execution_id" ColumnName="execution_id" />
+                <ScalarProperty Name="service_id" ColumnName="service_id" />
+                <ScalarProperty Name="execution_date" ColumnName="execution_date" />
+                <ScalarProperty Name="service_is_error" ColumnName="service_is_error" />
+                <ScalarProperty Name="error_description" ColumnName="error_description" />
+                <ScalarProperty Name="service_response" ColumnName="service_response" />
+                <ScalarProperty Name="no_pedido" ColumnName="no_pedido" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="MotivosRechazos">
+            <EntityTypeMapping TypeName="iRouteModel.MotivosRechazos">
+              <MappingFragment StoreEntitySet="MotivosRechazos">
+                <ScalarProperty Name="id" ColumnName="id" />
+                <ScalarProperty Name="Motivo" ColumnName="Motivo" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="PedidoDetail">
+            <EntityTypeMapping TypeName="iRouteModel.PedidoDetail">
+              <MappingFragment StoreEntitySet="PedidoDetail">
+                <ScalarProperty Name="id" ColumnName="id" />
+                <ScalarProperty Name="no_pedido" ColumnName="no_pedido" />
+                <ScalarProperty Name="sku" ColumnName="sku" />
+                <ScalarProperty Name="cantidad" ColumnName="cantidad" />
+                <ScalarProperty Name="precio" ColumnName="precio" />
+                <ScalarProperty Name="impuesto" ColumnName="impuesto" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="PedidoDetail_Alterno">
+            <EntityTypeMapping TypeName="iRouteModel.PedidoDetail_Alterno">
+              <MappingFragment StoreEntitySet="PedidoDetail_Alterno">
+                <ScalarProperty Name="id" ColumnName="id" />
+                <ScalarProperty Name="no_pedido" ColumnName="no_pedido" />
+                <ScalarProperty Name="sku" ColumnName="sku" />
+                <ScalarProperty Name="cantidad" ColumnName="cantidad" />
+                <ScalarProperty Name="precio" ColumnName="precio" />
+                <ScalarProperty Name="impuesto" ColumnName="impuesto" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="PedidoHeader">
+            <EntityTypeMapping TypeName="iRouteModel.PedidoHeader">
+              <MappingFragment StoreEntitySet="PedidoHeader">
+                <ScalarProperty Name="iConvert_auto" ColumnName="iConvert_auto" />
+                <ScalarProperty Name="distancia_lineal" ColumnName="distancia_lineal" />
+                <ScalarProperty Name="id" ColumnName="id" />
+                <ScalarProperty Name="no_pedido" ColumnName="no_pedido" />
+                <ScalarProperty Name="cargo_order_id" ColumnName="cargo_order_id" />
+                <ScalarProperty Name="rappi_order_id" ColumnName="rappi_order_id" />
+                <ScalarProperty Name="tracking_url" ColumnName="tracking_url" />
+                <ScalarProperty Name="handoff_code" ColumnName="handoff_code" />
+                <ScalarProperty Name="handshake_code" ColumnName="handshake_code" />
+                <ScalarProperty Name="rappitendero_id" ColumnName="rappitendero_id" />
+                <ScalarProperty Name="rappitendero_nombre" ColumnName="rappitendero_nombre" />
+                <ScalarProperty Name="id_tienda_origen" ColumnName="id_tienda_origen" />
+                <ScalarProperty Name="cantidad_articulos" ColumnName="cantidad_articulos" />
+                <ScalarProperty Name="total_peso" ColumnName="total_peso" />
+                <ScalarProperty Name="total_ancho" ColumnName="total_ancho" />
+                <ScalarProperty Name="total_alto" ColumnName="total_alto" />
+                <ScalarProperty Name="total_profundidad" ColumnName="total_profundidad" />
+                <ScalarProperty Name="total_pedido" ColumnName="total_pedido" />
+                <ScalarProperty Name="status_id" ColumnName="status_id" />
+                <ScalarProperty Name="no_pedido_nuevo" ColumnName="no_pedido_nuevo" />
+                <ScalarProperty Name="create_date" ColumnName="create_date" />
+                <ScalarProperty Name="last_update" ColumnName="last_update" />
+                <ScalarProperty Name="file_xml" ColumnName="file_xml" />
+                <ScalarProperty Name="intento" ColumnName="intento" />
+                <ScalarProperty Name="estatus_EOM" ColumnName="estatus_EOM" />
+                <ScalarProperty Name="acepted_date" ColumnName="acepted_date" />
+                <ScalarProperty Name="distancia" ColumnName="distancia" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="PedidoHeader_Alterno">
+            <EntityTypeMapping TypeName="iRouteModel.PedidoHeader_Alterno">
+              <MappingFragment StoreEntitySet="PedidoHeader_Alterno">
+                <ScalarProperty Name="distancia_lineal" ColumnName="distancia_lineal" />
+                <ScalarProperty Name="distancia" ColumnName="distancia" />
+                <ScalarProperty Name="id" ColumnName="id" />
+                <ScalarProperty Name="no_pedido" ColumnName="no_pedido" />
+                <ScalarProperty Name="id_tienda_origen" ColumnName="id_tienda_origen" />
+                <ScalarProperty Name="cantidad_articulos" ColumnName="cantidad_articulos" />
+                <ScalarProperty Name="total_peso" ColumnName="total_peso" />
+                <ScalarProperty Name="total_ancho" ColumnName="total_ancho" />
+                <ScalarProperty Name="total_alto" ColumnName="total_alto" />
+                <ScalarProperty Name="total_profundidad" ColumnName="total_profundidad" />
+                <ScalarProperty Name="total_pedido" ColumnName="total_pedido" />
+                <ScalarProperty Name="status_id" ColumnName="status_id" />
+                <ScalarProperty Name="create_date" ColumnName="create_date" />
+                <ScalarProperty Name="last_update" ColumnName="last_update" />
+                <ScalarProperty Name="file_xml" ColumnName="file_xml" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="PedidoHeader_ExternalDestination">
+            <EntityTypeMapping TypeName="iRouteModel.PedidoHeader_ExternalDestination">
+              <MappingFragment StoreEntitySet="PedidoHeader_ExternalDestination">
+                <ScalarProperty Name="PedidoHeader_externalDestination_id" ColumnName="PedidoHeader_externalDestination_id" />
+                <ScalarProperty Name="ExternalDestination_id_externaldestination" ColumnName="ExternalDestination_id_externaldestination" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Perfil_Usuarios">
+            <EntityTypeMapping TypeName="iRouteModel.Perfil_Usuarios">
+              <MappingFragment StoreEntitySet="Perfil_Usuarios">
+                <ScalarProperty Name="Perfil_ID" ColumnName="Perfil_ID" />
+                <ScalarProperty Name="Perfil_Nombre" ColumnName="Perfil_Nombre" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Producto">
+            <EntityTypeMapping TypeName="iRouteModel.Producto">
+              <MappingFragment StoreEntitySet="Producto">
+                <ScalarProperty Name="sku" ColumnName="sku" />
+                <ScalarProperty Name="description" ColumnName="description" />
+                <ScalarProperty Name="width" ColumnName="width" />
+                <ScalarProperty Name="height" ColumnName="height" />
+                <ScalarProperty Name="depth" ColumnName="depth" />
+                <ScalarProperty Name="weight" ColumnName="weight" />
+                <ScalarProperty Name="status" ColumnName="status" />
+                <ScalarProperty Name="category_id" ColumnName="category_id" />
+                <ScalarProperty Name="subcategory_id" ColumnName="subcategory_id" />
+                <ScalarProperty Name="upc" ColumnName="upc" />
+                <ScalarProperty Name="service_no" ColumnName="service_no" />
+                <ScalarProperty Name="recommended_intake" ColumnName="recommended_intake" />
+                <ScalarProperty Name="image_url" ColumnName="image_url" />
+                <ScalarProperty Name="clasification_product" ColumnName="clasification_product" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="RappiIncidencias">
+            <EntityTypeMapping TypeName="iRouteModel.RappiIncidencias">
+              <MappingFragment StoreEntitySet="RappiIncidencias">
+                <ScalarProperty Name="id" ColumnName="id" />
+                <ScalarProperty Name="no_pedido" ColumnName="no_pedido" />
+                <ScalarProperty Name="fecha_acept" ColumnName="fecha_acept" />
+                <ScalarProperty Name="inicioIncidencia" ColumnName="inicioIncidencia" />
+                <ScalarProperty Name="fechaRecoleccion" ColumnName="fechaRecoleccion" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Tienda">
+            <EntityTypeMapping TypeName="iRouteModel.Tienda">
+              <MappingFragment StoreEntitySet="Tienda">
+                <ScalarProperty Name="store_code" ColumnName="store_code" />
+                <ScalarProperty Name="picking_point" ColumnName="picking_point" />
+                <ScalarProperty Name="description" ColumnName="description" />
+                <ScalarProperty Name="zipcode" ColumnName="zipcode" />
+                <ScalarProperty Name="address1" ColumnName="address1" />
+                <ScalarProperty Name="address2" ColumnName="address2" />
+                <ScalarProperty Name="city" ColumnName="city" />
+                <ScalarProperty Name="state" ColumnName="state" />
+                <ScalarProperty Name="email" ColumnName="email" />
+                <ScalarProperty Name="rappi_store_flag" ColumnName="rappi_store_flag" />
+                <ScalarProperty Name="rappi_store_status" ColumnName="rappi_store_status" />
+                <ScalarProperty Name="opening_hour" ColumnName="opening_hour" />
+                <ScalarProperty Name="closing_hour" ColumnName="closing_hour" />
+                <ScalarProperty Name="opening_hour_rappi" ColumnName="opening_hour_rappi" />
+                <ScalarProperty Name="closing_hour_rappi" ColumnName="closing_hour_rappi" />
+                <ScalarProperty Name="latitude" ColumnName="latitude" />
+                <ScalarProperty Name="longitude" ColumnName="longitude" />
+                <ScalarProperty Name="last_update_date" ColumnName="last_update_date" />
+                <ScalarProperty Name="clasification_store" ColumnName="clasification_store" />
+                <ScalarProperty Name="phone" ColumnName="phone" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Usuarios">
+            <EntityTypeMapping TypeName="iRouteModel.Usuarios">
+              <MappingFragment StoreEntitySet="Usuarios">
+                <ScalarProperty Name="id" ColumnName="id" />
+                <ScalarProperty Name="Username" ColumnName="Username" />
+                <ScalarProperty Name="Password" ColumnName="Password" />
+                <ScalarProperty Name="Perfil_ID" ColumnName="Perfil_ID" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <FunctionImportMapping FunctionImportName="GetStoreDistanceList" FunctionName="iRouteModel.Store.GetStoreDistanceList">
+            <ResultMapping>
+              <ComplexTypeMapping TypeName="iRouteModel.GetStoreDistanceList_Result">
+                <ScalarProperty Name="description" ColumnName="description" />
+                <ScalarProperty Name="store_code" ColumnName="store_code" />
+                <ScalarProperty Name="distance" ColumnName="distance" />
+              </ComplexTypeMapping>
+            </ResultMapping>
+          </FunctionImportMapping>
+          <FunctionImportMapping FunctionImportName="SP_GetCountMotivosShipping" FunctionName="iRouteModel.Store.SP_GetCountMotivosShipping">
+            <ResultMapping>
+              <ComplexTypeMapping TypeName="iRouteModel.SP_GetCountMotivosShipping_Result">
+                <ScalarProperty Name="motivo" ColumnName="motivo" />
+                <ScalarProperty Name="cant" ColumnName="cant" />
+              </ComplexTypeMapping>
+            </ResultMapping>
+          </FunctionImportMapping>
+          <FunctionImportMapping FunctionImportName="SP_GetTopTiendasSinInventario" FunctionName="iRouteModel.Store.SP_GetTopTiendasSinInventario">
+            <ResultMapping>
+              <ComplexTypeMapping TypeName="iRouteModel.SP_GetTopTiendasSinInventario_Result">
+                <ScalarProperty Name="TiendaAnalizada" ColumnName="TiendaAnalizada" />
+                <ScalarProperty Name="cant" ColumnName="cant" />
+              </ComplexTypeMapping>
+            </ResultMapping>
+          </FunctionImportMapping>
+          <FunctionImportMapping FunctionImportName="SP_ReporteDesgloseReasignadasSinInventario" FunctionName="iRouteModel.Store.SP_ReporteDesgloseReasignadasSinInventario">
+            <ResultMapping>
+              <ComplexTypeMapping TypeName="iRouteModel.SP_ReporteDesgloseReasignadasSinInventario_Result">
+                <ScalarProperty Name="Orden" ColumnName="Orden" />
+                <ScalarProperty Name="FechaOrden" ColumnName="FechaOrden" />
+                <ScalarProperty Name="TiendaAnalizada" ColumnName="TiendaAnalizada" />
+                <ScalarProperty Name="sku" ColumnName="sku" />
+                <ScalarProperty Name="description" ColumnName="description" />
+                <ScalarProperty Name="ordenado" ColumnName="ordenado" />
+                <ScalarProperty Name="inventario_teorico" ColumnName="inventario_teorico" />
+                <ScalarProperty Name="Diferencia" ColumnName="Diferencia" />
+              </ComplexTypeMapping>
+            </ResultMapping>
+          </FunctionImportMapping>
+          <FunctionImportMapping FunctionImportName="SP_ReporteDiarioEntregas" FunctionName="iRouteModel.Store.SP_ReporteDiarioEntregas">
+            <ResultMapping>
+              <ComplexTypeMapping TypeName="iRouteModel.SP_ReporteDiarioEntregas_Result">
+                <ScalarProperty Name="Entregados" ColumnName="Entregados" />
+                <ScalarProperty Name="PorEntregar" ColumnName="PorEntregar" />
+              </ComplexTypeMapping>
+            </ResultMapping>
+          </FunctionImportMapping>
+          <FunctionImportMapping FunctionImportName="SP_ReporteEnTiempo" FunctionName="iRouteModel.Store.SP_ReporteEnTiempo">
+            <ResultMapping>
+              <ComplexTypeMapping TypeName="iRouteModel.SP_ReporteEnTiempo_Result">
+                <ScalarProperty Name="PedidosFueraTiempo" ColumnName="PedidosFueraTiempo" />
+                <ScalarProperty Name="PedidosEnTiempo" ColumnName="PedidosEnTiempo" />
+              </ComplexTypeMapping>
+            </ResultMapping>
+          </FunctionImportMapping>
+          <FunctionImportMapping FunctionImportName="SP_ReporteIncidencias" FunctionName="iRouteModel.Store.SP_ReporteIncidencias">
+            <ResultMapping>
+              <ComplexTypeMapping TypeName="iRouteModel.SP_ReporteIncidencias_Result">
+                <ScalarProperty Name="no_pedido" ColumnName="no_pedido" />
+                <ScalarProperty Name="inicioIncidencia" ColumnName="inicioIncidencia" />
+                <ScalarProperty Name="fechaRecoleccion" ColumnName="fechaRecoleccion" />
+              </ComplexTypeMapping>
+            </ResultMapping>
+          </FunctionImportMapping>
+          <FunctionImportMapping FunctionImportName="SP_ReporteUTF" FunctionName="iRouteModel.Store.SP_ReporteUTF">
+            <ResultMapping>
+              <ComplexTypeMapping TypeName="iRouteModel.SP_ReporteUTF_Result">
+                <ScalarProperty Name="Fecha" ColumnName="Fecha" />
+                <ScalarProperty Name="OrdenesUTF" ColumnName="OrdenesUTF" />
+                <ScalarProperty Name="MontoUTF" ColumnName="MontoUTF" />
+                <ScalarProperty Name="OrdenesRecuperadas" ColumnName="OrdenesRecuperadas" />
+                <ScalarProperty Name="MontoRecuperadas" ColumnName="MontoRecuperadas" />
+                <ScalarProperty Name="OrdenesCanceladas" ColumnName="OrdenesCanceladas" />
+                <ScalarProperty Name="MontoCanceladas" ColumnName="MontoCanceladas" />
+              </ComplexTypeMapping>
+            </ResultMapping>
+          </FunctionImportMapping>
+          <EntitySetMapping Name="Estado">
+            <EntityTypeMapping TypeName="iRouteModel.Estado">
+              <MappingFragment StoreEntitySet="Estado">
+                <ScalarProperty Name="state_description" ColumnName="state_description" />
+                <ScalarProperty Name="state_code" ColumnName="state_code" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+        </EntityContainerMapping>
+      </Mapping>
+    </edmx:Mappings>
+  </edmx:Runtime>
+  <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <Connection>
+      <DesignerInfoPropertySet>
+        <DesignerProperty Name="MetadataArtifactProcessing" Value="EmbedInOutputAssembly" />
+      </DesignerInfoPropertySet>
+    </Connection>
+    <Options>
+      <DesignerInfoPropertySet>
+        <DesignerProperty Name="ValidateOnBuild" Value="true" />
+        <DesignerProperty Name="EnablePluralization" Value="false" />
+        <DesignerProperty Name="IncludeForeignKeysInModel" Value="true" />
+        <DesignerProperty Name="UseLegacyProvider" Value="false" />
+        <DesignerProperty Name="CodeGenerationStrategy" Value="Ninguno" />
+      </DesignerInfoPropertySet>
+    </Options>
+    <!-- Diagram content (shape and connector positions) -->
+    <Diagrams></Diagrams>
+  </Designer>
+</edmx:Edmx>

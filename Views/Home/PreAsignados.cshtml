@@ -1,0 +1,136 @@
+﻿@model List<PedidoHeader>
+@{
+    ViewBag.Title = "Pre-Asignados";
+}
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.css" />
+<div id="windowForAssign">
+
+</div>
+<br />
+<h1>Ordenes por Asignar</h1>
+<div class="row">
+    @*<div class="col-md-2">
+        <label class="col-form-label">Fecha desde:</label>
+    </div>
+    <div class="col-md-2">
+        <input type="date" id="FechaDesde" />
+    </div>
+    <div class="col-md-1"></div>
+    <div class="col-md-2">
+        <label class="col-form-label">Fecha Hasta:</label>
+    </div>
+    <div class="col-md-1">
+        <input type="date" id="FechaHasta" value="@ViewBag.FechaHasta" />
+    </div>
+    <div class="col-md-1"></div>
+    <div class="col-md-1">
+        <button type="button" onclick="Refresh()">Buscar</button>
+    </div>*@
+</div>
+<br />
+<br />
+<div class="row" id="Refresh">
+    <div class="table-responsive">
+        <table class="table table-bordered" id="table" style="text-align: center;">
+            <thead style="background: rgb(29, 28, 28); color:white; margin-left: 20px; text-align: center;">
+                <tr>
+                    <th>Orden</th>
+                    <th>Piezas</th>
+                    <th>Comprada</th>
+                    <th>Tiempo en Espera</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody id="DataContent" style="text-align: center;">
+                @foreach (var reg in Model)
+                {
+                    <tr>
+                        <td onclick="btnDetalle('@reg.no_pedido', 0)">@reg.no_pedido</td>
+                        <td>@reg.cantidad_articulos</td>
+                        <td>@reg.last_update</td>
+                        <td id="TiempoEspera">00:00:00</td>
+                        <td>
+                            <button type="button" onclick="btnDetalle('@reg.no_pedido', 0)">Seguir</button>
+                            <button type="button" hidden="hidden" onclick="btnCancelar('@reg.no_pedido')">Cancelar</button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+
+<script>
+    $(document).ready(function () {
+        resizeGrid();
+    });
+    $(document).ready(function () {
+        $('#table').DataTable();
+    });
+    var kendoWindowAssign = $("#windowForAssign");
+    var vltitle = "Detalle";
+
+    function createAndShowPopup() {
+        kendoWindowAssign.kendoWindow({
+            width: "50%",
+            height: "50%",
+            modal: true,
+            iframe: true,
+            resizable: false,
+            title: vltitle,
+            visible: false
+        });
+
+        var popup = $("#windowForAssign").data('kendoWindow');
+        popup.open();
+        popup.center();
+    }
+
+    function btnDetalle(no_pedido, id_tienda_origen) {
+        $("#windowForAssign").empty();
+
+        var vlNo_pedido = "";
+        vlNo_pedido = String(no_pedido);
+        var vlidTienda = id_tienda_origen;
+
+        $.ajax({
+           url: '@Url.Action("Detalle")',
+           cache: false,
+           type: 'GET',
+           dataType: 'html',
+           data: {
+                    no_pedido: vlNo_pedido,
+                    tienda: vlidTienda
+            },
+           contentType: "application/x-www-form-urlencoded",
+           success: function (response) {
+                    $("#windowForAssign").html(response);
+           }
+        })
+
+    createAndShowPopup();
+    }
+
+    function Refresh() {
+    var vlFechaIni = $('#FechaDesde').val();
+    var vlFechaFin = $('#FechaHasta').val();
+
+    $.ajax({
+        url: '@Url.Action("PreAsignadosRefresh")',
+        cache: false,
+        type: 'GET',
+        dataType: 'html',
+        data: {
+            FechaIni: vlFechaIni,
+            FechaFin: vlFechaFin
+        },
+        contentType: "application/x-www-form-urlencoded",
+        success: function (response) {
+            $("#Refresh").html(response);
+        }
+    })
+}
+
+</script>
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.js"></script>

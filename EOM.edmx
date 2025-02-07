@@ -1,0 +1,307 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+  <!-- EF Runtime content -->
+  <edmx:Runtime>
+    <!-- SSDL content -->
+    <edmx:StorageModels>
+    <Schema Namespace="EOMNotifyModel.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+        <!--Errores durante la generación:
+advertencia 6002: La tabla o vista 'EOMNotify.dbo.EOMNotification_Detail' no tiene definida ninguna clave principal. Se ha inferido la clave y la definición se creado como una vista o tabla de solo lectura.-->
+        <EntityType Name="EOMNotification_Detail">
+          <Key>
+            <PropertyRef Name="order_number" />
+            <PropertyRef Name="order_item_type" />
+            <PropertyRef Name="quantity" />
+            <PropertyRef Name="item_total" />
+            <PropertyRef Name="item_shipping_carrier_name" />
+            <PropertyRef Name="sku" />
+            <PropertyRef Name="sku_id" />
+            <PropertyRef Name="supplier_name" />
+            <PropertyRef Name="item_shipping_tracking" />
+            <PropertyRef Name="item_price" />
+            <PropertyRef Name="item_status_id" />
+            <PropertyRef Name="item_status_description" />
+          </Key>
+          <Property Name="order_number" Type="varchar" MaxLength="50" Nullable="false" />
+          <Property Name="order_item_type" Type="varchar" MaxLength="50" Nullable="false" />
+          <Property Name="quantity" Type="int" Nullable="false" />
+          <Property Name="item_total" Type="float" Nullable="false" />
+          <Property Name="item_shipping_carrier_name" Type="varchar" MaxLength="50" Nullable="false" />
+          <Property Name="sku" Type="varchar" MaxLength="50" Nullable="false" />
+          <Property Name="sku_id" Type="varchar" MaxLength="50" Nullable="false" />
+          <Property Name="supplier_name" Type="varchar" MaxLength="50" Nullable="false" />
+          <Property Name="item_shipping_tracking" Type="varchar" MaxLength="50" Nullable="false" />
+          <Property Name="item_price" Type="float" Nullable="false" />
+          <Property Name="item_status_id" Type="varchar" MaxLength="50" Nullable="false" />
+          <Property Name="item_status_description" Type="varchar" MaxLength="50" Nullable="false" />
+          <Property Name="fecha_creacion" Type="datetime" />
+          <Property Name="fecha_modificacion" Type="date" />
+          <Property Name="item_id" Type="numeric" Precision="18" Scale="0" />
+        </EntityType>
+        <!--Errores durante la generación:
+advertencia 6002: La tabla o vista 'EOMNotify.dbo.EOMNotification_Header' no tiene definida ninguna clave principal. Se ha inferido la clave y la definición se creado como una vista o tabla de solo lectura.-->
+        <EntityType Name="EOMNotification_Header">
+          <Key>
+            <PropertyRef Name="order_id" />
+            <PropertyRef Name="orden_number" />
+            <PropertyRef Name="order_type" />
+            <PropertyRef Name="OrderStatus" />
+            <PropertyRef Name="affiliate_externalid" />
+            <PropertyRef Name="order_total" />
+            <PropertyRef Name="customer_crm_id" />
+            <PropertyRef Name="customer_email" />
+            <PropertyRef Name="customer_firstname" />
+            <PropertyRef Name="customer_lastname" />
+          </Key>
+          <Property Name="order_id" Type="varchar" MaxLength="50" Nullable="false" />
+          <Property Name="orden_number" Type="varchar" MaxLength="50" Nullable="false" />
+          <Property Name="order_type" Type="varchar" MaxLength="50" Nullable="false" />
+          <Property Name="transaction_date" Type="date" />
+          <Property Name="order_date" Type="date" />
+          <Property Name="OrderStatus" Type="varchar" MaxLength="50" Nullable="false" />
+          <Property Name="affiliate_externalid" Type="varchar" MaxLength="50" Nullable="false" />
+          <Property Name="order_total" Type="float" Nullable="false" />
+          <Property Name="customer_crm_id" Type="varchar" MaxLength="50" Nullable="false" />
+          <Property Name="customer_email" Type="varchar" MaxLength="50" Nullable="false" />
+          <Property Name="customer_firstname" Type="varchar" MaxLength="50" Nullable="false" />
+          <Property Name="customer_lastname" Type="varchar" MaxLength="50" Nullable="false" />
+          <Property Name="fecha_creacion" Type="datetime" />
+          <Property Name="fecha_modificacion" Type="date" />
+        </EntityType>
+        <Function Name="SP_ReporteUTF_Ordenes" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="FechaIni" Type="date" Mode="In" />
+          <Parameter Name="FechaFin" Type="date" Mode="In" />
+        </Function>
+        <Function Name="SP_ReporteUTF_Productos" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="FechaIni" Type="date" Mode="In" />
+          <Parameter Name="FechaFin" Type="date" Mode="In" />
+        </Function>
+        <EntityContainer Name="EOMNotifyModelStoreContainer">
+          <EntitySet Name="EOMNotification_Detail" EntityType="Self.EOMNotification_Detail" store:Type="Tables" store:Schema="dbo">
+            <DefiningQuery>SELECT 
+    [EOMNotification_Detail].[order_number] AS [order_number], 
+    [EOMNotification_Detail].[order_item_type] AS [order_item_type], 
+    [EOMNotification_Detail].[quantity] AS [quantity], 
+    [EOMNotification_Detail].[item_total] AS [item_total], 
+    [EOMNotification_Detail].[item_shipping_carrier_name] AS [item_shipping_carrier_name], 
+    [EOMNotification_Detail].[sku] AS [sku], 
+    [EOMNotification_Detail].[sku_id] AS [sku_id], 
+    [EOMNotification_Detail].[supplier_name] AS [supplier_name], 
+    [EOMNotification_Detail].[item_shipping_tracking] AS [item_shipping_tracking], 
+    [EOMNotification_Detail].[item_price] AS [item_price], 
+    [EOMNotification_Detail].[item_status_id] AS [item_status_id], 
+    [EOMNotification_Detail].[item_status_description] AS [item_status_description], 
+    [EOMNotification_Detail].[fecha_creacion] AS [fecha_creacion], 
+    [EOMNotification_Detail].[fecha_modificacion] AS [fecha_modificacion], 
+    [EOMNotification_Detail].[item_id] AS [item_id]
+    FROM [dbo].[EOMNotification_Detail] AS [EOMNotification_Detail]</DefiningQuery>
+          </EntitySet>
+          <EntitySet Name="EOMNotification_Header" EntityType="Self.EOMNotification_Header" store:Type="Tables" store:Schema="dbo">
+            <DefiningQuery>SELECT 
+    [EOMNotification_Header].[order_id] AS [order_id], 
+    [EOMNotification_Header].[orden_number] AS [orden_number], 
+    [EOMNotification_Header].[order_type] AS [order_type], 
+    [EOMNotification_Header].[transaction_date] AS [transaction_date], 
+    [EOMNotification_Header].[order_date] AS [order_date], 
+    [EOMNotification_Header].[OrderStatus] AS [OrderStatus], 
+    [EOMNotification_Header].[affiliate_externalid] AS [affiliate_externalid], 
+    [EOMNotification_Header].[order_total] AS [order_total], 
+    [EOMNotification_Header].[customer_crm_id] AS [customer_crm_id], 
+    [EOMNotification_Header].[customer_email] AS [customer_email], 
+    [EOMNotification_Header].[customer_firstname] AS [customer_firstname], 
+    [EOMNotification_Header].[customer_lastname] AS [customer_lastname], 
+    [EOMNotification_Header].[fecha_creacion] AS [fecha_creacion], 
+    [EOMNotification_Header].[fecha_modificacion] AS [fecha_modificacion]
+    FROM [dbo].[EOMNotification_Header] AS [EOMNotification_Header]</DefiningQuery>
+          </EntitySet>
+        </EntityContainer>
+      </Schema></edmx:StorageModels>
+    <!-- CSDL content -->
+    <edmx:ConceptualModels>
+      <Schema Namespace="EOMNotifyModel" Alias="Self" annotation:UseStrongSpatialTypes="false" xmlns:annotation="http://schemas.microsoft.com/ado/2009/02/edm/annotation" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm">
+        <EntityType Name="EOMNotification_Detail">
+          <Key>
+            <PropertyRef Name="order_number" />
+            <PropertyRef Name="order_item_type" />
+            <PropertyRef Name="quantity" />
+            <PropertyRef Name="item_total" />
+            <PropertyRef Name="item_shipping_carrier_name" />
+            <PropertyRef Name="sku" />
+            <PropertyRef Name="sku_id" />
+            <PropertyRef Name="supplier_name" />
+            <PropertyRef Name="item_shipping_tracking" />
+            <PropertyRef Name="item_price" />
+            <PropertyRef Name="item_status_id" />
+            <PropertyRef Name="item_status_description" />
+          </Key>
+          <Property Name="order_number" Type="String" MaxLength="50" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="order_item_type" Type="String" MaxLength="50" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="quantity" Type="Int32" Nullable="false" />
+          <Property Name="item_total" Type="Double" Nullable="false" />
+          <Property Name="item_shipping_carrier_name" Type="String" MaxLength="50" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="sku" Type="String" MaxLength="50" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="sku_id" Type="String" MaxLength="50" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="supplier_name" Type="String" MaxLength="50" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="item_shipping_tracking" Type="String" MaxLength="50" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="item_price" Type="Double" Nullable="false" />
+          <Property Name="item_status_id" Type="String" MaxLength="50" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="item_status_description" Type="String" MaxLength="50" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="fecha_creacion" Type="DateTime" Precision="3" />
+          <Property Name="fecha_modificacion" Type="DateTime" Precision="0" />
+          <Property Name="item_id" Type="Decimal" Precision="18" Scale="0" />
+        </EntityType>
+        <EntityType Name="EOMNotification_Header">
+          <Key>
+            <PropertyRef Name="order_id" />
+            <PropertyRef Name="orden_number" />
+            <PropertyRef Name="order_type" />
+            <PropertyRef Name="OrderStatus" />
+            <PropertyRef Name="affiliate_externalid" />
+            <PropertyRef Name="order_total" />
+            <PropertyRef Name="customer_crm_id" />
+            <PropertyRef Name="customer_email" />
+            <PropertyRef Name="customer_firstname" />
+            <PropertyRef Name="customer_lastname" />
+          </Key>
+          <Property Name="order_id" Type="String" MaxLength="50" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="orden_number" Type="String" MaxLength="50" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="order_type" Type="String" MaxLength="50" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="transaction_date" Type="DateTime" Precision="0" />
+          <Property Name="order_date" Type="DateTime" Precision="0" />
+          <Property Name="OrderStatus" Type="String" MaxLength="50" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="affiliate_externalid" Type="String" MaxLength="50" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="order_total" Type="Double" Nullable="false" />
+          <Property Name="customer_crm_id" Type="String" MaxLength="50" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="customer_email" Type="String" MaxLength="50" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="customer_firstname" Type="String" MaxLength="50" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="customer_lastname" Type="String" MaxLength="50" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="fecha_creacion" Type="DateTime" Precision="3" />
+          <Property Name="fecha_modificacion" Type="DateTime" Precision="0" />
+        </EntityType>
+        <EntityContainer Name="EOMNotifyEntities" annotation:LazyLoadingEnabled="true">
+          <EntitySet Name="EOMNotification_Detail" EntityType="Self.EOMNotification_Detail" />
+          <EntitySet Name="EOMNotification_Header" EntityType="Self.EOMNotification_Header" />
+          <FunctionImport Name="SP_ReporteUTF_Ordenes" ReturnType="Collection(EOMNotifyModel.SP_ReporteUTF_Ordenes_Result)">
+            <Parameter Name="FechaIni" Mode="In" Type="DateTime" />
+            <Parameter Name="FechaFin" Mode="In" Type="DateTime" />
+          </FunctionImport>
+          <FunctionImport Name="SP_ReporteUTF_Productos" ReturnType="Collection(EOMNotifyModel.SP_ReporteUTF_Productos_Result)">
+            <Parameter Name="FechaIni" Mode="In" Type="DateTime" />
+            <Parameter Name="FechaFin" Mode="In" Type="DateTime" />
+          </FunctionImport>
+        </EntityContainer>
+        <ComplexType Name="SP_ReporteUTF_Ordenes_Result">
+          <Property Type="DateTime" Name="FechaCompra" Nullable="true" />
+          <Property Type="String" Name="orden_number" Nullable="false" MaxLength="50" />
+          <Property Type="String" Name="MetodoCompra" Nullable="true" MaxLength="16" />
+          <Property Type="String" Name="affiliate_externalid" Nullable="false" MaxLength="50" />
+          <Property Type="String" Name="order_type" Nullable="false" MaxLength="50" />
+          <Property Type="Double" Name="order_total" Nullable="false" />
+        </ComplexType>
+        <ComplexType Name="SP_ReporteUTF_Productos_Result">
+          <Property Type="DateTime" Name="FechaCompra" Nullable="true" />
+          <Property Type="String" Name="orden_number" Nullable="false" MaxLength="50" />
+          <Property Type="String" Name="MetodoCompra" Nullable="true" MaxLength="16" />
+          <Property Type="String" Name="TiendaVende" Nullable="false" MaxLength="50" />
+          <Property Type="String" Name="sku" Nullable="false" MaxLength="50" />
+          <Property Type="Int32" Name="quantity" Nullable="false" />
+          <Property Type="Double" Name="item_price" Nullable="false" />
+          <Property Type="Double" Name="order_total" Nullable="false" />
+        </ComplexType>
+      </Schema>
+    </edmx:ConceptualModels>
+    <!-- C-S mapping content -->
+    <edmx:Mappings>
+      <Mapping Space="C-S" xmlns="http://schemas.microsoft.com/ado/2009/11/mapping/cs">
+        <EntityContainerMapping StorageEntityContainer="EOMNotifyModelStoreContainer" CdmEntityContainer="EOMNotifyEntities">
+          <EntitySetMapping Name="EOMNotification_Detail">
+            <EntityTypeMapping TypeName="EOMNotifyModel.EOMNotification_Detail">
+              <MappingFragment StoreEntitySet="EOMNotification_Detail">
+                <ScalarProperty Name="order_number" ColumnName="order_number" />
+                <ScalarProperty Name="order_item_type" ColumnName="order_item_type" />
+                <ScalarProperty Name="quantity" ColumnName="quantity" />
+                <ScalarProperty Name="item_total" ColumnName="item_total" />
+                <ScalarProperty Name="item_shipping_carrier_name" ColumnName="item_shipping_carrier_name" />
+                <ScalarProperty Name="sku" ColumnName="sku" />
+                <ScalarProperty Name="sku_id" ColumnName="sku_id" />
+                <ScalarProperty Name="supplier_name" ColumnName="supplier_name" />
+                <ScalarProperty Name="item_shipping_tracking" ColumnName="item_shipping_tracking" />
+                <ScalarProperty Name="item_price" ColumnName="item_price" />
+                <ScalarProperty Name="item_status_id" ColumnName="item_status_id" />
+                <ScalarProperty Name="item_status_description" ColumnName="item_status_description" />
+                <ScalarProperty Name="fecha_creacion" ColumnName="fecha_creacion" />
+                <ScalarProperty Name="fecha_modificacion" ColumnName="fecha_modificacion" />
+                <ScalarProperty Name="item_id" ColumnName="item_id" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="EOMNotification_Header">
+            <EntityTypeMapping TypeName="EOMNotifyModel.EOMNotification_Header">
+              <MappingFragment StoreEntitySet="EOMNotification_Header">
+                <ScalarProperty Name="order_id" ColumnName="order_id" />
+                <ScalarProperty Name="orden_number" ColumnName="orden_number" />
+                <ScalarProperty Name="order_type" ColumnName="order_type" />
+                <ScalarProperty Name="transaction_date" ColumnName="transaction_date" />
+                <ScalarProperty Name="order_date" ColumnName="order_date" />
+                <ScalarProperty Name="OrderStatus" ColumnName="OrderStatus" />
+                <ScalarProperty Name="affiliate_externalid" ColumnName="affiliate_externalid" />
+                <ScalarProperty Name="order_total" ColumnName="order_total" />
+                <ScalarProperty Name="customer_crm_id" ColumnName="customer_crm_id" />
+                <ScalarProperty Name="customer_email" ColumnName="customer_email" />
+                <ScalarProperty Name="customer_firstname" ColumnName="customer_firstname" />
+                <ScalarProperty Name="customer_lastname" ColumnName="customer_lastname" />
+                <ScalarProperty Name="fecha_creacion" ColumnName="fecha_creacion" />
+                <ScalarProperty Name="fecha_modificacion" ColumnName="fecha_modificacion" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <FunctionImportMapping FunctionImportName="SP_ReporteUTF_Ordenes" FunctionName="EOMNotifyModel.Store.SP_ReporteUTF_Ordenes">
+            <ResultMapping>
+              <ComplexTypeMapping TypeName="EOMNotifyModel.SP_ReporteUTF_Ordenes_Result">
+                <ScalarProperty Name="FechaCompra" ColumnName="FechaCompra" />
+                <ScalarProperty Name="orden_number" ColumnName="orden_number" />
+                <ScalarProperty Name="MetodoCompra" ColumnName="MetodoCompra" />
+                <ScalarProperty Name="affiliate_externalid" ColumnName="affiliate_externalid" />
+                <ScalarProperty Name="order_type" ColumnName="order_type" />
+                <ScalarProperty Name="order_total" ColumnName="order_total" />
+              </ComplexTypeMapping>
+            </ResultMapping>
+          </FunctionImportMapping>
+          <FunctionImportMapping FunctionImportName="SP_ReporteUTF_Productos" FunctionName="EOMNotifyModel.Store.SP_ReporteUTF_Productos">
+            <ResultMapping>
+              <ComplexTypeMapping TypeName="EOMNotifyModel.SP_ReporteUTF_Productos_Result">
+                <ScalarProperty Name="FechaCompra" ColumnName="FechaCompra" />
+                <ScalarProperty Name="orden_number" ColumnName="orden_number" />
+                <ScalarProperty Name="MetodoCompra" ColumnName="MetodoCompra" />
+                <ScalarProperty Name="TiendaVende" ColumnName="TiendaVende" />
+                <ScalarProperty Name="sku" ColumnName="sku" />
+                <ScalarProperty Name="quantity" ColumnName="quantity" />
+                <ScalarProperty Name="item_price" ColumnName="item_price" />
+                <ScalarProperty Name="order_total" ColumnName="order_total" />
+              </ComplexTypeMapping>
+            </ResultMapping>
+          </FunctionImportMapping>
+        </EntityContainerMapping>
+      </Mapping>
+    </edmx:Mappings>
+  </edmx:Runtime>
+  <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <Connection>
+      <DesignerInfoPropertySet>
+        <DesignerProperty Name="MetadataArtifactProcessing" Value="EmbedInOutputAssembly" />
+      </DesignerInfoPropertySet>
+    </Connection>
+    <Options>
+      <DesignerInfoPropertySet>
+        <DesignerProperty Name="ValidateOnBuild" Value="true" />
+        <DesignerProperty Name="EnablePluralization" Value="false" />
+        <DesignerProperty Name="IncludeForeignKeysInModel" Value="true" />
+        <DesignerProperty Name="UseLegacyProvider" Value="false" />
+        <DesignerProperty Name="CodeGenerationStrategy" Value="Ninguno" />
+      </DesignerInfoPropertySet>
+    </Options>
+    <!-- Diagram content (shape and connector positions) -->
+    <Diagrams></Diagrams>
+  </Designer>
+</edmx:Edmx>

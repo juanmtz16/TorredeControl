@@ -1,0 +1,409 @@
+﻿@model List<TorreControl.Models.ViewModelReasignadasOmni>
+@{
+    ViewBag.Title = "Ordenes reasignadas a Omni";
+    if (ViewBag.op == 1)
+    {
+        Layout = null;
+    }
+}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.5.0/chart.min.js" integrity="sha512-asxKqQghC1oBShyhiBwA+YgotaSYKxGP1rcSYTDrB0U6DxwlJjU59B67U8+5/++uFjcuVM8Hh5cokLjZlhm3Vg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-datalabels/2.0.0/chartjs-plugin-datalabels.min.js" integrity="sha512-R/QOHLpV1Ggq22vfDAWYOaMd5RopHrJNMxi8/lJu8Oihwi4Ho4BRFeiMiCefn9rasajKjnx9/fTQ/xkWnkDACg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<input type="hidden" id="Motivos" value="@ViewBag.MotivosGrafica" />
+<input type="hidden" id="CantMotivos" value="@ViewBag.CantMotivos" />
+<style>
+    /* Asegúrate de que el canvas tenga un tamaño */
+    #myPieGraph {
+        width: auto;
+        height: auto;
+    }
+</style>
+<div id="windowForAssign">
+
+</div>
+<br />
+<h1>Reporte de ordenes reasignadas a envío estándar</h1>
+<br />
+<div class="row">
+    <div class="col-md-1">
+        <label class="col-form-label">Fecha desde:</label>
+    </div>
+    <div class="col-md-2">
+        <input type="date" id="FechaDesde" value="@ViewBag.FechaIni" />
+    </div>
+    <div class="col-md-1"></div>
+    <div class="col-md-1">
+        <label class="col-form-label">Fecha Hasta:</label>
+    </div>
+    <div class="col-md-1">
+        <input type="date" id="FechaHasta" value="@ViewBag.FechaFin" />
+    </div>
+    <div class="col-md-1">
+        <label class="col-form-label">Motivo: </label>
+    </div>
+    <div class="col-md-1" style="width:auto;">
+        @Html.DropDownList("motivo", new SelectList(ViewBag.dropMotivos), new { id = "motivoID", onchange = "Refresh()" })
+    </div>
+    <div class="col-md-1">
+        <button type="button" onclick="Refresh()">Buscar</button>
+    </div>
+    <div class="col-md-2">
+        <button type="button" onclick="htmlExcel()">Exportar a Excel</button>
+    </div>
+    <br />
+    <br />
+    <br />
+    <div class="row">
+        <label class="control-label">Resumen de ordenes asignadas a Envío Estándar</label>
+    </div>
+    <br />
+
+    <div class="row" id="Refresh">
+        <div class="row">
+            <div class="col-md-4">
+                <div class="table-responsive">
+                    <table class="table table-bordered" id="tableMotivo" style="text-align: center;">
+                        <thead style="background: rgb(29, 28, 28); color:white; margin-left: 20px; text-align: center;">
+                            <tr>
+                                <th>Motivo de reasignacion</th>
+                                <th>Ordenes</th>
+                            </tr>
+                        </thead>
+                        <tbody id="DataContent" style="text-align: center;">
+                            @foreach (var item in ViewBag.motivos)
+                            {
+                                <tr>
+                                    @*<td class="link"><a onclick="filtroMotivo('@item.motivo')">@item.motivo</a></td>*@
+                                    <td>@item.motivo</td>
+                                    @*<td class="link"><a>@item.motivo</a></td>*@
+                                    <td>@item.cant</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="col-md-1"></div>
+            <div class="col-md-4" style="width: 300px; height: 200px; margin-top: -40px; margin-right: 30px;">
+                <canvas id="myPieGraph"></canvas>
+            </div>
+        </div>
+        <br />
+        <br />
+        <div class="row">
+
+            <br />
+            <div id="Load">
+
+            </div>
+            <div class="table-responsive" id="resultadoReasignadas">
+                <table class="table table-bordered" id="table" style="text-align: center;">
+                    <thead style="background: rgb(29, 28, 28); color:white; margin-left: 20px; text-align: center;">
+                        <tr>
+                            <th>Orden</th>
+                            <th>Piezas</th>
+                            <th>Comprada</th>
+                            <th>Intento de asignación</th>
+                            <th>Tienda Shipping</th>
+                            <th>Motivo</th>
+                            @if (1 == 1)
+                            {
+                                <th>Acciones</th>
+                            }
+
+                        </tr>
+                    </thead>
+                    <tbody id="DataContent" style="text-align: center;">
+                        @foreach (var reg in Model)
+                        {
+
+
+                            <tr>
+                                @if (Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 1)
+                                {
+                                    <td class="link"><a onclick="btnDetalleTienda('@reg.Orden')">@reg.Orden</a></td>
+                                }
+                                else
+                                {
+                                    <td id="o @reg.Orden">@reg.Orden</td>
+                                }
+
+                                <td id="p @reg.Orden">@reg.Piezas</td>
+                                <td id="f @reg.Orden">@reg.FechaComprado</td>
+                                <td id="r @reg.Orden">@reg.ReasignadaNombre</td>
+                                <td id="t @reg.Orden">@reg.TiendaShippingId</td>
+                                <td id="m @reg.Orden">@reg.Motivo</td>
+                                @if (reg.Orden != "" || reg.Orden != null)
+                                {
+                                    <td id="b @reg.Orden">
+                                        <button type="button" onclick="btnDetalle('@reg.Orden', 0)">Detalles</button>
+                                    </td>
+                                }
+                                <td hidden="hidden">@reg.Orden</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <br />
+        <br />
+        <div class="row">
+            <div class="col-md-10"></div>
+
+        </div>
+        <br />
+        <br />
+        <br />
+        <script type="text/javascript">
+    $(document).ready(function () {
+        //resizeGrid();
+    });
+
+            var vlMotivos = JSON.parse($('#Motivos').val());
+            var vlCantMotivos = JSON.parse($('#CantMotivos').val());
+            //alert(vlMotivos);
+            var vllabels = [];
+            var vldata = [];
+
+            for (var i = 0; i < vlMotivos.length; i++) {
+                //alert(vlMotivos[i])
+                vllabels.push(vlMotivos[i]);
+                //vldata.push(vlMotivos[i].cant);
+            }
+
+            for (var i = 0; i < vlCantMotivos.length; i++) {
+                vldata.push(parseInt(vlCantMotivos[i]));
+            }
+
+            //alert(vllabels);
+            //alert(vldata);
+
+            const pieData = {
+                align: "end",
+                labels: vllabels,
+                datasets: [{
+                    data: vldata,
+                    backgroundColor: [
+                        'Red',
+                        'Blue',
+                        'Yellow',
+                        'Green',
+                        'White',
+                        'Grey',
+                        'Pink',
+                        'Purple',
+                        'Brown',
+                        'Orange',
+                        'Light Blue',
+                        'Fuchsia',
+                        'Calypso',
+                        'Golden',
+                        'Silver',
+                        'Burgundy',
+                        'Magenta',
+                        'Beige',
+                        'Ivory',
+                        'Lemon',
+                        'Navy Blue',
+                        'Violet',
+                        'Water Green',
+                        'Scarlet',
+                        'Mustard Yellow',
+                    ],
+                    hoverOffset: 4,
+                }],
+            };
+
+            var pieCtx = document.getElementById('myPieGraph').getContext('2d');
+
+            var myPieChart = new Chart(pieCtx, {
+                plugins: [ChartDataLabels],
+                type: 'pie',
+                data: pieData,
+                options: {
+                    plugins: {
+                        datalabels: {
+                            anchor: "center",
+                            formatter: (dato) => dato + "",
+                            color: "black",
+                            font: {
+                                family: '"Times New Roman", Times, serif',
+                                size: "20",
+                                weight: "bold",
+                            },
+                        }
+                    }
+                }
+            });
+
+    $(document).ready(function () {
+        //$('#table').DataTable();
+        new DataTable('#table', {
+            layout: {
+                topStart: {
+                    buttons: ['copy', 'csv', 'excel', 'pdf', 'print']
+                }
+            }
+        })
+    });
+
+    var kendoWindowAssign = $("#windowForAssign");
+    var vltitle = "Detalle";
+
+    function createAndShowPopup() {
+        $("#windowForAssign").kendoWindow({
+            width: "75%",
+            height: "50%",
+            modal: true,
+            iframe: true,
+            resizable: false,
+            title: vltitle,
+            visible: false
+        });
+
+        var popup = $("#windowForAssign").data('kendoWindow');
+        popup.open();
+        popup.center();
+    }
+
+    function btnDetalle(no_pedido, id_tienda_origen) {
+        $("#windowForAssign").empty();
+
+        var vlNo_pedido = "";
+        vlNo_pedido = String(no_pedido);
+        var vlidTienda = id_tienda_origen;
+
+        $.ajax({
+           url: '@Url.Action("DetalleShipping")',
+           cache: false,
+           type: 'GET',
+           dataType: 'html',
+           data: {
+                    no_pedido: vlNo_pedido,
+                    tienda: vlidTienda
+            },
+           contentType: "application/x-www-form-urlencoded",
+           success: function (response) {
+                    $("#windowForAssign").html(response);
+           }
+        })
+
+    createAndShowPopup();
+    }
+
+    function Refresh() {
+        var vlFechaIni = $('#FechaDesde').val();
+        var vlFechaFin = $('#FechaHasta').val();
+        var vlMotivo = $('#motivoID').val();
+
+        $.ajax({
+            url: '@Url.Action("ReasignadasOmniRefresh")',
+            cache: false,
+            type: 'GET',
+            dataType: 'html',
+            data: {
+                prmFechaIni: vlFechaIni,
+                prmFechaFin: vlFechaFin,
+                prmMotivo: vlMotivo
+            },
+            contentType: "application/x-www-form-urlencoded",
+            beforeSend: function () {
+                $("#Load").html("Procesando, espere por favor...");
+            },
+            success: function (response) {
+                $("#Load").html("");
+                $("#Refresh").html(response);
+            }
+        })
+    }
+
+
+    function btnDetalleTienda(Orden) {
+        $("#windowForAssign").empty();
+        var vlorden = Orden;
+
+        $.ajax({
+            url: '@Url.Action("DetallePedidosShipping")',
+            cache: false,
+            type: 'GET',
+            dataType: 'html',
+            data: {
+                no_pedido: vlorden
+            },
+            contentType: "application/x-www-form-urlencoded",
+            success: function (response) {
+                $("#windowForAssign").html(response);
+            }
+        })
+
+        createAndShowPopup();
+    }
+
+
+    function htmlExcel(nombreArchivo = '') {
+        let linkDescarga;
+        let tipoDatos = 'application/vnd.ms-excel';
+        let tablaDatos = document.getElementById("Refresh");
+        let tablaHTML = tablaDatos.outerHTML.replace(/ /g, '%20');
+
+        // Nombre del archivo
+        nombreArchivo = nombreArchivo ? nombreArchivo + '.xls' : 'PedidosReasignados.xls';
+
+        // Crear el link de descarga
+        linkDescarga = document.createElement("a");
+
+        document.body.appendChild(linkDescarga);
+
+        if (navigator.msSaveOrOpenBlob) {
+            let blob = new Blob(['\ufeff', tablaHTML], {
+                type: tipoDatos
+            });
+            navigator.msSaveOrOpenBlob(blob, nombreArchivo);
+        } else {
+            // Crear el link al archivo
+            linkDescarga.href = 'data:' + tipoDatos + ', ' + tablaHTML;
+
+            // Setear el nombre de archivo
+            linkDescarga.download = nombreArchivo;
+
+            //Ejecutar la función
+            linkDescarga.click();
+        }
+    }
+
+
+    function filtroMotivo(prmMotivo) {
+        var vlMotivo = prmMotivo;
+        alert(vlMotivo);
+        var vlTable = document.getElementById("table");
+
+        //For recorriendo la tabla
+        for (var i = 1, row; row = vlTable.rows[i]; i++) {
+            for (var j = 0, col; col = row.cells[j]; j++) {
+                alert(row.cells[j].innerText);
+                if (row.cells[j].innerText != vlMotivo) {
+                    alert("Entra a la validacion");
+                    alert(document.getElementById("m " + row.cells[7].innerText));
+                }
+            }
+        }
+        }
+
+
+        </script>
+        <style>
+            td.link {
+                text-decoration: underline;
+                color: blue;
+                cursor: pointer;
+            }
+        </style>
+        <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.js"></script>
+        <link rel="stylesheet" href="http://kendo.cdn.telerik.com/2016.1.112/styles/kendo.common.min.css" />
+        <link rel="stylesheet" href="http://kendo.cdn.telerik.com/2016.1.112/styles/kendo.rtl.min.css" />
+        <link rel="stylesheet" href="http://kendo.cdn.telerik.com/2016.1.112/styles/kendo.silver.min.css" />
+        <link rel="stylesheet" href="http://kendo.cdn.telerik.com/2016.1.112/styles/kendo.mobile.all.min.css" />
+        <script>
+
+
+        </script>

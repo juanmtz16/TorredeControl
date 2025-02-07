@@ -1,0 +1,122 @@
+﻿@model List<PedidoHeader>
+@{
+    Layout = null;
+}
+<div class="table-responsive">
+    <table class="table table-bordered" id="table" style="text-align: center;">
+        <thead style="background: rgb(29, 28, 28); color:white; margin-left: 20px; text-align: center;">
+            <tr>
+                <th>Numero de Pedido</th>
+                <th>Tienda Origen</th>
+                <th>Cantidad Productos</th>
+                <th>Tiempo en Minutos</th>
+                <th>Fecha</th>
+                <th>Status</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody id="DataContent" style="text-align: center;">
+            @foreach (var reg in Model)
+            {
+                <tr>
+                    <td>@reg.no_pedido</td>
+                    <td>@reg.id_tienda_origen</td>
+                    <td>@reg.cantidad_articulos</td>
+                    <td id="@reg.no_pedido">00:00</td>
+                    <td>@reg.last_update</td>
+                    <td>En Preparacion</td>
+                    <td>
+                        <button type="button" onclick="btnDetalle('@reg.no_pedido', @reg.id_tienda_origen)">Detalle</button>
+                        <button type="button" hidden="hidden" onclick="btnCancelar(@reg.no_pedido)">Cancelar</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+<script>
+    let seconds = 0;
+    let minutes = 0;
+
+    var kendoWindowAssign = $("#windowForAssign");
+    var vltitle = "Detalle";
+
+    function createAndShowPopup() {
+        kendoWindowAssign.kendoWindow({
+            width: "50%",
+            height: "50%",
+            modal: true,
+            iframe: true,
+            resizable: false,
+            title: vltitle,
+            visible: false
+        });
+
+        var popup = $("#windowForAssign").data('kendoWindow');
+        popup.open();
+        popup.center();
+    }
+
+    function btnDetalle(no_pedido, id_tienda_origen) {
+        $("#windowForAssign").empty();
+
+var vlNo_pedido = "";
+vlNo_pedido = String(no_pedido);
+var vlidTienda = id_tienda_origen;
+
+$.ajax({
+    url: '@Url.Action("DetalleTransito")',
+    cache: false,
+    type: 'GET',
+    dataType: 'html',
+    data: {
+        no_pedido: vlNo_pedido,
+        tienda: vlidTienda
+    },
+    contentType: "application/x-www-form-urlencoded",
+    success: function (response) {
+        $("#windowForAssign").html(response);
+    }
+})
+
+createAndShowPopup();
+    }
+
+    function btnCancelar(no_pedido) {
+    var vlNo_pedido = no_pedido;
+
+    $.ajax({
+        url: '@Url.Action("Cancelar")',
+        cache: false,
+        type: 'GET',
+        dataType: 'html',
+        data: {
+            no_pedido: vlNo_pedido
+        },
+        contentType: "application/x-www-form-urlencoded",
+        success: function (response) {
+            alert("Se ha cancelado correctamente el pedido: " + vlNo_pedido);
+        }
+    })
+    }
+
+    function Refresh() {
+        var vlFechaIni = $('#FechaDesde').val();
+        var vlFechaFin = $('#FechaHasta').val();
+
+        $.ajax({
+            url: '@Url.Action("PreparacionRefresh")',
+            cache: false,
+            type: 'GET',
+            dataType: 'html',
+            data: {
+                FechaIni: vlFechaIni,
+                FechaFin: vlFechaFin
+            },
+            contentType: "application/x-www-form-urlencoded",
+            success: function (response) {
+                $("#Refresh").html(response);
+            }
+        })
+    }
+</script>

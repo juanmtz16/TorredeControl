@@ -1,0 +1,68 @@
+﻿@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gráfica de Pastel</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.5.0/chart.min.js" integrity="sha512-asxKqQghC1oBShyhiBwA+YgotaSYKxGP1rcSYTDrB0U6DxwlJjU59B67U8+5/++uFjcuVM8Hh5cokLjZlhm3Vg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-datalabels/2.0.0/chartjs-plugin-datalabels.min.js" integrity="sha512-R/QOHLpV1Ggq22vfDAWYOaMd5RopHrJNMxi8/lJu8Oihwi4Ho4BRFeiMiCefn9rasajKjnx9/fTQ/xkWnkDACg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <style>
+        /* Asegúrate de que el canvas tenga un tamaño */
+        #myPieGraph {
+            width: auto;
+            height: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="row">
+        Hola
+        <div style="width: 200px; height: 200px;">
+            <canvas id="myPieGraph"></canvas>
+        </div>
+    </div>
+
+    <script>
+
+        const pieData = {
+            labels: [
+                "Avance",
+                "Pendiente",
+            ],
+            datasets: [{
+                data: [72, 28],
+                backgroundColor: [
+                    "#4EADEB",
+                    "#3F86CB",
+                ],
+                hoverOffset: 4,
+            }],
+        };
+
+        var pieCtx = document.getElementById('myPieGraph').getContext('2d');
+
+        var myPieChart = new Chart(pieCtx, {
+            plugins: [ChartDataLabels],
+            type: 'pie',
+            data: pieData,
+            options: {
+                plugins: {
+                    datalabels: {
+                        anchor: "center",
+                        formatter: (dato) => dato + "%",
+                        color: "black",
+                        font: {
+                            family: '"Times New Roman", Times, serif',
+                            size: "28",
+                            weight: "bold",
+                        },
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

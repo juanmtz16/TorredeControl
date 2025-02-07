@@ -1,0 +1,170 @@
+﻿@model List<SP_ReporteDesgloseReasignadasSinInventario_Result>
+@{
+    ViewBag.Title = "Ordenes reasignadas por fata de inventario";
+    if (ViewBag.op == 1)
+    {
+        Layout = null;
+    }
+}
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.css" />
+<div id="windowForAssign">
+
+</div>
+<br />
+<h1>Ordenes reasignadas por falta de inventario</h1>
+<br />
+<div class="row">
+    <div class="col-md-2">
+        <label class="col-form-label">Fecha desde:</label>
+    </div>
+    <div class="col-md-2">
+        <input type="date" id="FechaDesde" value="@ViewBag.FechaIni" />
+    </div>
+    <div class="col-md-1"></div>
+    <div class="col-md-2">
+        <label class="col-form-label">Fecha Hasta:</label>
+    </div>
+    <div class="col-md-1">
+        <input type="date" id="FechaHasta" value="@ViewBag.FechaFin" />
+    </div>
+    <div class="col-md-1"></div>
+    <div class="col-md-1">
+        <button type="button" onclick="Refresh()">Buscar</button>
+    </div>
+    <div class="col-md-2">
+        <button type="button" onclick="htmlExcel()">Exportar a Excel</button>
+    </div>
+</div>
+<br />
+<br />
+<div class="row">
+    <label class="control-label">Top 10 tiendas con ordenes no asigandas por falta de Inventario</label>
+</div>
+<br />
+<div class="row" id="Refresh">
+    <div class="row">
+        <div class="col-md-4">
+            <div class="table-responsive">
+                <table class="table table-bordered" id="table" style="text-align: center;">
+                    <thead style="background: rgb(29, 28, 28); color:white; margin-left: 20px; text-align: center;">
+                        <tr>
+                            <th>Tienda</th>
+                            <th>Ordenes</th>
+                        </tr>
+                    </thead>
+                    <tbody id="DataContent" style="text-align: center;">
+                        @foreach (var item in ViewBag.TopTiendas)
+                        {
+                            <tr>
+                                <td>@item.TiendaAnalizada</td>
+                                <td>@item.cant</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <br />
+    <br />
+    <div class="table-responsive" id="Tabla">
+        <table class="table table-bordered" id="table" style="text-align: center;">
+            <thead style="background: rgb(29, 28, 28); color:white; margin-left: 20px; text-align: center;">
+                <tr>
+                    <th>Orden</th>
+                    <th>Fecha Orden</th>
+                    <th>Tienda Analizada</th>
+                    <th>Código de producto</th>
+                    <th>Descripcion</th>
+                    <th>Ordenadas</th>
+                    <th>Teorico</th>
+                    <th>Diferencia</th>
+                </tr>
+            </thead>
+            <tbody id="DataContent" style="text-align: center;">
+                @foreach (var reg in Model)
+                {
+
+
+                    <tr>
+                        <td>@reg.Orden</td>
+                        <td>@reg.FechaOrden</td>
+                        <td>@reg.TiendaAnalizada</td>
+                        <td>@reg.sku</td>
+                        <td>@reg.description</td>
+                        <td>@reg.ordenado</td>
+                        <td>@reg.inventario_teorico</td>
+                        <td>@reg.Diferencia</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<script>
+    $(document).ready(function () {
+        //resizeGrid();
+    });
+    $(document).ready(function () {
+        //$('#table').DataTable();
+        new DataTable('#table', {
+            layout: {
+                topStart: {
+                    buttons: ['copy', 'csv', 'excel', 'pdf', 'print']
+                }
+            }
+        })
+    });
+
+    function Refresh() {
+    var vlFechaIni = $('#FechaDesde').val();
+    var vlFechaFin = $('#FechaHasta').val();
+
+    $.ajax({
+        url: '@Url.Action("ReasignadasPorFaltaInventarioRefresh")',
+        cache: false,
+        type: 'GET',
+        dataType: 'html',
+        data: {
+            prmFechaIni: vlFechaIni,
+            prmFechaFin: vlFechaFin
+        },
+        contentType: "application/x-www-form-urlencoded",
+        success: function (response) {
+            $("#Refresh").html(response);
+        }
+    })
+}
+
+
+    function htmlExcel(nombreArchivo = '') {
+        let linkDescarga;
+        let tipoDatos = 'application/vnd.ms-excel';
+        let tablaDatos = document.getElementById("Tabla");
+        let tablaHTML = tablaDatos.outerHTML.replace(/ /g, '%20');
+
+        // Nombre del archivo
+        nombreArchivo = nombreArchivo ? nombreArchivo + '.xls' : 'Desglose Reasignados.xls';
+
+        // Crear el link de descarga
+        linkDescarga = document.createElement("a");
+
+        document.body.appendChild(linkDescarga);
+
+        if (navigator.msSaveOrOpenBlob) {
+            let blob = new Blob(['\ufeff', tablaHTML], {
+                type: tipoDatos
+            });
+            navigator.msSaveOrOpenBlob(blob, nombreArchivo);
+        } else {
+            // Crear el link al archivo
+            linkDescarga.href = 'data:' + tipoDatos + ', ' + tablaHTML;
+
+            // Setear el nombre de archivo
+            linkDescarga.download = nombreArchivo;
+
+            //Ejecutar la función
+            linkDescarga.click();
+        }
+    }
+</script>

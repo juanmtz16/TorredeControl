@@ -1,0 +1,590 @@
+﻿<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Sharp" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.5.0/chart.min.js" integrity="sha512-asxKqQghC1oBShyhiBwA+YgotaSYKxGP1rcSYTDrB0U6DxwlJjU59B67U8+5/++uFjcuVM8Hh5cokLjZlhm3Vg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-datalabels/2.0.0/chartjs-plugin-datalabels.min.js" integrity="sha512-R/QOHLpV1Ggq22vfDAWYOaMd5RopHrJNMxi8/lJu8Oihwi4Ho4BRFeiMiCefn9rasajKjnx9/fTQ/xkWnkDACg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+</head>
+<input hidden="hidden" value="@ViewBag.Usuario_ID" id="Usuario_ID" />
+<br />
+<div id="Pantalla">
+    <body>
+        <div class="container">
+            <main>
+                @*<div class="col-md-2">*@
+                <h2>Torre de Control para Entrega Express</h2>
+                @*</div><br />*@
+
+                <div class="row" style="margin-top: -40px;">
+
+                    <div class="col-md-6"></div>
+                    <div class="col-md-2">
+                        <input id="FechaIni" type="date" value="@ViewBag.FechaHoy" />
+                    </div>
+                    <div class="col-md-2" style="margin-left: -25px;">
+                        <input id="FechaFin" type="date" value="@ViewBag.FechaHoy" />
+                    </div>
+                    <div class="col-md-1" style="margin-left: -35px">
+                        <button type="button" onclick="CambioIndicadores(false)">Buscar</button>
+
+                    </div>
+                    <div class="ButtonImage" id="Cuadricular">
+                        <button style="border: none;" class="ButtonImage" onclick="IndexCuadricular()">
+                            <img src="~/Content/images/Captura2.PNG" />
+                        </button>
+                        <button style="font-size: medium;" id="btnPorcentajes" onclick="CambioPorcentajes()">%</button>
+                        <button style="font-size: medium;" id="btnNumeros" onclick="CambioIndicadores(true)">#</button>
+                    </div>
+                    <div class="ButtonImage" id="Normal" hidden="hidden">
+                        <button style="border: none;" onclick="IndexNormal()">
+                            <img src="~/Content/images/Captura.PNG" />
+                        </button>
+                        @*<button style="font-size: medium;" onclick="CambioPorcentajes()">%</button>*@
+                        @*<button type="button" onclick="htmlExcel()">Exportar a Excel</button>*@
+                    </div>
+
+
+
+                </div>
+
+                <br />
+                <br />
+
+                <div id="Refresh">
+
+
+                    <div class="row">
+                        <div class="pedidos">
+                            <div class="info">
+                                <div class="contenedor-imagen">
+                                    <img src="~/Content/images/RutaExpress.jpeg" class="imagen">
+                                </div>
+                            </div>
+                            <div class="porasignar">
+                                <div class="info" onclick="evPorAsignar()">
+                                    <h2 style="text-align: center;">Por asignar</h2>
+                                    <h1 style="text-align: center;">@ViewBag.preAsignados</h1>
+                                </div>
+                            </div>
+                            <div class="reasignadosomni">
+                                <div class="info" onclick="evReasignadosOmni()">
+                                    <h2 style="text-align: center;">Asignación a envío estándar</h2>
+                                    <h1 style="color: orange; text-align: center;">@ViewBag.shipping</h1>
+                                </div>
+                            </div>
+
+                            <div class="TotalOrdenes">
+                                <div class="info">
+                                    <h2 style="text-align: center;">Total Ordenes</h2>
+                                    <h1 style="color: green; text-align: center;">@ViewBag.Total</h1>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <br />
+                    <div class="row">
+                        <div class="pedidos">
+                            <div class="contenedor-imagen">
+                                <img src="~/Content/images/TiendaExpress.jpeg" class="imagen">
+                            </div>
+                            <div class="paceptar">
+                                <div class="info" onclick="evPorAceptar()">
+                                    <h2 style="text-align: center;">Por Aceptar</h2>
+                                    <h1 style="color: orange; text-align: center;">@ViewBag.porAceptar</h1>
+                                </div>
+                            </div>
+                            <div class="enpreparacion">
+                                <div class="info" onclick="evEnPreparacion()">
+                                    <h2 style="text-align: center;">En preparación</h2>
+                                    <h1 style="color: skyblue; text-align: center;">@ViewBag.preparacion</h1>
+                                </div>
+                            </div>
+                            <div class="retrasorecoleccion">
+                                <div class="info" onclick="evRetrasoRecoleccion()">
+                                    <h2 style="text-align: center;">Retraso en recolección</h2>
+                                    <h1 style="color: red; text-align: center;">@ViewBag.retrasoRecoleccion</h1>
+                                </div>
+                            </div>
+                            <div class="canceladasprepickup">
+                                <div class="info" onclick="evCanceladasPrePickup()">
+                                    <h2 style="text-align: center;">Canceladas pre-pickup</h2>
+                                    <h1 style="color: red; text-align: center;">@ViewBag.canceladasprepickup</h1>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <br />
+                    <div class="row">
+                        <div class="pedidos">
+                            <div class="contenedor-imagen">
+                                <img src="~/Content/images/MotoExpress.jpeg" class="imagen">
+                            </div>
+                            <div class="entransito">
+                                <div class="info" onclick="evEntransito()">
+                                    <h2 style="text-align: center;">En tránsito</h2>
+                                    <h1 style="color: blue; text-align: center;">@ViewBag.transito</h1>
+                                </div>
+                            </div>
+                            <div class="retrasoentrega">
+                                <div class="info" onclick="evRetrasoEntrega()">
+                                    <h2 style="text-align: center;">Retraso en entrega</h2>
+                                    <h1 style="color: red; text-align: center;">@ViewBag.retrasoEntrega</h1>
+                                </div>
+                            </div>
+                            <div class="entregados">
+                                <div class="info" onclick="evEntregados()">
+                                    <h2 style="text-align: center;">Entregados</h2>
+                                    <h1 style="color: green; text-align: center;">@ViewBag.entregados</h1>
+                                </div>
+                            </div>
+                            <div class="canceladaspostpickup">
+                                <div class="info" onclick="evCanceladasPostPickup()">
+                                    <h2 style="text-align: center;">Canceladas Post-Pickup</h2>
+                                    <h1 style="color: red; text-align: center;">@ViewBag.canceladaspostpickup</h1>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </body>
+
+</div>
+<br />
+<br />
+<br />
+
+<script>
+    $("#btnPorcentajes").show();
+    $("#btnNumeros").hide();
+    var vlRefresh = true;
+
+    function CambioIndicadores(refresh) {
+        vlRefresh = refresh;
+        var vlFechaIni = $('#FechaIni').val();
+        var vlFechaFin = $('#FechaFin').val();
+
+        
+
+        if ($("#Normal").show()) {
+            $.ajax({
+
+                url: '@Url.Action("IndexPedidosRefresh")',
+                cache: false,
+                type: 'GET',
+                dataType: 'html',
+                data: {
+                    prmFechaIni: vlFechaIni,
+                    prmFechaFin: vlFechaFin
+                },
+                contentType: "application/x-www-form-urlencoded",
+                success: function (response) {
+                    $("#Refresh").html(response);
+                    $("#Normal").hide();
+                    $("#Cuadricular").show();
+                    $("#btnNumeros").hide();
+                    $("#btnPorcentajes").show();
+                }
+            })
+        }
+        else {
+            $.ajax({
+                url: '@Url.Action("IndexCuadricular")',
+                cache: false,
+                type: 'GET',
+                dataType: 'html',
+                data: {
+                    prmFechaIni: vlFechaIni,
+                    prmFechaFin: vlFechaFin
+                },
+                contentType: "application/x-www-form-urlencoded",
+                success: function (response) {
+                    $("#Refresh").html(response);
+                    $("#Normal").show();
+                    $("#Cuadricular").hide();
+                }
+            })
+        }
+
+
+
+
+        //document.location.href = '@Url.Action("IndexPedidosRefresh","Home")';
+    }
+
+    function IndexCuadricular() {
+        vlRefresh = false;
+        var vlFechaIni = $('#FechaIni').val();
+        var vlFechaFin = $('#FechaFin').val();
+
+        $.ajax({
+
+            url: '@Url.Action("IndexCuadricular")',
+            cache: false,
+            type: 'GET',
+            dataType: 'html',
+            data: {
+                prmFechaIni: vlFechaIni,
+                prmFechaFin: vlFechaFin
+            },
+            contentType: "application/x-www-form-urlencoded",
+            success: function (response) {
+                $("#Refresh").html(response);
+                $("#Normal").show();
+                $("#Cuadricular").hide();
+            }
+        })
+    }
+
+    function IndexNormal() {
+        vlRefresh = false;
+        var vlFechaIni = $('#FechaIni').val();
+        var vlFechaFin = $('#FechaFin').val();
+
+        $.ajax({
+
+            url: '@Url.Action("IndexPedidosRefresh")',
+            cache: false,
+            type: 'GET',
+            dataType: 'html',
+            data: {
+                prmFechaIni: vlFechaIni,
+                prmFechaFin: vlFechaFin
+            },
+            contentType: "application/x-www-form-urlencoded",
+            success: function (response) {
+                $("#Refresh").html(response);
+                $("#Normal").hide();
+                $("#Cuadricular").show();
+            }
+        })
+    }
+
+    function CambioPorcentajes() {
+        var vlFechaIni = $('#FechaIni').val();
+        var vlFechaFin = $('#FechaFin').val();
+
+        $("#btnNumeros").show();
+        $("#btnPorcentajes").hide();
+
+        $.ajax({
+
+            url: '@Url.Action("IndexPorcentajes")',
+            cache: false,
+            type: 'GET',
+            dataType: 'html',
+            data: {
+                prmFechaIni: vlFechaIni,
+                prmFechaFin: vlFechaFin
+            },
+            contentType: "application/x-www-form-urlencoded",
+            success: function (response) {
+                $("#Refresh").html(response);
+            }
+        })
+    }
+
+    function evTransito() {
+        var vlUsuario_ID = $('#Usuario_ID').val();
+
+        document.location.href = `/IndexPedidos?usuario_ID=${vlUsuario_ID}`;;
+    }
+
+    function evPorAsignar() {
+        document.location.href = '@Url.Action("PreAsignados","Home")';
+    }
+    function evReasignadosOmni() {
+        vlRefresh = false;
+        var vlFechaIni = $('#FechaIni').val();
+        var vlFechaFin = $('#FechaFin').val();
+
+
+        $.ajax({
+            url: '@Url.Action("ReasignadasOmni")',
+            cache: false,
+            type: 'GET',
+            dataType: 'html',
+            data: {
+                op: 1,
+                prmFechaIni: vlFechaIni,
+                prmFechaFin: vlFechaFin
+            },
+            contentType: "application/x-www-form-urlencoded",
+            success: function (response) {
+                $("#Pantalla").html(response);
+            }
+        })
+
+        //document.location.href = '@Url.Action("ReasignadasOmni", "Home")' + vlFechaIni + vlFechaFin;
+    }
+
+
+    function evPorAceptar() {
+        document.location.href = '@Url.Action("PedidosPorAceptar", "Home")';
+    }
+    function evEnPreparacion() {
+        document.location.href = '@Url.Action("Preparacion","Home")';
+    }
+    function evRetrasoRecoleccion() {
+        vlRefresh = false;
+var vlFechaIni = $('#FechaIni').val();
+var vlFechaFin = $('#FechaFin').val();
+
+$.ajax({
+    url: '@Url.Action("PedidosRetrasoRecoleccion")',
+    cache: false,
+    type: 'GET',
+    dataType: 'html',
+    data: {
+        op: 1,
+        prmFechaIni: vlFechaIni,
+        prmFechaFin: vlFechaFin
+    },
+    contentType: "application/x-www-form-urlencoded",
+    success: function (response) {
+        $("#Pantalla").html(response);
+    }
+})
+        //document.location.href = '@Url.Action("PedidosRetrasoRecoleccion", "Home")';
+    }
+    function evCanceladasPrePickup() {
+        //        debugger
+        vlRefresh = false;
+
+        var vlFechaIni = $('#FechaIni').val();
+        var vlFechaFin = $('#FechaFin').val();
+
+        $.ajax({
+            url: '@Url.Action("CanceladosPrePickup")',
+            cache: false,
+            type: 'GET',
+            dataType: 'html',
+            data: {
+                op: 1,
+                prmFechaIni: vlFechaIni,
+                prmFechaFin: vlFechaFin
+            },
+            contentType: "application/x-www-form-urlencoded",
+            success: function (response) {
+                $("#Pantalla").html(response);
+            }
+        })
+    }
+    function evEntransito() {
+        document.location.href = '@Url.Action("Transito","Home")';
+    }
+    function evRetrasoEntrega() {
+        //document.location.href = '@Url.Action("PedidosRetrasoEntrega", "Home")';
+    }
+    function evEntregados() {
+        debugger
+        vlRefresh = false;
+        var vlFechaIni = $('#FechaIni').val();
+        var vlFechaFin = $('#FechaFin').val();
+
+        $.ajax({
+            url: '@Url.Action("PedidosEntregados")',
+            cache: false,
+            type: 'GET',
+            dataType: 'html',
+            data: {
+                op: 1,
+                prmFechaIni: vlFechaIni,
+                prmFechaFin: vlFechaFin
+            },
+            contentType: "application/x-www-form-urlencoded",
+            success: function (response) {
+                $("#Pantalla").html(response);
+            }
+        })
+          //document.location.href = '@Url.Action("PedidosEntregados","Home")';
+    }
+    function evCanceladasPostPickup() {
+        debugger
+        vlRefresh = false;
+
+        var vlFechaIni = $('#FechaIni').val();
+        var vlFechaFin = $('#FechaFin').val();
+
+        $.ajax({
+            url: '@Url.Action("CanceladosPostPickup")',
+            cache: false,
+            type: 'GET',
+            dataType: 'html',
+            data: {
+                op: 1,
+                prmFechaIni: vlFechaIni,
+                prmFechaFin: vlFechaFin
+            },
+            contentType: "application/x-www-form-urlencoded",
+            success: function (response) {
+                $("#Pantalla").html(response);
+            }
+        })
+
+    }
+
+    // Función para refrescar la página
+    function refrescarPantalla() {
+        if (vlRefresh) {
+            location.reload();
+        }
+    }
+
+    // Crear un temporizador que refresque la página cada 30 segundos
+    setInterval(refrescarPantalla, 30000);
+
+    function htmlExcel(nombreArchivo = '') {
+        let linkDescarga;
+        let tipoDatos = 'application/vnd.ms-excel';
+        let tablaDatos = document.getElementById("Tabla");
+        let tablaHTML = tablaDatos.outerHTML.replace(/ /g, '%20');
+
+        // Nombre del archivo
+        nombreArchivo = nombreArchivo ? nombreArchivo + '.xls' : 'PedidosReasignados.xls';
+
+        // Crear el link de descarga
+        linkDescarga = document.createElement("a");
+
+        document.body.appendChild(linkDescarga);
+
+        if (navigator.msSaveOrOpenBlob) {
+            let blob = new Blob(['\ufeff', tablaHTML], {
+                type: tipoDatos
+            });
+            navigator.msSaveOrOpenBlob(blob, nombreArchivo);
+        } else {
+            // Crear el link al archivo
+            linkDescarga.href = 'data:' + tipoDatos + ', ' + tablaHTML;
+
+            // Setear el nombre de archivo
+            linkDescarga.download = nombreArchivo;
+
+            //Ejecutar la función
+            linkDescarga.click();
+        }
+    }
+
+</script>
+
+
+<style>
+
+    :root {
+        --color-primary: #6C9BCF;
+        --color-danger: #FF0060;
+        --color-success: #1B9C85;
+        --color-warning: #F7D060;
+        --color-white: #fff;
+        --color-info-dark: #7d8da1;
+        --color-dark: #363949;
+        --color-light: rgba(132, 139, 200, 0.18);
+        --color-dark-variant: #677483;
+        --color-background: #f6f6f9;
+        --card-border-radius: 2rem;
+        --border-radius-1: 0.4rem;
+        --border-radius-2: 1.2rem;
+        --card-padding: 1.0rem;
+        --padding-1: 1.0rem;
+        --box-shadow: 0 2rem 3rem var(--color-light);
+    }
+
+    a {
+        color: var(--color-dark);
+    }
+
+    main {
+        margin-top: 1.0rem;
+    }
+
+        main .pedidos {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 1.0rem;
+        }
+
+            main .pedidos > div {
+                background-color: white;
+                padding: var(--card-padding);
+                border-radius: var(--card-border-radius);
+                margin-top: 1rem;
+                box-shadow: var(--box-shadow);
+                cursor: pointer;
+                transition: all 0.3s ease;
+            }
+
+                main .pedidos > div:hover {
+                    box-shadow: none;
+                }
+
+                main .pedidos > div .status {
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                }
+
+            main .pedidos h3 {
+                margin-left: 0.6rem;
+                font-size: 1rem;
+            }
+
+            main .pedidos .progresss {
+                position: relative;
+                width: 92px;
+                height: 92px;
+                border-radius: 20%;
+            }
+
+            main .pedidos svg {
+                width: 7rem;
+                height: 7rem;
+            }
+
+                main .pedidos svg circle {
+                    fill: none;
+                    stroke-width: 10;
+                    stroke-linecap: round;
+                    transform: translate(5px, 5px);
+                }
+
+            main .pedidos .preparacion svg circle {
+                stroke: var(--color-success);
+                stroke-dashoffset: -30;
+                stroke-dasharray: 200;
+            }
+
+            main .pedidos .transito svg circle {
+                stroke: var(--color-danger);
+                stroke-dashoffset: -30;
+                stroke-dasharray: 200;
+            }
+
+            main .pedidos .entregados svg circle {
+                stroke: var(--color-primary);
+                stroke-dashoffset: -30;
+                stroke-dasharray: 200;
+            }
+
+            main .pedidos .progresss .percentage {
+                position: absolute;
+                top: -3px;
+                left: -1px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                height: 100%;
+                width: 100%;
+            }
+
+    .contenedor-imagen {
+        text-align: center; /* Centra el contenido del div */
+    }
+
+    .imagen {
+        width: 50%; /* Establece el ancho de la imagen al 50% del ancho del div */
+        height: auto; /* Mantiene la proporción de la imagen */
+        margin: 20px; /* Agrega un margen a la imagen */
+        border-radius: 10px; /* Agrega un borde redondeado a la imagen */
+    }
+</style>

@@ -1,0 +1,61 @@
+﻿@font-face {
+    font-family: 'Gotham Rounded Book';
+    src: url("fonts/Gotham Rounded Book.otf") format("opentype");
+}
+
+@font-face {
+    font-family: 'Gotham Rounded Medium';
+    src: url("fonts/Gotham Rounded Medium.otf") format("opentype");
+}
+
+body {
+    background-color: lightgray;
+    font-family: 'Gotham Rounded Book', Arial, sans-serif;
+    /*background: linear-gradient(to bottom, #ea1d2d 0%, #ea1d2d 50%,#000000 50%, #010D00 50%, #010D00 100%);*/ /* W3C */
+    background-image: linear-gradient(to bottom, red, red 50%, white 50%);
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+}
+
+.space-lg-bottom {
+    margin-bottom: 100px;
+}
+
+.space-lg-top {
+    margin-top: 100px;
+}
+
+.space-md-bottom {
+    margin-bottom: 50px;
+}
+
+.space-md-top {
+    margin-top: 50px;
+}
+
+.space-sm-bottom {
+    margin-bottom: 25px;
+}
+
+.space-sm-top {
+    margin-top: 25px;
+}
+
+#logo{
+    max-width: 300px;
+    margin: 0 auto;
+}
+
+#user-profile-img {
+    width: 120px;
+    height: 120px;
+    overflow: hidden;
+    object-fit: cover;
+    border-radius: 300px;
+    margin: 0 auto;
+}
+
+.btn-primary {
+    background-color: #ea1d2d;
+    color: white;
+}

@@ -1,0 +1,66 @@
+﻿@model ExternalDestination_Alterno
+@{
+    Layout = null;
+}
+<div class="row">
+    <div class="col-md-4">
+        <label style="font-size: larger;" class="col-form-label">No Orden: @Model.no_pedido</label>
+    </div>
+    <div class="col-md-4">
+        <label style="font-size: larger;" class="col-form-label">Fecha de Compra: @Model.fecha_creacion</label>
+    </div>
+</div>
+<br />
+<div class="row">
+    <div class="col-md-4">
+        <label style="font-size: larger;" class="col-form-label">Cliente: @Model.nombre @Model.apellido</label>
+    </div>
+    <div class="col-md-4">
+        <label style="font-size: larger;" class="col-form-label">Telefono: @Model.telefono</label>
+    </div>
+</div>
+<br />
+<div class="row">
+    <div class="col-md-4">
+        <label style="font-size: larger;" class="col-form-label">Correo: @Model.email</label>
+    </div>
+
+    <div class="col-md-6">
+        <label style="font-size: larger;" class="col-form-label">Direccion: @Model.address1 - @Model.address2</label>
+    </div>
+</div>
+<br />
+<div class="row">
+    <div class="col-md-4">
+        <label style="font-size: larger;" class="col-form-label">Ciudad: @Model.ciudad</label>
+    </div>
+    <div class="col-md-4">
+        <label style="font-size: larger;" class="col-form-label">Estado: @Model.estado</label>
+    </div>
+</div>
+<br />
+<br />
+<br />
+<div class="row">
+    <div class="table-responsive">
+        <table class="table table-bordered" id="table" style="text-align: center;">
+            <thead style="background: rgb(29, 28, 28); color:white; margin-left: 20px; text-align: center;">
+                <tr>
+                    <th>sku</th>
+                    <th>Descripcion</th>
+                    <th>Piezas</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in ViewBag.DetalleAlterno)
+                {
+                    <tr>
+                        <td>@item.sku</td>
+                        <td>$@item.precio</td>
+                        <td>@item.cantidad</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,209 @@
+﻿@model TorreControl.Models.ViewModelPedidoDetallado
+@{
+    Layout = null;
+}
+<br />
+<div>
+    <input type="hidden" id="LatitudTienda" value="@Model.tienda.latitude" />
+    <input type="hidden" id="LongitudTienda" value="@Model.tienda.longitude" />
+    <input type="hidden" id="LatitudCliente" value="@Model.externalDestination.latitud" />
+    <input type="hidden" id="LongitudCliente" value="@Model.externalDestination.longitud" />
+    <div class="col-md-5" id="mapaTienda" style="width: 350px; height: 350px;">
+
+    </div>
+    <br />
+    <br />
+    <br />
+    <div class="col-md-5">
+        <label style="font-size: large; text-align: center;">Tienda: @Model.tienda.store_code - @Model.tienda.description</label>
+        <label style="font-size: large; text-align: center;">Dirección: @Model.tienda.address1</label>
+        <label style="font-size: large; text-align: center;">@Model.tienda.address2</label>
+        <label style="font-size: large; text-align: center;">@Model.tienda.city, @Model.tienda.state</label>
+        <label style="font-size: large; text-align: center;">@Model.tienda.zipcode</label>
+        <label style="font-size: large; text-align: center;">Telefono: @Model.tienda.phone</label>
+        <label style="font-size: large; text-align: center;">Email: @Model.tienda.email</label>
+        <label style="font-size: large; text-align: center;">Horarios: @Model.tienda.opening_hour : @Model.tienda.closing_hour</label>
+    </div>
+</div>
+<br />
+<br />
+<br />
+<br />
+<br />
+<br />
+<br />
+<br />
+<br />
+
+<br />
+<br />
+<br />
+<br />
+<br />
+<br />
+<br />
+<br />
+<div>
+    <div class="col-md-6" id="mapaCliente" style="width: 350px; height: 350px;">
+
+    </div>
+    <br />
+    <br />
+    <br />
+    <div class="col-md-5">
+        <label style="font-size: large; text-align: center;">Cliente: @Model.externalDestination.nombre @Model.externalDestination.apellido</label>
+        <label style="font-size: large; text-align: center;">Direccion: @Model.externalDestination.address1</label>
+        <label style="font-size: large; text-align: center;">@Model.externalDestination.address2</label>
+        <label style="font-size: large; text-align: center;">@Model.externalDestination.ciudad, @Model.externalDestination.estado</label>
+        <label style="font-size: large; text-align: center;">@Model.externalDestination.codigo_postal</label>
+        <label style="font-size: large; text-align: center;">Telefono: @Model.externalDestination.telefono</label>
+        <label style="font-size: large; text-align: center;">Email: @Model.externalDestination.email</label>
+    </div>
+</div>
+<br />
+<br />
+<br />
+<br />
+<br />
+<br />
+<div class="row" id="Refresh">
+    <div class="table-responsive">
+        <table class="table table-bordered" id="table" style="text-align: center;">
+            <thead style="background: rgb(29, 28, 28); color:white; margin-left: 20px; text-align: center;">
+                <tr>
+                    <th>Codigo de Producto</th>
+                    <th>Descripcion</th>
+                    <th>Piezas</th>
+
+
+                </tr>
+            </thead>
+            <tbody id="DataContent" style="text-align: center;">
+                @foreach (var reg in Model.detalle)
+                {
+                    <tr>
+                        <td>@reg.sku</td>
+                        <td>@reg.Descripcion</td>
+                        <td>@reg.cantidad</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<br />
+<br />
+@if (ViewBag.Url != null)
+{
+    <div>
+        <div class="col-md-8" id="Mapa">
+            <object type="text/html" data="@ViewBag.Url" width="850px;" height="500px;" style="overflow:auto;border:5px ridge grey">
+            </object>
+
+        </div>
+        <div class="col-md-4">
+            <label>Seguimiento:</label>
+            <br />
+
+            @foreach (var m in ViewBag.Seguimiento)
+            {
+                <label class="control-label">
+                    @m.EstatusRappi - @m.Fecha
+                </label>
+            }
+        </div>
+    </div>
+}
+
+<script>
+
+    var vlLatitudTienda = parseFloat($('#LatitudTienda').val());
+    var vlLongitudTienda = parseFloat($('#LongitudTienda').val());
+
+    var vlLatitudCliente = parseFloat($('#LatitudCliente').val());
+    var vlLongitudCliente = parseFloat($('#LongitudCliente').val());
+
+    function initMap() {
+
+        const mapTienda = new google.maps.Map(document.getElementById("mapaTienda"), {
+            zoom: 20,
+            center: { lat: vlLatitudTienda, lng: vlLongitudTienda },
+        });
+
+        const mapCliente = new google.maps.Map(document.getElementById("mapaCliente"), {
+            zoom: 20,
+            center: { lat: vlLatitudCliente, lng: vlLongitudCliente },
+        });
+        const geocoder = new google.maps.Geocoder();
+        const infowindow = new google.maps.InfoWindow();
+
+
+        geocodeLatLngTienda(geocoder, mapTienda, infowindow);
+
+        geocodeLatLngCliente(geocoder, mapCliente, infowindow);
+    }
+
+    function geocodeLatLngTienda(geocoder, mapTienda, infowindow) {
+
+        const latlng = {
+            lat: parseFloat(vlLatitudTienda),
+            lng: parseFloat(vlLongitudTienda),
+        };
+
+        geocoder
+            .geocode({ location: latlng })
+            .then((response) => {
+                if (response.results[0]) {
+                    mapTienda.setZoom(18);
+
+                    const marker = new google.maps.Marker({
+                        position: latlng,
+                        map: mapTienda,
+                    });
+
+                    infowindow.setContent(response.results[0].formatted_address);
+                    infowindow.open(mapTienda, marker);
+                } else {
+                    window.alert("No results found");
+                }
+            })
+            .catch((e) => window.alert("Geocoder failed due to: " + e));
+    }
+
+    function geocodeLatLngCliente(geocoder, mapCliente, infowindow) {
+
+        const latlng = {
+            lat: parseFloat(vlLatitudCliente),
+            lng: parseFloat(vlLongitudCliente),
+        };
+
+        geocoder
+            .geocode({ location: latlng })
+            .then((response) => {
+                if (response.results[0]) {
+                    mapCliente.setZoom(18);
+
+                    const marker = new google.maps.Marker({
+                        position: latlng,
+                        map: mapCliente,
+                    });
+
+                    infowindow.setContent(response.results[0].formatted_address);
+                    infowindow.open(mapCliente, marker);
+                } else {
+                    window.alert("No results found");
+                }
+            })
+            .catch((e) => window.alert("Geocoder failed due to: " + e));
+    }
+
+    window.initMap = initMap;
+</script>
+<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCQE_QbZPNy6XBQOQZmUzTJvG3sJy7UaPc&callback=initMap&v=weekly"
+        defer></script>
+
+<style>
+    #map {
+        height: 10%;
+    }
+</style>

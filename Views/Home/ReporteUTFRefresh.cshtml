@@ -1,0 +1,86 @@
+﻿@model List<SP_ReporteUTF_Result>
+@{
+    Layout = null;
+}
+
+<div class="table-responsive">
+    <table class="table table-bordered" id="table" style="text-align: center;">
+        <thead style="background: rgb(29, 28, 28); color:white; margin-left: 20px; text-align: center;">
+            <tr>
+                <th>Fecha de Compra</th>
+                <th>Ordenes UTF</th>
+                <th>Monto</th>
+                <th>Ordenes Recuperadas</th>
+                <th>Monto</th>
+                <th>Ordenes Canceladas</th>
+                <th>Monto</th>
+            </tr>
+        </thead>
+        <tbody id="DataContent" style="text-align: center;">
+            @foreach (var reg in Model)
+            {
+                <tr>
+                    <td>@reg.Fecha</td>
+                    <td>@reg.OrdenesUTF</td>
+                    <td>$ @reg.MontoUTF</td>
+                    <td>@reg.OrdenesRecuperadas</td>
+                    <td>$ @reg.MontoRecuperadas</td>
+                    <td>@reg.OrdenesCanceladas</td>
+                    <td>$ @reg.MontoCanceladas</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+<script>
+        function Refresh() {
+    var vlFechaIni = $('#FechaDesde').val();
+    var vlFechaFin = $('#FechaHasta').val();
+
+    $.ajax({
+        url: '@Url.Action("ReporteUTFRefresh")',
+        cache: false,
+        type: 'GET',
+        dataType: 'html',
+        data: {
+            prmFechaIni: vlFechaIni,
+            prmFechaFin: vlFechaFin
+        },
+        contentType: "application/x-www-form-urlencoded",
+        success: function (response) {
+            $("#Refresh").html(response);
+        }
+    })
+    }
+
+    function htmlExcel(nombreArchivo = '') {
+        let linkDescarga;
+        let tipoDatos = 'application/vnd.ms-excel';
+        let tablaDatos = document.getElementById("Refresh");
+        let tablaHTML = tablaDatos.outerHTML.replace(/ /g, '%20');
+
+        // Nombre del archivo
+        nombreArchivo = nombreArchivo ? nombreArchivo + '.xls' : 'PedidosReasignados.xls';
+
+        // Crear el link de descarga
+        linkDescarga = document.createElement("a");
+
+        document.body.appendChild(linkDescarga);
+
+        if (navigator.msSaveOrOpenBlob) {
+            let blob = new Blob(['\ufeff', tablaHTML], {
+                type: tipoDatos
+            });
+            navigator.msSaveOrOpenBlob(blob, nombreArchivo);
+        } else {
+            // Crear el link al archivo
+            linkDescarga.href = 'data:' + tipoDatos + ', ' + tablaHTML;
+
+            // Setear el nombre de archivo
+            linkDescarga.download = nombreArchivo;
+
+            //Ejecutar la función
+            linkDescarga.click();
+        }
+    }
+</script>

@@ -1,0 +1,238 @@
+﻿@model TorreControl.Models.ViewModelPedidoDetallado
+@{
+    Layout = null;
+}
+<br />
+<div>
+    <div class="row">
+        <div class="col-md-5">
+            <label class="control-label">Numero de Orden: @Model.no_pedido</label>
+        </div>
+        <div class="col-md-2"></div>
+        <div class="col-md-5">
+            @if (ViewBag.Tienda_ID != 0)
+            {
+                <label class="control-label">Tienda: @Model.tienda.store_code - @Model.tienda.description</label>
+            }
+        </div>
+    </div>
+</div>
+<div id="container">
+    <input type="hidden" id="LatitudTienda" value="@Model.tienda.latitude" />
+    <input type="hidden" id="LongitudTienda" value="@Model.tienda.longitude" />
+    <input type="hidden" id="LatitudCliente" value="@Model.externalDestination.latitud" />
+    <input type="hidden" id="LongitudCliente" value="@Model.externalDestination.longitud" />
+    <div id="map"></div>
+    <div id="sidebar"></div>
+    <div id="Info">
+
+        @if (ViewBag.Tienda_ID != 0)
+        {
+            <h3>Origen</h3>
+            <label>Tienda: @Model.tienda.store_code - @Model.tienda.description</label>
+            <label>Dirección: @Model.tienda.address1</label>
+            <label>@Model.tienda.address2</label>
+            <label>@Model.tienda.city, @Model.tienda.state</label>
+            <label>@Model.tienda.zipcode</label>
+            <label>Telefono: @Model.tienda.phone</label>
+            <label>Email: @Model.tienda.email</label>
+            <label>Horarios: @Model.tienda.opening_hour : @Model.tienda.closing_hour</label>
+        }
+
+        <h3>Destino</h3>
+        <label>Cliente: @Model.externalDestination.nombre @Model.externalDestination.apellido</label>
+        <label>Direccion: @Model.externalDestination.address1</label>
+        <label>@Model.externalDestination.address2</label>
+        <label>@Model.externalDestination.ciudad, @Model.externalDestination.estado</label>
+        <label>@Model.externalDestination.codigo_postal</label>
+        <label>Telefono: @Model.externalDestination.telefono</label>
+        <label>Email: @Model.externalDestination.email</label>
+        <h3>Tracking:</h3>
+        @foreach (var m in ViewBag.Seguimiento)
+        {
+            <label class="control-label">
+                @m.EstatusRappi - @m.Fecha
+            </label><br />
+        }
+
+    </div>
+</div>
+<br />
+<br />
+<br />
+<br />
+<br />
+<br />
+<div class="row" id="Refresh">
+    <div class="table-responsive">
+        <table class="table table-bordered" id="table" style="text-align: center;">
+            <thead style="background: rgb(29, 28, 28); color:white; margin-left: 20px; text-align: center;">
+                <tr>
+                    <th>Codigo de Producto</th>
+                    <th>Descripcion</th>
+                    <th>Piezas</th>
+
+
+                </tr>
+            </thead>
+            <tbody id="DataContent" style="text-align: center;">
+                @foreach (var reg in Model.detalle)
+                {
+                    <tr>
+                        <td>@reg.sku</td>
+                        <td>@reg.Descripcion</td>
+                        <td>@reg.cantidad</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<br />
+<br />
+@if (ViewBag.Url != null)
+{
+    <div>
+        <div class="col-md-8" id="Mapa">
+            <object type="text/html" data="@ViewBag.Url" width="850px;" height="500px;" style="overflow:auto;border:5px ridge grey">
+            </object>
+
+        </div>
+    </div>
+}
+
+<script>
+
+    var vlLatitudTienda = parseFloat($('#LatitudTienda').val());
+    var vlLongitudTienda = parseFloat($('#LongitudTienda').val());
+
+    var vlLatitudCliente = parseFloat($('#LatitudCliente').val());
+    var vlLongitudCliente = parseFloat($('#LongitudCliente').val());
+
+    function initMap() {
+        const directionsRenderer = new google.maps.DirectionsRenderer();
+        const directionsService = new google.maps.DirectionsService();
+        const map = new google.maps.Map(document.getElementById("map"), {
+            zoom: 15,
+            center: { lat: vlLatitudTienda, lng: vlLongitudTienda },
+            disableDefaultUI: true,
+        });
+
+        directionsRenderer.setMap(map);
+        directionsRenderer.setPanel(document.getElementById("sidebar"));
+
+        calculateAndDisplayRoute(directionsService, directionsRenderer);
+
+    }
+
+    function calculateAndDisplayRoute(directionsService, directionsRenderer) {
+        const start = { lat: vlLatitudTienda, lng: vlLongitudTienda };
+        const end = { lat: vlLatitudCliente, lng: vlLongitudCliente };
+
+        directionsService
+            .route({
+                origin: start,
+                destination: end,
+                travelMode: google.maps.TravelMode.DRIVING,
+            })
+            .then((response) => {
+                directionsRenderer.setDirections(response);
+            })
+            .catch((e) => window.alert("Directions request failed due to " + status));
+    }
+
+    window.initMap = initMap;
+
+    function deleteMarkers(markersArray) {
+        for (let i = 0; i < markersArray.length; i++) {
+            markersArray[i].setMap(null);
+        }
+
+        markersArray = [];
+    }
+
+    window.initMap = initMap;
+
+</script>
+<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCQE_QbZPNy6XBQOQZmUzTJvG3sJy7UaPc&callback=initMap&v=weekly"
+        defer></script>
+
+<style>
+    /* Optional: Makes the sample page fill the window. */
+
+
+    #container {
+        height: 100%;
+        width: 100%;
+        display: flex;
+    }
+
+    #sidebar {
+        flex-basis: 15rem;
+        flex-grow: 1;
+        padding: 1rem;
+        max-width: 30rem;
+        height: 100%;
+        box-sizing: border-box;
+        overflow: auto;
+    }
+
+    #map {
+        flex-basis: 0;
+        flex-grow: 4;
+        height: 100%;
+    }
+
+    #floating-panel {
+        position: absolute;
+        top: 10px;
+        left: 25%;
+        z-index: 5;
+        background-color: #fff;
+        padding: 5px;
+        border: 1px solid #999;
+        text-align: center;
+        font-family: "Roboto", "sans-serif";
+        line-height: 30px;
+        padding-left: 10px;
+    }
+
+    #floating-panel {
+        background-color: #fff;
+        border: 0;
+        border-radius: 2px;
+        box-shadow: 0 1px 4px -1px rgba(0, 0, 0, 0.3);
+        margin: 10px;
+        padding: 0 0.5em;
+        font: 400 18px Roboto, Arial, sans-serif;
+        overflow: hidden;
+        padding: 5px;
+        font-size: 14px;
+        text-align: center;
+        line-height: 30px;
+        height: auto;
+    }
+
+    #map {
+        flex: auto;
+        height: 80%;
+        width: 40%;
+    }
+
+    #sidebar {
+        flex: 0 1 auto;
+        padding: 0;
+        height: 80%;
+        width: 30%;
+    }
+
+    #Info {
+        flex: auto;
+        height: 80%;
+        width: 30%;
+    }
+
+    #sidebar > div {
+        padding: 0.5rem;
+    }
+</style>

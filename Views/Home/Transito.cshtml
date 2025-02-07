@@ -1,0 +1,278 @@
+﻿@model List<TorreControl.Models.ViewModelOrdenesDistancia>
+@{
+    ViewBag.Title = "Transito";
+    if (ViewBag.op == 1)
+    {
+        Layout = null;
+    }
+
+}
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.css" />
+<div id="windowForAssign">
+
+</div>
+<br />
+<h1>En Transito</h1>
+<br />
+
+<div class="row">
+    @*<div class="col-md-2">
+            <label class="col-form-label">Fecha desde:</label>
+        </div>
+        <div class="col-md-2">
+            <input type="date" id="FechaDesde" />
+        </div>
+        <div class="col-md-1"></div>
+        <div class="col-md-2">
+            <label class="col-form-label">Fecha Hasta:</label>
+        </div>
+        <div class="col-md-1">
+            <input type="date" id="FechaHasta" value="@ViewBag.FechaHasta" />
+        </div>
+        <div class="col-md-1"></div>
+        <div class="col-md-1">
+            <button type="button" onclick="Refresh()">Buscar</button>
+        </div>*@
+</div>
+<br />
+<br />
+<div class="row" id="Refresh">
+    <div class="table-responsive">
+        <table class="table table-bordered" id="table" style="text-align: center;">
+            <thead style="background: rgb(29, 28, 28); color:white; margin-left: 20px; text-align: center;">
+                <tr>
+                    <th>Orden</th>
+                    <th>Tienda Origen</th>
+                    <th>Distancia</th>
+                    <th>Piezas</th>
+                    <th>Comprada</th>
+                    <th>Aceptada</th>
+                    <th>Tiempo de Preparacion</th>
+                    <th>Recolectada</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody id="DataContent" style="text-align: center;">
+                @foreach (var reg in Model)
+                {
+                    <tr>
+                        @if (Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 1)
+                        {
+                            <td><a onclick="btnDetalleTienda('@reg.Orden')">@reg.Orden</a></td>
+                        }
+                        else
+                        {
+                            <td>@reg.Orden</td>
+                        }
+                        <td>@reg.Tienda_ID - @reg.TiendaAsignada</td>
+                        <td>@reg.Distancia Km</td>
+                        <td>@reg.Piezas</td>
+                        <td>@reg.FechaComprada</td>
+                        <td>@reg.FechaAceptado</td>
+                        <td>@reg.Tiempo Min</td>
+                        <td>@reg.FechaRecolectada</td>
+                        <td>
+                            <button type="button" onclick="btnDetalle('@reg.Orden', @reg.Tienda_ID)">Detalle</button>
+                            @if (Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 1)
+                            {
+                                <button type="button" onclick="btnCancelar('@reg.Orden')">Cancelar</button>
+                            }
+
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function () {
+        $('#table').DataTable({
+            "dom": 'T<"clear">lfrtip',
+            "tableTools": {
+                "sSwfPath": "/swf/copy_csv_xls_pdf.swf"
+            }
+        });
+    });
+    let seconds = 0;
+    let minutes = 0;
+    var kendoWindowAssign = $("#windowForAssign");
+    var vltitle = "Detalle";
+
+    $(document).ready(function () {
+    //resizeGrid();
+
+    });
+    $(document).ready(function () {
+        $('#TablePedidos').DataTable();
+    });
+
+
+function createAndShowPopup() {
+    $("#windowForAssign").kendoWindow({
+        width: "80%",
+        height: "50%",
+        modal: true,
+        iframe: true,
+        resizable: false,
+        title: vltitle,
+        visible: false
+    });
+
+    var popup = $("#windowForAssign").data('kendoWindow');
+    popup.open();
+    popup.center();
+}
+
+    function testString() {
+        var vlstring = "";
+
+
+    }
+
+    function btnDetalleTienda(Orden) {
+    $("#windowForAssign").empty();
+    var vlorden = Orden;
+
+    $.ajax({
+        url: '@Url.Action("DetalleTienda")',
+        cache: false,
+        type: 'GET',
+        dataType: 'html',
+        data: {
+            no_pedido: vlorden
+        },
+        contentType: "application/x-www-form-urlencoded",
+        success: function (response) {
+            $("#windowForAssign").html(response);
+        }
+    })
+
+    createAndShowPopup();
+}
+
+function btnDetalle(no_pedido, id_tienda_origen) {
+    $("#windowForAssign").empty();
+
+    var vlNo_pedido = "";
+    vlNo_pedido = String(no_pedido);
+    var vlidTienda = id_tienda_origen;
+
+    $.ajax({
+        url: '@Url.Action("DetalleTransito")',
+        cache: false,
+        type: 'GET',
+        dataType: 'html',
+        data: {
+            no_pedido: vlNo_pedido,
+            tienda: vlidTienda
+        },
+        contentType: "application/x-www-form-urlencoded",
+        success: function (response) {
+            $("#windowForAssign").html(response);
+        }
+    })
+
+    createAndShowPopup();
+}
+
+    function btnCancelar(no_pedido) {
+        var vlNo_pedido = no_pedido;
+
+        $.ajax({
+            url: '@Url.Action("Cancelar")',
+            cache: false,
+            type: 'GET',
+            dataType: 'html',
+            data: {
+                no_pedido: vlNo_pedido
+            },
+            contentType: "application/x-www-form-urlencoded",
+            success: function (response) {
+                alert("Se ha cancelado correctamente el pedido: " + vlNo_pedido);
+
+            }
+        })
+    }
+
+    function Cronometro() {
+        var vlTable = document.getElementById("table");
+
+        let seconds = 0;
+        let minutes = 0;
+
+        for (var i = 1, row; row = vlTable.rows[i]; i++) {
+            for (var j = 0, col; col = row.cells[j]; j++) {
+                if (j == 3) {
+
+                    minutes = row.cells[j].innerText;
+
+                    seconds++;
+                    if (seconds === 60) {
+                        seconds = 0;
+                        minutes++;
+                    }
+                    if (minutes === 60) {
+                        minutes = 0;
+                        hours++;
+                    }
+
+                    const formattedTime = `${padNumber(minutes)}:${padNumber(seconds)}`;
+
+                    document.getElementById(row.cells[0].innerText).textContent = formattedTime;
+
+                    if (row.cells[j].innerText == "00:30") {
+                        document.getElementById("timer").style.setProperty("background-color", "yellow");
+                    }
+                }
+            }
+        }
+    }
+
+    function startTimer() {
+        timerInterval = setInterval(Cronometro, 1000);
+    }
+
+    function updateTimer() {
+        seconds++;
+        if (seconds === 60) {
+            seconds = 0;
+            minutes++;
+        }
+        if (minutes === 60) {
+            minutes = 0;
+            hours++;
+        }
+        const formattedTime = `${padNumber(minutes)}:${padNumber(seconds)}`;
+        document.getElementById("timer").textContent = formattedTime;
+        Cronometro();
+    }
+
+    function padNumber(number) {
+        return String(number).padStart(2, "0");
+    }
+
+    function Refresh() {
+    var vlFechaIni = $('#FechaDesde').val();
+    var vlFechaFin = $('#FechaHasta').val();
+
+    $.ajax({
+        url: '@Url.Action("TransitoRefresh")',
+        cache: false,
+        type: 'GET',
+        dataType: 'html',
+        data: {
+            FechaIni: vlFechaIni,
+            FechaFin: vlFechaFin
+        },
+        contentType: "application/x-www-form-urlencoded",
+        success: function (response) {
+            $("#Refresh").html(response);
+        }
+    })
+}
+
+    //startTimer();
+</script>
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.js"></script>

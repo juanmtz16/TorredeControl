@@ -1,0 +1,80 @@
+﻿@model List<TorreControl.Models.ViewModelDetalle>
+@{
+    Layout = null;
+}
+<br />
+<div class="row">
+    <div class="col-md-4">
+        <label class="col-form-label">Numero de Pedido: @ViewBag.no_pedido</label>
+    </div>
+    <div class="col-md-1"></div>
+    <div class="col-md-4">
+        <label class="col-form-label">Fecha: @ViewBag.Fecha</label>
+    </div><br />
+</div>
+<div class="row">
+    <div class="col-md-12">
+        <label class="control-label">Motivo: </label>
+        <label class="col-form-label">@ViewBag.Motivo</label>
+    </div>
+</div>
+<br />
+<div class="row">
+    <div class="table-responsive">
+        <table class="table table-bordered" id="table" style="text-align: center;">
+            <thead style="background: rgb(29, 28, 28); color:white; margin-left: 20px; text-align: center;">
+                <tr>
+                    <th>Código de producto</th>
+                    <th>Descripcion</th>
+                    <th>Cantidad</th>
+                    <th>Inventario teorico</th>
+                    <th>Precio</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.sku</td>
+                        <td>@item.Descripcion</td>
+                        <td>@item.cantidad</td>
+                        <td>@item.inventario</td>
+                        <td>$ @item.precio</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<br />
+@if (ViewBag.inventario != null)
+{
+    <div class="row">
+        <div class="table-responsive">
+            <table class="table table-bordered" id="table" style="text-align: center;">
+                <thead style="background: rgb(29, 28, 28); color:white; margin-left: 20px; text-align: center;">
+                    <tr>
+                        <th>Tienda</th>
+                        <th>Codigo de producto</th>
+                        <th>Descripcion</th>
+                        <th>Cantidad</th>
+                        <th>Inventario teorico</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in ViewBag.inventario)
+                    {
+                        <tr>
+                            <td>@item.Tienda</td>
+                            <td>@item.CodigoProducto</td>
+                            <td>@item.Descripcion</td>
+                            <td>@item.cantidad</td>
+                            <td>@item.InventarioTeorico</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+<br />
