@@ -1,5 +1,6 @@
 ﻿using ClosedXML.Excel;
 using DocumentFormat.OpenXml.Drawing.Charts;
+using DocumentFormat.OpenXml.Drawing.Diagrams;
 using DocumentFormat.OpenXml.EMMA;
 using Microsoft.Ajax.Utilities;
 using Renci.SshNet;
@@ -19,6 +20,7 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.Mvc;
+using System.Web.UI.WebControls;
 using TorreControl.Models;
 using TorreControl.Services;
 
@@ -29,8 +31,14 @@ namespace TorreControl.Controllers
         //Variables Globales de fechas        
         private static DateTime vgFechaFin = DateTime.Today.AddDays(1);
         private static DateTime vgFechaIni = vgFechaFin.AddDays(-1);
+
+        [HttpGet]
+        [OutputCache(NoStore = true, Duration = 0)]
         public ActionResult LogIn()
         {
+            if (HttpContext.Session["Usuario_ID"] != null) //User.Identity.IsAuthenticated)
+                return RedirectToAction("IndexPedidos", "Home");
+
             return View();
         }
 
@@ -129,18 +137,18 @@ namespace TorreControl.Controllers
             {
                 using (var db = new iRouteEntities())
                 {
-                    preAsignados = db.PedidoHeader.Where(w => w.status_id == 1 && (w.create_date >= fechaIni && w.create_date <= fechaFin)).Count();
-                    porAceptar = db.PedidoHeader.Where(w => w.status_id == 2 && (w.create_date >= fechaIni && w.create_date <= fechaFin)).Count();
-                    preparacion = db.PedidoHeader.Where(w => w.status_id == 4 && (w.create_date >= fechaIni && w.create_date <= fechaFin) || w.status_id == 6 && w.create_date >= fechaIni && w.create_date <= fechaFin).Count();
-                    transito = db.PedidoHeader.Where(w => w.status_id == 13 && (w.create_date >= fechaIni && w.create_date <= fechaFin)).Count();
-                    entregados = db.PedidoHeader.Where(w => w.status_id == 14 && (w.create_date >= fechaIni && w.create_date <= fechaFin)).Count();
-                    cancelados = db.PedidoHeader.Where(w => w.status_id == 9 && (w.create_date >= fechaIni && w.create_date <= fechaFin) || w.status_id == 10 && (w.create_date >= fechaIni && w.create_date <= fechaFin)).Count();
+                    preAsignados = db.PedidoHeader.Where(w => w.status_id == 1 && (w.last_update >= fechaIni && w.last_update <= fechaFin)).Count();
+                    porAceptar = db.PedidoHeader.Where(w => w.status_id == 2 && (w.last_update >= fechaIni && w.last_update <= fechaFin)).Count();
+                    preparacion = db.PedidoHeader.Where(w => w.status_id == 4 && (w.last_update >= fechaIni && w.last_update <= fechaFin) || w.status_id == 6 && w.last_update >= fechaIni && w.last_update <= fechaFin).Count();
+                    transito = db.PedidoHeader.Where(w => w.status_id == 13 && (w.last_update >= fechaIni && w.last_update <= fechaFin)).Count();
+                    entregados = db.PedidoHeader.Where(w => w.status_id == 14 && (w.last_update >= fechaIni && w.last_update <= fechaFin)).Count();
+                    cancelados = db.PedidoHeader.Where(w => w.status_id == 9 && (w.last_update >= fechaIni && w.last_update <= fechaFin) || w.status_id == 10 && (w.last_update >= fechaIni && w.last_update <= fechaFin)).Count();
                     List<SP_ReporteEnTiempo_Result> result = db.SP_ReporteEnTiempo(fechaIni, fechaFin).ToList();
                     //retrasoRecoleccion = Convert.ToInt32(result[0].PedidosFueraTiempo);
-                    shipping = db.PedidoHeader.Where(w => w.status_id == 8 && (w.create_date >= fechaIni && w.create_date <= fechaFin)).Count();
+                    shipping = db.PedidoHeader.Where(w => w.status_id == 8 && (w.last_update >= fechaIni && w.last_update <= fechaFin)).Count();
                     //retrasoRecoleccion = Convert.ToInt32(result.Where(w=>w.PedidosEnTiempo != "NA").Select(s=>s.PedidosFueraTiempo).FirstOrDefault().ToString());
 
-                    pedidoscancelados = db.PedidoHeader.Where(w => w.status_id == 9 && (w.create_date >= fechaIni && w.create_date <= fechaFin)).ToList();
+                    pedidoscancelados = db.PedidoHeader.Where(w => w.status_id == 9 && (w.last_update >= fechaIni && w.last_update <= fechaFin)).ToList();
 
                     incidencias = db.RappiIncidencias.Where(w => w.fecha_acept >= fechaIni && w.fecha_acept <= fechaFin).ToList();
 
@@ -228,18 +236,18 @@ namespace TorreControl.Controllers
             {
                 using (var db = new iRouteEntities())
                 {
-                    preAsignados = db.PedidoHeader.Where(w => w.status_id == 1 && (w.last_update >= vlFechaIni && w.create_date <= vlFechaFin)).Count();
-                    porAceptar = db.PedidoHeader.Where(w => w.status_id == 2 && (w.create_date >= vlFechaIni && w.create_date <= vlFechaFin)).Count();
-                    preparacion = db.PedidoHeader.Where(w => w.status_id == 4 && (w.create_date >= vlFechaIni && w.create_date <= vlFechaFin) || w.status_id == 6 && w.create_date >= vlFechaIni && w.create_date <= vlFechaFin).Count();
-                    transito = db.PedidoHeader.Where(w => w.status_id == 13 && (w.create_date >= vlFechaIni && w.create_date <= vlFechaFin)).Count();
-                    entregados = db.PedidoHeader.Where(w => w.status_id == 14 && (w.create_date >= vlFechaIni && w.create_date <= vlFechaFin)).Count();
-                    cancelados = db.PedidoHeader.Where(w => w.status_id == 9 && (w.create_date >= vlFechaIni && w.create_date <= vlFechaFin) || w.status_id == 10 && (w.create_date >= vlFechaIni && w.create_date <= vlFechaFin)).Count();
+                    preAsignados = db.PedidoHeader.Where(w => w.status_id == 1 && (w.last_update >= vlFechaIni && w.last_update <= vlFechaFin)).Count();
+                    porAceptar = db.PedidoHeader.Where(w => w.status_id == 2 && (w.last_update >= vlFechaIni && w.last_update <= vlFechaFin)).Count();
+                    preparacion = db.PedidoHeader.Where(w => w.status_id == 4 && (w.last_update >= vlFechaIni && w.last_update <= vlFechaFin) || w.status_id == 6 && w.last_update >= vlFechaIni && w.last_update <= vlFechaFin).Count();
+                    transito = db.PedidoHeader.Where(w => w.status_id == 13 && (w.last_update >= vlFechaIni && w.last_update <= vlFechaFin)).Count();
+                    entregados = db.PedidoHeader.Where(w => w.status_id == 14 && (w.last_update >= vlFechaIni && w.last_update <= vlFechaFin)).Count();
+                    cancelados = db.PedidoHeader.Where(w => w.status_id == 9 && (w.last_update >= vlFechaIni && w.last_update <= vlFechaFin) || w.status_id == 10 && (w.last_update >= vlFechaIni && w.last_update <= vlFechaFin)).Count();
                     List<SP_ReporteEnTiempo_Result> result = db.SP_ReporteEnTiempo(vlFechaIni, vlFechaFin).ToList();
                     retrasoRecoleccion = Convert.ToInt32(result[0].PedidosFueraTiempo);
-                    shipping = db.PedidoHeader.Where(w => w.status_id == 8 && (w.create_date >= vlFechaIni && w.create_date <= vlFechaFin)).Count();
+                    shipping = db.PedidoHeader.Where(w => w.status_id == 8 && (w.last_update >= vlFechaIni && w.last_update <= vlFechaFin)).Count();
                     //retrasoRecoleccion = Convert.ToInt32(result.Where(w=>w.PedidosEnTiempo != "NA").Select(s=>s.PedidosFueraTiempo).FirstOrDefault().ToString());
 
-                    pedidoscancelados = db.PedidoHeader.Where(w => w.status_id == 9 && (w.create_date >= vlFechaIni && w.create_date <= vlFechaFin)).ToList();
+                    pedidoscancelados = db.PedidoHeader.Where(w => w.status_id == 9 && (w.last_update >= vlFechaIni && w.last_update <= vlFechaFin)).ToList();
 
                     foreach (var pedido in pedidoscancelados)
                     {
@@ -1529,9 +1537,27 @@ namespace TorreControl.Controllers
 
             using (var db = new iRouteEntities())
             {
-                log = db.LogEstatusTienda.Where(w => (w.fecha >= fechaIni && w.fecha <= fechaFin)).DistinctBy(d => d.no_pedido).OrderBy(o => o.no_pedido).ToList();
+                //log = db.LogEstatusTienda.Where(w => (w.fecha >= fechaIni && w.fecha <= fechaFin)).DistinctBy(d => d.no_pedido).OrderByDescending(o => o.no_pedido).ToList();
 
-                var logsec = db.LogEstatusTienda.Where(w => (w.fecha >= fechaIni && w.fecha <= fechaFin)).OrderBy(o => o.no_pedido).ToList();
+                var pedidos_buscar = db.PedidoHeader.Where(w => (w.last_update >= fechaIni && w.last_update <= fechaFin) && w.status_id==8).Select(s=>s.no_pedido).ToList();
+
+                log= db.LogEstatusTienda.Where(w => pedidos_buscar.Contains(w.no_pedido)).DistinctBy(d => d.no_pedido).OrderByDescending(o => o.no_pedido).ToList();
+
+
+                //var logi = (
+                //    from logt in db.LogEstatusTienda
+                //    join logr in db.LogEventosRappi on logt.no_pedido equals logr.no_pedido
+                //    where (pedidos_buscar.Contains(logt.no_pedido) || pedidos_buscar.Contains(logr.no_pedido))
+                //    select new
+                //    {
+                //        no_pedido = logt.no_pedido,
+                //        store_no = logt.store_no,
+                //        motivo = logt.motivo,
+                //        detalle = logt.detalle,
+                //        fecha = logt.fecha
+                //    }).DistinctBy(d => d.no_pedido).OrderByDescending(o => o.no_pedido).ToList();
+
+                //var logsec = db.LogEstatusTienda.Where(w => (w.fecha >= fechaIni && w.fecha <= fechaFin)).OrderBy(o => o.no_pedido).ToList();
 
                 //listamotivos = db.SP_GetCountMotivosShipping(fechaIni, fechaFin).ToList();                                
 
@@ -1592,7 +1618,22 @@ namespace TorreControl.Controllers
                     }
                 }
 
-                rappilog = db.LogEventosRappi.Where(w => w.execution_date >= fechaIni && w.execution_date <= fechaFin).ToList();
+                //rappilog = db.LogEventosRappi.Where(w => w.execution_date >= fechaIni && w.execution_date <= fechaFin).ToList();
+                var logi = log.Select(s => s.no_pedido).ToList();
+                rappilog = db.LogEventosRappi.Where(w => pedidos_buscar.Contains(w.no_pedido) && !logi.Contains(w.no_pedido)).DistinctBy(d => d.no_pedido).OrderByDescending(o => o.no_pedido).ToList();
+
+                //var rappilogi = (
+                //   from ai in db.PedidoHeader
+                //   join al in db.LogEventosRappi on ai.no_pedido equals al.no_pedido
+                //   where (ai.last_update >= fechaIni && ai.last_update <= fechaFin && ai.status_id == 8)
+                //   select new
+                //   {
+                //       no_pedido = ai.no_pedido,
+                //       service_response = al.service_response,
+                //       error_description = al.error_description,
+                //       fecha = ai.last_update
+                //   }).DistinctBy(d => d.no_pedido).OrderByDescending(o => o.no_pedido).ToList();
+
 
                 foreach (var rapp in rappilog)
                 {
@@ -1774,11 +1815,14 @@ namespace TorreControl.Controllers
 
             using (var db = new iRouteEntities())
             {
-                log = db.LogEstatusTienda.Where(w => (w.fecha >= fechaIni && w.fecha <= fechaFin)).DistinctBy(d => d.no_pedido).OrderBy(o => o.no_pedido).ToList();
+                var pedidos_buscar = db.PedidoHeader.Where(w => (w.last_update >= fechaIni && w.last_update <= fechaFin) && w.status_id == 8).Select(s => s.no_pedido).ToList();
+                log = db.LogEstatusTienda.Where(w => pedidos_buscar.Contains(w.no_pedido)).DistinctBy(d => d.no_pedido).OrderByDescending(o => o.no_pedido).ToList();
 
-                var logsec = db.LogEstatusTienda.Where(w => (w.fecha >= fechaIni && w.fecha <= fechaFin)).OrderBy(o => o.no_pedido).ToList();
+                //log = db.LogEstatusTienda.Where(w => (w.fecha >= fechaIni && w.fecha <= fechaFin)).DistinctBy(d => d.no_pedido).OrderBy(o => o.no_pedido).ToList();
 
-                //listamotivos = db.SP_GetCountMotivosShipping(fechaIni, fechaFin).ToList();                                
+                //var logsec = db.LogEstatusTienda.Where(w => (w.fecha >= fechaIni && w.fecha <= fechaFin)).OrderBy(o => o.no_pedido).ToList();
+
+                ////listamotivos = db.SP_GetCountMotivosShipping(fechaIni, fechaFin).ToList();                                
 
                 foreach (var l in log)
                 {
@@ -1842,7 +1886,10 @@ namespace TorreControl.Controllers
                     }
                 }
 
-                rappilog = db.LogEventosRappi.Where(w => w.execution_date >= fechaIni && w.execution_date <= fechaFin).ToList();
+                //rappilog = db.LogEventosRappi.Where(w => w.execution_date >= fechaIni && w.execution_date <= fechaFin).ToList();
+
+                var logi = log.Select(s => s.no_pedido).ToList();
+                rappilog = db.LogEventosRappi.Where(w => pedidos_buscar.Contains(w.no_pedido) && !logi.Contains(w.no_pedido)).DistinctBy(d => d.no_pedido).OrderByDescending(o => o.no_pedido).ToList();
 
                 foreach (var rapp in rappilog)
                 {
@@ -1890,8 +1937,6 @@ namespace TorreControl.Controllers
                                 if (pedido.status_id == 8 && reg.Motivo == prmMotivo)
                                     viewmodel.Add(reg);
                             }
-
-
                         }
                     }
                 }

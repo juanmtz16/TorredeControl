@@ -7,8 +7,8 @@
 </head>
 <input hidden="hidden" value="@ViewBag.Usuario_ID" id="Usuario_ID" />
 <br />
-<div id="Pantalla">
-    <body>
+<body>
+    <div id="Pantalla">
         <div class="container">
             <main>
                 @*<div class="col-md-2">*@
@@ -16,7 +16,6 @@
                 @*</div><br />*@
 
                 <div class="row" style="margin-top: -40px;">
-
                     <div class="col-md-6"></div>
                     <div class="col-md-2">
                         <input id="FechaIni" type="date" value="@ViewBag.FechaHoy" />
@@ -67,7 +66,7 @@
                                 </div>
                             </div>
                             <div class="reasignadosomni">
-                                <div class="info" onclick="evReasignadosOmni()">
+                                <div class="info" onclick="evReasignadosOmni()" id="btn_Reasignados">
                                     <h2 style="text-align: center;">Asignación a envío estándar</h2>
                                     <h1 style="color: orange; text-align: center;">@ViewBag.shipping</h1>
                                 </div>
@@ -148,9 +147,9 @@
                 </div>
             </main>
         </div>
-    </body>
+    </div>
+</body>
 
-</div>
 <br />
 <br />
 <br />
@@ -165,7 +164,7 @@
         var vlFechaIni = $('#FechaIni').val();
         var vlFechaFin = $('#FechaFin').val();
 
-        
+
 
         if ($("#Normal").show()) {
             $.ajax({
@@ -288,20 +287,21 @@
     function evTransito() {
         var vlUsuario_ID = $('#Usuario_ID').val();
 
-        document.location.href = `/IndexPedidos?usuario_ID=${vlUsuario_ID}`;;
+        document.location.href = `/IndexPedidos?usuario_ID=${vlUsuario_ID}`;
     }
 
     function evPorAsignar() {
         document.location.href = '@Url.Action("PreAsignados","Home")';
     }
+
     function evReasignadosOmni() {
         vlRefresh = false;
         var vlFechaIni = $('#FechaIni').val();
         var vlFechaFin = $('#FechaFin').val();
 
-
         $.ajax({
-            url: '@Url.Action("ReasignadasOmni")',
+
+            url: '@Url.Action("ReasignadasOmni", "Home")',
             cache: false,
             type: 'GET',
             dataType: 'html',
@@ -313,11 +313,12 @@
             contentType: "application/x-www-form-urlencoded",
             success: function (response) {
                 $("#Pantalla").html(response);
+                /*window.location = "/Home/ReasignadasOmni?op=" + 1 + "&prmFechaIni=" + vlFechaIni + "&prmFechaFin=" + vlFechaFin;*/
             }
         })
 
-        //document.location.href = '@Url.Action("ReasignadasOmni", "Home")' + vlFechaIni + vlFechaFin;
-    }
+       @*document.location.href = '@Url.Action("ReasignadasOmni", "Home")?op=' + 1 + "&prmFechaIni=" + vlFechaIni + "&prmFechaFin=" + vlFechaFin;*@
+     }
 
 
     function evPorAceptar() {
@@ -468,7 +469,6 @@ $.ajax({
 
 </script>
 
-
 <style>
 
     :root {
@@ -588,3 +588,4 @@ $.ajax({
         border-radius: 10px; /* Agrega un borde redondeado a la imagen */
     }
 </style>
+
