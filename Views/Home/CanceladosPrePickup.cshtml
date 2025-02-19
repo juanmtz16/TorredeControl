@@ -6,7 +6,6 @@
     {
         Layout = null;
     }
-
 }
 @*<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.css" />*@
 <div id="windowForAssign">
@@ -18,8 +17,10 @@
 
 </div>
 <h1>Canceladas Pre-Pickup</h1>
+
 <br />
 <div class="row">
+    <input id="tipo" type="hidden" value="1"/>
     <div class="col-md-2">
         <label class="col-form-label">Fecha desde:</label>
     </div>
@@ -143,7 +144,8 @@
             type: 'GET',
             dataType: 'html',
             data: {
-                no_pedido: vlNo_pedido
+                no_pedido: vlNo_pedido,
+                tienda: vlidTienda
 
             },
             contentType: "application/x-www-form-urlencoded",
@@ -210,9 +212,10 @@
     function Refresh() {
         var vlFechaIni = $('#FechaDesde').val();
         var vlFechaFin = $('#FechaHasta').val();
+        var vlTipo = $('#tipo').val();
 
         $.ajax({
-            url: '@Url.Action("CancelarRefresh")',
+            url: '@Url.Action("CanceladosPrePickupRefresh")',
             cache: false,
             type: 'GET',
             dataType: 'html',

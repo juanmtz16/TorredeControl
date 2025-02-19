@@ -371,6 +371,7 @@ $.ajax({
                 $("#Pantalla").html(response);
             }
         })
+        //document.location.href = '@Url.Action("CanceladosPrePickup", "Home")?op=' + 1 + "&prmFechaIni=" + vlFechaIni + "&prmFechaFin=" + vlFechaFin;
     }
     function evEntransito() {
         document.location.href = '@Url.Action("Transito","Home")';
@@ -423,7 +424,7 @@ $.ajax({
                 $("#Pantalla").html(response);
             }
         })
-
+        @*document.location.href = '@Url.Action("CanceladosPostPickup", "Home")?op=' + 1 + "&prmFechaIni=" + vlFechaIni + "&prmFechaFin=" + vlFechaFin;*@
     }
 
     // Función para refrescar la página

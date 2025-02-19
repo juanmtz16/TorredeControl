@@ -520,59 +520,6 @@ namespace TorreControl.Controllers
             return View(headers);
         }
 
-        public ActionResult CancelarRefresh(DateTime FechaIni, DateTime FechaFin)
-        {
-            DateTime vlFechaIni = FechaIni.Date;
-            DateTime vlFechaFin = FechaFin.Date.AddDays(1);
-            List<PedidoHeader> pedidos = new List<PedidoHeader>();
-            List<ViewModelOrdenesDistancia> headers = new List<ViewModelOrdenesDistancia>();
-
-            using (var db = new iRouteEntities())
-            {
-                pedidos = db.PedidoHeader.Where(w => w.status_id == 9 && (w.last_update >= vlFechaIni && w.last_update <= vlFechaFin) || w.status_id == 10 && w.last_update >= vlFechaIni && w.last_update <= vlFechaFin).ToList();
-
-                foreach (var reg in pedidos)
-                {
-                    HistoricoEstatusRappi historico = new HistoricoEstatusRappi();
-
-                    historico = db.HistoricoEstatusRappi.Where(w => w.no_pedido == reg.no_pedido && w.estatus_rappi == "9").FirstOrDefault();
-
-                    if (historico != null)
-                    {
-                        ViewModelOrdenesDistancia header = new ViewModelOrdenesDistancia();
-                        ExternalDestination external = new ExternalDestination();
-                        external = db.ExternalDestination.Where(w => w.no_pedido == reg.no_pedido).FirstOrDefault();
-                        header.Orden = reg.no_pedido;
-                        header.Tienda_ID = reg.id_tienda_origen;
-                        if (reg.id_tienda_origen != 0 || reg.id_tienda_origen != null)
-                            header.TiendaAsignada = header.Tienda_ID + " - " + db.Tienda.Where(w => w.store_code == reg.id_tienda_origen).Select(s => s.description).FirstOrDefault();
-                        else
-                            header.TiendaAsignada = "No tiene Tienda asignada";
-                        header.Piezas = reg.cantidad_articulos;
-                        DateTime vlFechaComprada = (DateTime)external.fecha_creacion;
-                        header.FechaComprada = vlFechaComprada;
-                        header.FechaAceptado = reg.acepted_date;
-                        header.FechaRecolectada = db.HistoricoEstatusRappi.Where(w => w.no_pedido == header.Orden && w.estatus_rappi == "9").Select(s => s.create_date).FirstOrDefault();
-                        DateTime vltiempo = new DateTime();
-                        vltiempo = Convert.ToDateTime(db.HistoricoEstatusRappi.Where(w => w.no_pedido == header.Orden && (w.estatus_rappi == "14" || w.estatus_rappi == "17")).Select(s => s.create_date).FirstOrDefault());
-                        TimeSpan spam = Convert.ToDateTime(header.FechaEntrega).Subtract(vltiempo);
-                        header.Tiempo = Convert.ToInt32(spam.TotalMinutes);
-                        header.FechaEntrega = vltiempo;
-                        header.Distancia = Math.Round(decimal.Parse(reg.distancia, CultureInfo.InvariantCulture), 2);
-
-                        ViewBag.Status_ID = reg.status_id;
-
-                        headers.Add(header);
-                    }
-                }
-            }
-
-            ViewBag.FechaIni = "" + vlFechaIni.Year.ToString() + "-" + vlFechaIni.Month.ToString("D2") + "-" + vlFechaIni.Day.ToString("D2");
-            ViewBag.FechaFin = "" + vlFechaFin.Year.ToString() + "-" + vlFechaFin.Month.ToString("D2") + "-" + vlFechaFin.Day.ToString("D2");
-
-            return View(headers);
-        }
-
         public JsonResult CancelarTorreControl(string no_pedido)
         {
             try
@@ -731,7 +678,7 @@ namespace TorreControl.Controllers
             using (var db = new iRouteEntities())
             {
                 ViewBag.no_pedido = no_pedido;
-                if (tienda != 0 || tienda != null)
+                if (tienda != 0 && tienda != null)
                     ViewBag.tienda = tienda.ToString() + "-" + db.Tienda.Where(w => w.store_code == tienda).Select(s => s.description).FirstOrDefault().ToString();
                 else
                     ViewBag.tienda = "";
@@ -1543,20 +1490,6 @@ namespace TorreControl.Controllers
 
                 log= db.LogEstatusTienda.Where(w => pedidos_buscar.Contains(w.no_pedido)).DistinctBy(d => d.no_pedido).OrderByDescending(o => o.no_pedido).ToList();
 
-
-                //var logi = (
-                //    from logt in db.LogEstatusTienda
-                //    join logr in db.LogEventosRappi on logt.no_pedido equals logr.no_pedido
-                //    where (pedidos_buscar.Contains(logt.no_pedido) || pedidos_buscar.Contains(logr.no_pedido))
-                //    select new
-                //    {
-                //        no_pedido = logt.no_pedido,
-                //        store_no = logt.store_no,
-                //        motivo = logt.motivo,
-                //        detalle = logt.detalle,
-                //        fecha = logt.fecha
-                //    }).DistinctBy(d => d.no_pedido).OrderByDescending(o => o.no_pedido).ToList();
-
                 //var logsec = db.LogEstatusTienda.Where(w => (w.fecha >= fechaIni && w.fecha <= fechaFin)).OrderBy(o => o.no_pedido).ToList();
 
                 //listamotivos = db.SP_GetCountMotivosShipping(fechaIni, fechaFin).ToList();                                
@@ -1621,18 +1554,6 @@ namespace TorreControl.Controllers
                 //rappilog = db.LogEventosRappi.Where(w => w.execution_date >= fechaIni && w.execution_date <= fechaFin).ToList();
                 var logi = log.Select(s => s.no_pedido).ToList();
                 rappilog = db.LogEventosRappi.Where(w => pedidos_buscar.Contains(w.no_pedido) && !logi.Contains(w.no_pedido)).DistinctBy(d => d.no_pedido).OrderByDescending(o => o.no_pedido).ToList();
-
-                //var rappilogi = (
-                //   from ai in db.PedidoHeader
-                //   join al in db.LogEventosRappi on ai.no_pedido equals al.no_pedido
-                //   where (ai.last_update >= fechaIni && ai.last_update <= fechaFin && ai.status_id == 8)
-                //   select new
-                //   {
-                //       no_pedido = ai.no_pedido,
-                //       service_response = al.service_response,
-                //       error_description = al.error_description,
-                //       fecha = ai.last_update
-                //   }).DistinctBy(d => d.no_pedido).OrderByDescending(o => o.no_pedido).ToList();
 
 
                 foreach (var rapp in rappilog)
@@ -2485,6 +2406,146 @@ namespace TorreControl.Controllers
 
             ViewBag.FechaIni = "" + prmFechaIni.Year.ToString() + "-" + prmFechaIni.Month.ToString("D2") + "-" + prmFechaIni.Day.ToString("D2");
             ViewBag.FechaFin = "" + prmFechaFin.Year.ToString() + "-" + prmFechaFin.Month.ToString("D2") + "-" + prmFechaFin.Day.ToString("D2");
+
+            return View(headers);
+        }
+
+
+        public ActionResult CanceladosPrePickupRefresh(DateTime FechaIni, DateTime FechaFin)
+        {
+            DateTime vlFechaIni = FechaIni.Date;
+            DateTime vlFechaFin = FechaFin.Date.AddDays(1);
+            List<PedidoHeader> pedidos = new List<PedidoHeader>();
+            List<ViewModelOrdenesDistancia> headers = new List<ViewModelOrdenesDistancia>();
+
+            using (var db = new iRouteEntities())
+            {
+                pedidos = db.PedidoHeader.Where(w => w.status_id == 9 && (w.last_update >= vlFechaIni && w.last_update <= vlFechaFin) || w.status_id == 10 && w.last_update >= vlFechaIni && w.last_update <= vlFechaFin).ToList();
+
+                foreach (var reg in pedidos)
+                {
+                    HistoricoEstatusRappi historico = new HistoricoEstatusRappi();
+                    historico = db.HistoricoEstatusRappi.Where(w => w.no_pedido == reg.no_pedido && w.estatus_rappi == "9").FirstOrDefault();
+
+                        if (historico == null)
+                        {
+                            ViewModelOrdenesDistancia header = new ViewModelOrdenesDistancia();
+                            ExternalDestination external = new ExternalDestination();
+                            external = db.ExternalDestination.Where(w => w.no_pedido == reg.no_pedido).FirstOrDefault();
+                            header.Orden = reg.no_pedido;
+                            header.Tienda_ID = reg.id_tienda_origen;
+                            if (reg.id_tienda_origen != 0 || reg.id_tienda_origen != null)
+                                header.TiendaAsignada = header.Tienda_ID + " - " + db.Tienda.Where(w => w.store_code == reg.id_tienda_origen).Select(s => s.description).FirstOrDefault();
+                            else
+                                header.TiendaAsignada = "No tiene Tienda asignada";
+                            header.Piezas = reg.cantidad_articulos;
+                            DateTime vlFechaComprada = (DateTime)external.fecha_creacion;
+                            header.FechaComprada = vlFechaComprada;
+                            header.FechaAceptado = reg.acepted_date;
+                            header.FechaRecolectada = db.HistoricoEstatusRappi.Where(w => w.no_pedido == header.Orden && w.estatus_rappi == "9").Select(s => s.create_date).FirstOrDefault();
+                            DateTime vltiempo = new DateTime();
+                            vltiempo = Convert.ToDateTime(db.HistoricoEstatusRappi.Where(w => w.no_pedido == header.Orden && (w.estatus_rappi == "14" || w.estatus_rappi == "17")).Select(s => s.create_date).FirstOrDefault());
+                            TimeSpan spam = Convert.ToDateTime(header.FechaEntrega).Subtract(vltiempo);
+                            header.Tiempo = Convert.ToInt32(spam.TotalMinutes);
+                            header.FechaEntrega = vltiempo;
+                            header.Distancia = Math.Round(decimal.Parse(reg.distancia, CultureInfo.InvariantCulture), 2);
+
+                            ViewBag.Status_ID = reg.status_id;
+
+                            headers.Add(header);
+                        }
+
+                    
+                }
+            }
+
+            ViewBag.FechaIni = "" + vlFechaIni.Year.ToString() + "-" + vlFechaIni.Month.ToString("D2") + "-" + vlFechaIni.Day.ToString("D2");
+            ViewBag.FechaFin = "" + vlFechaFin.Year.ToString() + "-" + vlFechaFin.Month.ToString("D2") + "-" + vlFechaFin.Day.ToString("D2");
+
+            return View(headers);
+        }
+        public ActionResult CancelarRefresh(int? tipo_cancelacion, DateTime FechaIni, DateTime FechaFin)
+        {
+            DateTime vlFechaIni = FechaIni.Date;
+            DateTime vlFechaFin = FechaFin.Date.AddDays(1);
+            List<PedidoHeader> pedidos = new List<PedidoHeader>();
+            List<ViewModelOrdenesDistancia> headers = new List<ViewModelOrdenesDistancia>();
+
+            using (var db = new iRouteEntities())
+            {
+                pedidos = db.PedidoHeader.Where(w => w.status_id == 9 && (w.last_update >= vlFechaIni && w.last_update <= vlFechaFin) || w.status_id == 10 && w.last_update >= vlFechaIni && w.last_update <= vlFechaFin).ToList();
+
+                foreach (var reg in pedidos)
+                {
+                    HistoricoEstatusRappi historico = new HistoricoEstatusRappi();
+                    historico = db.HistoricoEstatusRappi.Where(w => w.no_pedido == reg.no_pedido && w.estatus_rappi == "9").FirstOrDefault();
+
+                    if (tipo_cancelacion == 1) //cancelados prepickup
+                    {
+                        if (historico == null)
+                        {
+                            ViewModelOrdenesDistancia header = new ViewModelOrdenesDistancia();
+                            ExternalDestination external = new ExternalDestination();
+                            external = db.ExternalDestination.Where(w => w.no_pedido == reg.no_pedido).FirstOrDefault();
+                            header.Orden = reg.no_pedido;
+                            header.Tienda_ID = reg.id_tienda_origen;
+                            if (reg.id_tienda_origen != 0 || reg.id_tienda_origen != null)
+                                header.TiendaAsignada = header.Tienda_ID + " - " + db.Tienda.Where(w => w.store_code == reg.id_tienda_origen).Select(s => s.description).FirstOrDefault();
+                            else
+                                header.TiendaAsignada = "No tiene Tienda asignada";
+                            header.Piezas = reg.cantidad_articulos;
+                            DateTime vlFechaComprada = (DateTime)external.fecha_creacion;
+                            header.FechaComprada = vlFechaComprada;
+                            header.FechaAceptado = reg.acepted_date;
+                            header.FechaRecolectada = db.HistoricoEstatusRappi.Where(w => w.no_pedido == header.Orden && w.estatus_rappi == "9").Select(s => s.create_date).FirstOrDefault();
+                            DateTime vltiempo = new DateTime();
+                            vltiempo = Convert.ToDateTime(db.HistoricoEstatusRappi.Where(w => w.no_pedido == header.Orden && (w.estatus_rappi == "14" || w.estatus_rappi == "17")).Select(s => s.create_date).FirstOrDefault());
+                            TimeSpan spam = Convert.ToDateTime(header.FechaEntrega).Subtract(vltiempo);
+                            header.Tiempo = Convert.ToInt32(spam.TotalMinutes);
+                            header.FechaEntrega = vltiempo;
+                            header.Distancia = Math.Round(decimal.Parse(reg.distancia, CultureInfo.InvariantCulture), 2);
+
+                            ViewBag.Status_ID = reg.status_id;
+
+                            headers.Add(header);
+                        }
+
+                    }
+                    else {
+                        if (historico != null)
+                        {
+                            ViewModelOrdenesDistancia header = new ViewModelOrdenesDistancia();
+                            ExternalDestination external = new ExternalDestination();
+                            external = db.ExternalDestination.Where(w => w.no_pedido == reg.no_pedido).FirstOrDefault();
+                            header.Orden = reg.no_pedido;
+                            header.Tienda_ID = reg.id_tienda_origen;
+                            if (reg.id_tienda_origen != 0 || reg.id_tienda_origen != null)
+                                header.TiendaAsignada = header.Tienda_ID + " - " + db.Tienda.Where(w => w.store_code == reg.id_tienda_origen).Select(s => s.description).FirstOrDefault();
+                            else
+                                header.TiendaAsignada = "No tiene Tienda asignada";
+                            header.Piezas = reg.cantidad_articulos;
+                            DateTime vlFechaComprada = (DateTime)external.fecha_creacion;
+                            header.FechaComprada = vlFechaComprada;
+                            header.FechaAceptado = reg.acepted_date;
+                            header.FechaRecolectada = db.HistoricoEstatusRappi.Where(w => w.no_pedido == header.Orden && w.estatus_rappi == "9").Select(s => s.create_date).FirstOrDefault();
+                            DateTime vltiempo = new DateTime();
+                            vltiempo = Convert.ToDateTime(db.HistoricoEstatusRappi.Where(w => w.no_pedido == header.Orden && (w.estatus_rappi == "14" || w.estatus_rappi == "17")).Select(s => s.create_date).FirstOrDefault());
+                            TimeSpan spam = Convert.ToDateTime(header.FechaEntrega).Subtract(vltiempo);
+                            header.Tiempo = Convert.ToInt32(spam.TotalMinutes);
+                            header.FechaEntrega = vltiempo;
+                            header.Distancia = Math.Round(decimal.Parse(reg.distancia, CultureInfo.InvariantCulture), 2);
+
+                            ViewBag.Status_ID = reg.status_id;
+
+                            headers.Add(header);
+                        }
+                    }
+                    
+                }
+            }
+
+            ViewBag.FechaIni = "" + vlFechaIni.Year.ToString() + "-" + vlFechaIni.Month.ToString("D2") + "-" + vlFechaIni.Day.ToString("D2");
+            ViewBag.FechaFin = "" + vlFechaFin.Year.ToString() + "-" + vlFechaFin.Month.ToString("D2") + "-" + vlFechaFin.Day.ToString("D2");
 
             return View(headers);
         }
