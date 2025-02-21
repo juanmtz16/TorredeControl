@@ -31,49 +31,47 @@
 </head>
 
 
-<body class="container">
-
-    <div class="col-md-6 col-md-offset-3 col-sm-6 col-sm-offset-3">
-
-        <div class="panel panel-default space-lg-top">
-            <div class="panel-body">
-                <section id="loginForm">
-                    @using (Html.BeginForm("LogIn", "Home", new { ReturnUrl = ViewBag.ReturnUrl }, FormMethod.Post, new { @class = "form-horizontal", role = "form" }))
-                    {
-                        @Html.AntiForgeryToken()
-                        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
-
-
-                        <div class="col-md-8 col-md-offset-2 col-sm-8 col-sm-offset-2">
-                            <div class="space-md-bottom">
-                                <img src="~/Content/logos/Logotipo-06.png" class="img-responsive" id="logo" />
-                                <h3 class="title">GNC Delivery</h3>
-                            </div>
-
-                            <br />
-                            <div class="form-group">
-                                @Html.TextBoxFor(m => m.Username, new { @class = "form-control", placeholder = "Usuario" })
-                                @Html.ValidationMessageFor(m => m.Username, "", new { @class = "text-danger" })
-                            </div>
-                            <div class="form-group">
-                                @Html.PasswordFor(m => m.Password, new { @class = "form-control", placeholder = "Contraseña" })
-                                @Html.ValidationMessageFor(m => m.Password, "", new { @class = "text-danger" })
-                            </div>
-                            <div class="form-group text-center">
-                                <input type="submit" value="Iniciar sesión" class="btn btn-primary" />
-                            </div>
-                            <div class="form-group text-center">
-                                @*@Html.ActionLink("Olvidé la contraseña", "ForgotPassword")*@
-                                <br />
-                                <br />
-                                @*<span>Versión aplicación web @ViewBag.versionApp</span>*@
-                            </div>
+<body class="full-screen">
+    <div class="three-quarter-screen image-side">
+        <img src="~/Content/images/DSC_0364_opt.JPG" alt="Imagen de fondo" class="background-image" />
+    </div>
+    <div class="one-quarter-screen login-side">
+        <div class="panel-body">
+            <section id="loginForm">
+                @using (Html.BeginForm("LogIn", "Home", new { ReturnUrl = ViewBag.ReturnUrl }, FormMethod.Post, new { @class = "form-horizontal", role = "form" }))
+                {
+                    <div class="wrap-login">
+                        <div class="space-md-bottom">
+                            <img src="~/Content/logos/Logotipo-06.png" class="img-responsive" id="logo" />
+                            <h3 class="title text-center">GNC Delivery</h3>
                         </div>
-                    }
-                </section>
-            </div>
-        </div>
 
+                        <br />
+                        <div class="form-group">
+                            @Html.AntiForgeryToken()
+                            @Html.ValidationSummary(true, "", new { @class = "alert alert-danger" })
+                        </div>
+                        <div class="form-group">
+                            @Html.TextBoxFor(m => m.Username, new { @class = "form-control", placeholder = "Usuario" })
+                            @Html.ValidationMessageFor(m => m.Username, "", new { @class = "text-danger" })
+                        </div>
+                        <div class="form-group">
+                            @Html.PasswordFor(m => m.Password, new { @class = "form-control", placeholder = "Contraseña" })
+                            @Html.ValidationMessageFor(m => m.Password, "", new { @class = "text-danger" })
+                        </div>
+                        <div class="form-group text-center">
+                            <input type="submit" value="Iniciar sesión" class="btn btn-primary btn-lg btn-block" />
+                        </div>
+                        <div class="form-group text-center">
+                            @*@Html.ActionLink("Olvidé la contraseña", "ForgotPassword")*@
+                            <br />
+                            <br />
+                            @*<span>Versión aplicación web @ViewBag.versionApp</span>*@
+                        </div>
+                    </div>
+                }
+            </section>
+        </div>
     </div>
 
 </body>

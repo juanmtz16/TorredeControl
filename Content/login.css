@@ -9,53 +9,121 @@
 }
 
 body {
-    background-color: lightgray;
+    background-color: ghostwhite;
     font-family: 'Gotham Rounded Book', Arial, sans-serif;
-    /*background: linear-gradient(to bottom, #ea1d2d 0%, #ea1d2d 50%,#000000 50%, #010D00 50%, #010D00 100%);*/ /* W3C */
-    background-image: linear-gradient(to bottom, red, red 50%, white 50%);
-    background-attachment: fixed;
-    background-repeat: no-repeat;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    height: 100vh;
+    width: 100%;
 }
 
-.space-lg-bottom {
-    margin-bottom: 100px;
+.full-screen {
+    background-image: linear-gradient(to bottom, ghostwhite, ghostwhite 50%, ghostwhite 50%);
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    height: 100vh;
 }
 
-.space-lg-top {
-    margin-top: 100px;
+.three-quarter-screen {
+    background-color: ghostwhite;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
 }
 
-.space-md-bottom {
-    margin-bottom: 50px;
+.one-quarter-screen {
+    background-color: ghostwhite;
+    width: auto;
+    height: auto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
 }
 
-.space-md-top {
-    margin-top: 50px;
+.image-side {
+    background-size: cover;
 }
 
-.space-sm-bottom {
-    margin-bottom: 25px;
-}
-
-.space-sm-top {
-    margin-top: 25px;
-}
-
-#logo{
-    max-width: 300px;
-    margin: 0 auto;
-}
-
-#user-profile-img {
-    width: 120px;
-    height: 120px;
-    overflow: hidden;
+.background-image {
+    width: 100%;
+    height: 100%;
     object-fit: cover;
-    border-radius: 300px;
-    margin: 0 auto;
+    filter: brightness(90%); /* Esto reduce el brillo para oscurecer la imagen */
 }
+
+.login-side {
+    background-color: ghostwhite;
+}
+
+.panel-default {
+    background-color: ghostwhite;
+    border-radius: 20px;
+    border: none;
+}
+
+.panel-body {
+    background-color: ghostwhite;
+    width: auto;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: none;
+    padding: 0px;
+}
+
+.wrap-login {
+    /*background: #eceff1;*/
+    background-color: ghostwhite;
+    width: 100%;
+    height: 100%;
+    border-radius: 0px;
+    /*overflow: hidden;*/
+    padding: 50px 30px 0px 30px;
+    margin: 0px;
+    /*-webkit-box-shadow: 20px 20px 20px 20px rgba(0, 0, 0, 0.38);*/
+}
+
+#logo {
+    max-width: 300px;
+    margin: 20px;
+    padding: 10px 10px 10px 10px;
+    /*-webkit-box-shadow: 5px 5px 5px 5px rgba(255, 0, 0, 0.38);*/
+}
+
+    #logo:hover {
+        transform: scale(1.05); /* Efecto de agrandado al pasar el mouse */
+    }
+
+/* Aumenta el tamaño solo de los inputs de texto y password */
+.form-group .form-control {
+    font-size: 1.4rem; /* Aumenta el tamaño del texto dentro del input */
+    padding: 12px; /* Aumenta el padding para hacerlo más grande */
+    height: 45px; /* Aumenta la altura de los inputs */
+    border-radius: 8px; /* Da bordes redondeados para un mejor aspecto */
+    border: 1px solid #ccc; /* Asegura que el borde sea visible */
+    -webkit-box-shadow: 1px 1px 1px 1px rgba(0, 0, 0, 0.38);
+}
+    .form-group .form-control:hover {
+        transform: scale(1.02); /* Efecto de agrandado al pasar el mouse */
+    }
+
 
 .btn-primary {
-    background-color: #ea1d2d;
+    background-color: #b81c34;
     color: white;
+    font-family: 'Gotham Rounded Book', Arial, sans-serif;
+    margin-top: 20px; /* Esto le dará un espacio de 20px encima del botón */
+    border: none;
+    padding: 12px; /* Aumenta el padding para hacerlo más grande */
+}
+
+.btn-primary:hover {
+    background-color: #ea1d2d; /* Nuevo color cuando el ratón pasa sobre el botón */
+    color: white; /* Puedes mantener el texto blanco o cambiarlo si lo deseas */
+    transform: scale(1.02); /* Efecto de agrandado al pasar el mouse */
 }

@@ -4,6 +4,7 @@
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Sharp" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.5.0/chart.min.js" integrity="sha512-asxKqQghC1oBShyhiBwA+YgotaSYKxGP1rcSYTDrB0U6DxwlJjU59B67U8+5/++uFjcuVM8Hh5cokLjZlhm3Vg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-datalabels/2.0.0/chartjs-plugin-datalabels.min.js" integrity="sha512-R/QOHLpV1Ggq22vfDAWYOaMd5RopHrJNMxi8/lJu8Oihwi4Ho4BRFeiMiCefn9rasajKjnx9/fTQ/xkWnkDACg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
 </head>
 <input hidden="hidden" value="@ViewBag.Usuario_ID" id="Usuario_ID" />
 <br />
@@ -11,47 +12,48 @@
     <div id="Pantalla">
         <div class="container">
             <main>
-                @*<div class="col-md-2">*@
-                <h2>Torre de Control para Entrega Express</h2>
-                @*</div><br />*@
-
-                <div class="row" style="margin-top: -40px;">
-                    <div class="col-md-6"></div>
-                    <div class="col-md-2">
-                        <input id="FechaIni" type="date" value="@ViewBag.FechaHoy" />
+                @*<div class="row">
+                    <div class="col-md-5">
+                        <h2>Torre de Control para Entrega Express</h2>
                     </div>
-                    <div class="col-md-2" style="margin-left: -25px;">
-                        <input id="FechaFin" type="date" value="@ViewBag.FechaHoy" />
+                </div>*@
+                <div class="row">
+                    <div class="col-md-4">
+                        <h2>Torre de Control para Entrega Express</h2>
                     </div>
-                    <div class="col-md-1" style="margin-left: -35px">
-                        <button type="button" onclick="CambioIndicadores(false)">Buscar</button>
-
+                    <div class="col-md-2" style="margin-top:25px">
+                        <input id="FechaIni" type="date" value="@ViewBag.FechaHoy" class="calendario" />
                     </div>
-                    <div class="ButtonImage" id="Cuadricular">
-                        <button style="border: none;" class="ButtonImage" onclick="IndexCuadricular()">
-                            <img src="~/Content/images/Captura2.PNG" />
-                        </button>
-                        <button style="font-size: medium;" id="btnPorcentajes" onclick="CambioPorcentajes()">%</button>
-                        <button style="font-size: medium;" id="btnNumeros" onclick="CambioIndicadores(true)">#</button>
+                    <div class="col-md-2" style="margin-top:25px">
+                        <input id="FechaFin" type="date" value="@ViewBag.FechaHoy" class="calendario" />
                     </div>
-                    <div class="ButtonImage" id="Normal" hidden="hidden">
-                        <button style="border: none;" onclick="IndexNormal()">
-                            <img src="~/Content/images/Captura.PNG" />
-                        </button>
-                        @*<button style="font-size: medium;" onclick="CambioPorcentajes()">%</button>*@
-                        @*<button type="button" onclick="htmlExcel()">Exportar a Excel</button>*@
+                    <div class="col-md-2" style="margin-top:25px">
+                        <button class="btn btn-lg btn-block custom-btn" type="button" onclick="CambioIndicadores(false)">Buscar</button>
                     </div>
-
-
-
+                    <div class="col-md-2" style="margin-top:25px">
+                        <div class="ButtonImage" id="Cuadricular">
+                            <button style="border: none; margin-right:10px" class="ButtonImage" onclick="IndexCuadricular()">
+                                <i class="bi bi-table icon-size"></i> <!-- Icono de tabla -->
+                            </button>
+                            <button style="font-size: medium; border: none;" id="btnPorcentajes" onclick="CambioPorcentajes()">
+                                <i class="bi bi-percent icon-size"></i> <!-- Icono de porcentaje -->
+                            </button>
+                            <button style="font-size: medium; border: none;" id="btnNumeros" onclick="CambioIndicadores(true)">
+                                <i class="bi bi-123 icon-size"></i> <!-- Icono de números -->
+                            </button>
+                        </div>
+                        <div class="ButtonImage" id="Normal" hidden="hidden">
+                            <button style="border: none;" onclick="IndexNormal()">
+                                <i class="bi bi-grid icon-size"></i> <!-- Icono de cuadrícula -->
+                            </button>
+                            @*<button style="font-size: medium;" onclick="CambioPorcentajes()">%</button>*@
+                            @*<button type="button" onclick="htmlExcel()">Exportar a Excel</button>*@
+                        </div>
+                    </div>
                 </div>
-
-                <br />
                 <br />
 
                 <div id="Refresh">
-
-
                     <div class="row">
                         <div class="pedidos">
                             <div class="info">
@@ -587,6 +589,37 @@ $.ajax({
         height: auto; /* Mantiene la proporción de la imagen */
         margin: 20px; /* Agrega un margen a la imagen */
         border-radius: 10px; /* Agrega un borde redondeado a la imagen */
+    }
+
+    .custom-btn {
+        background-color: #b81c34;
+        color: white;
+        font-family: 'Gotham Rounded Book', Arial, sans-serif;
+        transition: background-color 0.3s, transform 0.2s; /* Efecto de transición para el hover */
+    }
+
+    .custom-btn:hover {
+        background-color: #ea1d2d; /* Cambio de color de fondo al pasar el mouse */
+        color: white;
+        transform: scale(1.02); /* Efecto de agrandado al pasar el mouse */
+    }
+    .icon-size {
+        color: #b81c34;
+        font-size: 30px; /* Tamaño inicial del icono */
+        transition: transform 0.3s, font-size 0.3s; /* Transiciones suaves */
+    }
+    .icon-size:hover {
+        color: #ea1d2d;
+        font-size: 32px; /* Tamaño del icono cuando pasa el ratón */
+        transform: scale(1.02); /* Agranda el icono ligeramente */
+    }
+    .calendario {
+        border-radius: 10px; 
+        border: 2px solid #FF0060; 
+        padding: 10px;
+    }
+    .calendario:hover {
+        transform: scale(1.02); /* Agranda el icono ligeramente */
     }
 </style>
 
