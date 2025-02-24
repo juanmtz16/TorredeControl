@@ -8,6 +8,7 @@
 }
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.5.0/chart.min.js" integrity="sha512-asxKqQghC1oBShyhiBwA+YgotaSYKxGP1rcSYTDrB0U6DxwlJjU59B67U8+5/++uFjcuVM8Hh5cokLjZlhm3Vg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-datalabels/2.0.0/chartjs-plugin-datalabels.min.js" integrity="sha512-R/QOHLpV1Ggq22vfDAWYOaMd5RopHrJNMxi8/lJu8Oihwi4Ho4BRFeiMiCefn9rasajKjnx9/fTQ/xkWnkDACg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
 <input type="hidden" id="Motivos" value="@ViewBag.MotivosGrafica" />
 <input type="hidden" id="CantMotivos" value="@ViewBag.CantMotivos" />
 <style>
@@ -21,142 +22,144 @@
 
 </div>
 <br />
-<h1>Reporte de ordenes reasignadas a envío estándar</h1>
+<h2>Reporte de ordenes reasignadas a envío estándar</h2>
 <br />
-<div class="row">
+<div class="row align-items-center">
     <div class="col-md-1">
         <label class="col-form-label">Fecha desde:</label>
     </div>
     <div class="col-md-2">
-        <input type="date" id="FechaDesde" value="@ViewBag.FechaIni" />
+        <input class="calendario" type="date" id="FechaDesde" value="@ViewBag.FechaIni" />
     </div>
-    <div class="col-md-1"></div>
     <div class="col-md-1">
         <label class="col-form-label">Fecha Hasta:</label>
     </div>
-    <div class="col-md-1">
-        <input type="date" id="FechaHasta" value="@ViewBag.FechaFin" />
+    <div class="col-md-2">
+        <input class="calendario" type="date" id="FechaHasta" value="@ViewBag.FechaFin" />
     </div>
-    <div class="col-md-1">
+    <div class="col-md-1" style="margin: 13px 0px 0px 0px">
         <label class="col-form-label">Motivo: </label>
     </div>
-    <div class="col-md-1" style="width:auto;">
-        @Html.DropDownList("motivo", new SelectList(ViewBag.dropMotivos), new { id = "motivoID", onchange = "Refresh()" })
-    </div>
-    <div class="col-md-1">
-        <button type="button" onclick="Refresh()">Buscar</button>
+    <div class="col-md-2" style="width: auto; margin: 0px;">
+        @Html.DropDownList("motivo", new SelectList(ViewBag.dropMotivos), new { id = "motivoID", onchange = "Refresh()", @class = "form-control custom-dropdown" })
     </div>
     <div class="col-md-2">
-        <button type="button" onclick="htmlExcel()">Exportar a Excel</button>
+        <button class="btn btn-lg btn-block custom-btn" type="button" onclick="Refresh()">Buscar</button>
     </div>
-    <br />
-    <br />
-    <br />
+    <div class="col-md-1">
+        <button class="btn btn-success btn-block btn-lg export-btn" type="button" onclick="htmlExcel()">
+            <i class="fas fa-cloud-download-alt"></i>
+            <span class="tooltip-text">Exportar a Excel</span>
+        </button>
+    </div>
+</div>
+<br />
+<br />
+<div class="row" style="display: flex; justify-content: center; align-items: center;">
+    <label class="control-label">Resumen de ordenes asignadas a Envío Estándar</label>
+</div>
+<br />
+<div class="row" id="Refresh" >
     <div class="row">
-        <label class="control-label">Resumen de ordenes asignadas a Envío Estándar</label>
-    </div>
-    <br />
-
-    <div class="row" id="Refresh">
-        <div class="row">
-            <div class="col-md-4">
-                <div class="table-responsive">
-                    <table class="table table-bordered" id="tableMotivo" style="text-align: center;">
-                        <thead style="background: rgb(29, 28, 28); color:white; margin-left: 20px; text-align: center;">
-                            <tr>
-                                <th>Motivo de reasignacion</th>
-                                <th>Ordenes</th>
-                            </tr>
-                        </thead>
-                        <tbody id="DataContent" style="text-align: center;">
-                            @foreach (var item in ViewBag.motivos)
-                            {
-                                <tr>
-                                    @*<td class="link"><a onclick="filtroMotivo('@item.motivo')">@item.motivo</a></td>*@
-                                    <td>@item.motivo</td>
-                                    @*<td class="link"><a>@item.motivo</a></td>*@
-                                    <td>@item.cant</td>
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-            <div class="col-md-1"></div>
-            <div class="col-md-3">
-                <canvas id="myPieGraph" style="display: inline-block; vertical-align: top;"></canvas>
-            </div>
-        </div>
-        <br />
-        <br />
-        <div class="row">
-
-            <br />
-            <div id="Load">
-
-            </div>
-            <div class="table-responsive" id="resultadoReasignadas">
-                <table class="table table-bordered" id="table" style="text-align: center;">
-                    <thead style="background: rgb(29, 28, 28); color:white; margin-left: 20px; text-align: center;">
+        <div class="col-md-5" style=" align-content: center; height: 100%; margin-top: 30px;">
+            <div class="table-responsive">
+                <table class="table table-bordered table-sm" id="tableMotivo" style="text-align: center;">
+                    <thead style="background: #b81c34; color: white; text-align: center; align-content: center;">
                         <tr>
-                            <th>Orden</th>
-                            <th>Piezas</th>
-                            <th>Comprada</th>
-                            <th>Intento de asignación</th>
-                            <th>Tienda Shipping</th>
-                            <th>Motivo</th>
-                            @if (1 == 1)
-                            {
-                                <th>Acciones</th>
-                            }
-
+                            <th style="align-content: center; text-align: center;">Motivo de reasignacion</th>
+                            <th style="align-content: center; text-align: center;">Ordenes</th>
                         </tr>
                     </thead>
                     <tbody id="DataContent" style="text-align: center;">
-                        @foreach (var reg in Model)
+                        @foreach (var item in ViewBag.motivos)
                         {
-
-
                             <tr>
-                                @if (Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 1)
-                                {
-                                    <td class="link"><a onclick="btnDetalleTienda('@reg.Orden')">@reg.Orden</a></td>
-                                }
-                                else
-                                {
-                                    <td id="o @reg.Orden">@reg.Orden</td>
-                                }
-
-                                <td id="p @reg.Orden">@reg.Piezas</td>
-                                <td id="f @reg.Orden">@reg.FechaComprado</td>
-                                <td id="r @reg.Orden">@reg.ReasignadaNombre</td>
-                                <td id="t @reg.Orden">@reg.TiendaShippingId</td>
-                                <td id="m @reg.Orden">@reg.Motivo</td>
-                                @if (reg.Orden != "" || reg.Orden != null)
-                                {
-                                    <td id="b @reg.Orden">
-                                        <button type="button" onclick="btnDetalle('@reg.Orden', 0)">Detalles</button>
-                                    </td>
-                                }
-                                <td hidden="hidden">@reg.Orden</td>
+                                @*<td class="link"><a onclick="filtroMotivo('@item.motivo')">@item.motivo</a></td>*@
+                                <td style="background-color: white; font-size: 16px; align-content: center; border: 2px solid #b81c34;">@item.motivo</td>
+                                @*<td class="link"><a>@item.motivo</a></td>*@
+                                <td style="background-color: white; font-size: 16px; align-content: center; border: 2px solid #b81c34;">@item.cant</td>
                             </tr>
                         }
                     </tbody>
                 </table>
             </div>
         </div>
-        <br />
-        <br />
-        <div class="row">
-           <div class="col-md-10"></div>
-
+        <div class="col-md-7" style="height: 100%; overflow:auto; align-content: center; ">
+            <canvas id="myPieGraph" style="padding: 20px; margin-top: -150px; "></canvas>
         </div>
-        <br />
-        <br />
-        <br />
     </div>
 
-    <script type="text/javascript">
+    <div class="row">
+
+        <br />
+        <div id="Load">
+
+        </div>
+        <div class="table-responsive" id="resultadoReasignadas" style="margin-right:50px;">
+            <table class="table table-bordered table-sm" id="table" style="text-align: center;">
+                <thead style="background: #b81c34; color: white; text-align: center; align-content: center;">
+                    <tr>
+                        <th style="align-content: center; text-align: center;">Orden</th>
+                        <th style="align-content: center; text-align: center;">Piezas</th>
+                        <th style="align-content: center; text-align: center;">Comprada</th>
+                        <th style="align-content: center; text-align: center;">Intento de asignación</th>
+                        <th style="align-content: center; text-align: center;">Tienda Shipping</th>
+                        <th style="align-content: center; text-align: center;">Motivo</th>
+                        @if (1 == 1)
+                        {
+                            <th style="align-content: center; text-align: center;">Acciones</th>
+                        }
+
+                    </tr>
+                </thead>
+                <tbody id="DataContent" style="text-align: center;">
+                    @foreach (var reg in Model)
+                    {
+
+
+                        <tr>
+                            @if (Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 1)
+                            {
+                                <td style="background-color: white; font-size: 16px; align-content: center; border: 2px solid #b81c34;" class="link"><a onclick="btnDetalleTienda('@reg.Orden')">@reg.Orden</a></td>
+                            }
+                            else
+                            {
+                                <td style="background-color: white; font-size: 16px; align-content: center; border: 2px solid #b81c34;" id="o @reg.Orden">@reg.Orden</td>
+                            }
+
+                            <td style="background-color: white; font-size: 16px; align-content: center; border: 2px solid #b81c34;" id="p @reg.Orden">@reg.Piezas</td>
+                            <td style="background-color: white; font-size: 16px; align-content: center; border: 2px solid #b81c34;" id="f @reg.Orden">@reg.FechaComprado</td>
+                            <td style="background-color: white; font-size: 16px; align-content: center; border: 2px solid #b81c34;" id="r @reg.Orden">@reg.ReasignadaNombre</td>
+                            <td style="background-color: white; font-size: 16px; align-content: center; border: 2px solid #b81c34;" id="t @reg.Orden">@reg.TiendaShippingId</td>
+                            <td style="background-color: white; font-size: 16px; align-content: center; border: 2px solid #b81c34;" id="m @reg.Orden">@reg.Motivo</td>
+                            @if (reg.Orden != "" || reg.Orden != null)
+                            {
+                                <td style="background-color: white; font-size: 16px; align-content: center; border: 2px solid #b81c34;" id="b @reg.Orden">
+                                    <button class="btn btn-info info-btn" type="button" onclick="btnDetalle('@reg.Orden', 0)">
+                                        <i class="fas fa-info"></i>
+                                        <span class="tooltip-text">Detalles</span>
+                                    </button>
+                                </td>
+                            }
+                            <td hidden="hidden">@reg.Orden</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <br />
+    <br />
+    <div class="row">
+        <div class="col-md-10"></div>
+
+    </div>
+    <br />
+    <br />
+    <br />
+</div>
+
+<script type="text/javascript">
     $(document).ready(function () {
         //resizeGrid();
     });
@@ -266,7 +269,7 @@
     function createAndShowPopup() {
         $("#windowForAssign").kendoWindow({
             width: "75%",
-            height: "50%",
+            height: "80%",
             modal: true,
             iframe: true,
             resizable: false,
@@ -403,48 +406,140 @@
         }
 
 
-    </script>
+</script>
 
-    <style>
-        td.link {
-            text-decoration: underline;
-            color: blue;
-            cursor: pointer;
+<style>
+    td.link {
+        text-decoration: underline;
+        color: blue;
+        cursor: pointer;
+    }
+
+    .custom-btn {
+        background-color: #b81c34;
+        color: white;
+        font-family: 'Gotham Rounded Book', Arial, sans-serif;
+        transition: background-color 0.3s, transform 0.2s; /* Efecto de transición para el hover */
+    }
+
+    .custom-btn:hover {
+        background-color: #ea1d2d; /* Cambio de color de fondo al pasar el mouse */
+        color: white;
+        transform: scale(1.02); /* Efecto de agrandado al pasar el mouse */
+    }
+
+    .calendario {
+        border-radius: 10px;
+        border: 2px solid #FF0060;
+        padding: 10px;
+    }
+
+    .calendario:hover {
+        transform: scale(1.02); /* Agranda el icono ligeramente */
+    }
+
+    /* Estilo para el Dropdown */
+    .custom-dropdown {
+        width: 130px; /* Ancho fijo */
+        height: auto; /* Alto fijo */
+        border-radius: 8px; /* Bordes redondeados */
+        background-color: white; /* Fondo suave */
+        border: 2px solid #FF0060;
+        padding: 10px; /* Relleno interno */
+        font-size: 18px; /* Tamaño de la fuente */
+        color: black;
+        transition: background-color 0.3s ease, border-color 0.3s ease; /* Transiciones suaves */
+    }
+
+    /* Estilo al pasar el mouse por encima del dropdown */
+    .custom-dropdown:hover, .custom-dropdown:focus {
+        background-color: #e9ecef; /* Fondo ligeramente más oscuro al pasar el mouse */
+        border-color: red; /* Color de borde más visible */
+        outline: none; /* Elimina el borde azul predeterminado */
+        transform: scale(1.02); /* Agranda el icono ligeramente */
+    }
+
+    /* Estilo de los elementos dentro del Dropdown */
+    .custom-dropdown option {
+        padding: 8px 12px; /* Relleno interno */
+        font-size: 14px; /* Tamaño de fuente para las opciones */
+    }
+
+    /* Efecto de hover sobre las opciones */
+    .custom-dropdown option:hover {
+        background-color: #007bff; /* Fondo azul para la opción */
+        color: white; /* Color de texto blanco */
+    }
+    .tooltip-text {
+        visibility: hidden; /* Ocultar el mensaje por defecto */
+        position: absolute;
+        top: -30px; /* Ajusta la posición vertical del mensaje */
+        left: 50%;
+        transform: translateX(-50%); /* Centra el mensaje horizontalmente */
+        background-color: rgba(0, 0, 0, 0.7); /* Fondo del mensaje */
+        color: white; /* Color del texto */
+        padding: 5px 10px;
+        border-radius: 5px; /* Bordes redondeados */
+        font-size: 12px; /* Tamaño del texto */
+        white-space: nowrap; /* Evita el salto de línea */
+        opacity: 0;
+        transition: opacity 0.3s; /* Transición suave */
+    }
+
+    .btn:hover .tooltip-text {
+        visibility: visible;
+        opacity: 1; /* Muestra el mensaje al hacer hover */
+    }
+    .export-btn {
+        transition: background-color 0.3s, transform 0.2s; /* Efecto de transición para el hover */
+    }
+    .export-btn:hover {
+        transform: scale(1.02); /* Efecto de agrandado al pasar el mouse */
+    }
+    .info-btn {
+        /*background-color: yellow;*/
+        /*font-size:15px;*/
+        /*color: white;*/
+        border: none;
+        border-radius: 50%;
+        transition: background-color 0.3s, transform 0.2s; /* Efecto de transición para el hover */
+    }
+
+        .info-btn:hover {
+            background-color: #8d8d8d;
+            color: white;
+            transform: scale(1.06); /* Efecto de agrandado al pasar el mouse */
         }
-    </style>
-    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.js"></script>
-    <link rel="stylesheet" href="http://kendo.cdn.telerik.com/2016.1.112/styles/kendo.common.min.css" />
-    <link rel="stylesheet" href="http://kendo.cdn.telerik.com/2016.1.112/styles/kendo.rtl.min.css" />
-    <link rel="stylesheet" href="http://kendo.cdn.telerik.com/2016.1.112/styles/kendo.silver.min.css" />
-    <link rel="stylesheet" href="http://kendo.cdn.telerik.com/2016.1.112/styles/kendo.mobile.all.min.css" />
-    <script>
+</style>
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.js"></script>
+<link rel="stylesheet" href="http://kendo.cdn.telerik.com/2016.1.112/styles/kendo.common.min.css" />
+<link rel="stylesheet" href="http://kendo.cdn.telerik.com/2016.1.112/styles/kendo.rtl.min.css" />
+<link rel="stylesheet" href="http://kendo.cdn.telerik.com/2016.1.112/styles/kendo.silver.min.css" />
+<link rel="stylesheet" href="http://kendo.cdn.telerik.com/2016.1.112/styles/kendo.mobile.all.min.css" />
 
+@*@section scripts{
+        <script>
+            var controlBar = document.getElementById("myPieGraph");
+            var graficoBar = new Chart(controlBar, {
+                type: 'pie',
+                data: pieData,
+                options: {
+                    plugins: {
+                        datalabels: {
+                            anchor: "center",
+                            formatter: (dato) => dato + ""
 
-    </script>
-
-    @*@section scripts{
-            <script>
-                var controlBar = document.getElementById("myPieGraph");
-                var graficoBar = new Chart(controlBar, {
-                    type: 'pie',
-                    data: pieData,
-                    options: {
-                        plugins: {
-                            datalabels: {
-                                anchor: "center",
-                                formatter: (dato) => dato + ""
-
-                            },
-                            legend: {
-                                display: true,
-                                position:'right'
-                            },
-                            font: {
-                                size: "10",
-                                weight: "italic",
-                            }
+                        },
+                        legend: {
+                            display: true,
+                            position:'right'
+                        },
+                        font: {
+                            size: "10",
+                            weight: "italic",
                         }
                     }
-                });
-            </script>
-        }*@
+                }
+            });
+        </script>
+    }*@
