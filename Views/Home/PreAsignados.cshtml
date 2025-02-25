@@ -30,28 +30,28 @@
 <br />
 <br />
 <div class="row" id="Refresh">
-    <div class="table-responsive">
-        <table class="table table-bordered" id="table" style="text-align: center;">
-            <thead style="background: rgb(29, 28, 28); color:white; margin-left: 20px; text-align: center;">
+    <div class="table-responsive" style="margin-right: 50px;">
+        <table class="table table-bordered table-sm" id="table" style="text-align: center;">
+            <thead style="background: #b81c34; color: white; text-align: center; align-content: center;">
                 <tr>
-                    <th>Orden</th>
-                    <th>Piezas</th>
-                    <th>Comprada</th>
-                    <th>Tiempo en Espera</th>
-                    <th>Acciones</th>
+                    <th style="align-content: center; text-align: center;">Orden</th>
+                    <th style="align-content: center; text-align: center;">Piezas</th>
+                    <th style="align-content: center; text-align: center;">Comprada</th>
+                    <th style="align-content: center; text-align: center;">Tiempo en Espera</th>
+                    <th style="align-content: center; text-align: center;">Acciones</th>
                 </tr>
             </thead>
             <tbody id="DataContent" style="text-align: center;">
                 @foreach (var reg in Model)
                 {
                     <tr>
-                        <td onclick="btnDetalle('@reg.no_pedido', 0)">@reg.no_pedido</td>
-                        <td>@reg.cantidad_articulos</td>
-                        <td>@reg.last_update</td>
-                        <td id="TiempoEspera">00:00:00</td>
-                        <td>
-                            <button type="button" onclick="btnDetalle('@reg.no_pedido', 0)">Seguir</button>
-                            <button type="button" hidden="hidden" onclick="btnCancelar('@reg.no_pedido')">Cancelar</button>
+                        <td style="background-color: white; font-size: 16px; align-content: center; border: 2px solid #b81c34;" onclick="btnDetalle('@reg.no_pedido', 0)">@reg.no_pedido</td>
+                        <td style="background-color: white; font-size: 16px; align-content: center; border: 2px solid #b81c34;">@reg.cantidad_articulos</td>
+                        <td style="background-color: white; font-size: 16px; align-content: center; border: 2px solid #b81c34;">@reg.last_update</td>
+                        <td style="background-color: white; font-size: 16px; align-content: center; border: 2px solid #b81c34;" id="TiempoEspera">00:00:00</td>
+                        <td style="background-color: white; font-size: 16px; align-content: center; border: 2px solid #b81c34;">
+                            <button class="btn btn-info" type="button" onclick="btnDetalle('@reg.no_pedido', 0)">Seguir</button>
+                            <button class="btn btn-danger" type="button" hidden="hidden" onclick="btnCancelar('@reg.no_pedido')">Cancelar</button>
                         </td>
                     </tr>
                 }
@@ -59,7 +59,6 @@
         </table>
     </div>
 </div>
-
 
 <script>
     $(document).ready(function () {

@@ -2,7 +2,111 @@
         <iframe id="myFrame" src="https://mensajesinapp.gnc.mx/mivit-support/orders" style="width:50%; height:500px; border:0;"></iframe>
     </div>*@
 
-<div>
-    <iframe src="@Url.Action("ConsultaPedidosUrl", new { url = "https://consultapedidos.gnc.com.mx/orders/" })"
-            style="width:100%; height:700px; border:none;" />
+@*<div>
+        <iframe src="@Url.Action("ConsultaPedidosUrl", new { url = "https://consultapedidos.gnc.com.mx/orders/" })"
+                style="width:100%; height:700px; border:none;" />
+    </div>*@
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+</head>
+<div class="cont">
+    <div class="container">
+        <!-- Título centrado -->
+        <h1 class="text-center mb-4" style="margin: 15px; 0px 40px 0px">Consulta de pedidos omnicanalidad</h1>
+        <br />
+        <br />
+        <div class="row justify-content-between">
+            <!-- Sección de la izquierda -->
+            <div class="col-md-6">
+                <h4 class="text-center">Numero de pedidos</h4>
+                <div class="mb-3">
+                    <input type="text" class="form-control" id="inputPedidos" placeholder="Ingresa un numero de pedido" oninput="this.value=this.value.replace(/[^0-9]/g,'');" />
+                </div>
+                <button class="btn btn-primary btn-block btn-lg custom-btn" id="btnPedidos">Consultar</button>
+            </div>
+
+            <!-- Sección de la derecha -->
+            <div class="col-md-6">
+                <h4 class="text-center">Correo electronico del cliente</h4>
+                <div class="mb-3">
+                    <input type="text" class="form-control" id="inputDerecho" placeholder="Ingresa un correo electronico del cliente" />
+                </div>
+                <button class="btn btn-primary btn-block btn-lg custom-btn" id="btnDerecho">Consultar</button>
+            </div>
+        </div>
+    </div>
 </div>
+
+<!-- Script para capturar el número de pedido y redirigir -->
+<script>
+    document.getElementById('btnPedidos').addEventListener('click', function () {
+        // Obtener el valor ingresado en el input
+        var pedido = document.getElementById('inputPedidos').value;
+
+        if (pedido) {
+            // Crear la URL dinámica
+            var url = 'https://consultapedidos.gnc.com.mx/orders/omnichannel/orders/' + pedido;
+
+            // Abrir la URL en una nueva pestaña
+            window.open(url, '_blank');
+        } else {
+            // Si no se ingresa un número de pedido, mostrar una alerta
+            alert('Por favor, ingresa un número de pedido.');
+        }
+    });
+</script>
+<style>
+    .cont {
+        width: 87%;
+        height: 100%;
+        margin: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .container {
+        width: 100%;
+        height: 100%;
+        margin: 50px 0px 0px 0px;
+        padding: 30px;
+        background-color: white;
+        box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+        border-radius: 8px;
+    }
+
+    h1 {
+        margin: 15px 0;
+    }
+    /* Estilos personalizados para los inputs */
+    .form-control {
+        border-radius: 25px; /* Bordes redondeados */
+        margin: 20px 0px 20px 0px;
+        padding: 20px; /* Más espacio interno */
+        font-size: 16px; /* Tamaño de texto más grande */
+        border: 2px solid #ccc; /* Borde más grueso y claro */
+        transition: all 0.3s ease; /* Transición suave */
+    }
+
+        .form-control:focus {
+            border-color: #ea1d2d; /* Color de borde al enfocarse */
+            box-shadow: 0 0 5px rgba(0, 123, 255, 0.5); /* Sombra sutil al foco */
+        }
+
+    .custom-btn {
+        background-color: #b81c34;
+        border-radius: 25px; /* Bordes redondeados */
+        color: white;
+        font-family: 'Gotham Rounded Book', Arial, sans-serif;
+        transition: background-color 0.3s, transform 0.2s; /* Efecto de transición para el hover */
+    }
+
+        .custom-btn:hover {
+            background-color: #ea1d2d; /* Cambio de color de fondo al pasar el mouse */
+            color: white;
+            transform: scale(1.02); /* Efecto de agrandado al pasar el mouse */
+        }
+</style>
