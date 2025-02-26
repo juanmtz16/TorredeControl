@@ -61,7 +61,7 @@
 <br />*@
 <div class="row" id="Refresh" >
     <div class="row">
-        <div class="col-md-5" style=" align-content: center; height: 100%; margin-top: 30px;">
+        <div class="col-md-5" style=" align-content: center; height: 100%;">
             <div class="table-responsive">
                 <table class="table table-bordered table-sm" id="tableMotivo" style="text-align: center;">
                     <thead>
@@ -180,8 +180,10 @@
                 vldata.push(parseInt(vlCantMotivos[i]));
             }
 
-            //alert(vllabels);
-            //alert(vldata);
+            console.log("Motivos: ", vlMotivos);
+            console.log("Cantidades: ", vlCantMotivos);
+            console.log("vllabels: ", vllabels);
+            console.log("vldata: ", vldata);
 
             const pieData = {
                 labels: vllabels,
@@ -269,7 +271,7 @@
     function createAndShowPopup() {
         $("#windowForAssign").kendoWindow({
             width: "75%",
-            height: "80%",
+            height: "90%",
             modal: true,
             iframe: true,
             resizable: false,
@@ -311,7 +313,7 @@
         var vlFechaIni = $('#FechaDesde').val();
         var vlFechaFin = $('#FechaHasta').val();
         var vlMotivo = $('#motivoID').val();
-
+        
         $.ajax({
             url: '@Url.Action("ReasignadasOmniRefresh")',
             cache: false,
