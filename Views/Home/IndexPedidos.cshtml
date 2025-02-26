@@ -13,10 +13,10 @@
         <div class="container">
             <main>
                 @*<div class="row">
-                    <div class="col-md-5">
-                        <h2>Torre de Control para Entrega Express</h2>
-                    </div>
-                </div>*@
+                        <div class="col-md-5">
+                            <h2>Torre de Control para Entrega Express</h2>
+                        </div>
+                    </div>*@
                 <div class="row">
                     <div class="col-md-4">
                         <h2>Torre de Control para Entrega Express</h2>
@@ -32,18 +32,18 @@
                     </div>
                     <div class="col-md-2" style="margin-top:25px">
                         <div class="ButtonImage" id="Cuadricular">
-                            <button class="btn btn-lg icon-btn" style="border: none; margin-right:10px" onclick="IndexCuadricular()">
+                            <button class="btn btn-lg icon-btn" style="margin-right: 6px;" onclick="IndexCuadricular()">
                                 <i class="bi bi-table icon-size"></i> <!-- Icono de tabla -->
                             </button>
-                            <button class="btn btn-lg icon-btn" style="font-size: medium; border: none;" id="btnPorcentajes" onclick="CambioPorcentajes()">
+                            <button class="btn btn-lg icon-btn" style="font-size: medium;" id="btnPorcentajes" onclick="CambioPorcentajes()">
                                 <i class="bi bi-percent icon-size"></i> <!-- Icono de porcentaje -->
                             </button>
-                            <button class="btn btn-lg icon-btn" style="font-size: medium; border: none;" id="btnNumeros" onclick="CambioIndicadores(true)">
+                            <button class="btn btn-lg icon-btn" style="font-size: medium;" id="btnNumeros" onclick="CambioIndicadores(true)">
                                 <i class="bi bi-123 icon-size"></i> <!-- Icono de números -->
                             </button>
                         </div>
                         <div class="ButtonImage" id="Normal" hidden="hidden">
-                            <button class="btn btn-lg icon-btn" style="border: none;" onclick="IndexNormal()">
+                            <button class="btn btn-lg icon-btn" onclick="IndexNormal()">
                                 <i class="bi bi-grid icon-size"></i> <!-- Icono de cuadrícula -->
                             </button>
                             @*<button style="font-size: medium;" onclick="CambioPorcentajes()">%</button>*@
@@ -598,42 +598,49 @@ $.ajax({
         transition: background-color 0.3s, transform 0.2s; /* Efecto de transición para el hover */
     }
 
-    .custom-btn:hover {
-        background-color: #ea1d2d; /* Cambio de color de fondo al pasar el mouse */
-        color: white;
-        transform: scale(1.02); /* Efecto de agrandado al pasar el mouse */
-    }
+        .custom-btn:hover {
+            background-color: #ea1d2d; /* Cambio de color de fondo al pasar el mouse */
+            color: white;
+            transform: scale(1.02); /* Efecto de agrandado al pasar el mouse */
+        }
+
     .icon-btn {
-        background-color: #b81c34;
-        color: white;
+        background-color: white;
+        color: black;
+        border: 2px solid #FF0060;
         /*font-size: 30px;*/ /* Tamaño inicial del icono */
+        /*padding: 3px 6px 3px 6px;*/
         transition: transform 0.3s, font-size 0.3s; /* Transiciones suaves */
     }
+
         .icon-btn:hover {
-            background-color: #ea1d2d;
+            background-color: #b81c34;
             color: white;
             /*font-size: 32px;*/ /* Tamaño del icono cuando pasa el ratón */
             transform: scale(1.02); /* Agranda el icono ligeramente */
         }
+
     .icon-size {
-        font-size: 20px;
+        font-size: 18px;
         /*color: #b81c34;*/
         /*font-size: 30px;  Tamaño inicial del icono*/
         /*transition: transform 0.3s, font-size 0.3s;  Transiciones suaves*/
     }
+
         .icon-size:hover {
             /*font-size: 32px;*/
             /*color: #ea1d2d;
-        font-size: 32px;  Tamaño del icono cuando pasa el ratón 
+        font-size: 32px;  Tamaño del icono cuando pasa el ratón
         transform: scale(1.02);  Agranda el icono ligeramente */
         }
+
     .calendario {
-        border-radius: 10px; 
-        border: 2px solid #FF0060; 
+        border-radius: 10px;
+        border: 2px solid #FF0060;
         padding: 10px;
     }
+
     .calendario:hover {
         transform: scale(1.02); /* Agranda el icono ligeramente */
     }
 </style>
-

@@ -30,9 +30,9 @@
 <br />
 <br />
 <div class="row" id="Refresh">
-    <div class="table-responsive">
-        <table class="table table-bordered" id="table" style="text-align: center;">
-            <thead style="background: rgb(29, 28, 28); color:white; margin-left: 20px; text-align: center;">
+    <div class="table-responsive" style="margin-right: 70px;">
+        <table class="table table-bordered table-sm" id="table">
+            <thead>
                 <tr>
                     <th>Orden</th>
                     <th>Piezas</th>
@@ -50,8 +50,8 @@
                         <td>@reg.last_update</td>
                         <td id="TiempoEspera">00:00:00</td>
                         <td>
-                            <button type="button" onclick="btnDetalle('@reg.no_pedido', 0)">Seguir</button>
-                            <button type="button" hidden="hidden" onclick="btnCancelar('@reg.no_pedido')">Cancelar</button>
+                            <button class="btn btn-info" type="button" onclick="btnDetalle('@reg.no_pedido', 0)">Seguir</button>
+                            <button class="btn btn-danger" type="button" hidden="hidden" onclick="btnCancelar('@reg.no_pedido')">Cancelar</button>
                         </td>
                     </tr>
                 }
@@ -59,7 +59,45 @@
         </table>
     </div>
 </div>
+<style>
 
+    /* Estilo común para todas las tablas */
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 20px 0;
+        font-family: Arial, sans-serif;
+    }
+
+    table, th, td {
+        border: 1px solid #b81c34;
+    }
+
+    th {
+        background-color: #b81c34;
+        color: white;
+        text-align: center;
+        padding: 10px;
+        align-content: center;
+    }
+
+    td {
+        text-align: center;
+        align-content: center;
+        padding: 10px;
+        font-size: 16px;
+        color: black;
+        border: 2px solid #b81c34;
+    }
+
+    tr:nth-child(even) {
+        background-color: white;
+    }
+
+    tr:hover {
+        background-color: #ffd3d3;
+    }
+</style>
 
 <script>
     $(document).ready(function () {

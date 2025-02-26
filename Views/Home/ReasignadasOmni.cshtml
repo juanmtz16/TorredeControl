@@ -55,19 +55,19 @@
 </div>
 <br />
 <br />
-<div class="row" style="display: flex; justify-content: center; align-items: center;">
-    <label class="control-label">Resumen de ordenes asignadas a Envío Estándar</label>
+@*<div class="row" style="display: flex; justify-content: center; align-items: center;">
+    <h3>Resumen de ordenes asignadas a Envío Estándar</h3>
 </div>
-<br />
+<br />*@
 <div class="row" id="Refresh" >
     <div class="row">
-        <div class="col-md-5" style=" align-content: center; height: 100%; margin-top: 30px;">
+        <div class="col-md-5" style=" align-content: center; height: 100%;">
             <div class="table-responsive">
                 <table class="table table-bordered table-sm" id="tableMotivo" style="text-align: center;">
-                    <thead style="background: #b81c34; color: white; text-align: center; align-content: center;">
+                    <thead>
                         <tr>
-                            <th style="align-content: center; text-align: center;">Motivo de reasignacion</th>
-                            <th style="align-content: center; text-align: center;">Ordenes</th>
+                            <th>Motivo de reasignacion</th>
+                            <th>Ordenes</th>
                         </tr>
                     </thead>
                     <tbody id="DataContent" style="text-align: center;">
@@ -75,9 +75,9 @@
                         {
                             <tr>
                                 @*<td class="link"><a onclick="filtroMotivo('@item.motivo')">@item.motivo</a></td>*@
-                                <td style="background-color: white; font-size: 16px; align-content: center; border: 2px solid #b81c34;">@item.motivo</td>
+                                <td>@item.motivo</td>
                                 @*<td class="link"><a>@item.motivo</a></td>*@
-                                <td style="background-color: white; font-size: 16px; align-content: center; border: 2px solid #b81c34;">@item.cant</td>
+                                <td>@item.cant</td>
                             </tr>
                         }
                     </tbody>
@@ -97,17 +97,17 @@
         </div>
         <div class="table-responsive" id="resultadoReasignadas" style="margin-right:50px;">
             <table class="table table-bordered table-sm" id="table" style="text-align: center;">
-                <thead style="background: #b81c34; color: white; text-align: center; align-content: center;">
+                <thead>
                     <tr>
-                        <th style="align-content: center; text-align: center;">Orden</th>
-                        <th style="align-content: center; text-align: center;">Piezas</th>
-                        <th style="align-content: center; text-align: center;">Comprada</th>
-                        <th style="align-content: center; text-align: center;">Intento de asignación</th>
-                        <th style="align-content: center; text-align: center;">Tienda Shipping</th>
-                        <th style="align-content: center; text-align: center;">Motivo</th>
+                        <th>Orden</th>
+                        <th>Piezas</th>
+                        <th>Comprada</th>
+                        <th>Intento de asignación</th>
+                        <th>Tienda Shipping</th>
+                        <th>Motivo</th>
                         @if (1 == 1)
                         {
-                            <th style="align-content: center; text-align: center;">Acciones</th>
+                            <th>Acciones</th>
                         }
 
                     </tr>
@@ -120,21 +120,21 @@
                         <tr>
                             @if (Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 1)
                             {
-                                <td style="background-color: white; font-size: 16px; align-content: center; border: 2px solid #b81c34;" class="link"><a onclick="btnDetalleTienda('@reg.Orden')">@reg.Orden</a></td>
+                                <td class="link"><a onclick="btnDetalleTienda('@reg.Orden')">@reg.Orden</a></td>
                             }
                             else
                             {
-                                <td style="background-color: white; font-size: 16px; align-content: center; border: 2px solid #b81c34;" id="o @reg.Orden">@reg.Orden</td>
+                                <td id="o @reg.Orden">@reg.Orden</td>
                             }
 
-                            <td style="background-color: white; font-size: 16px; align-content: center; border: 2px solid #b81c34;" id="p @reg.Orden">@reg.Piezas</td>
-                            <td style="background-color: white; font-size: 16px; align-content: center; border: 2px solid #b81c34;" id="f @reg.Orden">@reg.FechaComprado</td>
-                            <td style="background-color: white; font-size: 16px; align-content: center; border: 2px solid #b81c34;" id="r @reg.Orden">@reg.ReasignadaNombre</td>
-                            <td style="background-color: white; font-size: 16px; align-content: center; border: 2px solid #b81c34;" id="t @reg.Orden">@reg.TiendaShippingId</td>
-                            <td style="background-color: white; font-size: 16px; align-content: center; border: 2px solid #b81c34;" id="m @reg.Orden">@reg.Motivo</td>
+                            <td id="p @reg.Orden">@reg.Piezas</td>
+                            <td id="f @reg.Orden">@reg.FechaComprado</td>
+                            <td id="r @reg.Orden">@reg.ReasignadaNombre</td>
+                            <td id="t @reg.Orden">@reg.TiendaShippingId</td>
+                            <td id="m @reg.Orden">@reg.Motivo</td>
                             @if (reg.Orden != "" || reg.Orden != null)
                             {
-                                <td style="background-color: white; font-size: 16px; align-content: center; border: 2px solid #b81c34;" id="b @reg.Orden">
+                                <td id="b @reg.Orden">
                                     <button class="btn btn-info info-btn" type="button" onclick="btnDetalle('@reg.Orden', 0)">
                                         <i class="fas fa-info"></i>
                                         <span class="tooltip-text">Detalles</span>
@@ -180,8 +180,10 @@
                 vldata.push(parseInt(vlCantMotivos[i]));
             }
 
-            //alert(vllabels);
-            //alert(vldata);
+            console.log("Motivos: ", vlMotivos);
+            console.log("Cantidades: ", vlCantMotivos);
+            console.log("vllabels: ", vllabels);
+            console.log("vldata: ", vldata);
 
             const pieData = {
                 labels: vllabels,
@@ -269,7 +271,7 @@
     function createAndShowPopup() {
         $("#windowForAssign").kendoWindow({
             width: "75%",
-            height: "80%",
+            height: "90%",
             modal: true,
             iframe: true,
             resizable: false,
@@ -311,7 +313,7 @@
         var vlFechaIni = $('#FechaDesde').val();
         var vlFechaFin = $('#FechaHasta').val();
         var vlMotivo = $('#motivoID').val();
-
+        
         $.ajax({
             url: '@Url.Action("ReasignadasOmniRefresh")',
             cache: false,
@@ -446,7 +448,7 @@
         background-color: white; /* Fondo suave */
         border: 2px solid #FF0060;
         padding: 10px; /* Relleno interno */
-        font-size: 18px; /* Tamaño de la fuente */
+        font-size: 16px; /* Tamaño de la fuente */
         color: black;
         transition: background-color 0.3s ease, border-color 0.3s ease; /* Transiciones suaves */
     }
@@ -467,7 +469,7 @@
 
     /* Efecto de hover sobre las opciones */
     .custom-dropdown option:hover {
-        background-color: #007bff; /* Fondo azul para la opción */
+        background-color: #ff9191; /* Fondo azul para la opción */
         color: white; /* Color de texto blanco */
     }
     .tooltip-text {
@@ -505,11 +507,49 @@
         transition: background-color 0.3s, transform 0.2s; /* Efecto de transición para el hover */
     }
 
-        .info-btn:hover {
-            background-color: #8d8d8d;
-            color: white;
-            transform: scale(1.06); /* Efecto de agrandado al pasar el mouse */
-        }
+    .info-btn:hover {
+        background-color: #8d8d8d;
+        color: white;
+        transform: scale(1.06); /* Efecto de agrandado al pasar el mouse */
+    }
+
+
+    /* Estilo común para todas las tablas */
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 20px 0;
+        font-family: Arial, sans-serif;
+    }
+
+    table, th, td {
+        border: 1px solid #b81c34;
+    }
+
+    th {
+        background-color: #b81c34;
+        color: white;
+        text-align: center;
+        padding: 10px;
+        align-content: center;
+    }
+
+    td {
+        text-align: center;
+        align-content: center;
+        padding: 10px;
+        font-size: 16px;
+        color: black;
+        border: 2px solid #b81c34;
+    }
+
+    tr:nth-child(even) {
+        background-color: white;
+    }
+
+    tr:hover {
+        background-color: #ffd3d3;
+    }
 </style>
 <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.js"></script>
 <link rel="stylesheet" href="http://kendo.cdn.telerik.com/2016.1.112/styles/kendo.common.min.css" />
