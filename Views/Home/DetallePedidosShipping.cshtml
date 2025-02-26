@@ -28,7 +28,7 @@
     <input type="hidden" id="LatitudCliente" value="@Model.externalDestination.latitud" />
     <input type="hidden" id="LongitudCliente" value="@Model.externalDestination.longitud" />
     <div id="map"></div>
-    <div id="sidebar"></div>
+    <div id="sidebar_ruta"></div>
     <div id="Info">
 
         @if (ViewBag.TieneTienda != 0)
@@ -135,7 +135,7 @@
             });
 
             directionsRenderer.setMap(map);
-            directionsRenderer.setPanel(document.getElementById("sidebar"));
+            directionsRenderer.setPanel(document.getElementById("sidebar_ruta"));
 
             calculateAndDisplayRoute(directionsService, directionsRenderer);
 
@@ -184,7 +184,7 @@
         display: flex;
     }
 
-    #sidebar {
+    #sidebar_ruta {
         flex-basis: 15rem;
         flex-grow: 1;
         padding: 1rem;
@@ -236,7 +236,7 @@
         width: 40%;
     }
 
-    #sidebar {
+    #sidebar_ruta {
         flex: 0 1 auto;
         padding: 0;
         height: 80%;
@@ -249,7 +249,7 @@
         width: 30%;
     }
 
-    #sidebar > div {
+    #sidebar_ruta > div {
         padding: 0.5rem;
     }
 </style>
