@@ -9,8 +9,8 @@ hamburger.addEventListener("click", function () {
 
 
 //jquery for toggle sub menus
-$('.sub-btn').click(function () {
-    
+$('.sub-btn').click(function (event) {
+    event.preventDefault();
 /*    testElement.classList.contains(className)*/
     if (document.querySelector("#sidebar").classList.contains("expand") == true) {
         $(this).next('.sub-menu').toggleClass("collapse", 0);
