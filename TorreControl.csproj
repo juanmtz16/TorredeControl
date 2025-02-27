@@ -1133,6 +1133,7 @@
     <Content Include="Views\Home\OrdenesUTF.cshtml" />
     <Content Include="Views\Home\ProductosUTF.cshtml" />
     <Content Include="Views\Home\CanceladosPrePickupRefresh.cshtml" />
+    <Content Include="Views\EnvioEstandar\ConsultaPedidosDetalles.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

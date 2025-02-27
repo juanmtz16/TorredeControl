@@ -163,96 +163,93 @@
     $(document).ready(function () {
         //resizeGrid();
     });
+    var myPieChart = null;
 
-            var vlMotivos = JSON.parse($('#Motivos').val());
-            var vlCantMotivos = JSON.parse($('#CantMotivos').val());
-            //alert(vlMotivos);
-            var vllabels = [];
-            var vldata = [];
+    var vlMotivos = JSON.parse($('#Motivos').val());
+    var vlCantMotivos = JSON.parse($('#CantMotivos').val());
 
-            for (var i = 0; i < vlMotivos.length; i++) {
-                //alert(vlMotivos[i])
-                vllabels.push(vlMotivos[i]);
-                //vldata.push(vlMotivos[i].cant);
-            }
+    //alert(vlMotivos);
+    var vllabels = [];
+    var vldata = [];
 
-            for (var i = 0; i < vlCantMotivos.length; i++) {
-                vldata.push(parseInt(vlCantMotivos[i]));
-            }
+    for (var i = 0; i < vlMotivos.length; i++) {
+        //alert(vlMotivos[i])
+        vllabels.push(vlMotivos[i]);
+        //vldata.push(vlMotivos[i].cant);
+    }
 
-            console.log("Motivos: ", vlMotivos);
-            console.log("Cantidades: ", vlCantMotivos);
-            console.log("vllabels: ", vllabels);
-            console.log("vldata: ", vldata);
+    for (var i = 0; i < vlCantMotivos.length; i++) {
+        vldata.push(parseInt(vlCantMotivos[i]));
+    }
 
-            const pieData = {
-                labels: vllabels,
-                datasets: [{
-                    data: vldata,
-                    backgroundColor: [
-                        'Red',
-                        'Blue',
-                        'Yellow',
-                        'Green',
-                        //'White',
-                        'Grey',
-                        'Pink',
-                        'Purple',
-                        'Brown',
-                        'Orange',
-                        'Light Blue',
-                        'Fuchsia',
-                        'Calypso',
-                        'Golden',
-                        'Silver',
-                        'Burgundy',
-                        'Magenta',
-                        'Beige',
-                        'Ivory',
-                        'Lemon',
-                        'Navy Blue',
-                        'Violet',
-                        'Water Green',
-                        'Scarlet',
-                        'Mustard Yellow',
-                    ],
-                    hoverOffset: 4,
-                    borderWidth: 0
-                }],
-            };
+    const pieData = {
+        labels: vllabels,
+        datasets: [{
+            data: vldata,
+            backgroundColor: [
+                'Red',
+                'Blue',
+                'Yellow',
+                'Green',
+                //'White',
+                'Grey',
+                'Pink',
+                'Purple',
+                'Brown',
+                'Orange',
+                'Light Blue',
+                'Fuchsia',
+                'Calypso',
+                'Golden',
+                'Silver',
+                'Burgundy',
+                'Magenta',
+                'Beige',
+                'Ivory',
+                'Lemon',
+                'Navy Blue',
+                'Violet',
+                'Water Green',
+                'Scarlet',
+                'Mustard Yellow',
+            ],
+            hoverOffset: 4,
+            borderWidth: 0
+        }],
+    };
 
-            var pieCtx = document.getElementById('myPieGraph').getContext('2d');
+    var pieCtx = document.getElementById('myPieGraph').getContext('2d');
 
-            var myPieChart = new Chart(pieCtx,{
-                plugins: [ChartDataLabels],
-                type: 'pie',
-                data: pieData,
-                options: {
-                    plugins: {
-                        datalabels: {
-                            anchor: "center",
-                            formatter: (dato) => dato + "",
-                            color: "white",
-                            font: {
-                                family: 'Arial, Helvetica, sans- serif',
-                                //family: '"Times New Roman", Times, serif',
-                                size: "11",
-                                weight: "bold",
-                            },
+    var myPieChart = new Chart(pieCtx,{
+        plugins: [ChartDataLabels],
+        type: 'pie',
+        data: pieData,
+        options: {
+            plugins: {
+                datalabels: {
+                    anchor: "center",
+                    formatter: (dato) => dato + "",
+                    color: "white",
+                    font: {
+                        family: 'Arial, Helvetica, sans- serif',
+                        //family: '"Times New Roman", Times, serif',
+                        size: "11",
+                        weight: "bold",
+                    },
 
-                        },
-                         legend: {
-                            display: true,
-                            position: 'right'
-                        },
-                        font: {
-                            size: "10",
-                            weight: "italic",
-                        }
-
-                    }
+                },
+                    legend: {
+                    display: true,
+                    position: 'right'
+                },
+                font: {
+                    size: "10",
+                    weight: "italic",
                 }
-            });
+
+            }
+        }
+    });
 
     $(document).ready(function () {
         //$('#table').DataTable();
@@ -313,7 +310,7 @@
         var vlFechaIni = $('#FechaDesde').val();
         var vlFechaFin = $('#FechaHasta').val();
         var vlMotivo = $('#motivoID').val();
-        
+
         $.ajax({
             url: '@Url.Action("ReasignadasOmniRefresh")',
             cache: false,

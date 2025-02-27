@@ -3,9 +3,9 @@
     </div>*@
 
 @*<div>
-        <iframe src="@Url.Action("ConsultaPedidosUrl", new { url = "https://consultapedidos.gnc.com.mx/orders/" })"
+        <iframe src="@Url.Action("ConsultaPedidosUrl", new { url = "https://consultapedidos.gnc.com.mx/orders/omnichannel/orders/001531160" })"
                 style="width:100%; height:700px; border:none;" />
-    </div>*@
+</div>*@
 
 <head>
     <meta charset="UTF-8">
@@ -15,30 +15,26 @@
 <div class="cont">
     <div class="container">
         <!-- Título centrado -->
-        <h1 class="text-center mb-4" style="margin: 15px; 0px 40px 0px">Consulta de pedidos omnicanalidad</h1>
+        <h1 class="text-center mb-4" style="margin: 15px; 0px 40px 0px">Consulta de pedidos Omnicanalidad</h1>
         <br />
         <br />
-        <div class="row justify-content-between">
-            <!-- Sección de la izquierda -->
+        <div class="row">
+            <!-- Sección -->
+            <div class="col-md-3">
+
+            </div>
             <div class="col-md-6">
-                <h4 class="text-center">Numero de pedidos</h4>
+                <h4 class="text-center">Numero de pedido</h4>
                 <div class="mb-3">
                     <input type="text" class="form-control" id="inputPedidos" placeholder="Ingresa un numero de pedido" oninput="this.value=this.value.replace(/[^0-9]/g,'');" />
                 </div>
                 <button class="btn btn-primary btn-block btn-lg custom-btn" id="btnPedidos">Consultar</button>
             </div>
-
-            <!-- Sección de la derecha -->
-            <div class="col-md-6">
-                <h4 class="text-center">Correo electronico del cliente</h4>
-                <div class="mb-3">
-                    <input type="text" class="form-control" id="inputDerecho" placeholder="Ingresa un correo electronico del cliente" />
-                </div>
-                <button class="btn btn-primary btn-block btn-lg custom-btn" id="btnDerecho">Consultar</button>
-            </div>
         </div>
     </div>
 </div>
+<br />
+<br />
 
 <!-- Script para capturar el número de pedido y redirigir -->
 <script>
@@ -47,11 +43,8 @@
         var pedido = document.getElementById('inputPedidos').value;
 
         if (pedido) {
-            // Crear la URL dinámica
-            var url = 'https://consultapedidos.gnc.com.mx/orders/omnichannel/orders/' + pedido;
-
-            // Abrir la URL en una nueva pestaña
-            window.open(url, '_blank');
+            var url = 'ConsultaPedidosUrl?pedido=' + pedido; // Asumiendo que la ruta es "/ConsultaPedidosUrl"
+            window.location.href = url; // Redirigir a la nueva vista
         } else {
             // Si no se ingresa un número de pedido, mostrar una alerta
             alert('Por favor, ingresa un número de pedido.');

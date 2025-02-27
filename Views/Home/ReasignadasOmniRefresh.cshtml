@@ -16,16 +16,16 @@
     }
 </style>
 <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-5" style=" align-content: center; height: 100%;">
         <div class="table-responsive">
-            <table class="table table-bordered" id="tableMotivo">
+            <table class="table table-bordered table-sm" id="tableMotivo" style="text-align: center;">
                 <thead>
                     <tr>
                         <th>Motivo de reasignacion</th>
                         <th>Ordenes</th>
                     </tr>
                 </thead>
-                <tbody id="DataContent">
+                <tbody id="DataContentgrafica">
                     @foreach (var item in ViewBag.motivos)
                     {
                         <tr>
@@ -39,8 +39,8 @@
             </table>
         </div>
     </div>
-    <div class="col-md-7" style="height: 100%; overflow:auto; align-content: center; ">
-        <canvas id="myPieGraph2" style="padding: 20px; margin-top: -150px; "></canvas>
+    <div class="col-md-6" style="height: 100%; overflow:auto; align-content: center; ">
+        <canvas id="myPieGraph2" style="padding: 20px; margin-top: -100px; "></canvas>
     </div>
 </div>
 <br />
@@ -106,28 +106,43 @@
 
     var myPieChart2 = null; // Variable global para almacenar la instancia del gráfico
 
-    //var vlMotivos = JSON.parse($('#Motivos').val());
-    //var vlCantMotivos = JSON.parse($('#CantMotivos').val());
-
-    // Inicializar los arreglos para almacenar los datos
+    var vlMotivos2 = JSON.parse($('#Motivos').val());
+    var vlCantMotivos2 = JSON.parse($('#CantMotivos').val());
+    var vlMotivo = $('#motivoID').val();
+    var listaMotivo = Array.isArray(vlMotivo) ? vlMotivo : [vlMotivo];
+    var todos = "Todos";
+    var cantidades = [];
     var vllabels2 = [];
     var vldata2 = [];
 
-    // Obtener los datos de la tabla
-    $('#DataContent tr').each(function () {
-        // Obtener el motivo (columna 1) y la cantidad (columna 2) de cada fila
-        var motivo = $(this).find('td').eq(0).text();
-        var cantidad = $(this).find('td').eq(1).text();
-
-        // Agregar los datos al arreglo
-        vllabels2.push(motivo);
-        vldata2.push(parseInt(cantidad)); // Convertir a número
+    $('#DataContentgrafica tr').each(function (index, row) {
+        if ($(row).index() < $('#DataContentgrafica tr').length - 1) {
+            var cantidad = $(row).find('td:nth-child(2)').text(); // Obtiene el valor de la segunda columna (cantidad)
+            cantidades.push(cantidad); // Agrega la cantidad al array
+        }
     });
-    console.log("Motivos: ", vllabels2);
-    console.log("Cantidades: ", vldata2);
 
-    //alert(vllabels);
-    //alert(vldata);
+    if (vlMotivo === todos) {
+        for (var i = 0; i < vlMotivos2.length; i++) {
+            //alert(vlMotivos[i])
+            vllabels2.push(vlMotivos2[i]);
+            //vldata.push(vlMotivos[i].cant);
+        }
+
+        for (var i = 0; i < vlCantMotivos2.length; i++) {
+            vldata2.push(parseInt(vlCantMotivos2[i]));
+        }
+    } else {
+        for (var i = 0; i < listaMotivo.length; i++) {
+            //alert(vlMotivos[i])
+            vllabels2.push(listaMotivo[i]);
+            //vldata.push(vlMotivos[i].cant);
+        }
+
+        for (var i = 0; i < cantidades.length; i++) {
+            vldata2.push(parseInt(cantidades[i]));
+        }
+    }
 
     const pieData2 = {
         labels: vllabels2,
@@ -197,13 +212,12 @@
             }
         }
     });
-    $(document).ready(function () {
-        resizeGrid();
-    });
 
     $(document).ready(function () {
+        resizeGrid();
         $('#table').DataTable();
     });
+
     var kendoWindowAssign = $("#windowForAssign");
     var vltitle = "Detalle";
 

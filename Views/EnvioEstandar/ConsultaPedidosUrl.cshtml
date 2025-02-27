@@ -1,1 +1,58 @@
-﻿
+﻿@{
+    var pedido = Request.QueryString["pedido"];
+    var iframeUrl = $"https://consultapedidos.gnc.com.mx/orders/omnichannel/orders/{pedido}";
+}
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+</head>
+<div class="cont">
+    <div class="container">
+        <!-- Título centrado -->
+        @*<h1 class="text-center mb-4" style="margin: 15px; 0px 40px 0px">Consulta de pedidos Omnicanalidad</h1>*@
+        <br />
+        <br />
+        <div class="row" style="margin-bottom: 30px;">
+            <!-- Sección -->
+            <div class="col-md-1">
+                <button class="btn btn-danger btn-lg" type="button" onclick="window.history.back()">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+            </div>
+            <div class="col-md-9">
+                <h4 class="text-center">Pedido: <strong>@pedido</strong></h4>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Contenedor para el iframe que se mostrará dinámicamente -->
+<iframe id="miIframe" src="@Url.Action("ConsultaPedidosDetalles", new { url = iframeUrl })" style="width:90%; height:450px; border:none;" />
+
+@*<script>
+    // Esperamos a que el iframe cargue
+    window.onload = function () {
+        const iframe = document.getElementById('miIframe');
+
+        // Aseguramos que el iframe esté completamente cargado antes de acceder a su contenido
+        iframe.onload = function () {
+            // Accedemos al documento dentro del iframe
+            const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+
+            // Ahora podemos modificar el contenido dentro del iframe
+            const elemento = iframeDoc.querySelector('h2');
+            if (elemento) {
+                elemento.innerText = 'Nuevo texto del título';
+                elemento.style.color = 'red';  // Cambiar el estilo
+            }
+        };
+    };
+</script>*@
+
+<style>
+    .i {
+        font-size: 50px;
+    }
+</style>
