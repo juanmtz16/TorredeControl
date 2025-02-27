@@ -294,6 +294,9 @@
     <Compile Include="ExternalDestination_Alterno.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
     </Compile>
+    <Compile Include="getEOMSupplyHistory_Result.cs">
+      <DependentUpon>iPick.tt</DependentUpon>
+    </Compile>
     <Compile Include="GetStoreDistanceList_Result.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
     </Compile>
@@ -305,6 +308,21 @@
     </Compile>
     <Compile Include="Inventario.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
+    </Compile>
+    <Compile Include="iPick.Context.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>iPick.Context.tt</DependentUpon>
+    </Compile>
+    <Compile Include="iPick.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>iPick.tt</DependentUpon>
+    </Compile>
+    <Compile Include="iPick.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>iPick.edmx</DependentUpon>
     </Compile>
     <Compile Include="iRoute.Context.cs">
       <AutoGen>True</AutoGen>
@@ -888,6 +906,16 @@
     <Content Include="favicon.ico" />
     <Content Include="Global.asax" />
     <Content Include="Content\Site.css" />
+    <Content Include="iPick.Context.tt">
+      <Generator>TextTemplatingFileGenerator</Generator>
+      <DependentUpon>iPick.edmx</DependentUpon>
+      <LastGenOutput>iPick.Context.cs</LastGenOutput>
+    </Content>
+    <Content Include="iPick.tt">
+      <Generator>TextTemplatingFileGenerator</Generator>
+      <DependentUpon>iPick.edmx</DependentUpon>
+      <LastGenOutput>iPick.cs</LastGenOutput>
+    </Content>
     <Content Include="iRoute.Context.tt">
       <Generator>TextTemplatingFileGenerator</Generator>
       <DependentUpon>iRoute.edmx</DependentUpon>
@@ -1038,6 +1066,13 @@
     </EntityDeploy>
     <Content Include="EOM.edmx.diagram">
       <DependentUpon>EOM.edmx</DependentUpon>
+    </Content>
+    <EntityDeploy Include="iPick.edmx">
+      <Generator>EntityModelCodeGenerator</Generator>
+      <LastGenOutput>iPick.Designer.cs</LastGenOutput>
+    </EntityDeploy>
+    <Content Include="iPick.edmx.diagram">
+      <DependentUpon>iPick.edmx</DependentUpon>
     </Content>
     <None Include="Properties\Settings.settings">
       <Generator>SettingsSingleFileGenerator</Generator>
