@@ -75,54 +75,9 @@ namespace TorreControl.Controllers
 
             return new EmptyResult();
         }
+
         public JsonResult ValidarOrden(string no_pedido)
         {
-            var dbdatalake = new EOMNotifyEntities();
-            var info1 = (dbdatalake.EOMNotification_Header.Where(w => w.orden_number == no_pedido).Select(s => s.orden_number).ToList());
-            Console.WriteLine("Contenido de info1: " + string.Join(", ", info1)); // Esto lo imprime en la consola del servidor
-            if (info1 != null)
-            {
-                if (info1.Count() > 0)
-                {
-                    return Json(new { result = true, info1 }, JsonRequestBehavior.AllowGet); // Orden válida
-                }
-                else
-                {
-                    return Json(new { result = false, info1 }, JsonRequestBehavior.AllowGet); // Orden no válida
-                }
-            }
-            else
-            {
-                return Json(new { result = false, info1 }, JsonRequestBehavior.AllowGet);
-            }
-            // using (var db = new GNCiPickEntities()) {
-            //var info = db.getEOMSupplyHistory(no_pedido).ToList();
-            // }
-        }
-        public JsonResult ValidarOrden(string no_pedido)
-        {
-            //var dbdatalake = new EOMNotifyEntities();
-            //var info1 = (dbdatalake.EOMNotification_Header.Where(w => w.orden_number == no_pedido).Select(s => s.orden_number).ToList());
-
-            //if (info1 != null)
-            //{
-            //    if (info1.Count() > 0)
-            //    {
-            //        return Json(new { result = true }, JsonRequestBehavior.AllowGet);
-            //    }
-            //    else
-            //    {
-            //        return Json(new { result = false }, JsonRequestBehavior.AllowGet);
-            //    }
-            //}
-            //else
-            //{
-            //    return Json(new { result = false }, JsonRequestBehavior.AllowGet);
-            //}
-            // using (var db = new GNCiPickEntities()) {
-            //var info = db.getEOMSupplyHistory(no_pedido).ToList();
-            // }
-
             bool existe = false;
             try
             {
@@ -163,11 +118,11 @@ namespace TorreControl.Controllers
 
                 if (result.order != null)
                 {
-                    existe = true;
+                    existe = true;  // Orden válida
                 }
                 else
                 {
-                    existe = false;
+                    existe = false; // Orden no válida
                 }
                 return Json(new { result = existe }, JsonRequestBehavior.AllowGet);
             }
@@ -183,7 +138,31 @@ namespace TorreControl.Controllers
                 return Json(new { result = existe }, JsonRequestBehavior.AllowGet);
 
             }
+
+            // Validacion anterior
+            //var dbdatalake = new EOMNotifyEntities();
+            //var info1 = (dbdatalake.EOMNotification_Header.Where(w => w.orden_number == no_pedido).Select(s => s.orden_number).ToList());
+            //Console.WriteLine("Contenido de info1: " + string.Join(", ", info1)); // Esto lo imprime en la consola del servidor
+            //if (info1 != null)
+            //{
+            //    if (info1.Count() > 0)
+            //    {
+            //        return Json(new { result = true, info1 }, JsonRequestBehavior.AllowGet); // Orden válida
+            //    }
+            //    else
+            //    {
+            //        return Json(new { result = false, info1 }, JsonRequestBehavior.AllowGet); // Orden no válida
+            //    }
+            //}
+            //else
+            //{
+            //    return Json(new { result = false, info1 }, JsonRequestBehavior.AllowGet);
+            //}
+            //// using (var db = new GNCiPickEntities()) {
+            ////var info = db.getEOMSupplyHistory(no_pedido).ToList();
+            //// }
+
         }
-    
+
     }
 }
