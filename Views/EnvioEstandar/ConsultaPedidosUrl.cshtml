@@ -8,6 +8,31 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <style>
+        .i {
+            font-size: 50px;
+        }
+        /* Estilo del loader (spinner) */
+        .overlay {
+            /*background-color: rgba(0, 0, 0, 0.9);*/
+            color: black;
+            padding: 20px;
+            position: fixed;
+            border-radius: 80px;
+            top: 55%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 20px;
+            z-index: 9999;
+            /*display: none;*/ /* Inicialmente oculto */
+        }
+    </style>
+    <script>
+        function hideLoader() {
+            // Ocultar el loader
+            document.getElementById("overlay").style.display = "none";
+        }
+    </script>
 </head>
 <div class="cont">
     <div class="container">
@@ -28,31 +53,12 @@
         </div>
     </div>
 </div>
+<!-- Loader (spinner) que se muestra hasta que el iframe cargue -->
+<div id="overlay" class="overlay">
+    <i class="fas fa-spinner fa-spin"></i> Cargando datos...
+</div>
+
 <!-- Contenedor para el iframe que se mostrará dinámicamente -->
-<iframe id="miIframe" src="@Url.Action("ConsultaPedidosDetalles", new { url = iframeUrl })" style="width:90%; height:450px; border:none;" />
-
-@*<script>
-    // Esperamos a que el iframe cargue
-    window.onload = function () {
-        const iframe = document.getElementById('miIframe');
-
-        // Aseguramos que el iframe esté completamente cargado antes de acceder a su contenido
-        iframe.onload = function () {
-            // Accedemos al documento dentro del iframe
-            const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
-
-            // Ahora podemos modificar el contenido dentro del iframe
-            const elemento = iframeDoc.querySelector('h2');
-            if (elemento) {
-                elemento.innerText = 'Nuevo texto del título';
-                elemento.style.color = 'red';  // Cambiar el estilo
-            }
-        };
-    };
-</script>*@
-
-<style>
-    .i {
-        font-size: 50px;
-    }
-</style>
+<iframe id="miIframe" src="@Url.Action("ConsultaPedidosDetalles", new { url = iframeUrl })"
+        style="width: 90%; height: 450px; background-color:white; border: none; border-radius: 10px; box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1); opacity: 0.95; margin: 20px; padding: 10px; cursor: pointer;" 
+        onload="hideLoader()"/>
