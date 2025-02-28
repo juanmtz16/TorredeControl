@@ -73,5 +73,15 @@ namespace TorreControl.Services
         {
             return data.GetConfiguration("safety_stock");
         }
+
+        public string GetClientName_EOM()
+        {
+            return data.GetConfiguration("client_name_soap_eom");
+        }
+        public string GetGUID_EOM()
+        {
+            return data.GetConfiguration("GUID_soap_eom");
+        }
+
     }
 }
