@@ -7,12 +7,13 @@
     }
 }
 <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.css" />
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
 <div id="windowForAssign">
 
 </div>
 
 <br />
-<h1>Ordenes por Aceptar</h1>
+<h1 style="text-align:center;">Ordenes por Aceptar</h1>
 <br />
 <div class="row">
    
@@ -21,16 +22,16 @@
 <br />
 <div class="row" id="Refresh">
     <div class="table-responsive" style="margin-right: 40px;">
-        <table class="table table-bordered table-sm" id="table" style="text-align: center;">
-            <thead style="background: #b81c34; color: white; text-align: center; align-content: center;">
+        <table class="table table-bordered table-sm" id="table" >
+            <thead>
                 <tr>
-                    <th style="align-content: center; text-align: center;">Orden</th>
-                    <th style="align-content: center; text-align: center;">Tienda Asignada</th>
-                    <th style="align-content: center; text-align: center;">Tiempo en Espera</th>
-                    <th style="align-content: center; text-align: center;">Distancia</th>
-                    <th style="align-content: center; text-align: center;">Piezas</th>
-                    <th style="align-content: center; text-align: center;">Comprada</th>
-                    <th style="align-content: center; text-align: center;">Acciones</th>
+                    <th >Orden</th>
+                    <th >Tienda Asignada</th>
+                    <th >Tiempo en Espera</th>
+                    <th >Distancia</th>
+                    <th >Piezas</th>
+                    <th >Comprada</th>
+                    <th >Acciones</th>
                 </tr>
             </thead>
             <tbody>
@@ -51,10 +52,16 @@
                         <td>@reg.Piezas</td>
                         <td>@reg.FechaComprada</td>
                         <td>
-                            <button type="button" onclick="btnDetalle('@reg.Orden', @reg.Tienda_ID)">Seguir</button>
+                            <button type="button" class="btn btn-success btn-block info-btn"  onclick="btnDetalle('@reg.Orden', @reg.Tienda_ID)">
+                                <i class="fas fa-check"></i>
+                                <span class="tooltip-text">Seguir</span>
+                            </button>
                             @if (Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 1)
                             {
-                                <button type="button" onclick="btnCancelar('@reg.Orden')">Cancelar</button>
+                                <button type="button" class="btn btn-danger btn-block info-btn" onclick="btnCancelar('@reg.Orden')">
+                                    <i class="fas fa-times"></i>
+                                    <span class="tooltip-text">Cancelar</span>
+                                </button>
                             }
                         </td>
                     </tr>
@@ -193,4 +200,79 @@
 }
 
 </script>
+<style>
+    .info-btn {
+        /*background-color: yellow;*/
+        /*font-size:15px;*/
+        /*color: white;*/
+        border: none;
+        /*border-radius: 5%;*/
+        /*padding: 0px;*/
+        transition: background-color 0.3s, transform 0.2s; /* Efecto de transición para el hover */
+    }
+
+    .info-btn:hover {
+        background-color: #00b2a7;
+        color: white;
+        transform: scale(1.08); /* Efecto de agrandado al pasar el mouse */
+    }
+
+    .tooltip-text {
+        visibility: hidden; /* Ocultar el mensaje por defecto */
+        position: absolute;
+        top: -30px; /* Ajusta la posición vertical del mensaje */
+        left: 50%;
+        transform: translateX(-50%); /* Centra el mensaje horizontalmente */
+        background-color: rgba(0, 0, 0, 0.7); /* Fondo del mensaje */
+        color: white; /* Color del texto */
+        padding: 5px 10px;
+        border-radius: 5px; /* Bordes redondeados */
+        font-size: 12px; /* Tamaño del texto */
+        white-space: nowrap; /* Evita el salto de línea */
+        opacity: 0;
+        transition: opacity 0.3s; /* Transición suave */
+    }
+
+    .btn:hover .tooltip-text {
+        visibility: visible;
+        opacity: 1; /* Muestra el mensaje al hacer hover */
+    }
+
+    /* Estilo común para todas las tablas */
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 20px 0;
+        font-family: Arial, sans-serif;
+    }
+
+    table, th, td {
+        border: 1px solid #b81c34;
+    }
+
+    th {
+        background-color: #b81c34;
+        color: white;
+        text-align: center;
+        padding: 10px;
+        align-content: center;
+    }
+
+    td {
+        text-align: center;
+        align-content: center;
+        padding: 10px;
+        font-size: 16px;
+        color: black;
+        border: 2px solid #b81c34;
+    }
+
+    tr:nth-child(even) {
+        background-color: white;
+    }
+
+    tr:hover {
+        background-color: #ffd3d3;
+    }
+</style>
 <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.js"></script>

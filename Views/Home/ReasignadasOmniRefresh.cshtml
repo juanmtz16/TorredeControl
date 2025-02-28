@@ -15,9 +15,9 @@
         height: auto;
     }
 </style>
-<div class="row">
-    <div class="col-md-5" style=" align-content: center; height: 100%;">
-        <div class="table-responsive">
+<div class="row" style="display: flex;">
+    <div class="col-md-5" style="display: flex; flex-direction: column;">
+        <div class="table-responsive" style="flex-grow: 1; align-content: center;">
             <table class="table table-bordered table-sm" id="tableMotivo" style="text-align: center;">
                 <thead>
                     <tr>
@@ -39,8 +39,8 @@
             </table>
         </div>
     </div>
-    <div class="col-md-6" style="height: 100%; overflow:auto; align-content: center; ">
-        <canvas id="myPieGraph2" style="padding: 20px; margin-top: -100px; "></canvas>
+    <div class="col-md-6" style="display: flex; flex-direction: column;">
+        <canvas id="myPieGraph2" style="flex-grow: 1; padding: 0px; margin-top: 0px; "></canvas>
     </div>
 </div>
 <br />

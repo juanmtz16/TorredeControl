@@ -22,7 +22,7 @@
 
 </div>
 <br />
-<h2>Reporte de ordenes reasignadas a envío estándar</h2>
+<h2 style="text-align:center;">Reporte de ordenes reasignadas a envío estándar</h2>
 <br />
 <div class="row align-items-center">
     <div class="col-md-1">
@@ -60,9 +60,9 @@
 </div>
 <br />*@
 <div class="row" id="Refresh" >
-    <div class="row">
-        <div class="col-md-5" style=" align-content: center; height: 100%;">
-            <div class="table-responsive">
+    <div class="row" style="display: flex;">
+        <div class="col-md-5" style="display: flex; flex-direction: column;">
+            <div class="table-responsive" style="flex-grow: 1; align-content: center;">
                 <table class="table table-bordered table-sm" id="tableMotivo" style="text-align: center;">
                     <thead>
                         <tr>
@@ -84,8 +84,8 @@
                 </table>
             </div>
         </div>
-        <div class="col-md-7" style="height: 100%; overflow:auto; align-content: center; ">
-            <canvas id="myPieGraph" style="padding: 20px; margin-top: -150px; "></canvas>
+        <div class="col-md-6" style="display: flex; flex-direction: column;">
+            <canvas id="myPieGraph" style="flex-grow: 1; padding: 0px; margin-top: 0px; "></canvas>
         </div>
     </div>
 
