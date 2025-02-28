@@ -3,60 +3,60 @@
     ViewBag.Tittle = "Reporte UTF";
 }
 <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.css" />
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
 <div id="windowForAssign">
 
 </div>
 <br />
-<h1>Reporte de ordenes que no pudieron ser surtidas (UTF)</h1>
+<h1 style="text-align:center;">Reporte de ordenes que no pudieron ser surtidas (UTF)</h1>
 <br />
 
-<div class="row">
-    <div class="col-md-2">
+<div class="row" style="display: flex; justify-content: center; align-items: center;">
+    <div class="col-md-1.5">
         <label class="col-form-label">Fecha desde:</label>
     </div>
     <div class="col-md-2">
-        <input type="date" id="FechaDesde" value="@ViewBag.FechaIni" />
+        <input class="calendario" type="date" id="FechaDesde" value="@ViewBag.FechaIni" />
     </div>
-    <div class="col-md-1"></div>
-    <div class="col-md-2">
+    <div class="col-md-1.5">
         <label class="col-form-label">Fecha Hasta:</label>
     </div>
-    <div class="col-md-1">
-        <input type="date" id="FechaHasta" value="@ViewBag.FechaFin" />
-    </div>
-    <div class="col-md-1"></div>
-    <div class="col-md-1">
-        <button type="button" onclick="Refresh()">Buscar</button>
+    <div class="col-md-2">
+        <input class="calendario" type="date" id="FechaHasta" value="@ViewBag.FechaFin" />
     </div>
     <div class="col-md-2">
-        <button type="button" onclick="htmlExcel()">Exportar a Excel</button>
+        <button class="btn btn-lg btn-block custom-btn" type="button" onclick="Refresh()">Buscar</button>
+    </div>
+    <div class="col-md-1">
+        <button class="btn btn-success btn-block btn-lg export-btn" type="button" onclick="htmlExcel()">
+            <i class="fas fa-download"></i>
+            <span class="tooltip-text">Exportar a Excel</span>
+        </button>
     </div>
 </div>
 <br />
 <br />
-<div class="row">
-    <div class="col-md-1">
-        <label class="control-label">Vista: </label>
-    </div>
-
-    <div class="col-md-1">
-
+<div class="row" style="display: flex; justify-content: space-between; margin-right:50px;">
+    <div class="col-md-3">
         <input type="radio" id="resumen" name="radio_utf" value="resumen" onchange="Refresh()">
-        <label for="html">Resumen</label><br>
+        <label for="resumen" class="radio-label">Resumen</label><br>
+    </div>
+    <div class="col-md-3">
         <input type="radio" id="ordenes" name="radio_utf" value="ordenes" onchange="ReporteOrdenes()">
-        <label for="css">Ordenes</label><br>
+        <label for="ordenes" class="radio-label">Ordenes</label><br>
+    </div>
+    <div class="col-md-3">
         <input type="radio" id="productos" name="radio_utf" value="productos" onchange="ReporteProductos()">
-        <label for="javascript">Productos</label>
+        <label for="productos" class="radio-label">Productos</label>
     </div>
 </div>
-<br />
 <div id="Load">
 
 </div>
 <div class="row" id="Refresh">
-    <div class="table-responsive">
+    <div class="table-responsive" style="margin-right:50px;">
         <table class="table table-bordered" id="table" style="text-align: center;">
-            <thead style="background: rgb(29, 28, 28); color:white; margin-left: 20px; text-align: center;">
+            <thead>
                 <tr>
                     <th>Fecha de Compra</th>
                     <th>Ordenes UTF</th>
@@ -67,7 +67,7 @@
                     <th>Monto</th>
                 </tr>
             </thead>
-            <tbody id="DataContent" style="text-align: center;">
+            <tbody id="DataContent">
                 @foreach (var reg in Model)
                 {
                     <tr>
@@ -189,7 +189,131 @@
             linkDescarga.click();
         }
     }
-</script>
+</script><style>
+    /* Estilo para boton buscar*/
+    .custom-btn {
+        background-color: #b81c34;
+        color: white;
+        font-family: 'Gotham Rounded Book', Arial, sans-serif;
+        transition: background-color 0.3s, transform 0.2s; /* Efecto de transición para el hover */
+    }
+
+    .custom-btn:hover {
+        background-color: #ea1d2d; /* Cambio de color de fondo al pasar el mouse */
+        color: white;
+        transform: scale(1.02); /* Efecto de agrandado al pasar el mouse */
+    }
+
+    /* Estilo para boton exportar a excel*/
+    .tooltip-text {
+        visibility: hidden; /* Ocultar el mensaje por defecto */
+        position: absolute;
+        top: -30px; /* Ajusta la posición vertical del mensaje */
+        left: 50%;
+        transform: translateX(-50%); /* Centra el mensaje horizontalmente */
+        background-color: rgba(0, 0, 0, 0.7); /* Fondo del mensaje */
+        color: white; /* Color del texto */
+        padding: 5px 10px;
+        border-radius: 5px; /* Bordes redondeados */
+        font-size: 12px; /* Tamaño del texto */
+        white-space: nowrap; /* Evita el salto de línea */
+        opacity: 0;
+        transition: opacity 0.3s; /* Transición suave */
+    }
+
+    .btn:hover .tooltip-text {
+        visibility: visible;
+        opacity: 1; /* Muestra el mensaje al hacer hover */
+    }
+
+    .export-btn {
+        transition: background-color 0.3s, transform 0.2s; /* Efecto de transición para el hover */
+    }
+
+    .export-btn:hover {
+        transform: scale(1.02); /* Efecto de agrandado al pasar el mouse */
+    }
+
+    /* Estilo para calendario*/
+    .calendario {
+        border-radius: 10px;
+        border: 2px solid #FF0060;
+        padding: 10px;
+    }
+
+    .calendario:hover {
+        transform: scale(1.02); /* Agranda el icono ligeramente */
+    }
+
+    /* Estilo común para todas las tablas */
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 20px 0;
+        font-family: Arial, sans-serif;
+    }
+
+    table, th, td {
+        border: 1px solid #b81c34;
+    }
+
+    th {
+        background-color: #b81c34;
+        color: white;
+        text-align: center;
+        padding: 10px;
+        align-content: center;
+    }
+
+    td {
+        text-align: center;
+        align-content: center;
+        padding: 10px;
+        font-size: 16px;
+        color: black;
+        border: 2px solid #b81c34;
+    }
+
+    tr:nth-child(even) {
+        background-color: white;
+    }
+
+    tr:hover {
+        background-color: #ffd3d3;
+    }
+    /* Ocultar los radio buttons */
+    input[type="radio"] {
+        display: none;
+    }
+
+    /* Estilos de los labels como botones */
+    .radio-label {
+        display: block;
+        text-align: center;
+        padding: 10px 20px;
+        margin: 0px;
+        background-color: #2a474b;
+        color: white;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: background-color 0.3s;
+    }
+
+    /* Cambiar color cuando el radio button está seleccionado */
+    input[type="radio"]:checked + .radio-label {
+        background-color: #1d6e61;
+    }
+
+    /* Efecto de hover */
+    .radio-label:hover {
+        background-color: #006886;
+    }
+
+    /* Efecto de selección (cuando está activo) */
+    input[type="radio"]:checked + .radio-label:hover {
+        background-color: #00867b;
+    }
+</style>
 <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.js"></script>
 <link rel="stylesheet" href="http://kendo.cdn.telerik.com/2016.1.112/styles/kendo.common.min.css" />
 <link rel="stylesheet" href="http://kendo.cdn.telerik.com/2016.1.112/styles/kendo.rtl.min.css" />
