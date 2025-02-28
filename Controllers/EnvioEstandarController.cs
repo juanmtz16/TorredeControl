@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Net;
+using System.Security.Policy;
 using System.Threading;
 using System.Web;
 using System.Web.Mvc;
@@ -47,9 +48,12 @@ namespace TorreControl.Controllers
             return View();
         }
 
-        public ActionResult ConsultaPedidosUrl(string url)
+        public ActionResult ConsultaPedidosUrl()
         {
-
+            return View();
+        }
+        public ActionResult ConsultaPedidosDetalles(string url)
+        {
             try
             {
                 HttpWebRequest request = (HttpWebRequest)WebRequest.Create(url);
@@ -70,6 +74,30 @@ namespace TorreControl.Controllers
             }
 
             return new EmptyResult();
+        }
+        public JsonResult ValidarOrden(string no_pedido)
+        {
+            var dbdatalake = new EOMNotifyEntities();
+            var info1 = (dbdatalake.EOMNotification_Header.Where(w => w.orden_number == no_pedido).Select(s => s.orden_number).ToList());
+            Console.WriteLine("Contenido de info1: " + string.Join(", ", info1)); // Esto lo imprime en la consola del servidor
+            if (info1 != null)
+            {
+                if (info1.Count() > 0)
+                {
+                    return Json(new { result = true, info1 }, JsonRequestBehavior.AllowGet); // Orden válida
+                }
+                else
+                {
+                    return Json(new { result = false, info1 }, JsonRequestBehavior.AllowGet); // Orden no válida
+                }
+            }
+            else
+            {
+                return Json(new { result = false, info1 }, JsonRequestBehavior.AllowGet);
+            }
+            // using (var db = new GNCiPickEntities()) {
+            //var info = db.getEOMSupplyHistory(no_pedido).ToList();
+            // }
         }
         public JsonResult ValidarOrden(string no_pedido)
         {
