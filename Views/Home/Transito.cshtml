@@ -111,7 +111,7 @@
 
 function createAndShowPopup() {
     $("#windowForAssign").kendoWindow({
-        width: "80%",
+        width: "75%",
         height: "50%",
         modal: true,
         iframe: true,
@@ -120,9 +120,10 @@ function createAndShowPopup() {
         visible: false
     });
 
-    var popup = $("#windowForAssign").data('kendoWindow');
-    popup.open();
-    popup.center();
+    //var popup = $("#windowForAssign").data('kendoWindow');
+    //popup.open();
+    //popup.center();
+    $("#windowForAssign").data('kendoWindow').open().center();
 }
 
     function testString() {
@@ -150,7 +151,7 @@ function createAndShowPopup() {
     })
 
     createAndShowPopup();
-}
+    }
 
 function btnDetalle(no_pedido, id_tienda_origen) {
     $("#windowForAssign").empty();
