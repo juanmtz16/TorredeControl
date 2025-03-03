@@ -371,6 +371,13 @@ a.sidebar-link {
     margin-right: .75rem;
 }
 
+.sidebar-link .imagen_ico {
+    width: 15%; /* Establece el ancho de la imagen al 15% del ancho del div */
+    height: auto; /* Mantiene la proporción de la imagen */
+    margin: 0px; 
+    border-radius: 10px; /* Agrega un borde redondeado a la imagen */
+}
+
 a.sidebar-link:hover {
     background-color: rgba(255,255,255,.075);
     border-left: 3px solid #FF514B;
