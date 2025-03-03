@@ -55,11 +55,15 @@
 </div>
 <br />
 <br />
-@*<div class="row" style="display: flex; justify-content: center; align-items: center;">
-    <h3>Resumen de ordenes asignadas a Envío Estándar</h3>
+<!-- Loader (spinner) que se muestra hasta que el iframe cargue -->
+<div id="overlay" class="overlay">
+    <i class="fas fa-spinner fa-spin" style="margin:4px;"></i> Cargando...
 </div>
-<br />*@
-<div class="row" id="Refresh" >
+@*<div class="row" style="display: flex; justify-content: center; align-items: center;">
+        <h3>Resumen de ordenes asignadas a Envío Estándar</h3>
+    </div>
+    <br />*@
+<div class="row" id="Refresh">
     <div class="row" style="display: flex;">
         <div class="col-md-5" style="display: flex; flex-direction: column;">
             <div class="table-responsive" style="flex-grow: 1; align-content: center;">
@@ -307,6 +311,8 @@
     }
 
     function Refresh() {
+        // Mostrar el overlay (loader flotante)
+        document.getElementById('overlay').style.display = 'flex';
         var vlFechaIni = $('#FechaDesde').val();
         var vlFechaFin = $('#FechaHasta').val();
         var vlMotivo = $('#motivoID').val();
@@ -328,6 +334,8 @@
             success: function (response) {
                 $("#Load").html("");
                 $("#Refresh").html(response);
+                // Ocultar el overlay
+                document.getElementById('overlay').style.display = 'none';
             }
         })
     }
@@ -421,11 +429,11 @@
         transition: background-color 0.3s, transform 0.2s; /* Efecto de transición para el hover */
     }
 
-    .custom-btn:hover {
-        background-color: #ea1d2d; /* Cambio de color de fondo al pasar el mouse */
-        color: white;
-        transform: scale(1.02); /* Efecto de agrandado al pasar el mouse */
-    }
+        .custom-btn:hover {
+            background-color: #ea1d2d; /* Cambio de color de fondo al pasar el mouse */
+            color: white;
+            transform: scale(1.02); /* Efecto de agrandado al pasar el mouse */
+        }
 
     .calendario {
         border-radius: 10px;
@@ -433,9 +441,9 @@
         padding: 10px;
     }
 
-    .calendario:hover {
-        transform: scale(1.02); /* Agranda el icono ligeramente */
-    }
+        .calendario:hover {
+            transform: scale(1.02); /* Agranda el icono ligeramente */
+        }
 
     /* Estilo para el Dropdown */
     .custom-dropdown {
@@ -450,25 +458,26 @@
         transition: background-color 0.3s ease, border-color 0.3s ease; /* Transiciones suaves */
     }
 
-    /* Estilo al pasar el mouse por encima del dropdown */
-    .custom-dropdown:hover, .custom-dropdown:focus {
-        background-color: #e9ecef; /* Fondo ligeramente más oscuro al pasar el mouse */
-        border-color: red; /* Color de borde más visible */
-        outline: none; /* Elimina el borde azul predeterminado */
-        transform: scale(1.02); /* Agranda el icono ligeramente */
-    }
+        /* Estilo al pasar el mouse por encima del dropdown */
+        .custom-dropdown:hover, .custom-dropdown:focus {
+            background-color: #e9ecef; /* Fondo ligeramente más oscuro al pasar el mouse */
+            border-color: red; /* Color de borde más visible */
+            outline: none; /* Elimina el borde azul predeterminado */
+            transform: scale(1.02); /* Agranda el icono ligeramente */
+        }
 
-    /* Estilo de los elementos dentro del Dropdown */
-    .custom-dropdown option {
-        padding: 8px 12px; /* Relleno interno */
-        font-size: 14px; /* Tamaño de fuente para las opciones */
-    }
+        /* Estilo de los elementos dentro del Dropdown */
+        .custom-dropdown option {
+            padding: 8px 12px; /* Relleno interno */
+            font-size: 14px; /* Tamaño de fuente para las opciones */
+        }
 
-    /* Efecto de hover sobre las opciones */
-    .custom-dropdown option:hover {
-        background-color: #ff9191; /* Fondo azul para la opción */
-        color: white; /* Color de texto blanco */
-    }
+            /* Efecto de hover sobre las opciones */
+            .custom-dropdown option:hover {
+                background-color: #ff9191; /* Fondo azul para la opción */
+                color: white; /* Color de texto blanco */
+            }
+
     .tooltip-text {
         visibility: hidden; /* Ocultar el mensaje por defecto */
         position: absolute;
@@ -489,12 +498,15 @@
         visibility: visible;
         opacity: 1; /* Muestra el mensaje al hacer hover */
     }
+
     .export-btn {
         transition: background-color 0.3s, transform 0.2s; /* Efecto de transición para el hover */
     }
-    .export-btn:hover {
-        transform: scale(1.02); /* Efecto de agrandado al pasar el mouse */
-    }
+
+        .export-btn:hover {
+            transform: scale(1.02); /* Efecto de agrandado al pasar el mouse */
+        }
+
     .info-btn {
         /*background-color: yellow;*/
         /*font-size:15px;*/
@@ -504,11 +516,11 @@
         transition: background-color 0.3s, transform 0.2s; /* Efecto de transición para el hover */
     }
 
-    .info-btn:hover {
-        background-color: #8d8d8d;
-        color: white;
-        transform: scale(1.06); /* Efecto de agrandado al pasar el mouse */
-    }
+        .info-btn:hover {
+            background-color: #8d8d8d;
+            color: white;
+            transform: scale(1.06); /* Efecto de agrandado al pasar el mouse */
+        }
 
 
     /* Estilo común para todas las tablas */
@@ -546,6 +558,21 @@
 
     tr:hover {
         background-color: #ffd3d3;
+    }
+
+    /* Estilo del loader (spinner) */
+    .overlay {
+        background-color: rgba(0, 0, 0, 0.8);
+        color: white;
+        padding: 20px;
+        position: fixed;
+        border-radius: 80px;
+        top: 50%;
+        left: 55%;
+        transform: translate(-50%, -50%);
+        font-size: 20px;
+        z-index: 9999;
+        display: none; /* Inicialmente oculto */
     }
 </style>
 <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.js"></script>
