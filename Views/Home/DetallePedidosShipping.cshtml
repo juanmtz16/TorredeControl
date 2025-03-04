@@ -4,15 +4,14 @@
 }
 <br />
 <div>
-    <div class="row">
+    <div class="row" style="margin: 15px;">
         <div class="col-md-5">
-            <label class="control-label">Numero de Orden: @Model.no_pedido</label>
+            <label class="control-label" style="font-size: 18px; color: #b81c34; font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif">Numero de Orden: <label style=" font-size: 16px; color: black;">@Model.no_pedido</label></label>
         </div>
-        <div class="col-md-2"></div>
         <div class="col-md-5">
             @if (ViewBag.TieneTienda != 0)
             {
-                <label class="control-label">Tienda: @Model.tienda.store_code - @Model.tienda.description</label>
+                <label class="control-label" style="font-size: 18px; color: #b81c34; font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif ">Tienda: <label style=" font-size: 16px; color: black;"> @Model.tienda.store_code - @Model.tienda.description</label></label>
             }
             else
             {
@@ -62,16 +61,11 @@
 
     </div>
 </div>
-<br />
-<br />
-<br />
-<br />
-<br />
-<br />
-<div class="row" id="Refresh">
+
+<div class="row" style="margin: 30px;" id="Refresh">
     <div class="table-responsive">
-        <table class="table table-bordered" id="table" style="text-align: center;">
-            <thead style="background: rgb(29, 28, 28); color:white; margin-left: 20px; text-align: center;">
+        <table class="table table-bordered" id="table">
+            <thead>
                 <tr>
                     <th>Codigo de Producto</th>
                     <th>Descripcion</th>
@@ -93,12 +87,10 @@
         </table>
     </div>
 </div>
-<br />
-<br />
-<div>
+<div class="row" style="margin: 30px;">
     <div class="table-responsive">
-        <table class="table table-bordered" id="table" style="text-align: center;">
-            <thead style="background: rgb(29, 28, 28); color:white; margin-left: 20px; text-align: center;">
+        <table class="table table-bordered" id="table">
+            <thead>
                 <tr>
                     <th>Intento de asignación</th>
                     <th>Motivo</th>
@@ -177,7 +169,6 @@
 <style>
     /* Optional: Makes the sample page fill the window. */
 
-
     #container {
         height: 100%;
         width: 100%;
@@ -244,11 +235,25 @@
     }
 
     #Info {
+        margin: 15px;
         flex: auto;
-        height: 80%;
+        height: 100%;
         width: 30%;
     }
 
+    /* Estilo para los títulos (h3) */
+    #container #Info h3 {
+        font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+        color: #b81c34; /* Color azul */
+        font-size: 18px;
+    }
+    /* Estilo específico para los labels dentro de #Info */
+    #container #Info label {
+        font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+        font-size: 16px;
+        color: black;
+        font-style: italic; /* Cursiva para etiquetas debajo del título 'Origen' */
+    }
     #sidebar_ruta > div {
         padding: 0.5rem;
     }

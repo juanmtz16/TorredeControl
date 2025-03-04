@@ -1425,6 +1425,19 @@ namespace TorreControl.Controllers
                     header.TiempoRecoleccion = Convert.ToInt32(spamRecoleccion.TotalMinutes);
                     header.Distancia = Math.Round(decimal.Parse(reg.distancia, CultureInfo.InvariantCulture), 2);
 
+                    // Obtener Región y Zona
+                    using (var merch = new me_xpr_01Entities())
+                    {
+                        string vlstorecode = Convert.ToInt32(reg.id_tienda_origen).ToString("D4");
+
+                        ATARI_LOCATION_REGION_ZONE_V region_zona = merch.ATARI_LOCATION_REGION_ZONE_V
+                            .Where(w => w.location_code == vlstorecode)
+                            .FirstOrDefault();
+
+                        header.Region = region_zona.Region;
+                        header.Zona = region_zona.Zona;
+                    }
+
                     if (prmEstado == "Todos")
                         headers.Add(header);
                     else

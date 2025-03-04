@@ -4,20 +4,19 @@
 }
 <br />
 <div>
-    <div class="row">
+    <div class="row" style="margin: 15px;">
         <div class="col-md-5">
-            <label class="control-label">Numero de Orden: @Model.no_pedido</label>
+            <label class="control-label" style="font-size: 18px; color: #b81c34; font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif">Numero de Orden: <label style=" font-size: 16px; color: black;">@Model.no_pedido</label></label>
         </div>
-        <div class="col-md-2"></div>
         <div class="col-md-5">
             @if (ViewBag.Tienda_ID != 0)
             {
-                <label class="control-label">Tienda: @Model.tienda.store_code - @Model.tienda.description</label>
+                <label class="control-label" style="font-size: 18px; color: #b81c34; font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif">Tienda: <label style=" font-size: 16px; color: black;">@Model.tienda.store_code - @Model.tienda.description</label></label>
             }
         </div>
     </div>
 </div>
-<div id="container">
+<div id="container" style=" margin:0px;">
     <input type="hidden" id="LatitudTienda" value="@Model.tienda.latitude" />
     <input type="hidden" id="LongitudTienda" value="@Model.tienda.longitude" />
     <input type="hidden" id="LatitudCliente" value="@Model.externalDestination.latitud" />
@@ -57,16 +56,11 @@
 
     </div>
 </div>
-<br />
-<br />
-<br />
-<br />
-<br />
-<br />
-<div class="row" id="Refresh">
+
+<div class="row" style="margin: 30px;" id="Refresh">
     <div class="table-responsive">
         <table class="table table-bordered" id="table" style="text-align: center;">
-            <thead style="background: rgb(29, 28, 28); color:white; margin-left: 20px; text-align: center;">
+            <thead>
                 <tr>
                     <th>Codigo de Producto</th>
                     <th>Descripcion</th>
@@ -88,13 +82,12 @@
         </table>
     </div>
 </div>
-<br />
-<br />
+
 @if (ViewBag.Url != null)
 {
-    <div>
-        <div class="col-md-8" id="Mapa">
-            <object type="text/html" data="@ViewBag.Url" width="850px;" height="500px;" style="overflow:auto;border:5px ridge grey">
+    <div style="display: flex; justify-content: center; align-items: center;">
+        <div id="Mapa">
+            <object type="text/html" data="@ViewBag.Url" width="880" height="500" style="overflow:auto;border:5px ridge grey">
             </object>
 
         </div>
@@ -216,22 +209,36 @@
     #map {
         flex: auto;
         height: 80%;
-        width: 40%;
+        width: 30%;
     }
 
     #sidebar_ruta {
         flex: 0 1 auto;
         padding: 0;
         height: 80%;
-        width: 30%;
+        width: 25%;
     }
 
     #Info {
-        flex: auto;
-        height: 80%;
-        width: 30%;
+        width: 30%; /* O el tamaño deseado */
+        max-width: 100%; /* Asegura que no se salga del contenedor principal */
+        overflow: auto; /* Agrega barras de desplazamiento si es necesario */
+        box-sizing: border-box; /* Asegura que los márgenes y rellenos no afecten el tamaño del contenedor */
+        padding: 10px; /* Espaciado interno para evitar que el contenido esté pegado a los bordes */
     }
-
+    /* Estilo para los títulos (h3) */
+    #container #Info h3 {
+        font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+        color: #b81c34;
+        font-size: 18px;
+    }
+    /* Estilo específico para los labels dentro de #Info */
+    #container #Info label {
+        font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+        font-size: 16px;
+        color: black;
+        font-style: italic; /* Cursiva para etiquetas debajo del título 'Origen' */
+    }
     #sidebar_ruta > div {
         padding: 0.5rem;
     }

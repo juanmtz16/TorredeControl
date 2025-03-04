@@ -8,46 +8,53 @@
 
 }
 <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.css" />
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
 <div id="windowForAssign">
 
 </div>
 <br />
-<h1>Pedidos Entregados</h1>
+<h1 style="text-align:center;">Pedidos Entregados</h1>
 <br />
-<div class="row">
+<div class="row align-items-center">
     <div class="col-md-1">
         <label class="col-form-label">Fecha desde:</label>
     </div>
     <div class="col-md-2">
-        <input type="date" id="FechaDesde" value="@ViewBag.FechaIni" />
+        <input class="calendario" type="date" id="FechaDesde" value="@ViewBag.FechaIni" />
     </div>
-    <div class="col-md-1"></div>
     <div class="col-md-1">
         <label class="col-form-label">Fecha Hasta:</label>
     </div>
-    <div class="col-md-1">
-        <input type="date" id="FechaHasta" value="@ViewBag.FechaFin" />
-    </div>
     <div class="col-md-2">
+        <input class="calendario" type="date" id="FechaHasta" value="@ViewBag.FechaFin" />
+    </div>
+    <div class="col-md-1" style="margin: 13px 0px 0px 0px">
         <label class="col-form-label">Estado: </label>
-        @Html.DropDownList("estadoID", new SelectList(ViewBag.Estados), new { id = "Estado_ID", onchange = "Refresh()" })
-    </div>
-    <div class="col-md-1">
-        <button type="button" onclick="Refresh()">Buscar</button>
     </div>
     <div class="col-md-2">
-        <button type="button" onclick="htmlExcel()">Exportar a Excel</button>
+        @Html.DropDownList("estadoID", new SelectList(ViewBag.Estados), new { id = "Estado_ID", onchange = "Refresh()", @class = "form-control custom-dropdown" })
+    </div>
+    <div class="col-md-2">
+        <button type="button" class="btn btn-lg btn-block custom-btn" onclick="Refresh()">Buscar</button>
+    </div>
+    <div class="col-md-1">
+        <button type="button" class="btn btn-success btn-block btn-lg export-btn" onclick="htmlExcel()">
+            <i class="fas fa-cloud-download-alt"></i>
+            <span class="tooltip-text">Exportar a Excel</span>
+        </button>
     </div>
 </div>
-<br />
-<br />
 <div id="Load">
 
 </div>
+<!-- Loader (spinner) que se muestra hasta que el iframe cargue -->
+<div id="overlay" class="overlay">
+    <i class="fas fa-spinner fa-spin" style="margin:4px;"></i> Cargando...
+</div>
 <div class="row" id="Refresh">
-    <div class="table-responsive">
-        <table class="table table-bordered" id="table" style="text-align: center;">
-            <thead style="background: rgb(29, 28, 28); color:white; margin-left: 20px; text-align: center;">
+    <div class="table-responsive" style="margin: 30px; max-height: 500px; overflow-y: auto;">
+        <table class="table table-bordered table-sm" id="table" style="text-align: center;">
+            <thead>
                 <tr>
                     <th>Orden</th>
                     <th>Tienda Origen</th>
@@ -73,7 +80,7 @@
                     <tr>
                         @if (Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 1)
                         {
-                            <td><a onclick="btnDetalleTienda('@reg.Orden')">@reg.Orden</a></td>
+                            <td class="link"><a onclick="btnDetalleTienda('@reg.Orden')">@reg.Orden</a></td>
                         }
                         else
                         {
@@ -118,7 +125,10 @@
                         }
 
                         <td>
-                            <button type="button" onclick="btnDetalle('@reg.Orden', @reg.Tienda_ID)">Detalles</button>
+                            <button type="button" class="btn btn-info info-btn" onclick="btnDetalle('@reg.Orden', @reg.Tienda_ID)">
+                                <i class="fas fa-info" style="margin: 0px; padding:0px;"></i>
+                                <span class="tooltip-text">Detalles</span>
+                            </button>
                         </td>
                     </tr>
                 }
@@ -126,19 +136,14 @@
         </table>
     </div>
 </div>
-<br />
-<br />
-<div class="row">
-    <div class="col-md-10"></div>
-
-</div>
-<br />
-<br />
-<br />
 
 <script>
     $(document).ready(function () {
         //resizeGrid();
+
+        // Hacer que la página se desplace hacia arriba
+        $('html, body').scrollTop(0);
+
     });
     $(document).ready(function () {
         //$('#table').DataTable();
@@ -156,7 +161,7 @@
 
     function createAndShowPopup() {
         $("#windowForAssign").kendoWindow({
-            width: "75%",
+            width: "70%",
             height: "50%",
             modal: true,
             iframe: true,
@@ -251,11 +256,21 @@
             },
             contentType: "application/x-www-form-urlencoded",
             beforeSend: function () {
-                $("#Load").html("Procesando, espere por favor...");
+                /*$("#Load").html("Procesando, espere por favor...");*/
+
+                // Mostrar el overlay con el spinner
+                $("#overlay").show(); 
             },
             success: function (response) {
-                $("#Load").html("");
+                /*$("#Load").html("");*/
+                // Ocultar el overlay cuando termine la carga
+                $("#overlay").hide();
                 $("#Refresh").html(response);
+            },
+            error: function () {
+                // En caso de error también ocultar el overlay
+                $("#overlay").hide();
+                alert("Hubo un error al procesar la solicitud.");
             }
         })
     }
@@ -296,7 +311,6 @@
             linkDescarga.click();
         }
     }
-
 </script>
 <style>
     td.link {
@@ -305,10 +319,167 @@
         cursor: pointer;
     }
 
+    .custom-btn {
+        background-color: #b81c34;
+        color: white;
+        font-family: 'Gotham Rounded Book', Arial, sans-serif;
+        transition: background-color 0.3s, transform 0.2s; /* Efecto de transición para el hover */
+    }
+
+        .custom-btn:hover {
+            background-color: #ea1d2d; /* Cambio de color de fondo al pasar el mouse */
+            color: white;
+            transform: scale(1.02); /* Efecto de agrandado al pasar el mouse */
+        }
+
+    .calendario {
+        border-radius: 10px;
+        border: 2px solid #FF0060;
+        padding: 10px;
+    }
+
+        .calendario:hover {
+            transform: scale(1.02); /* Agranda el icono ligeramente */
+        }
+
+    /* Estilo para boton de info y de cancelar */
+    .info-btn {
+        /*background-color: yellow;*/
+        /*font-size: 15px;*/
+        /*color: white;*/
+        border: none;
+        border-radius: 50%;
+        transition: background-color 0.3s, transform 0.2s; /* Efecto de transición para el hover */
+    }
+
+        .info-btn:hover {
+            background-color: #00b2a7;
+            color: white;
+            transform: scale(1.08); /* Efecto de agrandado al pasar el mouse */
+        }
+
+    .tooltip-text {
+        visibility: hidden; /* Ocultar el mensaje por defecto */
+        position: absolute;
+        top: -30px; /* Ajusta la posición vertical del mensaje */
+        left: 50%;
+        transform: translateX(-50%); /* Centra el mensaje horizontalmente */
+        background-color: rgba(0, 0, 0, 0.7); /* Fondo del mensaje */
+        color: white; /* Color del texto */
+        padding: 5px 10px;
+        border-radius: 5px; /* Bordes redondeados */
+        font-size: 12px; /* Tamaño del texto */
+        white-space: nowrap; /* Evita el salto de línea */
+        opacity: 0;
+        transition: opacity 0.3s; /* Transición suave */
+    }
+
+    .btn:hover .tooltip-text {
+        visibility: visible;
+        opacity: 1; /* Muestra el mensaje al hacer hover */
+    }
+
+    /* Estilo para el Dropdown */
+    .custom-dropdown {
+        width: 130px; /* Ancho fijo */
+        height: auto; /* Alto fijo */
+        border-radius: 8px; /* Bordes redondeados */
+        background-color: white; /* Fondo suave */
+        border: 2px solid #FF0060;
+        padding: 10px; /* Relleno interno */
+        font-size: 16px; /* Tamaño de la fuente */
+        color: black;
+        transition: background-color 0.3s ease, border-color 0.3s ease; /* Transiciones suaves */
+    }
+
+        /* Estilo al pasar el mouse por encima del dropdown */
+        .custom-dropdown:hover, .custom-dropdown:focus {
+            background-color: #e9ecef; /* Fondo ligeramente más oscuro al pasar el mouse */
+            border-color: red; /* Color de borde más visible */
+            outline: none; /* Elimina el borde azul predeterminado */
+            transform: scale(1.02); /* Agranda el icono ligeramente */
+        }
+
+        /* Estilo de los elementos dentro del Dropdown */
+        .custom-dropdown option {
+            padding: 8px 12px; /* Relleno interno */
+            font-size: 14px; /* Tamaño de fuente para las opciones */
+        }
+
+            /* Efecto de hover sobre las opciones */
+            .custom-dropdown option:hover {
+                background-color: #ff9191; /* Fondo azul para la opción */
+                color: white; /* Color de texto blanco */
+            }
+
+
+    .export-btn {
+        transition: background-color 0.3s, transform 0.2s; /* Efecto de transición para el hover */
+    }
+
+        .export-btn:hover {
+            transform: scale(1.02); /* Efecto de agrandado al pasar el mouse */
+        }
+
+    /* Estilo común para todas las tablas */
+    table {
+        /*width: 100%;*/
+        /* width: 300px;
+        height: 300px;*/
+        border-collapse: collapse;
+        font-family: Arial, sans-serif;
+    }
+
+    table, th, td {
+        border: 1px solid #b81c34;
+    }
+
+    th {
+        background-color: #b81c34;
+        color: white;
+        text-align: center;
+        padding: 0px;
+        align-content: center;
+        position: sticky;
+        top: 0;
+        z-index: 1; /* Asegura que los encabezados se mantengan sobre el contenido */
+    }
+
+    td {
+        text-align: center;
+        align-content: center;
+        padding: 10px;
+        font-size: 16px;
+        color: black;
+        border: 2px solid #b81c34;
+    }
+
+    tr:nth-child(even) {
+        background-color: white;
+    }
+
+    tr:hover {
+        background-color: #ffd3d3;
+    }
+
     select {
         width: 150px;
         display: block;
         float: right;
+    }
+    /* Estilo del loader (spinner) */
+    .overlay {
+        background-color: rgba(0, 0, 0, 0.8);
+        color: white;
+        padding: 20px;
+        position: fixed;
+        border-radius: 80px;
+        top: 50%;
+        left: 55%;
+        transform: translate(-50%, -50%);
+        font-size: 20px;
+        z-index: 9999;
+        display: none; /* Inicialmente oculto */
     }
 </style>
 <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.js"></script>

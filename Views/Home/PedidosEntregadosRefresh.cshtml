@@ -3,14 +3,17 @@
     Layout = null;
 
 }
-
-<div class="table-responsive">
-    <table class="table table-bordered" id="table" style="text-align: center;">
-        <thead style="background: rgb(29, 28, 28); color:white; margin-left: 20px; text-align: center;">
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.css" />
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+<div class="table-responsive" style="margin: 30px; max-height: 500px; overflow-y: auto;">
+    <table class="table table-bordered table-sm" id="table" style="text-align: center;">
+        <thead>
             <tr>
                 <th>Orden</th>
                 <th>Tienda Origen</th>
                 <th>Estado</th>
+                <th>Region</th>
+                <th>Zona</th>
                 <th>Distancia</th>
                 <th>Piezas</th>
                 <th>Comprada</th>
@@ -30,7 +33,7 @@
                 <tr>
                     @if (Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 1)
                     {
-                        <td><a onclick="btnDetalleTienda('@reg.Orden')">@reg.Orden</a></td>
+                        <td class="link"><a onclick="btnDetalleTienda('@reg.Orden')">@reg.Orden</a></td>
                     }
                     else
                     {
@@ -38,6 +41,8 @@
                     }
                     <td>@reg.TiendaAsignada</td>
                     <td>@reg.Estado</td>
+                    <td>@reg.Region</td>
+                    <td>@reg.Zona</td>
                     <td>@reg.Distancia Km</td>
                     <td>@reg.Piezas</td>
                     <td>@reg.FechaComprada</td>
@@ -73,12 +78,19 @@
                     }
 
                     <td>
-                        <button type="button" onclick="btnDetalle('@reg.Orden', @reg.Tienda_ID)">Detalles</button>
+                        <button type="button" class="btn btn-info info-btn" onclick="btnDetalle('@reg.Orden', @reg.Tienda_ID)">
+                            <i class="fas fa-info" style="margin: 0px; padding:0px;"></i>
+                            <span class="tooltip-text">Detalles</span>
+                        </button>
                     </td>
                 </tr>
             }
         </tbody>
     </table>
+</div>
+<!-- Loader (spinner) que se muestra hasta que el iframe cargue -->
+<div id="overlay" class="overlay">
+    <i class="fas fa-spinner fa-spin" style="margin:4px;"></i> Cargando...
 </div>
 
 <script>
@@ -101,7 +113,7 @@
 
     function createAndShowPopup() {
         $("#windowForAssign").kendoWindow({
-            width: "75%",
+            width: "70%",
             height: "50%",
             modal: true,
             iframe: true,
@@ -197,14 +209,114 @@
         },
         contentType: "application/x-www-form-urlencoded",
         beforeSend: function () {
-            $("#Load").html("Procesando, espere por favor...");
+            //$("#Load").html("Procesando, espere por favor...");
+            $("#overlay").show(); 
         },
         success: function (response) {
-            $("#Load").html("");
+            //$("#Load").html("");
+            $("#overlay").hide();
             $("#Refresh").html(response);
+        },
+        error: function () {
+            // En caso de error también ocultar el overlay
+            $("#overlay").hide();
+            alert("Hubo un error al procesar la solicitud.");
         }
     })
 }
 
 </script>
+<style>
+    /* Estilo para boton de info y de cancelar */
+    .info-btn {
+        /*background-color: yellow;*/
+        /*font-size: 15px;*/
+        /*color: white;*/
+        border: none;
+        border-radius: 50%;
+        transition: background-color 0.3s, transform 0.2s; /* Efecto de transición para el hover */
+    }
+
+        .info-btn:hover {
+            background-color: #00b2a7;
+            color: white;
+            transform: scale(1.08); /* Efecto de agrandado al pasar el mouse */
+        }
+
+    /* Estilo común para todas las tablas */
+    table {
+        /*width: 100%;*/
+        /* width: 300px;
+    height: 300px;*/
+        border-collapse: collapse;
+        font-family: Arial, sans-serif;
+    }
+
+    table, th, td {
+        border: 1px solid #b81c34;
+    }
+
+    th {
+        background-color: #b81c34;
+        color: white;
+        text-align: center;
+        padding: 0px;
+        align-content: center;
+        position: sticky;
+        top: 0;
+        z-index: 1; /* Asegura que los encabezados se mantengan sobre el contenido */
+    }
+
+    td {
+        text-align: center;
+        align-content: center;
+        padding: 10px;
+        font-size: 16px;
+        color: black;
+        border: 2px solid #b81c34;
+    }
+
+    tr:nth-child(even) {
+        background-color: white;
+    }
+
+    tr:hover {
+        background-color: #ffd3d3;
+    }
+
+    .tooltip-text {
+        visibility: hidden; /* Ocultar el mensaje por defecto */
+        position: absolute;
+        top: -30px; /* Ajusta la posición vertical del mensaje */
+        left: 50%;
+        transform: translateX(-50%); /* Centra el mensaje horizontalmente */
+        background-color: rgba(0, 0, 0, 0.7); /* Fondo del mensaje */
+        color: white; /* Color del texto */
+        padding: 5px 10px;
+        border-radius: 5px; /* Bordes redondeados */
+        font-size: 12px; /* Tamaño del texto */
+        white-space: nowrap; /* Evita el salto de línea */
+        opacity: 0;
+        transition: opacity 0.3s; /* Transición suave */
+    }
+
+    .btn:hover .tooltip-text {
+        visibility: visible;
+        opacity: 1; /* Muestra el mensaje al hacer hover */
+    }
+    /* Estilo del loader (spinner) */
+    .overlay {
+        background-color: rgba(0, 0, 0, 0.8);
+        color: white;
+        padding: 20px;
+        position: fixed;
+        border-radius: 80px;
+        top: 50%;
+        left: 55%;
+        transform: translate(-50%, -50%);
+        font-size: 20px;
+        z-index: 9999;
+        display: none; /* Inicialmente oculto */
+    }
+</style>
 <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.js"></script>

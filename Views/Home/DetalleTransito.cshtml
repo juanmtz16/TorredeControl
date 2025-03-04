@@ -3,26 +3,24 @@
     Layout = null;
 }
 <br />
-<div class="row">
+<div class="row" style="margin: 15px;">
     <div class="col-md-4">
-        <label class="col-form-label">Numero de Orden: @ViewBag.no_pedido</label>
+        <label class="col-form-label" style="font-size: 18px; color: #b81c34; font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif">Numero de Orden: <label style=" font-size: 16px; color: black;">@ViewBag.no_pedido</label></label>
     </div>
-    <div class="col-md-1"></div>
-    <div class="col-md-4">
-        <label class="col-form-label">Tienda: @ViewBag.tienda</label>
+    <div class="col-md-5">
+        <label class="col-form-label" style="font-size: 18px; color: #b81c34; font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif">Tienda: <label style=" font-size: 16px; color: black;">@ViewBag.tienda</label></label>
     </div>
 </div>
-<br />
-<div class="row">
-    <div class="col-md-2">
-        <label class="col-form-label">Handoff Code: @ViewBag.hanoff_code</label>
+<div class="row" style="margin: 15px;">
+    <div class="col-md-3">
+        <label class="col-form-label" style="font-size: 18px; color: #b81c34; font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif">Handoff Code: <label style=" font-size: 16px; color: black;">@ViewBag.hanoff_code</label></label>
     </div>
 </div>
-<br />
+
 <div class="row">
-    <div class="table-responsive">
-        <table class="table table-bordered" id="table" style="text-align: center;">
-            <thead style="background: rgb(29, 28, 28); color:white; margin-left: 20px; text-align: center;">
+    <div class="table-responsive" style="margin: 30px;">
+        <table class="table table-bordered" id="table">
+            <thead>
                 <tr>
                     <th>Código de producto</th>
                     <th>Descripcion</th>
@@ -44,26 +42,29 @@
         </table>
     </div>
 </div>
-<br />
-<br />
+
 @if (ViewBag.Url != null)
 {
-    <div>
-        <div class="col-md-8" id="Mapa">
-            <object type="text/html" data="@ViewBag.Url" width="850px;" height="500px;" style="overflow:auto;border:5px ridge grey">
+    <div style="display: flex; justify-content: center; align-items: center;">
+        <div id="Mapa">
+            <object type="text/html" data="@ViewBag.Url" width="880" height="500" style="overflow:auto;border:5px ridge grey">
             </object>
 
         </div>
-        <div class="col-md-4">
-            <label>Seguimiento:</label>
-            <br />
 
-            @foreach (var m in ViewBag.Seguimiento)
-            {
-                <label class="control-label">
-                    @m.EstatusRappi - @m.Fecha
-                </label>
-            }
-        </div>
+    </div>
+    <div class="row" style="text-align: center; margin: 30px; ">
+        <label style="align-items: center; font-size: 18px; color: #b81c34; font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif">Seguimiento:</label>
+        <br />
+    </div>
+
+    <div style="display: flex; justify-content: center; align-items: center; margin:30px;">
+
+        @foreach (var m in ViewBag.Seguimiento)
+        {
+            <label class="control-label" style=" font-size: 16px; color: black; margin:6px;">
+                @m.EstatusRappi - @m.Fecha
+            </label>
+        }
     </div>
 }

@@ -13,29 +13,7 @@
 </div>
 <br />
 <h1 style="text-align:center;">Ordenes en preparacion</h1>
-<br />
 
-<div class="row">
-    @*<div class="col-md-2">
-            <label class="col-form-label">Fecha desde:</label>
-        </div>
-        <div class="col-md-2">
-            <input type="date" id="FechaDesde" />
-        </div>
-        <div class="col-md-1"></div>
-        <div class="col-md-2">
-            <label class="col-form-label">Fecha Hasta:</label>
-        </div>
-        <div class="col-md-1">
-            <input type="date" id="FechaHasta" value="@ViewBag.FechaHasta" />
-        </div>
-        <div class="col-md-1"></div>
-        <div class="col-md-1">
-            <button type="button" onclick="Refresh()">Buscar</button>
-        </div>*@
-</div>
-<br />
-<br />
 <div class="row" id="Refresh">
     <div class="table-responsive" style="margin-right: 40px;">
         <table class="table table-bordered table-sm" id="table" >
@@ -218,11 +196,11 @@
         transition: background-color 0.3s, transform 0.2s; /* Efecto de transición para el hover */
     }
 
-        .info-btn:hover {
-            background-color: #00b2a7;
-            color: white;
-            transform: scale(1.08); /* Efecto de agrandado al pasar el mouse */
-        }
+    .info-btn:hover {
+        background-color: #00b2a7;
+        color: white;
+        transform: scale(1.08); /* Efecto de agrandado al pasar el mouse */
+    }
 
     .tooltip-text {
         visibility: hidden; /* Ocultar el mensaje por defecto */
