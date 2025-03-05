@@ -45,8 +45,9 @@
 </div>
 <br />
 <br />
-<div id="Load">
-
+<!-- Loader (spinner) que se muestra hasta que el iframe cargue -->
+<div id="overlay" class="overlay">
+    <i class="fas fa-spinner fa-spin" style="margin:4px;"></i> Cargando...
 </div>
 <div class="table-responsive" id="resultadoReasignadas" style="margin-right:50px;">
     <table class="table table-bordered" id="table">
@@ -284,6 +285,7 @@ createAndShowPopup();
     }
 
     function Refresh() {
+        
         var vlFechaIni = $('#FechaDesde').val();
         var vlFechaFin = $('#FechaHasta').val();
         var vlMotivo = $('#motivoID').val();
@@ -300,11 +302,14 @@ createAndShowPopup();
             },
             contentType: "application/x-www-form-urlencoded",
             beforeSend: function () {
-                $("#Load").html("Procesando, espere por favor...");
+                // Mostrar el overlay (loader flotante)
+                document.getElementById('overlay').style.display = 'flex';
             },
             success: function (response) {
                 $("#Load").html("");
                 $("#Refresh").html(response);
+                // Ocultar el overlay
+                document.getElementById('overlay').style.display = 'none';
             }
         })
     }

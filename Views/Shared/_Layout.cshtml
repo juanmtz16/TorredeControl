@@ -96,17 +96,17 @@
                             <span>Envíos estándar</span>
                         </a>
                         <ul id="auth" class="sidebar-dropdown list-unstyled collapse sub-menu" data-bs-parent="sidebar">
-                            <li class="sidebar-item">
+                            <li class="sidebar-items">
                                 <a href="@Url.Action("Dashboard", "EnvioEstandar")" class="sidebar-link">Dashboard</a>
                             </li>
                             @if (Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) != 4 && Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) != 6)
                             {
 
-                                <li class="sidebar-item"><a class="sidebar-link" href="@Url.Action("Pendientes", "EnvioEstandar")">Pendientes</a></li>
-                                <li class="sidebar-item"><a class="sidebar-link" href="@Url.Action("Tiempos", "EnvioEstandar")">Tiempos</a></li>
-                                <li class="sidebar-item"><a class="sidebar-link" href="@Url.Action("Ordenes", "EnvioEstandar")">Ordenes</a></li>
-                                <li class="sidebar-item"><a class="sidebar-link" href="@Url.Action("Detalle", "EnvioEstandar")">Detalle</a></li>
-                                <li class="sidebar-item"><a class="sidebar-link" href="@Url.Action("ReporteUTF", "Home")">UTF</a></li>
+                                <li class="sidebar-items"><a class="sidebar-link" href="@Url.Action("Pendientes", "EnvioEstandar")">Pendientes</a></li>
+                                <li class="sidebar-items"><a class="sidebar-link" href="@Url.Action("Tiempos", "EnvioEstandar")">Tiempos</a></li>
+                                <li class="sidebar-items"><a class="sidebar-link" href="@Url.Action("Ordenes", "EnvioEstandar")">Ordenes</a></li>
+                                <li class="sidebar-items"><a class="sidebar-link" href="@Url.Action("Detalle", "EnvioEstandar")">Detalle</a></li>
+                                <li class="sidebar-items"><a class="sidebar-link" href="@Url.Action("ReporteUTF", "Home")">UTF</a></li>
                             }
                         </ul>
                     </li>
@@ -116,17 +116,17 @@
                        data-bs-target="#auth" aria-expanded="false" aria-controls="auth">
                         @*<i class="bx bxs-zap"></i>*@
                         <img style="" src="/Content/images/MotoExpress.jpeg" class="imagen_ico">
-                        <span>Envío express</span>
+                        <span style="margin-left: 5px;">Envío express</span>
                     </a>
                     <ul id="auth" class="sidebar-dropdown list-unstyled collapse sub-menu" data-bs-parent="sidebar">
                         @if (Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) != 6)
                         {
-                            <li class="sidebar-item"><a class="sidebar-link" href="@Url.Action("IndexPedidos", "Home")">Torre de Control</a></li>
+                            <li class="sidebar-items"><a class="sidebar-link" href="@Url.Action("IndexPedidos", "Home")">Torre de Control</a></li>
                         }
                         @if (Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 1)
                         {
-                            <li class="sidebar-item"><a class="sidebar-link" href="@Url.Action("SLADashboard", "Home")">SLAs</a></li>
-                            <li class="sidebar-item"><a class="sidebar-link" href="@Url.Action("ReasignadasPorFaltaInventario", "Home")">StockOut</a></li>
+                            <li class="sidebar-items"><a class="sidebar-link" href="@Url.Action("SLADashboard", "Home")">SLAs</a></li>
+                            <li class="sidebar-items"><a class="sidebar-link" href="@Url.Action("ReasignadasPorFaltaInventario", "Home")">StockOut</a></li>
                         }
                     </ul>
                 </li>
@@ -139,9 +139,9 @@
                             <span>Recoger en Tienda</span>
                         </a>
                         <ul id="auth" class="sidebar-dropdown list-unstyled collapse sub-menu" data-bs-parent="sidebar">
-                            <li class="sidebar-item"><a class="sidebar-link" href="@Url.Action("Pendientes", "RecogerTienda")" class="sidebar-link">Pendientes</a></li>
-                            <li class="sidebar-item"><a class="sidebar-link" href="@Url.Action("Tiempos", "RecogerTienda")" class="sidebar-link">Tiempos</a></li>
-                            <li class="sidebar-item"><a class="sidebar-link" href="@Url.Action("Upselling", "RecogerTienda")" class="sidebar-link">Upselling</a></li>
+                            <li class="sidebar-items"><a class="sidebar-link" href="@Url.Action("Pendientes", "RecogerTienda")" class="sidebar-link">Pendientes</a></li>
+                            <li class="sidebar-items"><a class="sidebar-link" href="@Url.Action("Tiempos", "RecogerTienda")" class="sidebar-link">Tiempos</a></li>
+                            <li class="sidebar-items"><a class="sidebar-link" href="@Url.Action("Upselling", "RecogerTienda")" class="sidebar-link">Upselling</a></li>
                         </ul>
                     </li>
                 }
@@ -156,10 +156,10 @@
                             <span>SAC</span>
                         </a>
                         <ul id="auth" class="sidebar-dropdown list-unstyled collapse sub-menu" data-bs-parent="sidebar">
-                            <li class="sidebar-item"><a class="sidebar-link" href="@Url.Action("Index", "iDelivery2")">iConvert</a></li>
-                            <li class="sidebar-item"><a class="sidebar-link" href="@Url.Action("RepConvertidos", "iDelivery2")">Rep. Convertidos</a></li>
-                            <li class="sidebar-item"><a class="sidebar-link" href="@Url.Action("PedidosMarketplace", "iDelivery2")">Pedidos Marketplace</a></li>
-                            <li class="sidebar-item"><a class="sidebar-link" href="@Url.Action("ConversionAutomatica", "iDelivery2")">Conversion Automatica</a></li>
+                            <li class="sidebar-items"><a class="sidebar-link" href="@Url.Action("Index", "iDelivery2")">iConvert</a></li>
+                            <li class="sidebar-items"><a class="sidebar-link" href="@Url.Action("RepConvertidos", "iDelivery2")">Rep. Convertidos</a></li>
+                            <li class="sidebar-items"><a class="sidebar-link" href="@Url.Action("PedidosMarketplace", "iDelivery2")">Pedidos Marketplace</a></li>
+                            <li class="sidebar-items"><a class="sidebar-link" href="@Url.Action("ConversionAutomatica", "iDelivery2")">Conversion Automatica</a></li>
                         </ul>
                     </li>
                 }

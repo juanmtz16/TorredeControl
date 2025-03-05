@@ -7,42 +7,42 @@
     }
 
 }
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
 
 <div id="windowForAssign">
 
 </div>
 
 <br />
-<h1>Ordenes canceladas posterior a su recolección en tienda</h1>
+<h2 style="text-align:center;">Ordenes canceladas posterior a su recolección en tienda</h2>
 <br />
-<div class="row">
-    <div class="col-md-2">
+<div class="row" style="display: flex; justify-content: center; align-items: center;">
+    <div class="col-md-1.5">
         <label class="col-form-label">Fecha desde:</label>
     </div>
     <div class="col-md-2">
-        <input type="date" id="FechaDesde" value="@ViewBag.FechaIni" />
+        <input class="calendario" type="date" id="FechaDesde" value="@ViewBag.FechaIni" />
     </div>
-    <div class="col-md-1"></div>
-    <div class="col-md-2">
+    <div class="col-md-1.5">
         <label class="col-form-label">Fecha Hasta:</label>
     </div>
-    <div class="col-md-1">
-        <input type="date" id="FechaHasta" value="@ViewBag.FechaFin" />
-    </div>
-    <div class="col-md-1"></div>
-    <div class="col-md-1">
-        <button type="button" onclick="Refresh()">Buscar</button>
+    <div class="col-md-2">
+        <input class="calendario" type="date" id="FechaHasta" value="@ViewBag.FechaFin" />
     </div>
     <div class="col-md-2">
-        <button type="button" onclick="htmlExcel()">Exportar a Excel</button>
+        <button class="btn btn-lg btn-block custom-btn" type="button" onclick="Refresh()">Buscar</button>
+    </div>
+    <div class="col-md-1">
+        <button class="btn btn-success btn-block btn-lg export-btn" type="button" onclick="htmlExcel()">
+            <i class="fas fa-download"></i>
+            <span class="tooltip-text">Exportar a Excel</span>
+        </button>
     </div>
 </div>
-<br />
-<br />
 <div class="row" id="Refresh">
-    <div class="table-responsive">
-        <table class="table table-bordered" id="table" style="text-align: center;">
-            <thead style="background: rgb(29, 28, 28); color:white; margin-left: 20px; text-align: center;">
+    <div class="table-responsive" style="margin: 30px 30px 0px 0px; max-height: 500px; overflow-y: auto; ">
+        <table class="table table-bordered" id="table" >
+            <thead>
                 <tr>
                     <th>Orden</th>
                     <th>Tienda Origen</th>
@@ -72,11 +72,20 @@
                         <td>@reg.FechaEntrega</td>
                         <td>@reg.Motivo</td>
                         <td>
-                            <button type="button" onclick="btnDetalle('@reg.Orden', @reg.Tienda_ID)">Seguir</button>
+                            <button type="button" class="btn btn-success btn-block info-btn" onclick="btnDetalle('@reg.Orden', @reg.Tienda_ID)">
+                                <i class="fas fa-check"></i>
+                                <span class="tooltip-text">Seguir</span>
+                            </button>
                             @if (ViewBag.Status_ID != 10 && Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 1)
                             {
-                                <button type="button" onclick="btnCancelar('@reg.Orden')">Cancelar</button>
-                                <button type="button" onclick="btnRecuperar('@reg.Orden')">Recuperar</button>
+                                <button class="btn btn-danger btn-block info-btn" type="button" onclick="btnCancelar('@reg.Orden')">
+                                    <i class="fas fa-times"></i>
+                                    <span class="tooltip-text">Cancelar</span>
+                                </button>
+                                <button class="btn btn-warning btn-block info-btn" type="button" onclick="btnRecuperar('@reg.Orden')">
+                                    <i class="fas fa-sync-alt"></i>
+                                    <span class="tooltip-text">Recuperar</span>
+                                </button>
                             }
 
                         </td>
@@ -96,7 +105,7 @@
 
     function createAndShowPopup() {
         kendoWindowAssign.kendoWindow({
-            width: "75%",
+            width: "70%",
             height: "50%",
             modal: true,
             iframe: true,
@@ -246,7 +255,139 @@
 
 
 <style>
-    #link {
-        background-color: grey;
+    td.link {
+        text-decoration: underline;
+        color: blue;
+        cursor: pointer;
+    }
+    /* Estilo para boton buscar*/
+    .custom-btn {
+        background-color: #b81c34;
+        color: white;
+        font-family: 'Gotham Rounded Book', Arial, sans-serif;
+        transition: background-color 0.3s, transform 0.2s; /* Efecto de transición para el hover */
+    }
+
+        .custom-btn:hover {
+            background-color: #ea1d2d; /* Cambio de color de fondo al pasar el mouse */
+            color: white;
+            transform: scale(1.02); /* Efecto de agrandado al pasar el mouse */
+        }
+
+    /* Estilo para boton exportar a excel*/
+    .tooltip-text {
+        visibility: hidden; /* Ocultar el mensaje por defecto */
+        position: absolute;
+        top: -30px; /* Ajusta la posición vertical del mensaje */
+        left: 50%;
+        transform: translateX(-50%); /* Centra el mensaje horizontalmente */
+        background-color: rgba(0, 0, 0, 0.7); /* Fondo del mensaje */
+        color: white; /* Color del texto */
+        padding: 5px 10px;
+        border-radius: 5px; /* Bordes redondeados */
+        font-size: 12px; /* Tamaño del texto */
+        white-space: nowrap; /* Evita el salto de línea */
+        opacity: 0;
+        transition: opacity 0.3s; /* Transición suave */
+    }
+
+    .btn:hover .tooltip-text {
+        visibility: visible;
+        opacity: 1; /* Muestra el mensaje al hacer hover */
+    }
+
+    .export-btn {
+        transition: background-color 0.3s, transform 0.2s; /* Efecto de transición para el hover */
+    }
+
+        .export-btn:hover {
+            transform: scale(1.02); /* Efecto de agrandado al pasar el mouse */
+        }
+
+    /* Estilo para calendario*/
+    .calendario {
+        border-radius: 10px;
+        border: 2px solid #FF0060;
+        padding: 10px;
+    }
+
+        .calendario:hover {
+            transform: scale(1.02); /* Agranda el icono ligeramente */
+        }
+
+    .info-btn {
+        /*background-color: yellow;*/
+        /*font-size: 15px;*/
+        /*color: white;*/
+        border: none;
+        /*border-radius: 5%;*/
+        transition: background-color 0.3s, transform 0.2s; /* Efecto de transición para el hover */
+    }
+
+        .info-btn:hover {
+            background-color: #00b2a7;
+            color: white;
+            transform: scale(1.08); /* Efecto de agrandado al pasar el mouse */
+        }
+
+    .tooltip-text {
+        visibility: hidden; /* Ocultar el mensaje por defecto */
+        position: absolute;
+        top: -30px; /* Ajusta la posición vertical del mensaje */
+        left: 50%;
+        transform: translateX(-50%); /* Centra el mensaje horizontalmente */
+        background-color: rgba(0, 0, 0, 0.7); /* Fondo del mensaje */
+        color: white; /* Color del texto */
+        padding: 5px 10px;
+        border-radius: 5px; /* Bordes redondeados */
+        font-size: 12px; /* Tamaño del texto */
+        white-space: nowrap; /* Evita el salto de línea */
+        opacity: 0;
+        transition: opacity 0.3s; /* Transición suave */
+    }
+
+    .btn:hover .tooltip-text {
+        visibility: visible;
+        opacity: 1; /* Muestra el mensaje al hacer hover */
+    }
+
+    /* Estilo común para todas las tablas */
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 0px;
+        font-family: Arial, sans-serif;
+    }
+
+    table, th, td {
+        border: 1px solid #b81c34;
+    }
+
+    th {
+        background-color: #b81c34;
+        color: white;
+        text-align: center;
+        padding: 10px;
+        align-content: center;
+        position: sticky;
+        top: 0;
+        z-index: 1; /* Asegura que los encabezados se mantengan sobre el contenido */
+    }
+
+    td {
+        text-align: center;
+        align-content: center;
+        padding: 0px;
+        font-size: 12px;
+        color: black;
+        border: 2px solid #b81c34;
+    }
+
+    tr:nth-child(even) {
+        background-color: white;
+    }
+
+    tr:hover {
+        background-color: #ffd3d3;
     }
 </style>

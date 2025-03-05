@@ -332,7 +332,7 @@ li {
 
 #sidebar.expand .sidebar-logo,
 #sidebar.expand a.sidebar-link span {
-    animation: fadeIn .25s ease;
+    animation: fadeIn 2s ease;
 }
 
 @keyframes fadeIn {
@@ -372,19 +372,15 @@ a.sidebar-link {
 }
 
 .sidebar-link .imagen_ico {
-    width: 15%; /* Establece el ancho de la imagen al 15% del ancho del div */
+    width: 13%; /* Establece el ancho de la imagen al 15% del ancho del div */
     height: auto; /* Mantiene la proporción de la imagen */
     margin: 0px; 
-    border-radius: 10px; /* Agrega un borde redondeado a la imagen */
+    border-radius: 15px; /* Agrega un borde redondeado a la imagen */
 }
 
 a.sidebar-link:hover {
     background-color: rgba(255,255,255,.075);
     border-left: 3px solid #FF514B;
-}
-
-sidebar-item {
-    position: relative
 }
 
 #sidebar:not(.expand) .sidebar-item .sidebar-dropdown {
@@ -397,17 +393,58 @@ sidebar-item {
     display: none;
     padding-top: 120px;
     font-size: 12px;
+    opacity: 0;
+    transform: translateY(10px);
+    animation: slideOption 0.3s ease-out forwards;
 }
 
 #sidebar:not(.expand) .sidebar-item:hover .has-dropdown + .sidebar-dropdown {
-    display:block;
-    width:130%;
-    margin-left:60px;
-    height:100%;
-    opacity:1;
+    display: block;
+    width: 130%;
+    margin-left: 60px;
+    height: 100%;
+    opacity: 1;
 }
 
+/* Añadir un pequeño retraso para que las opciones dentro del submenú aparezcan una por una */
+.sidebar-items {
+    opacity: 0;
+    transform: translateY(10px);
+    animation: slideOption 0.3s ease-out forwards;
+}
+.sidebar-items:nth-child(1) {
+    animation-delay: 0.1s;
+}
 
+.sidebar-items:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+.sidebar-items:nth-child(3) {
+    animation-delay: 0.3s;
+}
+
+.sidebar-items:nth-child(4) {
+    animation-delay: 0.4s;
+}
+.sidebar-items:nth-child(5) {
+    animation-delay: 0.5s;
+}
+.sidebar-items:nth-child(6) {
+    animation-delay: 0.6s;
+}
+
+@keyframes slideOption {
+    0% {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
 
 #sidebar.expand .sidebar-link[data-bs-toggle="collapse"]::after {
     border: solid;

@@ -94,6 +94,26 @@
 
 
 <style>
+    body {
+        background-image: url('/Content/images/DSC_0203 v2-min.jpg'); /* Ruta de la imagen */
+        background-size: cover;
+        object-fit: cover;
+        /*filter: brightness(90%);*/ /* Esto reduce el brillo para oscurecer la imagen */
+        height: 100vh;
+        width: 100%;
+    }
+        body::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5); /* Esto oscurece la imagen con un filtro negro */
+            pointer-events: none; /* No interfiere con otros elementos */
+            z-index: -1; /* Coloca el pseudo-elemento detrás del contenido del body */
+        }
+
     .cont {
         width: auto;
         height: auto;
@@ -108,10 +128,10 @@
         height: auto;
         margin: 80px 30px 30px 30px;
         padding: 30px;
-        background-color: white;
+        background-color: floralwhite;
         border-radius: 8px;
-        box-shadow: 0px 0px 30px rgba(0, 0, 0, 0.5); /* Sombra más grande para el efecto flotante */
-        /*box-shadow: 0px 0px 30px 10px rgba(255, 255, 255, 0.6);*/ /* Sombra tipo luz suave */
+        /*box-shadow: 0px 0px 30px rgba(0, 0, 0, 0.5);*/ /* Sombra más grande para el efecto flotante */
+        box-shadow: 0px 0px 30px 10px rgba(255, 255, 255, 0.5); /* Sombra tipo luz suave */
     }
 
     h1 {

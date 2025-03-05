@@ -311,8 +311,7 @@
     }
 
     function Refresh() {
-        // Mostrar el overlay (loader flotante)
-        document.getElementById('overlay').style.display = 'flex';
+        
         var vlFechaIni = $('#FechaDesde').val();
         var vlFechaFin = $('#FechaHasta').val();
         var vlMotivo = $('#motivoID').val();
@@ -329,7 +328,8 @@
             },
             contentType: "application/x-www-form-urlencoded",
             beforeSend: function () {
-                $("#Load").html("Procesando, espere por favor...");
+                // Mostrar el overlay (loader flotante)
+                document.getElementById('overlay').style.display = 'flex';
             },
             success: function (response) {
                 $("#Load").html("");
