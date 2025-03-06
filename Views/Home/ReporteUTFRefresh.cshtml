@@ -4,8 +4,8 @@
 }
 
 <div class="table-responsive" style="margin-right:50px;">
-    <table class="table table-bordered" id="table" style="text-align: center;">
-        <thead style="background: rgb(29, 28, 28); color:white; margin-left: 20px; text-align: center;">
+    <table class="table table-bordered" id="table">
+        <thead>
             <tr>
                 <th>Fecha de Compra</th>
                 <th>Ordenes UTF</th>
@@ -20,13 +20,13 @@
             @foreach (var reg in Model)
             {
                 <tr>
-                    <td>@reg.Fecha</td>
-                    <td>@reg.OrdenesUTF</td>
-                    <td>$ @reg.MontoUTF</td>
-                    <td>@reg.OrdenesRecuperadas</td>
-                    <td>$ @reg.MontoRecuperadas</td>
-                    <td>@reg.OrdenesCanceladas</td>
-                    <td>$ @reg.MontoCanceladas</td>
+                    <td>@(reg.Fecha.HasValue ? reg.Fecha.Value.ToString("dd/MM/yyyy") : "")</td>
+                    <td>@(reg.OrdenesUTF ?? 0)</td>
+                    <td>$ @(reg.MontoUTF ?? 0)</td>
+                    <td>@(reg.OrdenesRecuperadas ?? 0)</td>
+                    <td>$ @(reg.MontoRecuperadas ?? 0)</td>
+                    <td>@(reg.OrdenesCanceladas ?? 0)</td>
+                    <td>$ @(reg.MontoCanceladas ?? 0)</td>
                 </tr>
             }
         </tbody>

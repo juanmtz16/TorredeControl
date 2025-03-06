@@ -2572,13 +2572,13 @@ namespace TorreControl.Controllers
 
             if (vgFechaIni.Date.ToString("d") != "01/01/0001" && vgFechaIni != null)
             {
-                fechaFin = vgFechaFin;
-                fechaIni = vgFechaIni;
+                fechaFin = DateTime.Today;
+                fechaIni = DateTime.Today;
             }
             else
             {
-                fechaFin = DateTime.Today.AddDays(1);
-                fechaIni = fechaFin.AddDays(-1);
+                fechaFin = DateTime.Today;
+                fechaIni = DateTime.Today;
             }
 
 
@@ -2611,13 +2611,13 @@ namespace TorreControl.Controllers
             DateTime fechaFin = new DateTime();
             if (prmFechaIni != null && prmFechaFin != null)
             {
-                fechaFin = Convert.ToDateTime(prmFechaFin).Date.AddDays(1);
+                fechaFin = Convert.ToDateTime(prmFechaFin).Date;
                 fechaIni = Convert.ToDateTime(prmFechaIni).Date;
             }
             else
             {
-                fechaFin = DateTime.Today.AddDays(1);
-                fechaIni = fechaFin.AddDays(-1);
+                fechaFin = DateTime.Today;
+                fechaIni = fechaFin;
             }
             List<SP_ReporteUTF_Result> result = new List<SP_ReporteUTF_Result>();
 
@@ -2644,20 +2644,20 @@ namespace TorreControl.Controllers
             DateTime fechaFin = new DateTime();
             if (prmFechaIni != null && prmFechaFin != null)
             {
-                fechaFin = Convert.ToDateTime(prmFechaFin).Date.AddDays(1);
+                fechaFin = Convert.ToDateTime(prmFechaFin).Date;
                 fechaIni = Convert.ToDateTime(prmFechaIni).Date;
             }
             else
             {
                 if (vgFechaIni.Date.ToString("d") != "01/01/0001" && vgFechaIni != null)
                 {
-                    fechaFin = vgFechaFin;
-                    fechaIni = vgFechaIni;
+                    fechaFin = DateTime.Today;
+                    fechaIni = DateTime.Today;
                 }
                 else
                 {
-                    fechaFin = DateTime.Today.AddDays(1);
-                    fechaIni = fechaFin.AddDays(-1);
+                    fechaFin = DateTime.Today;
+                    fechaIni = fechaFin;
                 }
 
             }
@@ -2700,7 +2700,7 @@ namespace TorreControl.Controllers
             DateTime fechaFin = new DateTime();
             if (prmFechaIni != null && prmFechaFin != null)
             {
-                fechaFin = Convert.ToDateTime(prmFechaFin).Date.AddDays(1);
+                fechaFin = Convert.ToDateTime(prmFechaFin).Date;
                 fechaIni = Convert.ToDateTime(prmFechaIni).Date;
             }
             else

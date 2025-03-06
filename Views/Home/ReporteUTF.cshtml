@@ -71,13 +71,13 @@
                 @foreach (var reg in Model)
                 {
                     <tr>
-                        <td>@reg.Fecha</td>
-                        <td>@reg.OrdenesUTF</td>
-                        <td>$ @reg.MontoUTF</td>
-                        <td>@reg.OrdenesRecuperadas</td>
-                        <td>$ @reg.MontoRecuperadas</td>
-                        <td>@reg.OrdenesCanceladas</td>
-                        <td>$ @reg.MontoCanceladas</td>
+                        <td>@(reg.Fecha.HasValue ? reg.Fecha.Value.ToString("dd/MM/yyyy") : "")</td>
+                        <td>@(reg.OrdenesUTF ?? 0)</td>
+                        <td>$ @(reg.MontoUTF ?? 0)</td>
+                        <td>@(reg.OrdenesRecuperadas ?? 0)</td>
+                        <td>$ @(reg.MontoRecuperadas ?? 0)</td>
+                        <td>@(reg.OrdenesCanceladas ?? 0)</td>
+                        <td>$ @(reg.MontoCanceladas ?? 0)</td>
                     </tr>
                 }
             </tbody>
@@ -88,9 +88,6 @@
     function Refresh() {
         var vlFechaIni = $('#FechaDesde').val();
         var vlFechaFin = $('#FechaHasta').val();
-        var vlop = $('#radio_utf').val();
-
-        alert(vlop);
 
         $.ajax({
             url: '@Url.Action("ReporteUTFRefresh")',
@@ -107,6 +104,12 @@
             },
             success: function (response) {
                 $("#Refresh").html(response);
+                $("#Load").html("");
+            },
+            error: function () {
+                // Mostrar un mensaje de error personalizado
+                alert("Porfavor ingresa una fecha");
+                $("#Load").html("");  // Limpiar el indicador de carga
             }
         })
     }
@@ -131,6 +134,11 @@
             success: function (response) {
                 $("#Refresh").html(response);
                 $("#Load").html("");
+            },
+            error: function () {
+                // Mostrar un mensaje de error personalizado
+                alert("Porfavor ingresa una fecha");
+                $("#Load").html("");  // Limpiar el indicador de carga
             }
         })
     }
@@ -155,6 +163,11 @@
             success: function (response) {
                 $("#Refresh").html(response);
                 $("#Load").html("");
+            },
+            error: function () {
+                // Mostrar un mensaje de error personalizado
+                alert("Porfavor ingresa una fecha");
+                $("#Load").html("");  // Limpiar el indicador de carga
             }
         })
     }
@@ -189,7 +202,8 @@
             linkDescarga.click();
         }
     }
-</script><style>
+</script>
+<style>
     /* Estilo para boton buscar*/
     .custom-btn {
         background-color: #b81c34;

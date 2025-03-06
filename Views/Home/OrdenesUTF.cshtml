@@ -4,7 +4,7 @@
 }
 
 <div class="table-responsive" style="margin-right:50px;">
-    <table class="table table-bordered" id="table" style="text-align: center;">
+    <table class="table table-bordered" id="table">
         <thead>
             <tr>
                 <th>Fecha de Compra</th>
@@ -19,7 +19,7 @@
             @foreach (var reg in Model)
             {
                 <tr>
-                    <td>@reg.fecha_compra</td>
+                    <td>@reg.fecha_compra.ToString("dd/MM/yyyy")</td>
                     <td>@reg.orden</td>
                     <td>@reg.metodo_compra</td>
                     <td>@reg.tienda_vende</td>
