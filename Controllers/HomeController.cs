@@ -2720,38 +2720,112 @@ namespace TorreControl.Controllers
 
             try
             {
+                // Obtener los resultados de la consulta desde el stored procedure
                 List<SP_ReporteUTF_Productos_Result> list = new List<SP_ReporteUTF_Productos_Result>();
-                List<VMReporteUTF> model = new List<VMReporteUTF>();
 
+                // Ejecuatamos el stored procedure para obtener los productos
                 using (var db = new EOMNotifyEntities())
                 {
                     list = db.SP_ReporteUTF_Productos(fechaIni, fechaFin).ToList();
                 }
 
+                // Crear una lista para mapear los resultados a VMReporteUTF
+                List<VMReporteUTF> model = new List<VMReporteUTF>();
+
+                // Usamos iRouteEntities para obtener descripciones y precios
                 using (var db = new iRouteEntities())
                 {
-                    VMReporteUTF reg = new VMReporteUTF();
                     foreach (var item in list)
                     {
+                        VMReporteUTF reg = new VMReporteUTF();
+
+                        // Recuperamos la información del producto y tienda
                         int vlStoreCode = Convert.ToInt32(item.TiendaVende);
                         reg.sku = item.sku;
-                        reg.desctription = db.Producto.Where(w => w.sku == item.sku).Select(s => s.description).FirstOrDefault();
+
+                        // Obtener descripción del producto
+                        reg.desctription = db.Producto
+                            .Where(w => w.sku == item.sku)
+                            .Select(s => s.description)
+                            .FirstOrDefault();
+
                         reg.item_precio = (decimal)item.item_price;
                         reg.fecha_compra = (DateTime)item.FechaCompra;
+                        reg.cantidad = (int)item.quantity;
                         reg.orden = item.orden_number;
                         reg.metodo_compra = item.MetodoCompra;
-                        reg.tienda_vende = db.Tienda.Where(w => w.store_code == vlStoreCode).Select(s => s.description).FirstOrDefault();
-                        reg.total = Math.Round((decimal)item.order_total, 2);
+
+                        // Obtener descripción de la tienda
+                        reg.tienda_vende = db.Tienda
+                            .Where(w => w.store_code == vlStoreCode)
+                            .Select(s => s.description)
+                            .FirstOrDefault();
+
+                        // Calcular el total como cantidad * precio
+                        reg.total = reg.cantidad * reg.item_precio;
 
                         model.Add(reg);
                     }
                 }
+
+                // Retornamos la vista con el modelo que contiene los productos
                 return View(model);
             }
             catch (Exception ex)
             {
-                throw new Exception(ex.Message);
+                // Manejo de errores
+                throw new Exception("Error al procesar la consulta: " + ex.Message);
             }
+
+            //try
+            //{
+            //    List<SP_ReporteUTF_Productos_Result> result = new List<SP_ReporteUTF_Productos_Result>();
+            //    try
+            //    {
+            //        using (var db = new EOMNotifyEntities())
+            //        {
+            //            result = db.SP_ReporteUTF_Productos(fechaIni, fechaFin).ToList();
+            //        }
+
+            //    }
+            //    catch (Exception ex)
+            //    {
+            //        throw new Exception(ex.Message);
+            //    }
+
+            //    List<SP_ReporteUTF_Productos_Result> list = new List<SP_ReporteUTF_Productos_Result>();
+            //    List<VMReporteUTF> model = new List<VMReporteUTF>();
+
+            //    using (var db = new EOMNotifyEntities())
+            //    {
+            //        list = db.SP_ReporteUTF_Productos(fechaIni, fechaFin).ToList();
+            //    }
+
+            //    using (var db = new iRouteEntities())
+            //    {
+            //        VMReporteUTF reg = new VMReporteUTF();
+            //        foreach (var item in list)
+            //        {
+            //            int vlStoreCode = Convert.ToInt32(item.TiendaVende);
+            //            reg.sku = item.sku;
+            //            reg.desctription = db.Producto.Where(w => w.sku == item.sku).Select(s => s.description).FirstOrDefault();
+            //            reg.item_precio = (decimal)item.item_price;
+            //            reg.fecha_compra = (DateTime)item.FechaCompra;
+            //            reg.cantidad = (Int32)item.quantity;
+            //            reg.orden = item.orden_number;
+            //            reg.metodo_compra = item.MetodoCompra;
+            //            reg.tienda_vende = db.Tienda.Where(w => w.store_code == vlStoreCode).Select(s => s.description).FirstOrDefault();
+            //            reg.total = Math.Round((decimal)item.order_total, 2);
+
+            //            model.Add(reg);
+            //        }
+            //    }
+            //    return View(model);
+            //}
+            //catch (Exception ex)
+            //{
+            //    throw new Exception(ex.Message);
+            //}
 
         }
 

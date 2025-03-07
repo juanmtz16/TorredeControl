@@ -33,9 +33,18 @@
     </table>
 </div>
 <script>
-        function Refresh() {
+    function Refresh() {
+
     var vlFechaIni = $('#FechaDesde').val();
     var vlFechaFin = $('#FechaHasta').val();
+
+
+    if (new Date(vlFechaIni) > new Date(vlFechaFin)) {
+        alert("La fecha de inicio no puede ser posterior a la fecha final.");
+        return;
+    }
+    // Activar el radio button de "Resumen"
+    $('#resumen').prop('checked', true);  // Esto marca el radio button
 
     $.ajax({
         url: '@Url.Action("ReporteUTFRefresh")',

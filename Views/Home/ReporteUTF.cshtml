@@ -38,7 +38,7 @@
 <br />
 <div class="row" style="display: flex; justify-content: space-between; margin-right:50px;">
     <div class="col-md-3">
-        <input type="radio" id="resumen" name="radio_utf" value="resumen" onchange="Refresh()">
+        <input type="radio" id="resumen" name="radio_utf" value="resumen" checked onchange="Refresh()">
         <label for="resumen" class="radio-label">Resumen</label><br>
     </div>
     <div class="col-md-3">
@@ -88,6 +88,13 @@
     function Refresh() {
         var vlFechaIni = $('#FechaDesde').val();
         var vlFechaFin = $('#FechaHasta').val();
+        // Activar el radio button de "Resumen"
+        $('#resumen').prop('checked', true);  // Esto marca el radio button
+
+        if (new Date(vlFechaIni) > new Date(vlFechaFin)) {
+            alert("La fecha de inicio no puede ser posterior a la fecha final.");
+            return;
+        }
 
         $.ajax({
             url: '@Url.Action("ReporteUTFRefresh")',
@@ -117,6 +124,13 @@
     function ReporteOrdenes() {
         var vlFechaIni = $('#FechaDesde').val();
         var vlFechaFin = $('#FechaHasta').val();
+        if (new Date(vlFechaIni) > new Date(vlFechaFin)) {
+            alert("La fecha de inicio no puede ser posterior a la fecha final.");
+            // Activar el radio button de "Resumen"
+            $('#resumen').prop('checked', true);  // Esto marca el radio button
+            return;
+        }
+
 
         $.ajax({
             url: '@Url.Action("OrdenesUTF")',
@@ -146,7 +160,12 @@
     function ReporteProductos() {
         var vlFechaIni = $('#FechaDesde').val();
         var vlFechaFin = $('#FechaHasta').val();
-
+        if (new Date(vlFechaIni) > new Date(vlFechaFin)) {
+            alert("La fecha de inicio no puede ser posterior a la fecha final.");
+            // Activar el radio button de "Resumen"
+            $('#resumen').prop('checked', true);  // Esto marca el radio button
+            return;
+        }
         $.ajax({
             url: '@Url.Action("ProductosUTF")',
             cache: false,
@@ -288,9 +307,13 @@
         border: 2px solid #b81c34;
     }
 
-    tr:nth-child(even) {
+    tr {
         background-color: white;
     }
+
+        tr:nth-child(even) {
+            background-color: #fff0f0;
+        }
 
     tr:hover {
         background-color: #ffd3d3;
@@ -315,7 +338,7 @@
 
     /* Cambiar color cuando el radio button está seleccionado */
     input[type="radio"]:checked + .radio-label {
-        background-color: #1d6e61;
+        background-color: #00867b;
     }
 
     /* Efecto de hover */
@@ -325,7 +348,7 @@
 
     /* Efecto de selección (cuando está activo) */
     input[type="radio"]:checked + .radio-label:hover {
-        background-color: #00867b;
+        background-color: #1d6e61;
     }
 </style>
 <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.js"></script>

@@ -11,7 +11,10 @@
                 <th>Orden</th>
                 <th>Metodo de compra</th>
                 <th>Tienda que Vende</th>
-                <th>Metodo de entrega</th>
+                <th>SKU</th>
+                <th>Descripcion</th>
+                <th>Cantidad</th>
+                <th>Precio</th>
                 <th>Total</th>
             </tr>
         </thead>
@@ -19,12 +22,15 @@
             @foreach (var reg in Model)
             {
                 <tr>
-                    <td>@reg.fecha_compra</td>
+                    <td>@reg.fecha_compra.ToString("dd/MM/yyyy")</td>
                     <td>@reg.orden</td>
                     <td>@reg.metodo_compra</td>
                     <td>@reg.tienda_vende</td>
-                    <td>@reg.metodo_compra</td>
-                    <td>$@reg.total</td>
+                    <td>@reg.sku</td>
+                    <td>@reg.desctription</td>
+                    <td>@reg.cantidad</td>
+                    <td>$ @reg.item_precio</td>
+                    <td>$ @reg.total</td>
                 </tr>
             }
         </tbody>

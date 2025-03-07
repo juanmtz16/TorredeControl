@@ -3,40 +3,86 @@
     Layout = null;
 }
 
-<div class="table-responsive" style="margin-top: 50px;">
-    <table class="table table-sm" id="table" style="text-align: center;">
-        <thead style="background: #b81c34; color: white; text-align: center; align-content: center;">
+<div class="table-responsive" style="margin-right: 40px;">
+    <table class="table table-bordered table-sm" id="table" style="text-align: center;">
+        <thead>
             <tr>
-                <th style="align-content: center; text-align: center;">Fecha</th>
-                <th style="align-content: center; text-align: center;">Por asignar</th>
-                <th style="align-content: center; text-align: center;">Reasignados a Omni</th>
-                <th style="align-content: center; text-align: center;">Por Aceptar</th>
-                <th style="align-content: center; text-align: center;">En Preparacion</th>
-                <th style="align-content: center; text-align: center;">Retraso en Recoleccion</th>
-                <th style="align-content: center; text-align: center;">Canceladas pre-pickup</th>
-                <th style="align-content: center; text-align: center;">En Transito</th>
-                <th style="align-content: center; text-align: center;">Retraso en entrega</th>
-                <th style="align-content: center; text-align: center;">Entregados</th>
-                <th style="align-content: center; text-align: center;">Canceladas post-pickup</th>
+                <th>Fecha</th>
+                <th>Por asignar</th>
+                <th>Reasignados a Omni</th>
+                <th>Por Aceptar</th>
+                <th>En Preparacion</th>
+                <th>Retraso en Recoleccion</th>
+                <th>Canceladas pre-pickup</th>
+                <th>En Transito</th>
+                <th>Retraso en entrega</th>
+                <th>Entregados</th>
+                <th>Canceladas post-pickup</th>
             </tr>
         </thead>
         <tbody>
             @foreach (var reg in Model)
             {
                 <tr>
-                    <td style="background-color: white; font-size: 20px; align-content: center; border: 2px solid #b81c34;">@reg.Fecha</td>
-                    <td style="background-color: white; font-size: 20px; align-content: center; border: 2px solid #b81c34;">@reg.PorAsignar</td>
-                    <td style="background-color: white; font-size: 20px; align-content: center; border: 2px solid #b81c34;">@reg.ReasignadosOmni</td>
-                    <td style="background-color: white; font-size: 20px; align-content: center; border: 2px solid #b81c34;">@reg.PorAceptar</td>
-                    <td style="background-color: white; font-size: 20px; align-content: center; border: 2px solid #b81c34;">@reg.Preparacion</td>
-                    <td style="background-color: white; font-size: 20px; align-content: center; border: 2px solid #b81c34;">@reg.RetrasoRecoleccion</td>
-                    <td style="background-color: white; font-size: 20px; align-content: center; border: 2px solid #b81c34;">@reg.CanceladasPrePickup</td>
-                    <td style="background-color: white; font-size: 20px; align-content: center; border: 2px solid #b81c34;">@reg.Transito</td>
-                    <td style="background-color: white; font-size: 20px; align-content: center; border: 2px solid #b81c34;">@reg.RetrasoEntrega</td>
-                    <td style="background-color: white; font-size: 20px; align-content: center; border: 2px solid #b81c34;">@reg.Entregados</td>
-                    <td style="background-color: white; font-size: 20px; align-content: center; border: 2px solid #b81c34;">@reg.CanceladasPostPickup</td>
+                    <td>@reg.Fecha</td>
+                    <td>@reg.PorAsignar</td>
+                    <td>@reg.ReasignadosOmni</td>
+                    <td>@reg.PorAceptar</td>
+                    <td>@reg.Preparacion</td>
+                    <td>@reg.RetrasoRecoleccion</td>
+                    <td>@reg.CanceladasPrePickup</td>
+                    <td>@reg.Transito</td>
+                    <td>@reg.RetrasoEntrega</td>
+                    <td>@reg.Entregados</td>
+                    <td>@reg.CanceladasPostPickup</td>
                 </tr>
             }
         </tbody>
     </table>
+    <!-- Loader (spinner) -->
+    <div id="overlay" class="overlay">
+        <i class="fas fa-spinner fa-spin" style="margin:4px;"></i> Cargando...
+    </div>
 </div>
+<style>
+    /* Estilo común para todas las tablas */
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 20px 0;
+        font-family: Arial, sans-serif;
+    }
+
+    table, th, td {
+        border: 1px solid #b81c34;
+    }
+
+    th {
+        background-color: #b81c34;
+        color: white;
+        text-align: center;
+        padding: 10px;
+        align-content: center;
+    }
+
+    td {
+        text-align: center;
+        align-content: center;
+        padding: 10px;
+        font-size: 16px;
+        color: black;
+        border: 2px solid #b81c34;
+    }
+
+    tr {
+        background-color: white;
+    }
+
+        tr:nth-child(even) {
+            background-color: #fff0f0;
+        }
+
+        tr:hover {
+            background-color: #ffd3d3;
+        }
+</style>

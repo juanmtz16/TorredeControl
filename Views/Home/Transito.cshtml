@@ -37,7 +37,7 @@
                     <tr>
                         @if (Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 1)
                         {
-                            <td><a onclick="btnDetalleTienda('@reg.Orden')">@reg.Orden</a></td>
+                            <td class="link"><a onclick="btnDetalleTienda('@reg.Orden')">@reg.Orden</a></td>
                         }
                         else
                         {
@@ -262,6 +262,11 @@ function btnDetalle(no_pedido, id_tienda_origen) {
     //startTimer();
 </script>
 <style>
+    td.link {
+        text-decoration: underline;
+        color: blue;
+        cursor: pointer;
+    }
     /* Estilo para boton de info y de cancelar */
     .info-btn {
         /*background-color: yellow;*/
@@ -328,8 +333,12 @@ function btnDetalle(no_pedido, id_tienda_origen) {
         border: 2px solid #b81c34;
     }
 
-    tr:nth-child(even) {
+    tr {
         background-color: white;
+    }
+
+    tr:nth-child(even) {
+        background-color: #fff0f0;
     }
 
     tr:hover {
@@ -340,7 +349,9 @@ function btnDetalle(no_pedido, id_tienda_origen) {
         text-align: center;
         background-color: white;
     }
-
+    #DataContent tr:nth-child(even) {
+        background-color: #fff0f0;
+    }
     /* Efecto hover para las filas dentro de #DataContent */
         #DataContent tr:hover {
             background-color: #ffd3d3; /* Color de fondo al pasar el ratón */

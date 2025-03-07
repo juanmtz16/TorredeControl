@@ -29,13 +29,13 @@
                     <th>Acciones</th>
                 </tr>
             </thead>
-            <tbody id="DataContent" style="text-align: center; background-color: white;">
+            <tbody id="DataContent">
                 @foreach (var reg in Model)
                 {
                     <tr>
                         @if (Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 1)
                         {
-                            <td><a onclick="btnDetalleTienda('@reg.Orden')">@reg.Orden</a></td>
+                            <td class="link"><a onclick="btnDetalleTienda('@reg.Orden')">@reg.Orden</a></td>
                         }
                         else
                         {
@@ -187,6 +187,11 @@
 }
 </script>
 <style>
+    td.link {
+        text-decoration: underline;
+        color: blue;
+        cursor: pointer;
+    }
     .info-btn {
         /*background-color: yellow;*/
         /*font-size: 15px;*/
@@ -252,12 +257,35 @@
         border: 2px solid #b81c34;
     }
 
-    tr:nth-child(even) {
+    tr {
         background-color: white;
+    }
+
+    tr:nth-child(even) {
+        background-color: #fff0f0;
     }
 
     tr:hover {
         background-color: #ffd3d3;
     }
+    /* Estilo para el tbody con un fondo blanco */
+    #DataContent {
+        text-align: center;
+        background-color: white;
+    }
+    #DataContent tr:nth-child(even) {
+        background-color: #fff0f0;
+    }
+
+        /* Efecto hover para las filas dentro de #DataContent */
+        #DataContent tr:hover {
+            background-color: #ffd3d3; /* Color de fondo al pasar el ratón */
+            cursor: pointer; /* Cambia el cursor al pasar sobre la fila */
+        }
+
+            /* Opcional: Estilo adicional para celdas dentro de tr en hover */
+            #DataContent tr:hover td {
+                color: black; /* Cambia el color de texto en las celdas al pasar el ratón */
+            }
 </style>
 <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.js"></script>

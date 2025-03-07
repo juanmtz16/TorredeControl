@@ -875,6 +875,7 @@
     <Content Include="Content\kendo\2016.1.112\Uniform\sprite_2x.png" />
     <Content Include="Content\kendo\2016.1.112\Uniform\sprite_kpi.png" />
     <Content Include="Content\kendo\2016.1.112\Uniform\sprite_kpi_2x.png" />
+    <Content Include="Content\loader.css" />
     <Content Include="Content\login.css" />
     <Content Include="Content\logos\GNCDeliveryV1.png" />
     <Content Include="Content\logos\Logotipo-06.png" />
