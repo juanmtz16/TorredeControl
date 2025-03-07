@@ -56,8 +56,18 @@
             prmFechaFin: vlFechaFin
         },
         contentType: "application/x-www-form-urlencoded",
+        beforeSend: function () {
+            $("#overlay").show();  // Mostrar el loader
+        },
         success: function (response) {
             $("#Refresh").html(response);
+            $("#overlay").hide();  // Ocultar el loader
+        },
+        error: function () {
+            $("#overlay").hide();  // Ocultar el loader
+            // Mostrar un mensaje de error personalizado
+            alert("Porfavor ingresa una fecha");
+            
         }
     })
     }

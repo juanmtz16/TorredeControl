@@ -4,6 +4,7 @@
 }
 <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.css" />
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+<link rel="stylesheet" type="text/css" href="~/Content/loader.css">
 <div id="windowForAssign">
 
 </div>
@@ -50,8 +51,9 @@
         <label for="productos" class="radio-label">Productos</label>
     </div>
 </div>
-<div id="Load">
-
+<!-- Loader (spinner) -->
+<div id="overlay" class="overlay">
+    <i class="fas fa-spinner fa-spin" style="margin:4px;"></i> Cargando...
 </div>
 <div class="row" id="Refresh">
     <div class="table-responsive" style="margin-right:50px;">
@@ -107,16 +109,17 @@
             },
             contentType: "application/x-www-form-urlencoded",
             beforeSend: function () {
-                $("#Load").html("Procesando, espere por favor...");
+                $("#overlay").show();  // Mostrar el loader
             },
             success: function (response) {
                 $("#Refresh").html(response);
-                $("#Load").html("");
+                $("#overlay").hide();  // Ocultar el loader
             },
             error: function () {
+                $("#overlay").hide();  // Ocultar el loader
                 // Mostrar un mensaje de error personalizado
                 alert("Porfavor ingresa una fecha");
-                $("#Load").html("");  // Limpiar el indicador de carga
+                
             }
         })
     }
@@ -143,16 +146,17 @@
             },
             contentType: "application/x-www-form-urlencoded",
             beforeSend: function () {
-                $("#Load").html("Procesando, espere por favor...");
+                $("#overlay").show();  // Mostrar el loader
             },
             success: function (response) {
                 $("#Refresh").html(response);
-                $("#Load").html("");
+                $("#overlay").hide();  // Ocultar el loader
             },
             error: function () {
+                $("#overlay").hide();  // Ocultar el loader
                 // Mostrar un mensaje de error personalizado
                 alert("Porfavor ingresa una fecha");
-                $("#Load").html("");  // Limpiar el indicador de carga
+                
             }
         })
     }
@@ -177,20 +181,56 @@
             },
             contentType: "application/x-www-form-urlencoded",
             beforeSend: function () {
-                $("#Load").html("Procesando, espere por favor...");
+                $("#overlay").show();  // Mostrar el loader
             },
             success: function (response) {
                 $("#Refresh").html(response);
-                $("#Load").html("");
+                $("#overlay").hide();  // Ocultar el loader
+                // Llamar a la función para aplicar colores a las celdas
+                aplicarColoresPorOrden();  // Función para aplicar el color a las celdas
             },
             error: function () {
+                $("#overlay").hide();  // Ocultar el loader
                 // Mostrar un mensaje de error personalizado
                 alert("Porfavor ingresa una fecha");
-                $("#Load").html("");  // Limpiar el indicador de carga
+                
             }
         })
     }
 
+    function aplicarColoresPorOrden() {
+        // Obtener todas las filas de la tabla en el contenedor #Refresh
+        var rows = $("#Refresh").find("tr");
+
+        // Crear un objeto para almacenar los colores asignados a los números de orden
+        var orderColors = {};
+
+        rows.each(function () {
+            var row = $(this);  // Obtener cada fila
+            var orderNumber = row.find("td:eq(1)").text();  // Asumiendo que la primera celda es el número de orden
+
+            if (orderNumber) {
+                // Si aún no hemos asignado un color a este número de orden
+                if (!orderColors[orderNumber]) {
+                    // Generar un color aleatorio
+                    orderColors[orderNumber] = getRandomColor();
+                }
+
+                // Asignar el color de fondo a la fila
+                row.css("background-color", orderColors[orderNumber]);
+            }
+        });
+    }
+
+    // Función para generar un color aleatorio claro
+    function getRandomColor() {
+        var letters = '89ABCDEF';  // Limitamos los valores posibles para hacer los colores más claros
+        var color = '#';
+        for (var i = 0; i < 6; i++) {
+            color += letters[Math.floor(Math.random() * letters.length)];
+        }
+        return color;
+    }
     function htmlExcel(nombreArchivo = '') {
         let linkDescarga;
         let tipoDatos = 'application/vnd.ms-excel';
@@ -231,11 +271,11 @@
         transition: background-color 0.3s, transform 0.2s; /* Efecto de transición para el hover */
     }
 
-    .custom-btn:hover {
-        background-color: #ea1d2d; /* Cambio de color de fondo al pasar el mouse */
-        color: white;
-        transform: scale(1.02); /* Efecto de agrandado al pasar el mouse */
-    }
+        .custom-btn:hover {
+            background-color: #ea1d2d; /* Cambio de color de fondo al pasar el mouse */
+            color: white;
+            transform: scale(1.02); /* Efecto de agrandado al pasar el mouse */
+        }
 
     /* Estilo para boton exportar a excel*/
     .tooltip-text {
@@ -263,9 +303,9 @@
         transition: background-color 0.3s, transform 0.2s; /* Efecto de transición para el hover */
     }
 
-    .export-btn:hover {
-        transform: scale(1.02); /* Efecto de agrandado al pasar el mouse */
-    }
+        .export-btn:hover {
+            transform: scale(1.02); /* Efecto de agrandado al pasar el mouse */
+        }
 
     /* Estilo para calendario*/
     .calendario {
@@ -274,9 +314,9 @@
         padding: 10px;
     }
 
-    .calendario:hover {
-        transform: scale(1.02); /* Agranda el icono ligeramente */
-    }
+        .calendario:hover {
+            transform: scale(1.02); /* Agranda el icono ligeramente */
+        }
 
     /* Estilo común para todas las tablas */
     table {
@@ -315,9 +355,9 @@
             background-color: #fff0f0;
         }
 
-    tr:hover {
-        background-color: #ffd3d3;
-    }
+        tr:hover {
+            background-color: #ffd3d3;
+        }
     /* Ocultar los radio buttons */
     input[type="radio"] {
         display: none;

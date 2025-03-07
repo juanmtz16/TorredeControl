@@ -31,6 +31,8 @@ namespace TorreControl.Controllers
         //Variables Globales de fechas        
         private static DateTime vgFechaFin = DateTime.Today.AddDays(1);
         private static DateTime vgFechaIni = vgFechaFin.AddDays(-1);
+        private static DateTime vgFechaFin2 = DateTime.Today;
+        private static DateTime vgFechaIni2 = DateTime.Today;
 
         [HttpGet]
         [OutputCache(NoStore = true, Duration = 0)]
@@ -2570,7 +2572,7 @@ namespace TorreControl.Controllers
             DateTime fechaIni = new DateTime();
             DateTime fechaFin = new DateTime();
 
-            if (vgFechaIni.Date.ToString("d") != "01/01/0001" && vgFechaIni != null)
+            if (vgFechaIni2.Date.ToString("d") != "01/01/0001" && vgFechaIni2 != null)
             {
                 fechaFin = DateTime.Today;
                 fechaIni = DateTime.Today;
@@ -2649,7 +2651,7 @@ namespace TorreControl.Controllers
             }
             else
             {
-                if (vgFechaIni.Date.ToString("d") != "01/01/0001" && vgFechaIni != null)
+                if (vgFechaIni2.Date.ToString("d") != "01/01/0001" && vgFechaIni2 != null)
                 {
                     fechaFin = DateTime.Today;
                     fechaIni = DateTime.Today;
@@ -2705,10 +2707,10 @@ namespace TorreControl.Controllers
             }
             else
             {
-                if (vgFechaIni.Date.ToString("d") != "01/01/0001" && vgFechaIni != null)
+                if (vgFechaIni2.Date.ToString("d") != "01/01/0001" && vgFechaIni2 != null)
                 {
-                    fechaFin = vgFechaFin;
-                    fechaIni = vgFechaIni;
+                    fechaFin = vgFechaFin2;
+                    fechaIni = vgFechaIni2;
                 }
                 else
                 {
