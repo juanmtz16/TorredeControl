@@ -24,7 +24,7 @@
                     <td>@reg.metodo_compra</td>
                     <td>@reg.tienda_vende</td>
                     <td>@reg.metodo_compra</td>
-                    <td>$@reg.total</td>
+                    <td>$@reg.total.ToString("N2", System.Globalization.CultureInfo.InvariantCulture)</td>
                 </tr>
             }
         </tbody>

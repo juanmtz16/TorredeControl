@@ -75,11 +75,11 @@
                     <tr>
                         <td>@(reg.Fecha.HasValue ? reg.Fecha.Value.ToString("dd/MM/yyyy") : "")</td>
                         <td>@(reg.OrdenesUTF ?? 0)</td>
-                        <td>$ @(reg.MontoUTF ?? 0)</td>
+                        <td>$ @(Convert.ToDecimal(reg.MontoUTF).ToString("N2", System.Globalization.CultureInfo.InvariantCulture))</td>
                         <td>@(reg.OrdenesRecuperadas ?? 0)</td>
-                        <td>$ @(reg.MontoRecuperadas ?? 0)</td>
+                        <td>$ @(Convert.ToDecimal(reg.MontoRecuperadas).ToString("N2", System.Globalization.CultureInfo.InvariantCulture))</td>
                         <td>@(reg.OrdenesCanceladas ?? 0)</td>
-                        <td>$ @(reg.MontoCanceladas ?? 0)</td>
+                        <td>$ @(Convert.ToDecimal(reg.MontoCanceladas).ToString("N2", System.Globalization.CultureInfo.InvariantCulture))</td>
                     </tr>
                 }
             </tbody>
