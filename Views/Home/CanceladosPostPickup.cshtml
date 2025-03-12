@@ -72,8 +72,8 @@
                         <td>@reg.FechaEntrega</td>
                         <td>@reg.Motivo</td>
                         <td>
-                            <button type="button" class="btn btn-success btn-block info-btn" onclick="btnDetalle('@reg.Orden', @reg.Tienda_ID)">
-                                <i class="fas fa-check"></i>
+                            <button type="button" class="btn btn-info btn-block info-btn" onclick="btnDetalle('@reg.Orden', @reg.Tienda_ID)">
+                                <i class="fas fa-info"></i>
                                 <span class="tooltip-text">Seguir</span>
                             </button>
                             @if (ViewBag.Status_ID != 10 && Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 1)
@@ -274,23 +274,6 @@
             transform: scale(1.02); /* Efecto de agrandado al pasar el mouse */
         }
 
-    /* Estilo para boton exportar a excel*/
-    .tooltip-text {
-        visibility: hidden; /* Ocultar el mensaje por defecto */
-        position: absolute;
-        top: -30px; /* Ajusta la posición vertical del mensaje */
-        left: 50%;
-        transform: translateX(-50%); /* Centra el mensaje horizontalmente */
-        background-color: rgba(0, 0, 0, 0.7); /* Fondo del mensaje */
-        color: white; /* Color del texto */
-        padding: 5px 10px;
-        border-radius: 5px; /* Bordes redondeados */
-        font-size: 12px; /* Tamaño del texto */
-        white-space: nowrap; /* Evita el salto de línea */
-        opacity: 0;
-        transition: opacity 0.3s; /* Transición suave */
-    }
-
     .btn:hover .tooltip-text {
         visibility: visible;
         opacity: 1; /* Muestra el mensaje al hacer hover */
@@ -333,8 +316,7 @@
     .tooltip-text {
         visibility: hidden; /* Ocultar el mensaje por defecto */
         position: absolute;
-        top: -30px; /* Ajusta la posición vertical del mensaje */
-        left: 50%;
+        left: -70%;
         transform: translateX(-50%); /* Centra el mensaje horizontalmente */
         background-color: rgba(0, 0, 0, 0.7); /* Fondo del mensaje */
         color: white; /* Color del texto */
@@ -345,6 +327,16 @@
         opacity: 0;
         transition: opacity 0.3s; /* Transición suave */
     }
+        .tooltip-text::before {
+            content: ''; /* Sin contenido, solo el triángulo */
+            position: absolute;
+            top: 50%; /* Centrado verticalmente */
+            left: 99%; 
+            transform: translateY(-50%); /* Centra la flecha verticalmente */
+            border-width: 5px; /* Tamaño de la flecha */
+            border-style: solid;
+            border-color: transparent transparent transparent rgba(0, 0, 0, 0.7); /* Flecha en el color del tooltip */
+        }
 
     .btn:hover .tooltip-text {
         visibility: visible;

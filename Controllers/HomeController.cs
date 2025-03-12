@@ -44,10 +44,10 @@ namespace TorreControl.Controllers
             return View();
         }
 
-        // POST: Login
-        [HttpPost]
-        [AllowAnonymous]
-        [ValidateAntiForgeryToken]
+        //POST: Login
+       [HttpPost]
+       [AllowAnonymous]
+       [ValidateAntiForgeryToken]
         public ActionResult LogIn(Usuarios model, string returnUrl)
         {
             var db = new iRouteEntities();
@@ -720,7 +720,7 @@ namespace TorreControl.Controllers
             return View(modelDetalles);
         }
 
-        public ActionResult DetalleCanceladosPost(string no_pedido)
+        public ActionResult DetalleCanceladosPost(string no_pedido, int? tienda)
         {
             ViewBag.no_pedido = no_pedido;
 
@@ -733,7 +733,10 @@ namespace TorreControl.Controllers
             using (var db = new iRouteEntities())
             {
                 ViewBag.no_pedido = no_pedido;
-                ViewBag.tienda = "";
+                if (tienda != 0 && tienda != null)
+                    ViewBag.tienda = tienda.ToString() + "-" + db.Tienda.Where(w => w.store_code == tienda).Select(s => s.description).FirstOrDefault().ToString();
+                else
+                    ViewBag.tienda = "";
                 detalles = db.PedidoDetail.Where(w => w.no_pedido == no_pedido).ToList();
                 pedidoHeader = db.PedidoHeader.Where(w => w.no_pedido == no_pedido).First();
                 ViewBag.hanoff_code = pedidoHeader.handoff_code;
@@ -2336,7 +2339,7 @@ namespace TorreControl.Controllers
                         header.FechaComprada = vlFechaComprada;
                         header.FechaAceptado = reg.acepted_date;
                         header.Distancia = Math.Round(decimal.Parse(reg.distancia, CultureInfo.InvariantCulture), 2);
-
+                        header.Motivo = db.LogCancelacion.Where(w => w.no_pedido == header.Orden).Select(s => s.motivo).ToList().LastOrDefault();
                         ViewBag.Status_ID = reg.status_id;
 
                         headers.Add(header);
@@ -2462,9 +2465,9 @@ namespace TorreControl.Controllers
                             vltiempo = Convert.ToDateTime(db.HistoricoEstatusRappi.Where(w => w.no_pedido == header.Orden && (w.estatus_rappi == "14" || w.estatus_rappi == "17")).Select(s => s.create_date).FirstOrDefault());
                             TimeSpan spam = Convert.ToDateTime(header.FechaEntrega).Subtract(vltiempo);
                             header.Tiempo = Convert.ToInt32(spam.TotalMinutes);
-                            header.FechaEntrega = vltiempo;
+                            header.FechaEntrega = reg.last_update;
                             header.Distancia = Math.Round(decimal.Parse(reg.distancia, CultureInfo.InvariantCulture), 2);
-
+                            header.Motivo = db.LogCancelacion.Where(w => w.no_pedido == header.Orden).Select(s => s.motivo).ToList().LastOrDefault();
                             ViewBag.Status_ID = reg.status_id;
 
                             headers.Add(header);

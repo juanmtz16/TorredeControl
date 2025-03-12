@@ -3,9 +3,9 @@
     Layout = null;
 }
 <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.css" />
-<div class="table-responsive">
+<div class="table-responsive" style="margin-right: 40px;">
     <table class="table table-bordered" id="table" style="text-align: center;">
-        <thead style="background: rgb(29, 28, 28); color:white; margin-left: 20px; text-align: center;">
+        <thead>
             <tr>
                 <th>Orden</th>
                 <th>Tienda Origen</th>
@@ -13,9 +13,9 @@
                 <th>Piezas</th>
                 <th>Comprada</th>
                 <th>Aceptada</th>
-                <th>Recolectada</th>
                 @*<th>Tiempo en transito</th>*@
                 <th>Cancelada</th>
+                <th>Motivo</th>
                 <th>Acciones</th>
             </tr>
         </thead>
@@ -29,15 +29,25 @@
                     <td>@reg.Piezas</td>
                     <td>@reg.FechaComprada</td>
                     <td>@reg.FechaAceptado</td>
-                    <td>@reg.FechaRecolectada</td>
+                    @*<td>@reg.FechaRecolectada</td>*@
                     @*<td>@reg.Tiempo</td>*@
                     <td>@reg.FechaEntrega</td>
+                    <td>@reg.Motivo</td>
                     <td>
-                        <button type="button" onclick="btnDetalle('@reg.Orden', @reg.Tienda_ID)">Seguir</button>
+                        <button type="button" class="btn btn-info btn-block info-btn" onclick="btnDetalle('@reg.Orden', @reg.Tienda_ID)">
+                            <i class="fas fa-info"></i>
+                            <span class="tooltip-text">Seguir</span>
+                        </button>
                         @if (ViewBag.Status_ID != 10 && Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 1)
                         {
-                            <button type="button" onclick="btnCancelar('@reg.Orden')">Cancelar</button>
-                            <button type="button" onclick="btnRecuperar('@reg.Orden')">Recuperar</button>
+                            <button type="button" class="btn btn-danger btn-block info-btn" onclick="btnCancelar('@reg.Orden')">
+                                <i class="fas fa-times"></i>
+                                <span class="tooltip-text">Cancelar</span>
+                            </button>
+                            <button type="button" class="btn btn-warning btn-block info-btn" onclick="btnRecuperar('@reg.Orden')">
+                                <i class="fas fa-sync-alt"></i>
+                                <span class="tooltip-text">Recuperar</span>
+                            </button>
                         }
 
                     </td>
@@ -58,7 +68,7 @@
 
     function createAndShowPopup() {
         kendoWindowAssign.kendoWindow({
-            width: "50%",
+            width: "70%",
             height: "50%",
             modal: true,
             iframe: true,

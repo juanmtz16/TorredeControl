@@ -79,8 +79,8 @@
                         <td>@reg.FechaEntrega</td>
                         <td>@reg.Motivo</td>
                         <td>
-                            <button type="button" class="btn btn-success btn-block info-btn" onclick="btnDetalle('@reg.Orden', @reg.Tienda_ID)">
-                                <i class="fas fa-check"></i>
+                            <button type="button" class="btn btn-info btn-block info-btn" onclick="btnDetalle('@reg.Orden', @reg.Tienda_ID)">
+                                <i class="fas fa-info"></i>
                                 <span class="tooltip-text">Seguir</span>
                             </button>
                             @if (ViewBag.Status_ID != 10 && Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 1)
