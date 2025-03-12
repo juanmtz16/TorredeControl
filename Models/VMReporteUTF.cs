@@ -10,6 +10,7 @@ namespace TorreControl.Models
         public string orden { get; set; }
         public DateTime fecha_compra { get; set; }
         public string metodo_compra { get; set; }
+        public string order_type { get; set; }
         public string tienda_vende { get; set; }
         public decimal total { get; set; }
         public string sku { get; set; }

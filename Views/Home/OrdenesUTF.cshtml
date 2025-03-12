@@ -1,13 +1,15 @@
 ﻿@model List<TorreControl.Models.VMReporteUTF>
 @{
     Layout = null;
+    int counter = 1; // Inicializamos el contador en 1
 }
 
 <div class="table-responsive" style="margin-right:50px;">
     <table class="table table-bordered" id="table">
         <thead>
             <tr>
-                <th>Fecha de Compra</th>
+                <th></th>
+                <th>Fecha de Cancelacion</th>
                 <th>Orden</th>
                 <th>Metodo de compra</th>
                 <th>Tienda que Vende</th>
@@ -19,13 +21,15 @@
             @foreach (var reg in Model)
             {
                 <tr>
+                    <td>@counter</td> <!-- Aquí mostramos el contador -->
                     <td>@reg.fecha_compra.ToString("dd/MM/yyyy")</td>
                     <td>@reg.orden</td>
                     <td>@reg.metodo_compra</td>
                     <td>@reg.tienda_vende</td>
-                    <td>@reg.metodo_compra</td>
+                    <td>@reg.order_type</td>
                     <td>$@reg.total.ToString("N2", System.Globalization.CultureInfo.InvariantCulture)</td>
                 </tr>
+                counter++; // Incrementamos el contador en cada iteración
             }
         </tbody>
     </table>

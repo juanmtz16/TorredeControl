@@ -7,7 +7,7 @@
     <table class="table table-bordered" id="table" style="text-align: center;">
         <thead>
             <tr>
-                <th>Fecha de Compra</th>
+                <th>Fecha de Cancelacion</th>
                 <th>Orden</th>
                 <th>Metodo de compra</th>
                 <th>Tienda que Vende</th>
@@ -18,7 +18,7 @@
                 <th>Total</th>
             </tr>
         </thead>
-        <tbody id="DataContent" style="text-align: center;">
+        <tbody id="DataContent2" style="text-align: center;">
             @foreach (var reg in Model)
             {
                 <tr>
@@ -29,8 +29,8 @@
                     <td>@reg.sku</td>
                     <td>@reg.desctription</td>
                     <td>@reg.cantidad</td>
-                    <td>$ @reg.item_precio.ToString("N2", System.Globalization.CultureInfo.InvariantCulture)</td>
-                    <td>$ @reg.total.ToString("N2", System.Globalization.CultureInfo.InvariantCulture)</td>
+                    <td>$@reg.item_precio.ToString("N2", System.Globalization.CultureInfo.InvariantCulture)</td>
+                    <td>$@reg.total.ToString("N2", System.Globalization.CultureInfo.InvariantCulture)</td>
                 </tr>
             }
         </tbody>
