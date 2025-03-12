@@ -2,10 +2,10 @@
 @{
     Layout = null;
 }
-<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.css" />
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.5.0/chart.min.js" integrity="sha512-asxKqQghC1oBShyhiBwA+YgotaSYKxGP1rcSYTDrB0U6DxwlJjU59B67U8+5/++uFjcuVM8Hh5cokLjZlhm3Vg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+@*<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.5.0/chart.min.js" integrity="sha512-asxKqQghC1oBShyhiBwA+YgotaSYKxGP1rcSYTDrB0U6DxwlJjU59B67U8+5/++uFjcuVM8Hh5cokLjZlhm3Vg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-datalabels/2.0.0/chartjs-plugin-datalabels.min.js" integrity="sha512-R/QOHLpV1Ggq22vfDAWYOaMd5RopHrJNMxi8/lJu8Oihwi4Ho4BRFeiMiCefn9rasajKjnx9/fTQ/xkWnkDACg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">*@
 <input type="hidden" id="Motivos" value="@ViewBag.MotivosGrafica" />
 <input type="hidden" id="CantMotivos" value="@ViewBag.CantMotivos" />
 <style>
@@ -94,7 +94,7 @@
                             </button>
                         </td>
                     }
-                    <td hidden="hidden">@reg.Orden</td>
+                    @*<td hidden="hidden">@reg.Orden</td>*@
                 </tr>
             }
         </tbody>
@@ -213,9 +213,51 @@
         }
     });
 
+
+    var myDataTable = null;
+    DataTable.Buttons.defaults.dom.button.className = 'btn btn-default btn-md export-btn';
+
+    var myDataTable = new DataTable('#table', {
+        language: {
+            url: 'https://cdn.datatables.net/plug-ins/2.2.2/i18n/es-MX.json'
+        },
+        layout: {
+            topStart: {
+                buttons: [
+                    {
+                        extend: 'copyHtml5',
+                        text: '<i class="bx bxs-copy-alt icon-dt"></i><span class="tooltip-text">Copiar</span>',
+                        className: 'btn-custom-dark btn-custom-dark-copy',
+                        title: 'Reporte de ordenes reasignadas a envío estándar' + '\n'
+
+                    },
+                    {
+                        extend: 'excelHtml5',
+                        text: '<i class="bx bxs-file-export icon-dt"></i> <span class="tooltip-text">Exportar a Excel</span>',
+                        className: 'btn-custom-dark btn-custom-dark-excel',
+                        title: 'Reporte de ordenes reasignadas a envío estándar' + '\n',
+                        filename: 'ReasignacionOmnicanal'
+                        //exportOptions: {
+                        //    columns: tableId === '#table' ? [1, 2, 3, 4, 5, 6] : [1, 2]
+                        //}
+                    },
+                    {
+                        extend: 'pdfHtml5',
+                        text: '<i class="bx bxs-file-pdf icon-dt"></i> <span class="tooltip-text">Exportar a PDF</span>',
+                        className: 'btn-custom-dark btn-custom-dark-pdf',
+                        title: 'Reporte de ordenes reasignadas a envío estándar' + '\n',
+                        footer: false,
+                        filename: 'ReasignacionOmnicanal'
+                    }
+                ]
+            }
+
+        }
+    });
+
     $(document).ready(function () {
         resizeGrid();
-        $('#table').DataTable();
+       
     });
 
     var kendoWindowAssign = $("#windowForAssign");
@@ -310,4 +352,3 @@ createAndShowPopup();
     }
 
 </script>
-<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.js"></script>

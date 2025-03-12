@@ -15,28 +15,27 @@
 <br />
 <h1>Ordenes canceladas posterior a su recolección en tienda</h1>
 <br />
-<div class="row">
-    <div class="col-md-2">
+<div class="row" style="display: flex; justify-content: center; align-items: center;">
+    <div class="col-md-1.5">
         <label class="col-form-label">Fecha desde:</label>
     </div>
     <div class="col-md-2">
-        <input type="date" id="FechaDesde" value="@ViewBag.FechaIni" />
+        <input class="calendario" type="date" id="FechaDesde" value="@ViewBag.FechaIni" />
     </div>
-    <div class="col-md-1"></div>
-    <div class="col-md-2">
+    <div class="col-md-1.5">
         <label class="col-form-label">Fecha Hasta:</label>
     </div>
-    <div class="col-md-1">
-        <input type="date" id="FechaHasta" value="@ViewBag.FechaFin" />
-    </div>
-    <div class="col-md-1"></div>
-    <div class="col-md-1">
-        <button type="button" onclick="Refresh()">Buscar</button>
+    <div class="col-md-2">
+        <input class="calendario"  type="date" id="FechaHasta" value="@ViewBag.FechaFin" />
     </div>
     <div class="col-md-2">
-        <button type="button" onclick="htmlExcel()">Exportar a Excel</button>
+        <button class="btn btn-lg btn-block custom-btn" type="button" onclick="Refresh()">Buscar</button>
     </div>
+    @*<div class="col-md-2">
+        <button type="button" onclick="htmlExcel()">Exportar a Excel</button>
+    </div>*@
 </div>
+
 <br />
 <br />
 <div class="row" id="Refresh">
@@ -72,11 +71,20 @@
                         <td>@reg.FechaEntrega</td>
                         <td>@reg.Motivo</td>
                         <td>
-                            <button type="button" onclick="btnDetalle('@reg.Orden', @reg.Tienda_ID)">Seguir</button>
+                            <button type="button" class="btn btn-success btn-block info-btn" onclick="btnDetalle('@reg.Orden', @reg.Tienda_ID)">
+                                <i class="fas fa-eye"></i>
+                                <span class="tooltip-text">Seguir</span>
+                            </button>
                             @if (ViewBag.Status_ID != 10 && Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 1)
                             {
-                                <button type="button" onclick="btnCancelar('@reg.Orden')">Cancelar</button>
-                                <button type="button" onclick="btnRecuperar('@reg.Orden')">Recuperar</button>
+                                <button type="button" class="btn btn-danger btn-block info-btn" onclick="btnCancelar('@reg.Orden')">
+                                    <i class="fas fa-times"></i>
+                                    <span class="tooltip-text">Cancelar</span>
+                                </button>
+                                <button type="button" class="btn btn-warning btn-block info-btn" onclick="btnRecuperar('@reg.Orden')">
+                                    <i class="fas fa-sync-alt"></i>
+                                    <span class="tooltip-text">Recuperar</span>
+                                </button>
                             }
 
                         </td>
@@ -88,6 +96,48 @@
 </div>
 
 <script>
+
+    var myDataTable = null;
+    DataTable.Buttons.defaults.dom.button.className = 'btn btn-default btn-md export-btn';
+
+    var myDataTable = new DataTable('#table', {
+        language: {
+            url: 'https://cdn.datatables.net/plug-ins/2.2.2/i18n/es-MX.json'
+        },
+        layout: {
+            topStart: {
+                buttons: [
+                    {
+                        extend: 'copyHtml5',
+                        text: '<i class="bx bxs-copy-alt icon-dt"></i><span class="tooltip-text">Copiar</span>',
+                        className: 'btn-custom-dark btn-custom-dark-copy',
+                        title: 'Cancelados Post Pickup' + '\n'
+                    },
+                    {
+                        extend: 'excelHtml5',
+                        text: '<i class="bx bxs-file-export icon-dt"></i> <span class="tooltip-text">Exportar a Excel</span>',
+                        className: 'btn-custom-dark btn-custom-dark-excel',
+                        title: 'Cancelados Post Pickup' + '\n',
+                        filename: 'CanceladosPostPickup'
+                        //exportOptions: {
+                        //    columns: tableId === '#table' ? [1, 2, 3, 4, 5, 6] : [1, 2]
+                        //}
+                    },
+                    {
+                        extend: 'pdfHtml5',
+                        text: '<i class="bx bxs-file-pdf icon-dt"></i> <span class="tooltip-text">Exportar a PDF</span>',
+                        className: 'btn-custom-dark btn-custom-dark-pdf',
+                        title: 'Cancelados Post Pickup' + '\n',
+                        footer: false,
+                        filename: 'CanceladosPostPickup'
+                    }
+
+                ]
+            }
+
+        }
+    });
+
     $(document).ready(function () {
         //resizeGrid();
     });
@@ -248,5 +298,97 @@
 <style>
     #link {
         background-color: grey;
+    }
+    /* Estilo para boton buscar*/
+    .custom-btn {
+        background-color: #b81c34;
+        color: white;
+        font-family: 'Gotham Rounded Book', Arial, sans-serif;
+        transition: background-color 0.3s, transform 0.2s; /* Efecto de transición para el hover */
+    }
+
+        .custom-btn:hover {
+            background-color: #ea1d2d; /* Cambio de color de fondo al pasar el mouse */
+            color: white;
+            transform: scale(1.02); /* Efecto de agrandado al pasar el mouse */
+        }
+
+    /* Estilo para boton exportar a excel*/
+    .tooltip-text {
+        visibility: hidden; /* Ocultar el mensaje por defecto */
+        position: absolute;
+        top: -30px; /* Ajusta la posición vertical del mensaje */
+        left: 50%;
+        transform: translateX(-50%); /* Centra el mensaje horizontalmente */
+        background-color: rgba(0, 0, 0, 0.7); /* Fondo del mensaje */
+        color: white; /* Color del texto */
+        padding: 5px 10px;
+        border-radius: 5px; /* Bordes redondeados */
+        font-size: 12px; /* Tamaño del texto */
+        white-space: nowrap; /* Evita el salto de línea */
+        opacity: 0;
+        transition: opacity 0.3s; /* Transición suave */
+    }
+
+    .btn:hover .tooltip-text {
+        visibility: visible;
+        opacity: 1; /* Muestra el mensaje al hacer hover */
+    }
+
+    .export-btn {
+        transition: background-color 0.3s, transform 0.2s; /* Efecto de transición para el hover */
+    }
+
+        .export-btn:hover {
+            transform: scale(1.02); /* Efecto de agrandado al pasar el mouse */
+        }
+
+
+
+    /* Estilo para calendario*/
+    .calendario {
+        border-radius: 10px;
+        border: 2px solid #FF0060;
+        padding: 10px;
+    }
+
+        .calendario:hover {
+            transform: scale(1.02); /* Agranda el icono ligeramente */
+        }
+
+    .info-btn {
+        /*background-color: yellow;*/
+        /*font-size: 15px;*/
+        /*color: white;*/
+        border: none;
+        /*border-radius: 5%;*/
+        transition: background-color 0.3s, transform 0.2s; /* Efecto de transición para el hover */
+    }
+
+        .info-btn:hover {
+            background-color: #00b2a7;
+            color: white;
+            transform: scale(1.08); /* Efecto de agrandado al pasar el mouse */
+        }
+
+    .tooltip-text {
+        visibility: hidden; /* Ocultar el mensaje por defecto */
+        position: absolute;
+        top: -30px; /* Ajusta la posición vertical del mensaje */
+        left: 50%;
+        transform: translateX(-50%); /* Centra el mensaje horizontalmente */
+        background-color: rgba(0, 0, 0, 0.7); /* Fondo del mensaje */
+        color: white; /* Color del texto */
+        padding: 5px 10px;
+        border-radius: 5px; /* Bordes redondeados */
+        font-size: 12px; /* Tamaño del texto */
+        white-space: nowrap; /* Evita el salto de línea */
+        opacity: 0;
+        transition: opacity 0.3s; /* Transición suave */
+    }
+
+    .btn:hover .tooltip-text {
+        visibility: visible;
+        opacity: 1; /* Muestra el mensaje al hacer hover */
     }
 </style>

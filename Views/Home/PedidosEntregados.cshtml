@@ -7,8 +7,7 @@
     }
 
 }
-<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.css" />
-<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+
 <div id="windowForAssign">
 
 </div>
@@ -37,12 +36,12 @@
     <div class="col-md-2">
         <button type="button" class="btn btn-lg btn-block custom-btn" onclick="Refresh()">Buscar</button>
     </div>
-    <div class="col-md-1">
+    @*<div class="col-md-1">
         <button type="button" class="btn btn-success btn-block btn-lg export-btn" onclick="htmlExcel()">
             <i class="fas fa-cloud-download-alt"></i>
             <span class="tooltip-text">Exportar a Excel</span>
         </button>
-    </div>
+    </div>*@
 </div>
 <div id="Load">
 
@@ -138,6 +137,52 @@
 </div>
 
 <script>
+    //inicializar DataTable
+    var myDataTable = null;
+    DataTable.Buttons.defaults.dom.button.className = 'btn btn-default btn-md export-btn';
+
+    var myDataTable = new DataTable('#table', {
+        language: {
+            url: 'https://cdn.datatables.net/plug-ins/2.2.2/i18n/es-MX.json'
+        },
+        layout: {
+            topStart: {
+                //buttons: ['copy', 'csv', 'excel', 'pdf', 'print']
+                buttons: [
+                    {
+                        extend: 'copyHtml5',
+                        text: '<i class="bx bxs-copy-alt icon-dt"></i><span class="tooltip-text">Copiar</span>',
+                        className: 'btn-custom-dark btn-custom-dark-copy',
+                        title: 'Pedidos Entregados' + '\n'
+
+                    },
+                    {
+                        extend: 'excelHtml5',
+                        text: '<i class="bx bxs-file-export icon-dt"></i> <span class="tooltip-text">Exportar a Excel</span>',
+                        className: 'btn-custom-dark btn-custom-dark-excel',
+                        title: 'Pedidos Entregados' + '\n',
+                        filename: 'Pedidos Entregados'
+                        //exportOptions: {
+                        //    columns: tableId === '#table' ? [1, 2, 3, 4, 5, 6] : [1, 2]
+                        //}
+                    },
+                    {
+                        extend: 'pdfHtml5',
+                        pageSize: 'LEGAL',
+                        orientation: 'landscape',
+                        text: '<i class="bx bxs-file-pdf icon-dt"></i> <span class="tooltip-text">Exportar a PDF</span>',
+                        className: 'btn-custom-dark btn-custom-dark-pdf',
+                        title: 'Pedidos Entregados' + '\n',
+                        footer: false,
+                        filename: 'Pedidos Entregados'
+                    }
+
+                ]
+            }
+
+        }
+    });
+
     $(document).ready(function () {
         //resizeGrid();
 
@@ -145,16 +190,16 @@
         $('html, body').scrollTop(0);
 
     });
-    $(document).ready(function () {
-        //$('#table').DataTable();
-        new DataTable('#table', {
-            layout: {
-                topStart: {
-                    buttons: ['copy', 'csv', 'excel', 'pdf', 'print']
-                }
-            }
-        })
-    });
+    //$(document).ready(function () {
+    //    //$('#table').DataTable();
+    //    new DataTable('#table', {
+    //        layout: {
+    //            topStart: {
+    //                buttons: ['copy', 'csv', 'excel', 'pdf', 'print']
+    //            }
+    //        }
+    //    })
+    //});
 
     var kendoWindowAssign = $("#windowForAssign");
     var vltitle = "Detalle";
@@ -421,47 +466,6 @@
             transform: scale(1.02); /* Efecto de agrandado al pasar el mouse */
         }
 
-    /* Estilo común para todas las tablas */
-    table {
-        /*width: 100%;*/
-        /* width: 300px;
-        height: 300px;*/
-        border-collapse: collapse;
-        font-family: Arial, sans-serif;
-    }
-
-    table, th, td {
-        border: 1px solid #b81c34;
-    }
-
-    th {
-        background-color: #b81c34;
-        color: white;
-        text-align: center;
-        padding: 0px;
-        align-content: center;
-        position: sticky;
-        top: 0;
-        z-index: 1; /* Asegura que los encabezados se mantengan sobre el contenido */
-    }
-
-    td {
-        text-align: center;
-        align-content: center;
-        padding: 10px;
-        font-size: 16px;
-        color: black;
-        border: 2px solid #b81c34;
-    }
-
-    tr:nth-child(even) {
-        background-color: white;
-    }
-
-    tr:hover {
-        background-color: #ffd3d3;
-    }
-
     select {
         width: 150px;
         display: block;
@@ -482,4 +486,3 @@
         display: none; /* Inicialmente oculto */
     }
 </style>
-<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.js"></script>
