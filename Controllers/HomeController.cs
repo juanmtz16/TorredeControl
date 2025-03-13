@@ -1339,8 +1339,17 @@ namespace TorreControl.Controllers
 
                         ATARI_LOCATION_REGION_ZONE_V region_zona = new ATARI_LOCATION_REGION_ZONE_V();
                         region_zona = merch.ATARI_LOCATION_REGION_ZONE_V.Where(w => w.location_code == vlstorecode).FirstOrDefault();
-                        header.Region = region_zona.Region;
-                        header.Zona = region_zona.Zona;
+                        if (region_zona != null)
+                        {
+                            header.Region = region_zona.Region;
+                            header.Zona = region_zona.Zona;
+                        }
+                        else
+                        {
+                            header.Region = "Desconocido";
+                            header.Zona = "Desconocido";
+                        }
+
                     }
                     header.Estado = db.Estado.Where(w => w.state_code == db.Tienda.Where(t => t.store_code == reg.id_tienda_origen).Select(s => s.state).FirstOrDefault()).Select(s => s.state_description).FirstOrDefault();
 
@@ -1434,8 +1443,18 @@ namespace TorreControl.Controllers
                             .Where(w => w.location_code == vlstorecode)
                             .FirstOrDefault();
 
-                        header.Region = region_zona.Region;
-                        header.Zona = region_zona.Zona;
+                        if (region_zona != null)
+                        {
+                            header.Region = region_zona.Region;
+                            header.Zona = region_zona.Zona;
+                        }
+                        else
+                        {
+                            header.Region = "Desconocido";
+                            header.Zona = "Desconocido";
+                        }
+                        //header.Region = region_zona.Region;
+                        //header.Zona = region_zona.Zona;
                     }
 
                     if (prmEstado == "Todos")
