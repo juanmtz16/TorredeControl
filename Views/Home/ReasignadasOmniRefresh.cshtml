@@ -224,7 +224,7 @@
 
     function createAndShowPopup() {
         kendoWindowAssign.kendoWindow({
-            width: "75%",
+            width: "70%",
             height: "100%",
             modal: true,
             iframe: true,
@@ -290,6 +290,11 @@ createAndShowPopup();
         var vlFechaFin = $('#FechaHasta').val();
         var vlMotivo = $('#motivoID').val();
 
+        if (new Date(vlFechaIni) > new Date(vlFechaFin)) {
+            alert("La fecha de inicio no puede ser posterior a la fecha final.");
+            return;
+        }
+
         $.ajax({
             url: '@Url.Action("ReasignadasOmniRefresh")',
             cache: false,
@@ -310,6 +315,11 @@ createAndShowPopup();
                 $("#Refresh").html(response);
                 // Ocultar el overlay
                 document.getElementById('overlay').style.display = 'none';
+            },
+            error: function () {
+                $("#overlay").hide();  // Ocultar el loader
+                // Mostrar un mensaje de error personalizado
+                alert("Porfavor ingresa la fecha correctamente");
             }
         })
     }

@@ -46,7 +46,7 @@
                         </div>
                         <div class="ButtonImage" id="Normal" hidden="hidden">
                             <button class="btn btn-lg icon-btn" onclick="IndexNormal()">
-                                <i class="bi bi-grid icon-size"></i> <!-- Icono de cuadrícula -->
+                                <i class="bi bi-grid icon-size">holaaaa</i> <!-- Icono de cuadrícula -->
                             </button>
                             @*<button style="font-size: medium;" onclick="CambioPorcentajes()">%</button>*@
                             @*<button type="button" onclick="htmlExcel()">Exportar a Excel</button>*@
@@ -168,17 +168,17 @@
     var vlRefresh = true;
 
     function CambioIndicadores(refresh) {
-        // Mostrar el overlay (loader flotante)
-        document.getElementById('overlay').style.display = 'flex';
         vlRefresh = refresh;
         var vlFechaIni = $('#FechaIni').val();
         var vlFechaFin = $('#FechaFin').val();
 
-
+        if (new Date(vlFechaIni) > new Date(vlFechaFin)) {
+            alert("La fecha de inicio no puede ser posterior a la fecha final.");
+            return;
+        }
 
         if ($("#Normal").show()) {
             $.ajax({
-
                 url: '@Url.Action("IndexPedidosRefresh")',
                 cache: false,
                 type: 'GET',
@@ -188,13 +188,26 @@
                     prmFechaFin: vlFechaFin
                 },
                 contentType: "application/x-www-form-urlencoded",
+                beforeSend: function () {
+                    $("#overlay").show();  // Mostrar el loader
+                },
                 success: function (response) {
-                    document.getElementById('overlay').style.display = 'none';
+                    $("#overlay").hide();  // Ocultar el loader
                     $("#Refresh").html(response);
                     $("#Normal").hide();
                     $("#Cuadricular").show();
                     $("#btnNumeros").hide();
                     $("#btnPorcentajes").show();
+                },
+                error: function () {
+                    $("#overlay").hide();  // Ocultar el loader
+                    $("#Normal").hide();
+                    $("#Cuadricular").show();
+                    $("#btnNumeros").hide();
+                    $("#btnPorcentajes").show();
+                    // Mostrar un mensaje de error personalizado
+                    alert("Porfavor ingresa una fecha");
+
                 }
             })
         }
@@ -209,11 +222,21 @@
                     prmFechaFin: vlFechaFin
                 },
                 contentType: "application/x-www-form-urlencoded",
+                beforeSend: function () {
+                    $("#overlay").show();  // Mostrar el loader
+                },
                 success: function (response) {
-                    document.getElementById('overlay').style.display = 'none';
+                    $("#overlay").hide();  // Ocultar el loader
                     $("#Refresh").html(response);
                     $("#Normal").show();
                     $("#Cuadricular").hide();
+                },
+                error: function () {
+                    $("#overlay").hide();  // Ocultar el loader
+
+                    // Mostrar un mensaje de error personalizado
+                    alert("Porfavor ingresa una fecha");
+
                 }
             })
         }
@@ -225,11 +248,14 @@
     }
 
     function IndexCuadricular() {
-        // Mostrar el overlay (loader flotante)
-        document.getElementById('overlay').style.display = 'flex';
         vlRefresh = false;
         var vlFechaIni = $('#FechaIni').val();
         var vlFechaFin = $('#FechaFin').val();
+
+        if (new Date(vlFechaIni) > new Date(vlFechaFin)) {
+            alert("La fecha de inicio no puede ser posterior a la fecha final.");
+            return;
+        }
 
         $.ajax({
 
@@ -242,25 +268,35 @@
                 prmFechaFin: vlFechaFin
             },
             contentType: "application/x-www-form-urlencoded",
+            beforeSend: function () {
+                $("#overlay").show();  // Mostrar el loader
+            },
             success: function (response) {
-                document.getElementById('overlay').style.display = 'none';
+                $("#overlay").hide();  // Ocultar el loader
                 $("#Refresh").html(response);
                 $("#Normal").show();
                 $("#Cuadricular").hide();
                 
+            }, error: function () {
+                $("#overlay").hide();  // Ocultar el loader
+                // Mostrar un mensaje de error personalizado
+                alert("Porfavor ingresa una fecha");
+
             }
         })
     }
 
     function IndexNormal() {
-        // Mostrar el overlay (loader flotante)
-        document.getElementById('overlay').style.display = 'flex';
         vlRefresh = false;
         var vlFechaIni = $('#FechaIni').val();
         var vlFechaFin = $('#FechaFin').val();
 
-        $.ajax({
+        if (new Date(vlFechaIni) > new Date(vlFechaFin)) {
+            alert("La fecha de inicio no puede ser posterior a la fecha final.");
+            return;
+        }
 
+        $.ajax({
             url: '@Url.Action("IndexPedidosRefresh")',
             cache: false,
             type: 'GET',
@@ -270,21 +306,32 @@
                 prmFechaFin: vlFechaFin
             },
             contentType: "application/x-www-form-urlencoded",
+            beforeSend: function () {
+                $("#overlay").show();  // Mostrar el loader
+            },
             success: function (response) {
-                document.getElementById('overlay').style.display = 'none';
+                $("#overlay").hide();  // Ocultar el loader
                 $("#Refresh").html(response);
                 $("#Normal").hide();
                 $("#Cuadricular").show();
-                
+            },
+            error: function () {
+                $("#overlay").hide();  // Ocultar el loader
+                // Mostrar un mensaje de error personalizado
+                alert("Porfavor ingresa una fecha");
             }
         })
     }
 
     function CambioPorcentajes() {
-        // Mostrar el overlay (loader flotante)
-        document.getElementById('overlay').style.display = 'flex';
+
         var vlFechaIni = $('#FechaIni').val();
         var vlFechaFin = $('#FechaFin').val();
+
+        if (new Date(vlFechaIni) > new Date(vlFechaFin)) {
+            alert("La fecha de inicio no puede ser posterior a la fecha final.");
+            return;
+        }
 
         $("#btnNumeros").show();
         $("#btnPorcentajes").hide();
@@ -300,10 +347,18 @@
                 prmFechaFin: vlFechaFin
             },
             contentType: "application/x-www-form-urlencoded",
+            beforeSend: function () {
+                $("#overlay").show();  // Mostrar el loader
+            },
             success: function (response) {
-                document.getElementById('overlay').style.display = 'none';
+                $("#overlay").hide();  // Ocultar el loader
                 $("#Refresh").html(response);
                 
+            },
+            error: function () {
+                $("#overlay").hide();  // Ocultar el loader
+                // Mostrar un mensaje de error personalizado
+                alert("Porfavor ingresa una fecha");
             }
         })
     }

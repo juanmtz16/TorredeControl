@@ -12,8 +12,7 @@
 <div id="windowForAssign">
 
 </div>
-<br />
-<h1 style="text-align:center;">Pedidos Entregados</h1>
+<h2 style="text-align:center;">Pedidos Entregados</h2>
 <br />
 <div class="row align-items-center">
     <div class="col-md-1">
@@ -166,7 +165,7 @@
             modal: true,
             iframe: true,
             resizable: false,
-            title: vltitle,
+            title: "Detalle",
             visible: false
         });
 
@@ -243,7 +242,10 @@
         var vlFechaIni = $('#FechaDesde').val();
         var vlFechaFin = $('#FechaHasta').val();
         var vlEstado = $('#Estado_ID').val();
-
+        if (new Date(vlFechaIni) > new Date(vlFechaFin)) {
+            alert("La fecha de inicio no puede ser posterior a la fecha final.");
+            return;
+        }
         $.ajax({
             url: '@Url.Action("PedidosEntregadosRefresh")',
             cache: false,
@@ -484,6 +486,27 @@
         font-size: 20px;
         z-index: 9999;
         display: none; /* Inicialmente oculto */
+    }
+    /* Personalización de las ventanas flotantes */
+    .k-window {
+        border-radius: 10px; /* Bordes redondeados */
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5); /* Sombra sutil */
+    }
+
+    /* Personalización de la barra de título */
+    .k-window-titlebar {
+        background-color: #b81c34;
+        /*text-align: center;*/
+        color: #ffffff; /* Color del texto en blanco */
+        font-size: 18px; /* Tamaño de fuente */
+        font-weight: bold; /* Negrita */
+        border-radius: 10px 10px 0 0; /* Bordes redondeados solo arriba */
+        padding: 10px 10px; /* Espaciado */
+    }
+
+    /* Personalizar el botón de cerrar */
+    .k-window .k-window-action .k-icon {
+        color: #ffffff; /* Color de icono de cerrar */
     }
 </style>
 <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.js"></script>
