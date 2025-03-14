@@ -224,12 +224,16 @@
 
     // Función para generar un color aleatorio claro
     function getRandomColor() {
-        var letters = '89ABCDEF';  // Limitamos los valores posibles para hacer los colores más claros
-        var color = '#';
-        for (var i = 0; i < 6; i++) {
-            color += letters[Math.floor(Math.random() * letters.length)];
-        }
-        return color;
+        //var letters = '89ABCDEF';  // Limitamos los valores posibles para hacer los colores más claros
+        //var color = '#';
+        //for (var i = 0; i < 6; i++) {
+        //    color += letters[Math.floor(Math.random() * letters.length)];
+        //}
+        //return color;
+        var colors = ['#FFB6C1', '#FFFFE0', '#B2FBA5', '#87CEEB', '#D8BFD8', '#ADD8E6', '#77DD77', '#B19CD9', '#FFFACD', '#FFDAB9', '#BDFCC9','#E6E6FA'];  // Colores predefinidos
+        var randomIndex = Math.floor(Math.random() * colors.length);  // Elegir un color aleatorio del array
+        var color = colors[randomIndex];  // Asignar el color seleccionado a la variable 'color'
+        return color;  // Retornar el color
     }
     function htmlExcel(nombreArchivo = '') {
         let linkDescarga;
