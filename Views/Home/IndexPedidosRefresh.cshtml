@@ -1,11 +1,10 @@
 ﻿@{
     Layout = null;
 }
-
 <body>
     <div class="container">
         <main>
-
+            
             <div class="row">
                 <div class="pedidos">
                     <div class="info">
@@ -106,9 +105,9 @@
 <br />
 
 <script>
+
+
     function CambioIndicadores() {
-        // Mostrar el overlay (loader flotante)
-        document.getElementById('overlay').style.display = 'flex';
         var vlFechaIni = $('#FechaIni').val();
         var vlFechaFin = $('#FechaFin').val();
 
@@ -124,7 +123,6 @@
             },
             contentType: "application/x-www-form-urlencoded",
             success: function (response) {
-                document.getElementById('overlay').style.display = 'none';
                 $("#Refresh").html(response);
                 $("#btnNumeros").hide();
                 $("#btnPorcentajes").show();
@@ -136,62 +134,39 @@
     }
 
     function CambioPorcentajes() {
-        // Mostrar el overlay (loader flotante)
-        document.getElementById('overlay').style.display = 'flex';
-        var vlFechaIni = $('#FechaIni').val();
-        var vlFechaFin = $('#FechaFin').val();
+    var vlFechaIni = $('#FechaIni').val();
+    var vlFechaFin = $('#FechaFin').val();
 
-        $("#btnNumeros").show();
-        $("#btnPorcentajes").hide();
+    $("#btnNumeros").show();
+    $("#btnPorcentajes").hide();
 
-        $.ajax({
+    $.ajax({
 
-            url: '@Url.Action("IndexPorcentajes")',
-            cache: false,
-            type: 'GET',
-            dataType: 'html',
-            data: {
-                prmFechaIni: vlFechaIni,
-                prmFechaFin: vlFechaFin
-            },
-            contentType: "application/x-www-form-urlencoded",
-            success: function (response) {
-                document.getElementById('overlay').style.display = 'none';
-                $("#Refresh").html(response);
-               
-            }
-        })
-    }
+        url: '@Url.Action("IndexPorcentajes")',
+        cache: false,
+        type: 'GET',
+        dataType: 'html',
+        data: {
+            prmFechaIni: vlFechaIni,
+            prmFechaFin: vlFechaFin
+        },
+        contentType: "application/x-www-form-urlencoded",
+        success: function (response) {
+            $("#Refresh").html(response);
+        }
+    })
+}
 
     function evTransito() {
-
-                // Mostrar el overlay (loader flotante)
-        document.getElementById('overlay').style.display = 'flex';
-
-        setTimeout(function () {
-        // Ocultar el overlay antes de la redirección
-        document.getElementById('overlay').style.display = 'none';
-        // Redirigir a la nueva página
         document.location.href = '@Url.Action("Transito","Home")';
-        }, 500); // valor en milisegundos (500ms)
     }
 
     function evPorAsignar() {
-
-                        // Mostrar el overlay (loader flotante)
-        document.getElementById('overlay').style.display = 'flex';
-
-        setTimeout(function () {
-        // Ocultar el overlay antes de la redirección
-        document.getElementById('overlay').style.display = 'none';
-        // Redirigir a la nueva página
         document.location.href = '@Url.Action("PreAsignados","Home")';
-        }, 500); // valor en milisegundos (500ms)
     }
 
     function evReasignadosOmni() {
-        // Mostrar el overlay (loader flotante)
-        document.getElementById('overlay').style.display = 'flex';
+
         var vlFechaIni = $('#FechaIni').val();
         var vlFechaFin = $('#FechaFin').val();
 
@@ -208,45 +183,24 @@
             },
             contentType: "application/x-www-form-urlencoded",
             success: function (response) {
-                document.getElementById('overlay').style.display = 'none';
                 $("#Pantalla").html(response);
-                
             }
         })
 
         //document.location.href = '@Url.Action("ReasignadasOmni", "Home")';
     }
     function evPorAceptar() {
-
-                                // Mostrar el overlay (loader flotante)
-        document.getElementById('overlay').style.display = 'flex';
-
-        setTimeout(function () {
-        // Ocultar el overlay antes de la redirección
-        document.getElementById('overlay').style.display = 'none';
-        // Redirigir a la nueva página
         document.location.href = '@Url.Action("PedidosPorAceptar", "Home")';
-        }, 500); // valor en milisegundos (500ms)
     }
     function evEnPreparacion() {
-        // Mostrar el overlay (loader flotante)
-        document.getElementById('overlay').style.display = 'flex';
-
-        setTimeout(function () {
-        // Ocultar el overlay antes de la redirección
-        document.getElementById('overlay').style.display = 'none';
-        // Redirigir a la nueva página
         document.location.href = '@Url.Action("Preparacion","Home")';
-        }, 500); // valor en milisegundos (500ms)
     }
     function evRetrasoRecoleccion() {
         //document.location.href = '@Url.Action("PedidosRetrasoRecoleccion", "Home")';
     }
 
     function evCanceladasPrePickup() {
-        // Mostrar el overlay (loader flotante)
-        document.getElementById('overlay').style.display = 'flex';
-                debugger
+        /*        debugger*/
         vlRefresh = false;
 
         var vlFechaIni = $('#FechaIni').val();
@@ -264,59 +218,42 @@
             },
             contentType: "application/x-www-form-urlencoded",
             success: function (response) {
-                document.getElementById('overlay').style.display = 'none';
                 $("#Pantalla").html(response);
-                
             }
         })
         //document.location.href = '@Url.Action("CanceladosPrePickup", "Home")?op=' + 1 + "&prmFechaIni=" + vlFechaIni + "&prmFechaFin=" + vlFechaFin;
     }
 
     function evEntransito() {
-
-                // Mostrar el overlay (loader flotante)
-        document.getElementById('overlay').style.display = 'flex';
-
-        setTimeout(function () {
-        // Ocultar el overlay antes de la redirección
-        document.getElementById('overlay').style.display = 'none';
-        // Redirigir a la nueva página
         document.location.href = '@Url.Action("Transito","Home")';
-        }, 500); // valor en milisegundos (500ms)
     }
     function evRetrasoEntrega() {
         //document.location.href = '@Url.Action("PedidosRetrasoEntrega", "Home")';
     }
     function evEntregados() {
-        // Mostrar el overlay (loader flotante)
-        document.getElementById('overlay').style.display = 'flex';
-        debugger
-        vlRefresh = false;
-        var vlFechaIni = $('#FechaIni').val();
-        var vlFechaFin = $('#FechaFin').val();
+    debugger
+    vlRefresh = false;
+    var vlFechaIni = $('#FechaIni').val();
+    var vlFechaFin = $('#FechaFin').val();
 
-        $.ajax({
-            url: '@Url.Action("PedidosEntregados")',
-            cache: false,
-            type: 'GET',
-            dataType: 'html',
-            data: {
-                op: 1,
-                prmFechaIni: vlFechaIni,
-                prmFechaFin: vlFechaFin
-            },
-            contentType: "application/x-www-form-urlencoded",
-            success: function (response) {
-                document.getElementById('overlay').style.display = 'none';
-                $("#Pantalla").html(response);
-                
-            }
-        })
-          //document.location.href = '@Url.Action("PedidosEntregados","Home")';
-    }
+    $.ajax({
+        url: '@Url.Action("PedidosEntregados")',
+        cache: false,
+        type: 'GET',
+        dataType: 'html',
+        data: {
+            op: 1,
+            prmFechaIni: vlFechaIni,
+            prmFechaFin: vlFechaFin
+        },
+        contentType: "application/x-www-form-urlencoded",
+        success: function (response) {
+            $("#Pantalla").html(response);
+        }
+    })
+      //document.location.href = '@Url.Action("PedidosEntregados","Home")';
+}
     function evCanceladasPostPickup() {
-        // Mostrar el overlay (loader flotante)
-        document.getElementById('overlay').style.display = 'flex';
         debugger
         vlRefresh = false;
 
@@ -335,9 +272,7 @@
             },
             contentType: "application/x-www-form-urlencoded",
             success: function (response) {
-                document.getElementById('overlay').style.display = 'none';
                 $("#Pantalla").html(response);
-                
             }
         })
 

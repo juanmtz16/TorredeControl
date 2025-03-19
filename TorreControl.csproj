@@ -887,6 +887,8 @@
     <Content Include="Content\plugins\slick\slides.css" />
     <Content Include="Content\plugins\slick\slides.js" />
     <Content Include="Content\sidebar3.css" />
+    <Content Include="Content\datatable_style.css" />
+    <Content Include="Content\twitter_bootstrap.css" />
     <Content Include="Content\style.css" />
     <Content Include="EmailTemplates\RetrasoAsignacion.html" />
     <Content Include="EOM.Context.tt">
@@ -1171,6 +1173,7 @@
     <Content Include="Views\Home\ProductosUTF.cshtml" />
     <Content Include="Views\Home\CanceladosPrePickupRefresh.cshtml" />
     <Content Include="Views\EnvioEstandar\ConsultaPedidosDetalles.cshtml" />
+    <Content Include="Views\EnvioEstandar\ConsultaOrdenes.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

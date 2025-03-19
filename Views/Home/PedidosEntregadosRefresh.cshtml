@@ -3,9 +3,7 @@
     Layout = null;
 
 }
-<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.css" />
-<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
-<div class="table-responsive" style="margin: 30px 30px 0px 0px; max-height: 500px; overflow-y: auto;">
+<div class="table-responsive" style="margin: 30px; max-height: 500px; overflow-y: auto;">
     <table class="table table-bordered table-sm" id="table" style="text-align: center;">
         <thead>
             <tr>
@@ -94,6 +92,49 @@
 </div>
 
 <script>
+    //inicializar DataTable
+    var myDataTable = null;
+    DataTable.Buttons.defaults.dom.button.className = 'btn btn-default btn-md export-btn';
+
+    var myDataTable = new DataTable('#table', {
+        language: {
+            url: 'https://cdn.datatables.net/plug-ins/2.2.2/i18n/es-MX.json'
+        },
+        layout: {
+            topStart: {
+                //buttons: ['copy', 'csv', 'excel', 'pdf', 'print']
+                buttons: [
+                    {
+                        extend: 'copyHtml5',
+                        text: '<i class="bx bxs-copy-alt icon-dt"></i><span class="tooltip-text">Copiar</span>',
+                        className: 'btn-custom-dark btn-custom-dark-copy',
+                        title: 'Pedidos Entregados' + '\n'
+
+                    },
+                    {
+                        extend: 'excelHtml5',
+                        text: '<i class="bx bxs-file-export icon-dt"></i> <span class="tooltip-text">Exportar a Excel</span>',
+                        className: 'btn-custom-dark btn-custom-dark-excel',
+                        title: 'Pedidos Entregados' + '\n',
+                        filename: 'Pedidos Entregados'
+                        //exportOptions: {
+                        //    columns: tableId === '#table' ? [1, 2, 3, 4, 5, 6] : [1, 2]
+                        //}
+                    },
+                    {
+                        extend: 'pdfHtml5',
+                        text: '<i class="bx bxs-file-pdf icon-dt"></i> <span class="tooltip-text">Exportar a PDF</span>',
+                        className: 'btn-custom-dark btn-custom-dark-pdf',
+                        title: 'Pedidos Entregados' + '\n',
+                        footer: false,
+                        filename: 'Pedidos Entregados'
+                    }
+
+                ]
+            }
+
+        }
+    });
     $(document).ready(function () {
         //resizeGrid();
     });
@@ -276,13 +317,9 @@
         border: 2px solid #b81c34;
     }
 
-    tr {
+    tr:nth-child(even) {
         background-color: white;
     }
-
-        tr:nth-child(even) {
-            background-color: #fff0f0;
-        }
 
     tr:hover {
         background-color: #ffd3d3;
@@ -323,4 +360,3 @@
         display: none; /* Inicialmente oculto */
     }
 </style>
-<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.js"></script>
