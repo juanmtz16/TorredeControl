@@ -56,7 +56,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
 
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
-    <link href="~/Content/datatable_style.css" rel="stylesheet" />
+    @*<link href="~/Content/datatable_style.css" rel="stylesheet" />*@
 
 
     @*<link rel="shortcut icon" href="~/Content/logos/Logotipo-06.png" />*@
@@ -99,6 +99,16 @@
             </div>
 
             <ul class="sidebar-nav">
+                @if (Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) != 6)
+                {
+                    <li class="sidebar-item">
+                        <a href="@Url.Action("ConsultaOrdenes", "EnvioEstandar")" class="sidebar-link">
+                            <i class="bx bxs-search-alt-2"></i>
+                            <span>Consulta Ordenes(Nuevo)</span>
+                        </a>
+                    </li>
+                }
+
                 @if (Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) != 6)
                 {
                     <li class="sidebar-item">
@@ -259,8 +269,8 @@
     </div>
 
 
-    <div class="body-content" style="margin-top:-30px; padding-left:180px !important;" id="bodyContentToHide">
-        <div class="space-md-top" style="padding-top:30px; margin-left: 20px;">
+    <div class="body-content" style="margin-top:-25px; padding-left:140px !important;" id="bodyContentToHide">
+        <div class="space-md-top" style="padding-top:30px; margin-left: 10px;">
             @RenderBody()
         </div>
         <footer style="background-color:gainsboro; bottom:0; position:fixed; right:0; left:0; z-index:1030; width:100%;">
