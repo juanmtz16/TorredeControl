@@ -23,7 +23,14 @@
                     <td>@(reg.Fecha.HasValue ? reg.Fecha.Value.ToString("dd/MM/yyyy") : "")</td>
                     <td>@(reg.OrdenesUTF ?? 0)</td>
                     <td>$ @(Convert.ToDecimal(reg.MontoUTF).ToString("N2", System.Globalization.CultureInfo.InvariantCulture))</td>
-                    <td>@(reg.OrdenesRecuperadas ?? 0)</td>
+                    @if (Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 1)
+                    {
+                        <td class="link"><a onclick="btnDetalleRecuperadas('@reg.OrdenesRecuperadas')">@(reg.OrdenesRecuperadas ?? 0)</a></td>
+                    }
+                    else
+                    {
+                        <td>@(reg.OrdenesRecuperadas ?? 0)</td>
+                    }
                     <td>$ @(Convert.ToDecimal(reg.MontoRecuperadas).ToString("N2", System.Globalization.CultureInfo.InvariantCulture))</td>
                     <td>@(reg.OrdenesCanceladas ?? 0)</td>
                     <td>$ @(Convert.ToDecimal(reg.MontoCanceladas).ToString("N2", System.Globalization.CultureInfo.InvariantCulture))</td>

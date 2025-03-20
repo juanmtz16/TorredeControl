@@ -3113,6 +3113,61 @@ namespace TorreControl.Controllers
             return View(detalle);
         }
 
+        public ActionResult DetalleOrdenesRecuperadas(DateTime prmFechaIni, DateTime prmFechaFin)
+        {
+            DateTime fechaIni = new DateTime();
+            DateTime fechaFin = new DateTime();
+            if (prmFechaIni != null && prmFechaFin != null)
+            {
+                fechaFin = Convert.ToDateTime(prmFechaFin).Date;
+                fechaIni = Convert.ToDateTime(prmFechaIni).Date;
+            }
+            else
+            {
+                if (vgFechaIni2.Date.ToString("d") != "01/01/0001" && vgFechaIni2 != null)
+                {
+                    fechaFin = DateTime.Today;
+                    fechaIni = DateTime.Today;
+                }
+                else
+                {
+                    fechaFin = DateTime.Today;
+                    fechaIni = fechaFin;
+                }
+
+            }
+
+            List<SP_ReporteUTF_OrdenesRecuperadas_Result> list = new List<SP_ReporteUTF_OrdenesRecuperadas_Result>();
+            List<VMReporteUTF> model = new List<VMReporteUTF>();
+
+            using (var db = new EOMNotifyEntities())
+            {
+                list = db.SP_ReporteUTF_OrdenesRecuperadas(fechaIni, fechaFin).ToList();
+            }
+
+            using (var db = new iRouteEntities())
+            {
+                foreach (var item in list)
+                {
+                    VMReporteUTF reg = new VMReporteUTF();
+
+                    int vlStoreCode = Convert.ToInt32(item.affiliate_externalid);
+
+                    reg.fecha_compra = (DateTime)item.FechaCompra;
+                    reg.orden = item.orden_number;
+                    reg.metodo_compra = item.MetodoCompra;
+                    reg.tienda_vende = db.Tienda.Where(w => w.store_code == vlStoreCode).Select(s => s.description).FirstOrDefault();
+                    reg.order_type = item.order_type;
+                    reg.total = Math.Round((decimal)item.order_total, 2);
+
+                    model.Add(reg);
+                }
+            }
+
+
+            return View(model);
+        }
+
         public ActionResult GraficaPastel()
         {
             return View();

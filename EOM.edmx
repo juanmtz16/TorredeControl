@@ -72,6 +72,10 @@ advertencia 6002: La tabla o vista 'EOMNotify.dbo.EOMNotification_Header' no tie
           <Parameter Name="FechaIni" Type="date" Mode="In" />
           <Parameter Name="FechaFin" Type="date" Mode="In" />
         </Function>
+        <Function Name="SP_ReporteUTF_OrdenesRecuperadas" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="FechaIni" Type="date" Mode="In" />
+          <Parameter Name="FechaFin" Type="date" Mode="In" />
+        </Function>
         <Function Name="SP_ReporteUTF_Productos" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
           <Parameter Name="FechaIni" Type="date" Mode="In" />
           <Parameter Name="FechaFin" Type="date" Mode="In" />
@@ -189,6 +193,10 @@ advertencia 6002: La tabla o vista 'EOMNotify.dbo.EOMNotification_Header' no tie
             <Parameter Name="FechaIni" Mode="In" Type="DateTime" />
             <Parameter Name="FechaFin" Mode="In" Type="DateTime" />
           </FunctionImport>
+          <FunctionImport Name="SP_ReporteUTF_OrdenesRecuperadas" ReturnType="Collection(EOMNotifyModel.SP_ReporteUTF_OrdenesRecuperadas_Result)">
+            <Parameter Name="FechaIni" Mode="In" Type="DateTime" />
+            <Parameter Name="FechaFin" Mode="In" Type="DateTime" />
+          </FunctionImport>
         </EntityContainer>
         <ComplexType Name="SP_ReporteUTF_Ordenes_Result">
           <Property Type="DateTime" Name="FechaCompra" Nullable="true" />
@@ -207,6 +215,14 @@ advertencia 6002: La tabla o vista 'EOMNotify.dbo.EOMNotification_Header' no tie
           <Property Type="Int32" Name="quantity" Nullable="false" />
           <Property Type="Double" Name="item_price" Nullable="false" />
           <Property Type="Double" Name="order_total" Nullable="false" />
+        </ComplexType>
+        <ComplexType Name="SP_ReporteUTF_OrdenesRecuperadas_Result">
+          <Property Type="DateTime" Name="FechaCompra" Nullable="true" />
+          <Property Type="String" Name="orden_number" Nullable="false" MaxLength="50" />
+          <Property Type="String" Name="MetodoCompra" Nullable="true" MaxLength="16" />
+          <Property Type="String" Name="affiliate_externalid" Nullable="false" MaxLength="50" />
+          <Property Type="String" Name="order_type" Nullable="false" MaxLength="50" />
+          <Property Type="Double" Name="order_total" Nullable="true" />
         </ComplexType>
       </Schema>
     </edmx:ConceptualModels>
@@ -277,6 +293,18 @@ advertencia 6002: La tabla o vista 'EOMNotify.dbo.EOMNotification_Header' no tie
                 <ScalarProperty Name="sku" ColumnName="sku" />
                 <ScalarProperty Name="quantity" ColumnName="quantity" />
                 <ScalarProperty Name="item_price" ColumnName="item_price" />
+                <ScalarProperty Name="order_total" ColumnName="order_total" />
+              </ComplexTypeMapping>
+            </ResultMapping>
+          </FunctionImportMapping>
+          <FunctionImportMapping FunctionImportName="SP_ReporteUTF_OrdenesRecuperadas" FunctionName="EOMNotifyModel.Store.SP_ReporteUTF_OrdenesRecuperadas">
+            <ResultMapping>
+              <ComplexTypeMapping TypeName="EOMNotifyModel.SP_ReporteUTF_OrdenesRecuperadas_Result">
+                <ScalarProperty Name="FechaCompra" ColumnName="FechaCompra" />
+                <ScalarProperty Name="orden_number" ColumnName="orden_number" />
+                <ScalarProperty Name="MetodoCompra" ColumnName="MetodoCompra" />
+                <ScalarProperty Name="affiliate_externalid" ColumnName="affiliate_externalid" />
+                <ScalarProperty Name="order_type" ColumnName="order_type" />
                 <ScalarProperty Name="order_total" ColumnName="order_total" />
               </ComplexTypeMapping>
             </ResultMapping>

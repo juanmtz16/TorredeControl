@@ -55,5 +55,18 @@ namespace TorreControl
     
             return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<SP_ReporteUTF_Productos_Result>("SP_ReporteUTF_Productos", fechaIniParameter, fechaFinParameter);
         }
+    
+        public virtual ObjectResult<SP_ReporteUTF_OrdenesRecuperadas_Result> SP_ReporteUTF_OrdenesRecuperadas(Nullable<System.DateTime> fechaIni, Nullable<System.DateTime> fechaFin)
+        {
+            var fechaIniParameter = fechaIni.HasValue ?
+                new ObjectParameter("FechaIni", fechaIni) :
+                new ObjectParameter("FechaIni", typeof(System.DateTime));
+    
+            var fechaFinParameter = fechaFin.HasValue ?
+                new ObjectParameter("FechaFin", fechaFin) :
+                new ObjectParameter("FechaFin", typeof(System.DateTime));
+    
+            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<SP_ReporteUTF_OrdenesRecuperadas_Result>("SP_ReporteUTF_OrdenesRecuperadas", fechaIniParameter, fechaFinParameter);
+        }
     }
 }

@@ -1,0 +1,139 @@
+﻿@model List<TorreControl.Models.VMReporteUTF>
+@{
+    Layout = null;
+    int counter = 1; // Inicializamos el contador en 1
+}
+
+<div class="table-responsive" style="margin:50px;">
+    <table class="table table-bordered" id="table">
+        <thead>
+            <tr>
+                <th></th>
+                <th>Fecha de recuperacion</th>
+                <th>Orden</th>
+                <th>Metodo de compra</th>
+                <th>Tienda que Vende</th>
+                <th>Metodo de entrega</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody id="DataContent" style="text-align: center;">
+            @if (Model != null && Model.Any()) // Verificamos si la lista tiene datos
+            {
+                foreach (var reg in Model)
+                {
+                    <tr>
+                        <td>@counter</td> <!-- Aquí mostramos el contador -->
+                        <td>@reg.fecha_compra.ToString("dd/MM/yyyy")</td>
+                        <td>@reg.orden</td>
+                        <td>@reg.metodo_compra</td>
+                        <td>@reg.tienda_vende</td>
+                        <td>@reg.order_type</td>
+                        <td>$@reg.total.ToString("N2", System.Globalization.CultureInfo.InvariantCulture)</td>
+                    </tr>
+                    counter++; // Incrementamos el contador en cada iteración
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="7" style="text-align: center;">No hay datos por el momento...</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<style>
+
+    #container {
+        height: 100%;
+        width: 100%;
+        display: flex;
+    }
+
+    #sidebar_ruta {
+        flex-basis: 15rem;
+        flex-grow: 1;
+        padding: 1rem;
+        max-width: 30rem;
+        height: 100%;
+        box-sizing: border-box;
+        overflow: auto;
+    }
+
+    #map {
+        flex-basis: 0;
+        flex-grow: 4;
+        height: 100%;
+    }
+
+    #floating-panel {
+        position: absolute;
+        top: 10px;
+        left: 25%;
+        z-index: 5;
+        background-color: #fff;
+        padding: 5px;
+        border: 1px solid #999;
+        text-align: center;
+        font-family: "Roboto", "sans-serif";
+        line-height: 30px;
+        padding-left: 10px;
+    }
+
+    #floating-panel {
+        background-color: #fff;
+        border: 0;
+        border-radius: 2px;
+        box-shadow: 0 1px 4px -1px rgba(0, 0, 0, 0.3);
+        margin: 10px;
+        padding: 0 0.5em;
+        font: 400 18px Roboto, Arial, sans-serif;
+        overflow: hidden;
+        padding: 5px;
+        font-size: 14px;
+        text-align: center;
+        line-height: 30px;
+        height: auto;
+    }
+
+    #map {
+        flex: auto;
+        height: 80%;
+        width: 40%;
+    }
+
+    #sidebar_ruta {
+        flex: 0 1 auto;
+        padding: 0;
+        height: 80%;
+        width: 25%;
+    }
+
+    #Info {
+        width: 30%; /* O el tamaño deseado */
+        max-width: 100%; /* Asegura que no se salga del contenedor principal */
+        overflow: auto; /* Agrega barras de desplazamiento si es necesario */
+        box-sizing: border-box; /* Asegura que los márgenes y rellenos no afecten el tamaño del contenedor */
+        padding: 10px; /* Espaciado interno para evitar que el contenido esté pegado a los bordes */
+    }
+
+    /* Estilo para los títulos (h3) */
+    #container #Info h3 {
+        font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+        color: #b81c34; /* Color azul */
+        font-size: 18px;
+    }
+    /* Estilo específico para los labels dentro de #Info */
+    #container #Info label {
+        font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+        font-size: 16px;
+        color: black;
+        font-style: italic; /* Cursiva para etiquetas debajo del título 'Origen' */
+    }
+
+    #sidebar_ruta > div {
+        padding: 0.5rem;
+    }
+</style>

@@ -76,7 +76,15 @@
                         <td>@(reg.Fecha.HasValue ? reg.Fecha.Value.ToString("dd/MM/yyyy") : "")</td>
                         <td>@(reg.OrdenesUTF ?? 0)</td>
                         <td>$ @(Convert.ToDecimal(reg.MontoUTF).ToString("N2", System.Globalization.CultureInfo.InvariantCulture))</td>
-                        <td>@(reg.OrdenesRecuperadas ?? 0)</td>
+                        @if (Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 1)
+                        {
+                            <td class="link"><a onclick="btnDetalleRecuperadas('@reg.OrdenesRecuperadas')">@(reg.OrdenesRecuperadas ?? 0)</a></td>
+                        }
+                        else
+                        {
+                            <td>@(reg.OrdenesRecuperadas ?? 0)</td>
+                        }
+                        
                         <td>$ @(Convert.ToDecimal(reg.MontoRecuperadas).ToString("N2", System.Globalization.CultureInfo.InvariantCulture))</td>
                         <td>@(reg.OrdenesCanceladas ?? 0)</td>
                         <td>$ @(Convert.ToDecimal(reg.MontoCanceladas).ToString("N2", System.Globalization.CultureInfo.InvariantCulture))</td>
@@ -119,7 +127,7 @@
                 $("#overlay").hide();  // Ocultar el loader
                 // Mostrar un mensaje de error personalizado
                 alert("Porfavor ingresa una fecha");
-                
+
             }
         })
     }
@@ -156,7 +164,7 @@
                 $("#overlay").hide();  // Ocultar el loader
                 // Mostrar un mensaje de error personalizado
                 alert("Porfavor ingresa una fecha");
-                
+
             }
         })
     }
@@ -193,9 +201,54 @@
                 $("#overlay").hide();  // Ocultar el loader
                 // Mostrar un mensaje de error personalizado
                 alert("Porfavor ingresa una fecha");
-                
+
             }
         })
+    }
+
+    function createAndShowPopup() {
+        $("#windowForAssign").kendoWindow({
+            width: "70%",
+            height: "80%",
+            modal: true,
+            iframe: true,
+            resizable: false,
+            title: "Detalle Ordenes Recuperadas",
+            visible: false
+        });
+
+        var popup = $("#windowForAssign").data('kendoWindow');
+        popup.open();
+        popup.center();
+    }
+
+    function btnDetalleRecuperadas() {
+        $("#windowForAssign").empty();
+        var vlFechaIni = $('#FechaDesde').val();
+        var vlFechaFin = $('#FechaHasta').val();
+        if (new Date(vlFechaIni) > new Date(vlFechaFin)) {
+            alert("La fecha de inicio no puede ser posterior a la fecha final.");
+            // Activar el radio button de "Resumen"
+            $('#resumen').prop('checked', true);  // Esto marca el radio button
+            return;
+        }
+
+        $.ajax({
+            url: '@Url.Action("DetalleOrdenesRecuperadas")',
+            cache: false,
+            type: 'GET',
+            dataType: 'html',
+            data: {
+                prmFechaIni: vlFechaIni,
+                prmFechaFin: vlFechaFin
+            },
+            contentType: "application/x-www-form-urlencoded",
+            success: function (response) {
+                $("#windowForAssign").html(response);
+            }
+        })
+
+        createAndShowPopup();
     }
 
     function aplicarColoresPorOrden() {
@@ -267,6 +320,11 @@
     }
 </script>
 <style>
+    td.link {
+        text-decoration: underline;
+        color: blue;
+        cursor: pointer;
+    }
     /* Estilo para boton buscar*/
     .custom-btn {
         background-color: #b81c34;
@@ -397,6 +455,18 @@
 
     #DataContent2 tr:hover {
         opacity: 0.8; /* Opacidad ajustable */
+    }
+    .k-window {
+        border-radius: 10px; /* Bordes redondeados */
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5); /* Sombra sutil */
+    }
+    .k-window-titlebar {
+        background-color: #b81c34;
+        text-align: center;
+        color: #ffffff; /* Color del texto en blanco */
+        font-size: 18px; /* Tamaño de fuente */
+        border-radius: 10px 10px 0 0; /* Bordes redondeados solo arriba */
+        padding: 10px 10px; /* Espaciado */
     }
 </style>
 <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.js"></script>

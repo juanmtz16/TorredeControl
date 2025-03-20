@@ -19,18 +19,27 @@
             </tr>
         </thead>
         <tbody id="DataContent2" style="text-align: center;">
-            @foreach (var reg in Model)
+            @if (Model != null && Model.Any()) // Verificamos si la lista tiene datos
+            {
+                foreach (var reg in Model)
+                {
+                    <tr>
+                        <td>@reg.fecha_compra.ToString("dd/MM/yyyy")</td>
+                        <td>@reg.orden</td>
+                        <td>@reg.metodo_compra</td>
+                        <td>@reg.tienda_vende</td>
+                        <td>@reg.sku</td>
+                        <td>@reg.desctription</td>
+                        <td>@reg.cantidad</td>
+                        <td>$@reg.item_precio.ToString("N2", System.Globalization.CultureInfo.InvariantCulture)</td>
+                        <td>$@reg.total.ToString("N2", System.Globalization.CultureInfo.InvariantCulture)</td>
+                    </tr>
+                }
+            }
+            else
             {
                 <tr>
-                    <td>@reg.fecha_compra.ToString("dd/MM/yyyy")</td>
-                    <td>@reg.orden</td>
-                    <td>@reg.metodo_compra</td>
-                    <td>@reg.tienda_vende</td>
-                    <td>@reg.sku</td>
-                    <td>@reg.desctription</td>
-                    <td>@reg.cantidad</td>
-                    <td>$@reg.item_precio.ToString("N2", System.Globalization.CultureInfo.InvariantCulture)</td>
-                    <td>$@reg.total.ToString("N2", System.Globalization.CultureInfo.InvariantCulture)</td>
+                    <td colspan="9" style="text-align: center;">No hay datos por el momento...</td>
                 </tr>
             }
         </tbody>
