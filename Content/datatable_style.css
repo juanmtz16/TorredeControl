@@ -1,0 +1,73 @@
+/* Estilo común para todas las tablas */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0;
+    font-family: Arial, sans-serif;
+}
+
+table, th, td {
+    border: 1px solid #b81c34;
+}
+
+th {
+    background-color: #b81c34;
+    color: white;
+    text-align: center;
+    padding: 10px;
+    align-content: center;
+}
+
+td {
+    text-align: center;
+    align-content: center;
+    padding: 10px;
+    font-size: 16px;
+    color: black;
+    border: 2px solid #b81c34;
+}
+
+tr:nth-child(even) {
+    background-color: white;
+}
+
+tr:hover {
+    background-color: #ffd3d3;
+}
+
+/*Estilo en botones DataTable*/
+.icon-dt {
+    font-size: 25px;
+    padding: 3px;
+}
+
+.btn-custom-dark {
+    color: #fff;
+    background-color: #212529;
+    border-color: #212529;
+}
+
+.dt-input {
+    border-radius: 10px !important;
+    border: 2px solid #FF0060 !important;
+    padding: 10px !important;
+    background-color: #fff !important;
+}
+
+.btn-custom-dark-copy:hover {
+    background-color: #f0ad4e;
+    color: #fff;
+    border-color: #f0ad4e;
+}
+
+.btn-custom-dark-excel:hover {
+    background-color: #1cba63;
+    color: #fff;
+    border-color: #1cba63;
+}
+
+.btn-custom-dark-pdf:hover {
+    background-color: #ef4844;
+    color: #fff;
+    border-color: #ef4844;
+}

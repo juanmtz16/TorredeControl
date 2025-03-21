@@ -47,6 +47,10 @@ namespace TorreControl.Controllers
         {
             return View();
         }
+        public ActionResult ConsultaOrdenes()
+        {
+            return View();
+        }
 
         public ActionResult ConsultaPedidosUrl()
         {
