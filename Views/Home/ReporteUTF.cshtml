@@ -8,6 +8,12 @@
 <div id="windowForAssign">
 
 </div>
+<div id="windowForAssign2">
+
+</div>
+<div id="windowForAssign3">
+
+</div>
 <br />
 <h1 style="text-align:center;">Reporte de ordenes que no pudieron ser surtidas (UTF)</h1>
 <br />
@@ -76,17 +82,9 @@
                         <td>@(reg.Fecha.HasValue ? reg.Fecha.Value.ToString("dd/MM/yyyy") : "")</td>
                         <td>@(reg.OrdenesUTF ?? 0)</td>
                         <td>$ @(Convert.ToDecimal(reg.MontoUTF).ToString("N2", System.Globalization.CultureInfo.InvariantCulture))</td>
-                        @if (Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 1)
-                        {
-                            <td class="link"><a onclick="btnDetalleRecuperadas('@reg.OrdenesRecuperadas')">@(reg.OrdenesRecuperadas ?? 0)</a></td>
-                        }
-                        else
-                        {
-                            <td>@(reg.OrdenesRecuperadas ?? 0)</td>
-                        }
-                        
+                        <td class="link"><a onclick="btnDetalleRecuperadas('@(reg.Fecha.HasValue ? reg.Fecha.Value.ToString("yyyy-MM-dd") : "")')">@(reg.OrdenesRecuperadas ?? 0)</a></td>
                         <td>$ @(Convert.ToDecimal(reg.MontoRecuperadas).ToString("N2", System.Globalization.CultureInfo.InvariantCulture))</td>
-                        <td>@(reg.OrdenesCanceladas ?? 0)</td>
+                        <td class="link"><a onclick="btnDetalleCanceladas('@(reg.Fecha.HasValue ? reg.Fecha.Value.ToString("yyyy-MM-dd") : "")')">@(reg.OrdenesCanceladas ?? 0)</a></td>
                         <td>$ @(Convert.ToDecimal(reg.MontoCanceladas).ToString("N2", System.Globalization.CultureInfo.InvariantCulture))</td>
                     </tr>
                 }
@@ -141,7 +139,6 @@
             $('#resumen').prop('checked', true);  // Esto marca el radio button
             return;
         }
-
 
         $.ajax({
             url: '@Url.Action("OrdenesUTF")',
@@ -222,10 +219,11 @@
         popup.center();
     }
 
-    function btnDetalleRecuperadas() {
+    function btnDetalleRecuperadas(fecha) {
         $("#windowForAssign").empty();
         var vlFechaIni = $('#FechaDesde').val();
         var vlFechaFin = $('#FechaHasta').val();
+
         if (new Date(vlFechaIni) > new Date(vlFechaFin)) {
             alert("La fecha de inicio no puede ser posterior a la fecha final.");
             // Activar el radio button de "Resumen"
@@ -239,8 +237,8 @@
             type: 'GET',
             dataType: 'html',
             data: {
-                prmFechaIni: vlFechaIni,
-                prmFechaFin: vlFechaFin
+                prmFechaIni: fecha,
+                prmFechaFin: fecha
             },
             contentType: "application/x-www-form-urlencoded",
             success: function (response) {
@@ -250,6 +248,36 @@
 
         createAndShowPopup();
     }
+
+    function btnDetalleCanceladas(fecha) {
+    $("#windowForAssign").empty();
+    var vlFechaIni = $('#FechaDesde').val();
+    var vlFechaFin = $('#FechaHasta').val();
+
+    if (new Date(vlFechaIni) > new Date(vlFechaFin)) {
+        alert("La fecha de inicio no puede ser posterior a la fecha final.");
+        // Activar el radio button de "Resumen"
+        $('#resumen').prop('checked', true);  // Esto marca el radio button
+        return;
+    }
+
+    $.ajax({
+        url: '@Url.Action("DetalleOrdenesRecuperadas")',
+        cache: false,
+        type: 'GET',
+        dataType: 'html',
+        data: {
+            prmFechaIni: fecha,
+            prmFechaFin: fecha
+        },
+        contentType: "application/x-www-form-urlencoded",
+        success: function (response) {
+            $("#windowForAssign").html(response);
+        }
+    })
+
+    createAndShowPopup();
+}
 
     function aplicarColoresPorOrden() {
         // Obtener todas las filas de la tabla en el contenedor #Refresh

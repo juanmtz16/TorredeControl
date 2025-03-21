@@ -1,0 +1,114 @@
+﻿@model TorreControl.Models.VMOrdRec
+@{
+    Layout = null;
+    //int counter = 1; // Inicializamos el contador en 1
+}
+
+<div class="contenedor">
+    <div class="detallesPedido">
+        <h5>Detalles del Pedido</h5>
+        <p>Número de Pedido: @Model.No_pedido</p>
+        <p>Estatus: @Model.OrderStatus</p>
+        <p>Fecha de compra: @Model.Order_date</p>
+        <p>Vendedor: @Model.No_pedido</p>
+        <p>Tienda que surte: @Model.No_pedido</p>
+    </div>
+
+    <div class="detallesEnvio">
+        <h5>Detalles del Envio</h5>
+        <p>Contacto: @Model.No_pedido</p>
+        <p>Direccion: @Model.No_pedido</p>
+        <p>Ciudad: @Model.No_pedido</p>
+        <p>Estado: @Model.No_pedido</p>
+        <p>CP: @Model.No_pedido</p>
+        <p>Telefono: @Model.No_pedido</p>
+        
+    </div>
+
+    <div class="detallesCliente">
+        <h5>Detalles del Cliente</h5>
+        <p>Nombre: @Model.No_pedido</p>
+        <p>NCorreo: @Model.No_pedido</p>
+    </div>
+</div>
+
+<div class="contenedorTable">
+    <div class="table-responsive">
+        <table class="table table-bordered" id="table">
+            <thead>
+                <tr>
+                    <th></th>
+                    <th>SKU</th>
+                    <th>Producto</th>
+                    <th>Estatus</th>
+                    <th>Cantidad</th>
+                    <th>Precio Unitario</th>
+                    <th>Monto</th>
+                </tr>
+            </thead>
+            <tbody id="DataContent" style="text-align: center;">
+                <tr>
+                    <td colspan="7" style="text-align: center;">No hay datos por el momento...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+    <style>
+        .contenedor {
+            position: relative; /* Hace que los cuadros estén en relación al contenedor */
+            height: 80%; /* Establece una altura para el contenedor */
+        }
+        .contenedorTable {
+            position: relative; /* Hace que los cuadros estén en relación al contenedor */
+            height: auto; /* Establece una altura para el contenedor */
+            margin: 20px;
+            margin-top: 100px;
+        }
+
+        .detallesPedido, .detallesEnvio, .detallesCliente {
+            position: absolute;
+            width: 250px; /* Ancho fijo para los cuadros */
+            height: 100%;
+            padding: 20px;
+            border-top: none; /* Elimina el borde superior */
+            border-right: none; /* Elimina el borde derecho */
+            border-bottom: none;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            border-radius: 12px;
+            background-color: #f9f9f9;
+            border-left: 5px groove red; /* Borde izquierdo de color rojo */
+        }
+
+        .detallesPedido {
+            top: 15px;
+            left: 20px;
+        }
+
+        .detallesEnvio {
+            top: 15px;
+            left: 290px; /* Separación horizontal de 270px */
+        }
+
+        .detallesCliente {
+            top: 15px;
+            left: 560px; /* Separación horizontal de 270px */
+        }
+
+            .detallesPedido h5, .detallesEnvio h5, .detallesCliente h5 {
+                font-size: 18px;
+                color: #333;
+                margin-bottom: 15px;
+                font-weight: bold;
+            }
+
+            .detallesPedido p, .detallesEnvio p, .detallesCliente p {
+                font-size: 14px;
+                color: #555; /* Color gris para el texto */
+                margin-bottom: 3px; /* Espacio entre párrafos */
+                padding: 0px;
+                /*background-color: #f1f1f1;*/ /* Fondo suave para los párrafos */
+                border-radius: 4px; /* Bordes redondeados */
+                /*transition: background-color 0.3s ease;*/ /* Efecto suave al pasar el mouse */
+            }
+    </style>

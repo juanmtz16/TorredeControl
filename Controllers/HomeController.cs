@@ -2,6 +2,7 @@
 using DocumentFormat.OpenXml.Drawing.Charts;
 using DocumentFormat.OpenXml.Drawing.Diagrams;
 using DocumentFormat.OpenXml.EMMA;
+using DocumentFormat.OpenXml.Spreadsheet;
 using Microsoft.Ajax.Utilities;
 using Renci.SshNet;
 using System;
@@ -38,9 +39,10 @@ namespace TorreControl.Controllers
         [OutputCache(NoStore = true, Duration = 0)]
         public ActionResult LogIn()
         {
-            if (HttpContext.Session["Usuario_ID"] != null) //User.Identity.IsAuthenticated)
+            if (HttpContext.Session["Usuario_ID"] != null)
+            {
                 return RedirectToAction("IndexPedidos", "Home");
-
+            }
             return View();
         }
 
@@ -2587,7 +2589,13 @@ namespace TorreControl.Controllers
         public ActionResult ReporteUTF()
         {
             if (HttpContext.Session["Usuario_ID"] == null)
-                return RedirectToAction("LogIn");
+            {
+                Session.Clear();   // Elimina todos los valores de la sesión
+                Session.Abandon(); // Finaliza la sesión actual
+
+                Response.Redirect(Url.Action("LogIn", "Home"));
+            }
+
             DateTime fechaIni = new DateTime();
             DateTime fechaFin = new DateTime();
 
@@ -2627,7 +2635,12 @@ namespace TorreControl.Controllers
         public ActionResult ReporteUTFRefresh(DateTime prmFechaIni, DateTime prmFechaFin)
         {
             if (HttpContext.Session["Usuario_ID"] == null)
-                return RedirectToAction("LogIn");
+            {
+                Session.Clear();   // Elimina todos los valores de la sesión
+                Session.Abandon(); // Finaliza la sesión actual
+
+                Response.Redirect(Url.Action("LogIn", "Home"));
+            }
             DateTime fechaIni = new DateTime();
             DateTime fechaFin = new DateTime();
             if (prmFechaIni != null && prmFechaFin != null)
@@ -2660,7 +2673,12 @@ namespace TorreControl.Controllers
         public ActionResult OrdenesUTF(DateTime prmFechaIni, DateTime prmFechaFin)
         {
             if (HttpContext.Session["Usuario_ID"] == null)
-                return RedirectToAction("LogIn");
+            {
+                Session.Clear();   // Elimina todos los valores de la sesión
+                Session.Abandon(); // Finaliza la sesión actual
+
+                Response.Redirect(Url.Action("LogIn", "Home"));
+            }
             DateTime fechaIni = new DateTime();
             DateTime fechaFin = new DateTime();
             if (prmFechaIni != null && prmFechaFin != null)
@@ -2717,7 +2735,12 @@ namespace TorreControl.Controllers
         public ActionResult ProductosUTF(DateTime prmFechaIni, DateTime prmFechaFin)
         {
             if (HttpContext.Session["Usuario_ID"] == null)
-                return RedirectToAction("LogIn");
+            {
+                Session.Clear();   // Elimina todos los valores de la sesión
+                Session.Abandon(); // Finaliza la sesión actual
+
+                Response.Redirect(Url.Action("LogIn", "Home"));
+            }
             DateTime fechaIni = new DateTime();
             DateTime fechaFin = new DateTime();
             if (prmFechaIni != null && prmFechaFin != null)
@@ -3115,8 +3138,16 @@ namespace TorreControl.Controllers
 
         public ActionResult DetalleOrdenesRecuperadas(DateTime prmFechaIni, DateTime prmFechaFin)
         {
+            if (HttpContext.Session["Usuario_ID"] == null)
+            {
+                Session.Clear();   // Elimina todos los valores de la sesión
+                Session.Abandon(); // Finaliza la sesión actual
+
+                return RedirectToAction("LogIn", "Home");
+            }
             DateTime fechaIni = new DateTime();
             DateTime fechaFin = new DateTime();
+
             if (prmFechaIni != null && prmFechaFin != null)
             {
                 fechaFin = Convert.ToDateTime(prmFechaFin).Date;
@@ -3136,6 +3167,10 @@ namespace TorreControl.Controllers
                 }
 
             }
+
+            // Pasar las fechas al ViewBag
+            ViewBag.FechaIni = fechaIni.ToString("dd/MM/yyyy");
+            ViewBag.FechaFin = fechaFin.ToString("dd/MM/yyyy");
 
             List<SP_ReporteUTF_OrdenesRecuperadas_Result> list = new List<SP_ReporteUTF_OrdenesRecuperadas_Result>();
             List<VMReporteUTF> model = new List<VMReporteUTF>();
@@ -3166,6 +3201,131 @@ namespace TorreControl.Controllers
 
 
             return View(model);
+        }
+
+        public ActionResult DetalleOrdenesCanceladas(DateTime prmFechaIni, DateTime prmFechaFin)
+        {
+            if (HttpContext.Session["Usuario_ID"] == null)
+            {
+                Session.Clear();   // Elimina todos los valores de la sesión
+                Session.Abandon(); // Finaliza la sesión actual
+
+                return RedirectToAction("LogIn", "Home");
+            }
+            DateTime fechaIni = new DateTime();
+            DateTime fechaFin = new DateTime();
+
+            if (prmFechaIni != null && prmFechaFin != null)
+            {
+                fechaFin = Convert.ToDateTime(prmFechaFin).Date;
+                fechaIni = Convert.ToDateTime(prmFechaIni).Date;
+            }
+            else
+            {
+                if (vgFechaIni2.Date.ToString("d") != "01/01/0001" && vgFechaIni2 != null)
+                {
+                    fechaFin = DateTime.Today;
+                    fechaIni = DateTime.Today;
+                }
+                else
+                {
+                    fechaFin = DateTime.Today;
+                    fechaIni = fechaFin;
+                }
+
+            }
+
+            // Pasar las fechas al ViewBag
+            ViewBag.FechaIni = fechaIni.ToString("dd/MM/yyyy");
+            ViewBag.FechaFin = fechaFin.ToString("dd/MM/yyyy");
+
+            List<SP_ReporteUTF_OrdenesCanceladas_Result> list = new List<SP_ReporteUTF_OrdenesCanceladas_Result>();
+            List<VMReporteUTF> model = new List<VMReporteUTF>();
+
+            using (var db = new EOMNotifyEntities())
+            {
+                list = db.SP_ReporteUTF_OrdenesCanceladas(fechaIni, fechaFin).ToList();
+            }
+
+            using (var db = new iRouteEntities())
+            {
+                foreach (var item in list)
+                {
+                    VMReporteUTF reg = new VMReporteUTF();
+
+                    int vlStoreCode = Convert.ToInt32(item.affiliate_externalid);
+
+                    reg.fecha_compra = (DateTime)item.FechaCompra;
+                    reg.orden = item.orden_number;
+                    reg.metodo_compra = item.MetodoCompra;
+                    reg.tienda_vende = db.Tienda.Where(w => w.store_code == vlStoreCode).Select(s => s.description).FirstOrDefault();
+                    reg.order_type = item.order_type;
+                    reg.total = Math.Round((decimal)item.order_total, 2);
+
+                    model.Add(reg);
+                }
+            }
+
+
+            return View(model);
+        }
+
+        public ActionResult DetalleRecuperadasOrden(string No_pedido)
+        {
+            // Crea el ViewModel para almacenar el número de pedido
+            VMOrdRec detalle = new VMOrdRec();
+
+            using (var db = new EOMNotifyEntities())
+            {
+                EOMNotification_Header pedido = new EOMNotification_Header();
+                EOMNotification_Detail productos = new EOMNotification_Detail();
+
+                pedido = db.EOMNotification_Header.Where(W => W.orden_number == No_pedido).FirstOrDefault();
+                productos = db.EOMNotification_Detail.Where(W => W.order_number == No_pedido).FirstOrDefault();
+                
+                if (pedido != null)
+                {
+                    detalle.No_pedido = No_pedido; 
+                    detalle.OrderStatus = pedido.OrderStatus; 
+                    detalle.Order_date = pedido.order_date;
+                }
+                else
+                {
+                    detalle.No_pedido = "Pedido no encontrado"; // Si no se encuentra, muestra un mensaje alternativo
+                }
+
+            }
+
+            return View(detalle);
+        }
+
+        public ActionResult DetalleCanceladasOrden(string No_pedido)
+        {
+            // Crea el ViewModel para almacenar el número de pedido
+            VMOrdRec detalle = new VMOrdRec();
+
+            using (var db = new EOMNotifyEntities())
+            {
+                EOMNotification_Header pedido = new EOMNotification_Header();
+                EOMNotification_Detail productos = new EOMNotification_Detail();
+
+                pedido = db.EOMNotification_Header.Where(W => W.orden_number == No_pedido).FirstOrDefault();
+                productos = db.EOMNotification_Detail.Where(W => W.order_number == No_pedido).FirstOrDefault();
+
+                if (pedido != null)
+                {
+                    detalle.No_pedido = No_pedido;
+                    detalle.OrderStatus = pedido.OrderStatus;
+                    detalle.Order_date = pedido.order_date;
+                }
+                else
+                {
+                    detalle.No_pedido = "Pedido no encontrado"; // Si no se encuentra, muestra un mensaje alternativo
+                }
+
+            }
+
+            return View(detalle);
         }
 
         public ActionResult GraficaPastel()

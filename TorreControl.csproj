@@ -384,6 +384,7 @@
     <Compile Include="Models\ViewModelPedidoDetallado.cs" />
     <Compile Include="Models\ViewModelProductosReasignados.cs" />
     <Compile Include="Models\ViewModelReasignadasOmni.cs" />
+    <Compile Include="Models\VMOrdRec.cs" />
     <Compile Include="Models\VMReporteUTF.cs" />
     <Compile Include="MotivosRechazos.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
@@ -445,6 +446,9 @@
     </Compile>
     <Compile Include="SP_ReporteIncidencias_Result.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
+    </Compile>
+    <Compile Include="SP_ReporteUTF_OrdenesCanceladas_Result.cs">
+      <DependentUpon>EOM.tt</DependentUpon>
     </Compile>
     <Compile Include="SP_ReporteUTF_OrdenesRecuperadas_Result.cs">
       <DependentUpon>EOM.tt</DependentUpon>
@@ -1175,6 +1179,7 @@
     <Content Include="Views\Home\CanceladosPrePickupRefresh.cshtml" />
     <Content Include="Views\EnvioEstandar\ConsultaPedidosDetalles.cshtml" />
     <Content Include="Views\Home\DetalleOrdenesRecuperadas.cshtml" />
+    <Content Include="Views\Home\DetalleRecuperadasOrden.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
