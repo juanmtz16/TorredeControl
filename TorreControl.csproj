@@ -1182,6 +1182,7 @@
     <Content Include="Views\EnvioEstandar\ConsultaPedidosDetalles.cshtml" />
     <Content Include="Views\Home\DetalleOrdenesRecuperadas.cshtml" />
     <Content Include="Views\Home\DetalleRecuperadasOrden.cshtml" />
+    <Content Include="Views\Home\DetalleOrdenesCanceladas.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

@@ -218,6 +218,21 @@
         popup.open();
         popup.center();
     }
+    function createAndShowPopup2() {
+        $("#windowForAssign2").kendoWindow({
+            width: "70%",
+            height: "80%",
+            modal: true,
+            iframe: true,
+            resizable: false,
+            title: "Detalle Ordenes Canceladas",
+            visible: false
+        });
+
+        var popup = $("#windowForAssign2").data('kendoWindow');
+        popup.open();
+        popup.center();
+    }
 
     function btnDetalleRecuperadas(fecha) {
         $("#windowForAssign").empty();
@@ -250,7 +265,7 @@
     }
 
     function btnDetalleCanceladas(fecha) {
-    $("#windowForAssign").empty();
+    $("#windowForAssign2").empty();
     var vlFechaIni = $('#FechaDesde').val();
     var vlFechaFin = $('#FechaHasta').val();
 
@@ -262,7 +277,7 @@
     }
 
     $.ajax({
-        url: '@Url.Action("DetalleOrdenesRecuperadas")',
+        url: '@Url.Action("DetalleOrdenesCanceladas")',
         cache: false,
         type: 'GET',
         dataType: 'html',
@@ -272,11 +287,11 @@
         },
         contentType: "application/x-www-form-urlencoded",
         success: function (response) {
-            $("#windowForAssign").html(response);
+            $("#windowForAssign2").html(response);
         }
     })
 
-    createAndShowPopup();
+    createAndShowPopup2();
 }
 
     function aplicarColoresPorOrden() {

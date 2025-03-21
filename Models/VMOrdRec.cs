@@ -10,10 +10,11 @@ namespace TorreControl.Models
         public string No_pedido { get; set; }
         public string OrderStatus { get; set; }
         public DateTime? Order_date { get; set; }
-        //    public DateTime? FechaCancelacion { get; set; }
-        //    public string MetodoCompra { get; set; }
-        //    public string TiendaQueVende { get; set; }
-        //    public string MetodoEntrega { get; set; }
-        //    public decimal Total { get; set; }
+        public string Order_type { get; set; }
+        public string Email { get; set; }
+        public string Nombres { get; set; }
+        public string Apellidos { get; set; }
+        public decimal Total { get; set; }
+
     }
 }

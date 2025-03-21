@@ -3288,6 +3288,11 @@ namespace TorreControl.Controllers
                     detalle.No_pedido = No_pedido; 
                     detalle.OrderStatus = pedido.OrderStatus; 
                     detalle.Order_date = pedido.order_date;
+                    detalle.Order_type = pedido.order_type;
+                    detalle.Email = pedido.customer_email;
+                    detalle.Nombres = pedido.customer_firstname;
+                    detalle.Apellidos = pedido.customer_lastname;
+                    detalle.Total = Convert.ToDecimal(pedido.order_total);
                 }
                 else
                 {
