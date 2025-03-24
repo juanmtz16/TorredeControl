@@ -15,6 +15,7 @@ namespace TorreControl.Models
         public string Nombres { get; set; }
         public string Apellidos { get; set; }
         public decimal Total { get; set; }
-
+        public string Descripcion { get; set; }
+        public List<VMdetprod> Productos { get; set; }  // Lista de productos
     }
 }

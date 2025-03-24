@@ -1,7 +1,7 @@
 ﻿@model TorreControl.Models.VMOrdRec
 @{
     Layout = null;
-    //int counter = 1; // Inicializamos el contador en 1
+    int counter = 1; // Inicializamos el contador en 1
 }
 
 <div class="contenedor">
@@ -16,7 +16,7 @@
         <h5>Detalles del Envio</h5>
         <p class="negritas">Contacto: <br /><span class="colorTexto">@Model.Email</span></p>
         <p class="negritas">Tipo de orden: <br /><span class="colorTexto">@Model.Order_type</span></p>
-        <p class="negritas">Total de la orden: <br /><span class="colorTexto">@Model.Total</span></p>
+        <p class="negritas">Total de la orden: <br /><span class="colorTexto">$ @Model.Total.ToString("N2", System.Globalization.CultureInfo.InvariantCulture)</span></p>
     </div>
 
     <div class="detallesCliente">
@@ -41,9 +41,29 @@
                 </tr>
             </thead>
             <tbody id="DataContent" style="text-align: center;">
-                <tr>
-                    <td colspan="7" style="text-align: center;">No hay datos por el momento...</td>
-                </tr>
+                @if (Model.Productos != null && Model.Productos.Any())
+                {
+                    foreach (var reg in Model.Productos)
+                    {
+                        <tr>
+                            <td>@counter</td> <!-- Aquí mostramos el contador -->
+                            <td>@reg.SKU</td>
+                            <td>@reg.Descripcion</td>
+                            <td>@reg.Estatus</td>
+                            <td>@reg.Cantidad</td>
+                            <td>$@reg.Precio.ToString("N2", System.Globalization.CultureInfo.InvariantCulture)</td>
+                            <td>$@reg.TotalProducto.ToString("N2", System.Globalization.CultureInfo.InvariantCulture)</td>
+                        </tr>
+                        counter++; // Incrementamos el contador en cada iteración
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="7" style="text-align: center;">No hay datos por el momento...</td>
+                    </tr>
+                }
+
             </tbody>
         </table>
     </div>
@@ -55,7 +75,8 @@
         }
 
         .colorTexto {
-            color: dimgray; /* Cambia el color aquí */
+            color: black; 
+            font-size: 14px;/* Cambia el color aquí */
         }
         .contenedor {
             position: relative; /* Hace que los cuadros estén en relación al contenedor */

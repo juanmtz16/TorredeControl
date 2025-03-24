@@ -21,7 +21,7 @@
             {
                 <tr>
                     <td>@(reg.Fecha.HasValue ? reg.Fecha.Value.ToString("dd/MM/yyyy") : "")</td>
-                    <td>@(reg.OrdenesUTF ?? 0)</td>
+                    <td class="link"><a onclick="btnDetalleUTF('@(reg.Fecha.HasValue ? reg.Fecha.Value.ToString("yyyy-MM-dd") : "")')">@(reg.OrdenesUTF ?? 0)</a></td>
                     <td>$ @(Convert.ToDecimal(reg.MontoUTF).ToString("N2", System.Globalization.CultureInfo.InvariantCulture))</td>
                     <td class="link"><a onclick="btnDetalleRecuperadas('@(reg.Fecha.HasValue ? reg.Fecha.Value.ToString("yyyy-MM-dd") : "")')">@(reg.OrdenesRecuperadas ?? 0)</a></td>
                     <td>$ @(Convert.ToDecimal(reg.MontoRecuperadas).ToString("N2", System.Globalization.CultureInfo.InvariantCulture))</td>

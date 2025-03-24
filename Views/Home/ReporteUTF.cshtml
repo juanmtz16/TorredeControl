@@ -14,6 +14,9 @@
 <div id="windowForAssign3">
 
 </div>
+<div id="windowForAssignUTF">
+
+</div>
 <br />
 <h1 style="text-align:center;">Reporte de ordenes que no pudieron ser surtidas (UTF)</h1>
 <br />
@@ -80,7 +83,7 @@
                 {
                     <tr>
                         <td>@(reg.Fecha.HasValue ? reg.Fecha.Value.ToString("dd/MM/yyyy") : "")</td>
-                        <td>@(reg.OrdenesUTF ?? 0)</td>
+                        <td class="link"><a onclick="btnDetalleUTF('@(reg.Fecha.HasValue ? reg.Fecha.Value.ToString("yyyy-MM-dd") : "")')">@(reg.OrdenesUTF ?? 0)</a></td>
                         <td>$ @(Convert.ToDecimal(reg.MontoUTF).ToString("N2", System.Globalization.CultureInfo.InvariantCulture))</td>
                         <td class="link"><a onclick="btnDetalleRecuperadas('@(reg.Fecha.HasValue ? reg.Fecha.Value.ToString("yyyy-MM-dd") : "")')">@(reg.OrdenesRecuperadas ?? 0)</a></td>
                         <td>$ @(Convert.ToDecimal(reg.MontoRecuperadas).ToString("N2", System.Globalization.CultureInfo.InvariantCulture))</td>
@@ -233,6 +236,41 @@
         popup.open();
         popup.center();
     }
+    function createAndShowPopup3() {
+    $("#windowForAssign3").kendoWindow({
+        width: "70%",
+        height: "80%",
+        modal: true,
+        iframe: true,
+        resizable: false,
+        title: "Detalle Ordenes",
+        visible: false
+    });
+
+    var popup = $("#windowForAssign3").data('kendoWindow');
+    popup.open();
+    popup.center();
+    }
+
+    function createAndShowPopupUTF() {
+        $("#windowForAssignUTF").kendoWindow({
+            width: "70%",
+            height: "80%",
+            modal: true,
+            iframe: true,
+            resizable: false,
+            title: "Detalle Ordenes UTF",
+            visible: false,
+            position: {
+                top: "50px", // Margen superior de 50px
+                left: "50px" // Margen izquierdo de 50px
+            }
+        });
+
+        var popup = $("#windowForAssignUTF").data('kendoWindow');
+        popup.open();
+        popup.center();
+    }
 
     function btnDetalleRecuperadas(fecha) {
         $("#windowForAssign").empty();
@@ -292,7 +330,57 @@
     })
 
     createAndShowPopup2();
-}
+    }
+
+    function btnDetalleRecuperadasDetail(orden) {
+    $("#windowForAssign3").empty();
+    //var vlorden = Orden;
+
+    $.ajax({
+        url: '@Url.Action("DetalleRecuperadasOrden", "Home")',
+        cache: false,
+        type: 'GET',
+        dataType: 'html',
+        data: { No_pedido: orden },
+        contentType: "application/x-www-form-urlencoded",
+        success: function (response) {
+            $("#windowForAssign3").html(response);
+        }
+    })
+
+    createAndShowPopup3();
+    }
+
+    function btnDetalleUTF(fecha) {
+    $("#windowForAssignUTF").empty();
+    var vlFechaIni = $('#FechaDesde').val();
+    var vlFechaFin = $('#FechaHasta').val();
+
+    if (new Date(vlFechaIni) > new Date(vlFechaFin)) {
+        alert("La fecha de inicio no puede ser posterior a la fecha final.");
+        // Activar el radio button de "Resumen"
+        $('#resumen').prop('checked', true);  // Esto marca el radio button
+        return;
+    }
+
+    $.ajax({
+        url: '@Url.Action("OrdenesUTF")',
+        cache: false,
+        type: 'GET',
+        dataType: 'html',
+        data: {
+            prmFechaIni: fecha,
+            prmFechaFin: fecha
+        },
+        contentType: "application/x-www-form-urlencoded",
+        success: function (response) {
+            $("#windowForAssignUTF").html(response);
+        }
+    })
+
+    createAndShowPopupUTF();
+    }
+
 
     function aplicarColoresPorOrden() {
         // Obtener todas las filas de la tabla en el contenedor #Refresh

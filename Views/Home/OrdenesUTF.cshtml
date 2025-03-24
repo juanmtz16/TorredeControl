@@ -9,7 +9,7 @@
         <thead>
             <tr>
                 <th></th>
-                <th>Fecha de Cancelacion</th>
+                <th>Fecha</th>
                 <th>Orden</th>
                 <th>Metodo de compra</th>
                 <th>Tienda que Vende</th>
@@ -25,7 +25,7 @@
                     <tr>
                         <td>@counter</td> <!-- Aquí mostramos el contador -->
                         <td>@reg.fecha_compra.ToString("dd/MM/yyyy")</td>
-                        <td>@reg.orden</td>
+                        <td class="link"><a onclick="btnDetalleRecuperadasDetail('@reg.orden')">@reg.orden</a></td>
                         <td>@reg.metodo_compra</td>
                         <td>@reg.tienda_vende</td>
                         <td>@reg.order_type</td>

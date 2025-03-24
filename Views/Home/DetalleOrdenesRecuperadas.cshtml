@@ -4,11 +4,6 @@
     int counter = 1; // Inicializamos el contador en 1
 }
 
-
-<div style="margin-left: 50px; padding: 10px;">
-    <h6>Fecha: @ViewBag.FechaIni </h6>
-</div>
-
 <div class="table-responsive" style="margin:50px;">
     <table class="table table-bordered" id="table">
         <thead>
@@ -48,41 +43,6 @@
         </tbody>
     </table>
 </div>
-<script>
-    function createAndShowPopup3() {
-        $("#windowForAssign3").kendoWindow({
-            width: "70%",
-            height: "80%",
-            modal: true,
-            iframe: true,
-            resizable: false,
-            title: "Detalle Ordenes",
-            visible: false
-        });
-
-        var popup = $("#windowForAssign3").data('kendoWindow');
-        popup.open();
-        popup.center();
-    }
-    function btnDetalleRecuperadasDetail(orden) {
-        $("#windowForAssign3").empty();
-        //var vlorden = Orden;
-
-        $.ajax({
-            url: '@Url.Action("DetalleRecuperadasOrden", "Home")',
-            cache: false,
-            type: 'GET',
-            dataType: 'html',
-            data: { No_pedido: orden },  
-            contentType: "application/x-www-form-urlencoded",
-            success: function (response) {
-                $("#windowForAssign3").html(response);
-            }
-        })
-
-        createAndShowPopup3();
-    }
-</script>
 
 <style>
 

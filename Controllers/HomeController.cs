@@ -3274,15 +3274,18 @@ namespace TorreControl.Controllers
         {
             // Crea el ViewModel para almacenar el número de pedido
             VMOrdRec detalle = new VMOrdRec();
+            detalle.Productos = new List<VMdetprod>();  // Inicializamos la lista de productos
 
             using (var db = new EOMNotifyEntities())
+            //using (var dbProducto = new iRouteEntities())
             {
                 EOMNotification_Header pedido = new EOMNotification_Header();
-                EOMNotification_Detail productos = new EOMNotification_Detail();
+                //EOMNotification_Detail productos = new EOMNotification_Detail();
+                
 
                 pedido = db.EOMNotification_Header.Where(W => W.orden_number == No_pedido).FirstOrDefault();
-                productos = db.EOMNotification_Detail.Where(W => W.order_number == No_pedido).FirstOrDefault();
-                
+                //productos = db.EOMNotification_Detail.Where(W => W.order_number == No_pedido).FirstOrDefault();
+
                 if (pedido != null)
                 {
                     detalle.No_pedido = No_pedido; 
@@ -3293,12 +3296,37 @@ namespace TorreControl.Controllers
                     detalle.Nombres = pedido.customer_firstname;
                     detalle.Apellidos = pedido.customer_lastname;
                     detalle.Total = Convert.ToDecimal(pedido.order_total);
+
+                    using (var dbProductos = new iRouteEntities())
+                    {
+                        // Obtener la lista de productos
+                        var productos = db.EOMNotification_Detail
+                            .Where(W => W.order_number == No_pedido)
+                            .GroupBy(p => p.sku)  // Agrupar por SKU
+                            .Select(g => g.OrderByDescending(p => p.fecha_creacion).FirstOrDefault()) // Tomar el más reciente por fecha_creacion
+                            .ToList();
+
+                        // Agregar cada producto a la lista
+                        foreach (var producto in productos)
+                        {
+                            VMdetprod Productos = new VMdetprod();
+
+                            Productos.SKU = producto.sku;
+                            Productos.Descripcion = dbProductos.Producto.Where(w => w.sku == producto.sku).Select(s => s.description).FirstOrDefault();
+                            Productos.Estatus = producto.item_status_description;
+                            Productos.Cantidad = producto.quantity;
+                            Productos.Precio = Convert.ToDecimal(producto.item_price);
+                            Productos.TotalProducto = Convert.ToDecimal(producto.item_total);
+
+                            detalle.Productos.Add(Productos);
+                        }
+                    }
+                     
                 }
                 else
                 {
                     detalle.No_pedido = "Pedido no encontrado"; // Si no se encuentra, muestra un mensaje alternativo
                 }
-
             }
 
             return View(detalle);
