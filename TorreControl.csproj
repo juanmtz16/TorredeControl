@@ -384,6 +384,7 @@
     <Compile Include="Models\ViewModelPedidoDetallado.cs" />
     <Compile Include="Models\ViewModelProductosReasignados.cs" />
     <Compile Include="Models\ViewModelReasignadasOmni.cs" />
+    <Compile Include="Models\VMDetalleOmni.cs" />
     <Compile Include="Models\VMdetprod.cs" />
     <Compile Include="Models\VMOrdRec.cs" />
     <Compile Include="Models\VMReporteUTF.cs" />

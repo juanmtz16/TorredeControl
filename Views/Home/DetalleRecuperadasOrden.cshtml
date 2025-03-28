@@ -25,6 +25,9 @@
         <p class="negritas">Correo: <br /><span class="colorTexto">@Model.Email</span></p>
     </div>
 </div>
+<div style="margin: 30px 0px 0px 0px;">
+    <h5 style="text-align: center; color: #b81c34; ">Productos</h5>
+</div>
 
 <div class="contenedorTable">
     <div class="table-responsive">
@@ -69,69 +72,57 @@
     </div>
 </div>
     <style>
-        .negritas {
-            font-weight: bold;
-            color: black;
-        }
 
-        .colorTexto {
-            color: black; 
-            font-size: 14px;/* Cambia el color aquí */
-        }
-        .contenedor {
-            position: relative; /* Hace que los cuadros estén en relación al contenedor */
-            height: 40%; /* Establece una altura para el contenedor */
-        }
         .contenedorTable {
             position: relative; /* Hace que los cuadros estén en relación al contenedor */
             height: auto; /* Establece una altura para el contenedor */
             margin: 20px;
-            margin-top: 100px;
+        }
+        /* Contenedor principal */
+        .contenedor {
+            display: flex;
+            justify-content: space-between; /* Espaciado entre los cuadros */
+            gap: 0px; /* Espacio entre los cuadros */
+            padding: 0px;
+            margin-top: 10px;
+            flex-wrap: wrap; /* Para que se acomoden en pantallas más pequeñas */
         }
 
-        .detallesPedido, .detallesEnvio, .detallesCliente {
-            position: absolute;
-            width: 250px; /* Ancho fijo para los cuadros */
-            height: 100%;
-            padding: 20px;
-            border-top: none; /* Elimina el borde superior */
-            border-right: none; /* Elimina el borde derecho */
-            border-bottom: none;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-            border-radius: 12px;
-            background-color: #f9f9f9;
-            border-left: 5px groove red; /* Borde izquierdo de color rojo */
-        }
-
-        .detallesPedido {
-            top: 15px;
-            left: 20px;
-        }
-
-        .detallesEnvio {
-            top: 15px;
-            left: 290px; /* Separación horizontal de 270px */
-        }
-
-        .detallesCliente {
-            top: 15px;
-            left: 560px; /* Separación horizontal de 270px */
-        }
-
-            .detallesPedido h5, .detallesEnvio h5, .detallesCliente h5 {
-                font-size: 18px;
-                color: #333;
-                margin-bottom: 15px;
-                font-weight: bold;
+            /* Estilo para cada cuadro */
+            .contenedor > div {
+                background-color: #f9f9f9;
+                border-radius: 10px;
+                padding: 10px;
+                width: 30%; /* Ajusta el ancho de los cuadros */
+                border-left: 5px groove red; /* Borde izquierdo de color rojo */
+                box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+                transition: transform 0.3s ease-in-out; /* Transición para el hover */
             }
 
-            .detallesPedido p, .detallesEnvio p, .detallesCliente p {
-                font-size: 14px;
-                color: #555; /* Color gris para el texto */
-                margin-bottom: 3px; /* Espacio entre párrafos */
-                padding: 0px;
-                /*background-color: #f1f1f1;*/ /* Fondo suave para los párrafos */
-                border-radius: 4px; /* Bordes redondeados */
-                /*transition: background-color 0.3s ease;*/ /* Efecto suave al pasar el mouse */
-            }
+                /* Efecto hover para resaltar los cuadros */
+                .contenedor > div:hover {
+                    transform: translateY(-10px);
+                }
+
+        /* Estilo para los títulos */
+        h5 {
+            font-size: 18px;
+            margin-bottom: 10px;
+            color: #333;
+            font-weight: bold;
+        }
+
+        /* Estilo para los párrafos */
+        .negritas {
+            font-weight: 600;
+            color: #555;
+        }
+
+        /* Estilo para los textos resaltados */
+        .colorTexto {
+            color: #b81c34;
+            font-weight: bold;
+        }
+       
+
     </style>

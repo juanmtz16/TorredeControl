@@ -10,8 +10,10 @@ using System.Web;
 using System.Web.Mvc;
 using System.Web.Services.Protocols;
 using System.Xml.Serialization;
+using TorreControl.Models;
 using TorreControl.OrderServiceWS;
 using TorreControl.Services;
+using Orders = TorreControl.Models.Orders;
 
 namespace TorreControl.Controllers
 {
@@ -52,9 +54,66 @@ namespace TorreControl.Controllers
             return View();
         }
 
-        public ActionResult ConsultaPedidosUrl()
+        public ActionResult ConsultaPedidosUrl(string pedido)
         {
-            return View();
+            // Crea el ViewModel para almacenar el número de pedido
+            VMDetalleOmni detalle = new VMDetalleOmni();
+            detalle.Productos = new List<VMdetprod>();  // Inicializamos la lista de productos
+
+            using (var db = new EOMNotifyEntities())
+            //using (var dbProducto = new iRouteEntities())
+            {
+                EOMNotification_Header pedidodet = new EOMNotification_Header();
+                //EOMNotification_Detail productos = new EOMNotification_Detail();
+
+
+                pedidodet = db.EOMNotification_Header.Where(W => W.orden_number == pedido).FirstOrDefault();
+                //productos = db.EOMNotification_Detail.Where(W => W.order_number == No_pedido).FirstOrDefault();
+
+                if (pedidodet != null)
+                {
+                    detalle.No_pedido = pedido;
+                    detalle.OrderStatus = pedidodet.OrderStatus;
+                    detalle.Order_date = pedidodet.order_date;
+                    detalle.Order_type = pedidodet.order_type;
+                    detalle.Email = pedidodet.customer_email;
+                    detalle.Nombres = pedidodet.customer_firstname;
+                    detalle.Apellidos = pedidodet.customer_lastname;
+                    detalle.Total = Convert.ToDecimal(pedidodet.order_total);
+
+                    using (var dbProductos = new iRouteEntities())
+                    {
+                        // Obtener la lista de productos
+                        var productos = db.EOMNotification_Detail
+                            .Where(W => W.order_number == pedido)
+                            .GroupBy(p => p.sku)  // Agrupar por SKU
+                            .Select(g => g.OrderByDescending(p => p.fecha_creacion).FirstOrDefault()) // Tomar el más reciente por fecha_creacion
+                            .ToList();
+
+                        // Agregar cada producto a la lista
+                        foreach (var producto in productos)
+                        {
+                            VMdetprod Productos = new VMdetprod();
+
+                            Productos.SKU = producto.sku;
+                            Productos.Descripcion = dbProductos.Producto.Where(w => w.sku == producto.sku).Select(s => s.description).FirstOrDefault();
+                            Productos.Estatus = producto.item_status_description;
+                            Productos.Cantidad = producto.quantity;
+                            Productos.Precio = Convert.ToDecimal(producto.item_price);
+                            Productos.TotalProducto = Convert.ToDecimal(producto.item_total);
+
+                            detalle.Productos.Add(Productos);
+                        }
+                    }
+
+                }
+                else
+                {
+                    detalle.No_pedido = "Pedido no encontrado"; // Si no se encuentra, muestra un mensaje alternativo
+                }
+            }
+
+            return View(detalle);
         }
         public ActionResult ConsultaPedidosDetalles(string url)
         {
@@ -79,7 +138,7 @@ namespace TorreControl.Controllers
 
             return new EmptyResult();
         }
-
+       
         public JsonResult ValidarOrden(string no_pedido)
         {
             bool existe = false;
