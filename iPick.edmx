@@ -1,0 +1,495 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+  <!-- EF Runtime content -->
+  <edmx:Runtime>
+    <!-- SSDL content -->
+    <edmx:StorageModels>
+    <Schema Namespace="GNCiPickModel.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+        <EntityType Name="EstatusGNC">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" Nullable="false" />
+          <Property Name="estatus_gnc" Type="varchar" MaxLength="100" Nullable="false" />
+        </EntityType>
+        <EntityType Name="SuppliedSheet">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="RequestId" Type="int" Nullable="false" />
+          <Property Name="Barcode" Type="nvarchar" MaxLength="32" />
+          <Property Name="OrderDate" Type="datetime" />
+          <Property Name="PayMethod" Type="nvarchar" MaxLength="32" />
+          <Property Name="Subtotal" Type="decimal" Precision="10" Scale="2" />
+          <Property Name="Discount" Type="decimal" Precision="10" Scale="2" />
+          <Property Name="ShippingCosts" Type="decimal" Precision="10" Scale="2" />
+          <Property Name="IVA" Type="decimal" Precision="10" Scale="2" />
+          <Property Name="Total" Type="decimal" Precision="10" Scale="2" />
+          <Property Name="CreatedDate" Type="datetime" />
+        </EntityType>
+        <EntityType Name="SupplyOrder">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="RequestId" Type="int" Nullable="false" />
+          <Property Name="GroupingReferenceId" Type="int" Nullable="false" />
+          <Property Name="ExternalOrderId" Type="nvarchar" MaxLength="32" Nullable="false" />
+          <Property Name="StatusId" Type="int" Nullable="false" />
+          <Property Name="RequestQtty" Type="int" Nullable="false" />
+          <Property Name="SuppliedQtty" Type="int" Nullable="false" />
+          <Property Name="StartDateSupply" Type="datetime" />
+          <Property Name="EndDateSupplied" Type="datetime" />
+          <Property Name="SupplyUserMobileId" Type="int" />
+          <Property Name="CreatedDate" Type="datetime" />
+          <Property Name="OrderTypeId" Type="int" />
+        </EntityType>
+        <EntityType Name="SupplyOrderDetail">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="SupplyOrderId" Type="int" Nullable="false" />
+          <Property Name="SKU" Type="nvarchar" MaxLength="16" Nullable="false" />
+          <Property Name="Price" Type="decimal" Precision="10" Scale="2" />
+          <Property Name="ToSendQtty" Type="int" Nullable="false" />
+          <Property Name="SuppliedQtty" Type="int" Nullable="false" />
+          <Property Name="IsAnomaly" Type="bit" />
+          <Property Name="AuditedQtty" Type="int" />
+          <Property Name="CreatedDate" Type="datetime" />
+          <Property Name="ExternalItemID" Type="int" />
+          <Property Name="UnitDiscount" Type="decimal" Precision="10" Scale="4" />
+          <Property Name="UnitIVA" Type="decimal" Precision="10" Scale="4" />
+          <Property Name="UnitVits" Type="decimal" Precision="10" Scale="4" />
+        </EntityType>
+        <Association Name="FK__SupplyOrd__Suppl__55F4C372">
+          <End Role="SupplyOrder" Type="Self.SupplyOrder" Multiplicity="1" />
+          <End Role="SupplyOrderDetail" Type="Self.SupplyOrderDetail" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="SupplyOrder">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="SupplyOrderDetail">
+              <PropertyRef Name="SupplyOrderId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Function Name="getEOMSupplyHistory" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="eom_order" Type="nvarchar" Mode="In" />
+        </Function>
+        <Function Name="getOrdersDetail" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="fecha_inicial" Type="varchar" Mode="In" />
+          <Parameter Name="fecha_final" Type="varchar" Mode="In" />
+          <Parameter Name="no_pedido" Type="varchar" Mode="In" />
+          <Parameter Name="status" Type="int" Mode="In" />
+        </Function>
+        <Function Name="SpInventarioPedidoEstandar" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="no_pedido" Type="varchar" Mode="In" />
+          <Parameter Name="id_tienda_surtido" Type="varchar" Mode="In" />
+        </Function>
+        <Function Name="SpOrdersDetail_Estandar" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="fecha_inicial" Type="varchar" Mode="In" />
+          <Parameter Name="fecha_final" Type="varchar" Mode="In" />
+          <Parameter Name="no_pedido" Type="varchar" Mode="In" />
+          <Parameter Name="status" Type="int" Mode="In" />
+        </Function>
+        <EntityContainer Name="GNCiPickModelStoreContainer">
+          <EntitySet Name="EstatusGNC" EntityType="Self.EstatusGNC" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="SuppliedSheet" EntityType="Self.SuppliedSheet" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="SupplyOrder" EntityType="Self.SupplyOrder" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="SupplyOrderDetail" EntityType="Self.SupplyOrderDetail" Schema="dbo" store:Type="Tables" />
+          <AssociationSet Name="FK__SupplyOrd__Suppl__55F4C372" Association="Self.FK__SupplyOrd__Suppl__55F4C372">
+            <End Role="SupplyOrder" EntitySet="SupplyOrder" />
+            <End Role="SupplyOrderDetail" EntitySet="SupplyOrderDetail" />
+          </AssociationSet>
+        </EntityContainer>
+      </Schema></edmx:StorageModels>
+    <!-- CSDL content -->
+    <edmx:ConceptualModels>
+      <Schema Namespace="GNCiPickModel" Alias="Self" annotation:UseStrongSpatialTypes="false" xmlns:annotation="http://schemas.microsoft.com/ado/2009/02/edm/annotation" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm">
+        <EntityType Name="EstatusGNC">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" />
+          <Property Name="estatus_gnc" Type="String" MaxLength="100" FixedLength="false" Unicode="false" Nullable="false" />
+        </EntityType>
+        <EntityType Name="SuppliedSheet">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="RequestId" Type="Int32" Nullable="false" />
+          <Property Name="Barcode" Type="String" MaxLength="32" FixedLength="false" Unicode="true" />
+          <Property Name="OrderDate" Type="DateTime" Precision="3" />
+          <Property Name="PayMethod" Type="String" MaxLength="32" FixedLength="false" Unicode="true" />
+          <Property Name="Subtotal" Type="Decimal" Precision="10" Scale="2" />
+          <Property Name="Discount" Type="Decimal" Precision="10" Scale="2" />
+          <Property Name="ShippingCosts" Type="Decimal" Precision="10" Scale="2" />
+          <Property Name="IVA" Type="Decimal" Precision="10" Scale="2" />
+          <Property Name="Total" Type="Decimal" Precision="10" Scale="2" />
+          <Property Name="CreatedDate" Type="DateTime" Precision="3" />
+        </EntityType>
+        <EntityType Name="SupplyOrder">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="RequestId" Type="Int32" Nullable="false" />
+          <Property Name="GroupingReferenceId" Type="Int32" Nullable="false" />
+          <Property Name="ExternalOrderId" Type="String" MaxLength="32" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="StatusId" Type="Int32" Nullable="false" />
+          <Property Name="RequestQtty" Type="Int32" Nullable="false" />
+          <Property Name="SuppliedQtty" Type="Int32" Nullable="false" />
+          <Property Name="StartDateSupply" Type="DateTime" Precision="3" />
+          <Property Name="EndDateSupplied" Type="DateTime" Precision="3" />
+          <Property Name="SupplyUserMobileId" Type="Int32" />
+          <Property Name="CreatedDate" Type="DateTime" Precision="3" />
+          <Property Name="OrderTypeId" Type="Int32" />
+          <NavigationProperty Name="SupplyOrderDetail" Relationship="Self.FK__SupplyOrd__Suppl__55F4C372" FromRole="SupplyOrder" ToRole="SupplyOrderDetail" />
+        </EntityType>
+        <EntityType Name="SupplyOrderDetail">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="SKU" Type="String" MaxLength="16" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="Price" Type="Decimal" Precision="10" Scale="2" />
+          <Property Name="ToSendQtty" Type="Int32" Nullable="false" />
+          <Property Name="SuppliedQtty" Type="Int32" Nullable="false" />
+          <Property Name="IsAnomaly" Type="Boolean" />
+          <Property Name="AuditedQtty" Type="Int32" />
+          <Property Name="CreatedDate" Type="DateTime" Precision="3" />
+          <Property Name="ExternalItemID" Type="Int32" />
+          <Property Name="UnitDiscount" Type="Decimal" Precision="10" Scale="4" />
+          <Property Name="UnitIVA" Type="Decimal" Precision="10" Scale="4" />
+          <Property Name="UnitVits" Type="Decimal" Precision="10" Scale="4" />
+          <NavigationProperty Name="SupplyOrder" Relationship="Self.FK__SupplyOrd__Suppl__55F4C372" FromRole="SupplyOrderDetail" ToRole="SupplyOrder" />
+        </EntityType>
+        <Association Name="FK__SupplyOrd__Suppl__55F4C372">
+          <End Role="SupplyOrder" Type="Self.SupplyOrder" Multiplicity="1" />
+          <End Role="SupplyOrderDetail" Type="Self.SupplyOrderDetail" Multiplicity="*" />
+        </Association>
+        <EntityContainer Name="iPickEntities" annotation:LazyLoadingEnabled="true">
+          <EntitySet Name="EstatusGNC" EntityType="Self.EstatusGNC" />
+          <EntitySet Name="SuppliedSheet" EntityType="Self.SuppliedSheet" />
+          <EntitySet Name="SupplyOrder" EntityType="Self.SupplyOrder" />
+          <EntitySet Name="SupplyOrderDetail" EntityType="Self.SupplyOrderDetail" />
+          <AssociationSet Name="FK__SupplyOrd__Suppl__55F4C372" Association="Self.FK__SupplyOrd__Suppl__55F4C372">
+            <End Role="SupplyOrder" EntitySet="SupplyOrder" />
+            <End Role="SupplyOrderDetail" EntitySet="SupplyOrderDetail" />
+          </AssociationSet>
+          <FunctionImport Name="getEOMSupplyHistory" ReturnType="Collection(GNCiPickModel.getEOMSupplyHistory_Result)">
+          <Parameter Name="eom_order" Mode="In" Type="String" />
+          </FunctionImport>
+          <FunctionImport Name="SpInventarioPedidoEstandar" ReturnType="Collection(GNCiPickModel.SpInventarioPedidoEstandar_Result1)">
+            <Parameter Name="no_pedido" Mode="In" Type="String" />
+            <Parameter Name="id_tienda_surtido" Mode="In" Type="String" />
+          </FunctionImport>
+          <FunctionImport Name="SpOrdersDetail_Estandar" ReturnType="Collection(GNCiPickModel.SpOrdersDetail_Estandar_Result)">
+            <Parameter Name="fecha_inicial" Mode="In" Type="String" />
+            <Parameter Name="fecha_final" Mode="In" Type="String" />
+            <Parameter Name="no_pedido" Mode="In" Type="String" />
+            <Parameter Name="status" Mode="In" Type="Int32" />
+          </FunctionImport>
+          <FunctionImport Name="getOrdersDetail" ReturnType="Collection(GNCiPickModel.getOrdersDetail_Result1)">
+            <Parameter Name="fecha_inicial" Mode="In" Type="String" />
+            <Parameter Name="fecha_final" Mode="In" Type="String" />
+            <Parameter Name="no_pedido" Mode="In" Type="String" />
+            <Parameter Name="status" Mode="In" Type="Int32" />
+          </FunctionImport>
+        </EntityContainer>
+        <ComplexType Name="getEOMSupplyHistory_Result">
+          <Property Type="String" Name="pedido" Nullable="true" MaxLength="255" />
+          <Property Type="DateTime" Name="fecha_reg" Nullable="true" Precision="23" />
+          <Property Type="String" Name="CodeEvent" Nullable="true" MaxLength="3" />
+          <Property Type="String" Name="EventDesc" Nullable="true" MaxLength="22" />
+          <Property Type="String" Name="EventDesc2" Nullable="true" MaxLength="4000" />
+        </ComplexType>
+        <ComplexType Name="getOrdersDetail_Result">
+          </ComplexType>
+        <ComplexType Name="SpInventarioPedidoEstandar_Result">
+          <Property Type="Int32" Name="ID" Nullable="false" />
+          <Property Type="String" Name="sku" Nullable="false" MaxLength="16" />
+          <Property Type="String" Name="descripcion" Nullable="true" MaxLength="120" />
+          <Property Type="Int32" Name="RequestQtty" Nullable="false" />
+          <Property Type="Int32" Name="SuppliedQtty" Nullable="false" />
+          <Property Type="Int32" Name="balance" Nullable="true" />
+        </ComplexType>
+        <ComplexType Name="SpInventarioPedidoEstandar_Result1">
+          <Property Type="Int32" Name="ID" Nullable="false" />
+          <Property Type="String" Name="sku" Nullable="false" MaxLength="16" />
+          <Property Type="String" Name="descripcion" Nullable="true" MaxLength="120" />
+          <Property Type="Int32" Name="RequestQtty" Nullable="false" />
+          <Property Type="Int32" Name="SuppliedQtty" Nullable="false" />
+          <Property Type="Int32" Name="balance" Nullable="true" />
+        </ComplexType>
+        <ComplexType Name="SpOrdersDetail_Estandar_Result">
+          <Property Type="String" Name="orden" Nullable="true" MaxLength="32" />
+          <Property Type="DateTime" Name="fecha_orden" Nullable="true" Precision="16" />
+          <Property Type="String" Name="metodo_compra" Nullable="false" MaxLength="16" />
+          <Property Type="String" Name="ciudad_compra" Nullable="false" MaxLength="250" />
+          <Property Type="String" Name="cliente_nombre" Nullable="false" MaxLength="250" />
+          <Property Type="String" Name="cliente_correo" Nullable="false" MaxLength="250" />
+          <Property Type="String" Name="cliente_telefono" Nullable="false" MaxLength="250" />
+          <Property Type="String" Name="cliente_direccion" Nullable="false" MaxLength="1260" />
+          <Property Type="Int32" Name="piezas" Nullable="false" />
+          <Property Type="DateTime" Name="fecha_recolectada" Nullable="true" Precision="16" />
+          <Property Type="String" Name="metodo_entrega" Nullable="false" MaxLength="8" />
+          <Property Type="String" Name="numero_guia" Nullable="true" MaxLength="4000" />
+          <Property Type="DateTime" Name="fecha_entrega" Nullable="true" Precision="16" />
+          <Property Type="String" Name="estatus_gnc" Nullable="true" MaxLength="100" />
+          <Property Type="Decimal" Name="total_orden" Nullable="true" Precision="10" Scale="2" />
+          <Property Type="String" Name="tienda_origen" Nullable="false" MaxLength="111" />
+          <Property Type="String" Name="tienda_surtido" Nullable="false" MaxLength="111" />
+          <Property Type="Int32" Name="RequestId" Nullable="false" />
+          <Property Type="String" Name="paqueteria" Nullable="true" MaxLength="64" />
+          <Property Type="String" Name="metodo_pago" Nullable="true" MaxLength="32" />
+          <Property Type="Decimal" Name="T1_Tiempo_en_que_llega_la_orden" Nullable="false" Precision="17" Scale="6" />
+          <Property Type="Decimal" Name="TO2_surtido" Nullable="true" Precision="19" Scale="6" />
+          <Property Type="Decimal" Name="TO3_generacion_guia" Nullable="true" Precision="14" Scale="2" />
+          <Property Type="Decimal" Name="T4_Tiempo_de_recoleccion" Nullable="false" Precision="17" Scale="6" />
+          <Property Type="Decimal" Name="T5_Tiempo_de_tránsito" Nullable="false" Precision="17" Scale="6" />
+          <Property Type="Int32" Name="Pedido_entregado" Nullable="false" />
+          <Property Type="Int32" Name="sla_carrier" Nullable="true" />
+          <Property Type="Int32" Name="sla_gnc" Nullable="true" />
+          <Property Type="String" Name="id_tienda_surtido" Nullable="true" MaxLength="10" />
+          <Property Type="Decimal" Name="Tiempo_Real" Nullable="true" Precision="23" Scale="6" />
+          <Property Type="Int32" Name="entregados_a_tiempo_carrier" Nullable="false" />
+          <Property Type="Int32" Name="entregados_a_tiempo_gnc" Nullable="false" />
+        </ComplexType>
+        <ComplexType Name="getOrdersDetail_Result1">
+          <Property Type="String" Name="orden" Nullable="true" MaxLength="100" />
+          <Property Type="DateTime" Name="fecha_orden" Nullable="true" Precision="16" />
+          <Property Type="String" Name="metodo_compra" Nullable="false" MaxLength="16" />
+          <Property Type="String" Name="ciudad_compra" Nullable="true" MaxLength="255" />
+          <Property Type="String" Name="cliente_nombre" Nullable="true" MaxLength="511" />
+          <Property Type="String" Name="cliente_correo" Nullable="true" MaxLength="255" />
+          <Property Type="String" Name="cliente_telefono" Nullable="true" MaxLength="255" />
+          <Property Type="String" Name="cliente_direccion" Nullable="false" MaxLength="1260" />
+          <Property Type="Int32" Name="piezas" Nullable="true" />
+          <Property Type="DateTime" Name="fecha_recolectada" Nullable="true" Precision="16" />
+          <Property Type="String" Name="metodo_entrega" Nullable="false" MaxLength="8" />
+          <Property Type="String" Name="numero_guia" Nullable="true" MaxLength="4000" />
+          <Property Type="DateTime" Name="fecha_entrega" Nullable="true" Precision="16" />
+          <Property Type="String" Name="estatus_carrier" Nullable="false" MaxLength="255" />
+          <Property Type="String" Name="estatus_gnc" Nullable="true" MaxLength="100" />
+          <Property Type="Decimal" Name="total_orden" Nullable="true" Precision="19" Scale="4" />
+          <Property Type="String" Name="tienda_origen" Nullable="false" MaxLength="111" />
+          <Property Type="String" Name="tienda_surtido" Nullable="false" MaxLength="111" />
+          <Property Type="Int32" Name="RequestId" Nullable="false" />
+          <Property Type="String" Name="paqueteria" Nullable="true" MaxLength="200" />
+          <Property Type="String" Name="metodo_pago" Nullable="true" MaxLength="32" />
+          <Property Type="Decimal" Name="T1_Tiempo_en_que_llega_la_orden" Nullable="false" Precision="17" Scale="6" />
+          <Property Type="Decimal" Name="TO2_surtido" Nullable="true" Precision="19" Scale="6" />
+          <Property Type="Decimal" Name="TO3_generacion_guia" Nullable="true" Precision="14" Scale="2" />
+          <Property Type="Decimal" Name="T4_Tiempo_de_recoleccion" Nullable="false" Precision="17" Scale="6" />
+          <Property Type="Decimal" Name="T5_Tiempo_de_tránsito" Nullable="true" Precision="24" Scale="13" />
+          <Property Type="Int32" Name="Pedido_entregado" Nullable="false" />
+          <Property Type="Int32" Name="sla_carrier" Nullable="true" />
+          <Property Type="Int32" Name="sla_gnc" Nullable="true" />
+          <Property Type="Int32" Name="id_tienda_surtido" Nullable="true" />
+          <Property Type="Decimal" Name="Tiempo_Real" Nullable="true" Precision="30" Scale="13" />
+          <Property Type="Int32" Name="entregados_a_tiempo_carrier" Nullable="false" />
+          <Property Type="Int32" Name="entregados_a_tiempo_gnc" Nullable="false" />
+        </ComplexType>
+      </Schema>
+    </edmx:ConceptualModels>
+    <!-- C-S mapping content -->
+    <edmx:Mappings>
+      <Mapping Space="C-S" xmlns="http://schemas.microsoft.com/ado/2009/11/mapping/cs">
+        <EntityContainerMapping StorageEntityContainer="GNCiPickModelStoreContainer" CdmEntityContainer="iPickEntities">
+          <EntitySetMapping Name="EstatusGNC">
+            <EntityTypeMapping TypeName="GNCiPickModel.EstatusGNC">
+              <MappingFragment StoreEntitySet="EstatusGNC">
+                <ScalarProperty Name="Id" ColumnName="Id" />
+                <ScalarProperty Name="estatus_gnc" ColumnName="estatus_gnc" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="SuppliedSheet">
+            <EntityTypeMapping TypeName="GNCiPickModel.SuppliedSheet">
+              <MappingFragment StoreEntitySet="SuppliedSheet">
+                <ScalarProperty Name="Id" ColumnName="Id" />
+                <ScalarProperty Name="RequestId" ColumnName="RequestId" />
+                <ScalarProperty Name="Barcode" ColumnName="Barcode" />
+                <ScalarProperty Name="OrderDate" ColumnName="OrderDate" />
+                <ScalarProperty Name="PayMethod" ColumnName="PayMethod" />
+                <ScalarProperty Name="Subtotal" ColumnName="Subtotal" />
+                <ScalarProperty Name="Discount" ColumnName="Discount" />
+                <ScalarProperty Name="ShippingCosts" ColumnName="ShippingCosts" />
+                <ScalarProperty Name="IVA" ColumnName="IVA" />
+                <ScalarProperty Name="Total" ColumnName="Total" />
+                <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="SupplyOrder">
+            <EntityTypeMapping TypeName="GNCiPickModel.SupplyOrder">
+              <MappingFragment StoreEntitySet="SupplyOrder">
+                <ScalarProperty Name="Id" ColumnName="Id" />
+                <ScalarProperty Name="RequestId" ColumnName="RequestId" />
+                <ScalarProperty Name="GroupingReferenceId" ColumnName="GroupingReferenceId" />
+                <ScalarProperty Name="ExternalOrderId" ColumnName="ExternalOrderId" />
+                <ScalarProperty Name="StatusId" ColumnName="StatusId" />
+                <ScalarProperty Name="RequestQtty" ColumnName="RequestQtty" />
+                <ScalarProperty Name="SuppliedQtty" ColumnName="SuppliedQtty" />
+                <ScalarProperty Name="StartDateSupply" ColumnName="StartDateSupply" />
+                <ScalarProperty Name="EndDateSupplied" ColumnName="EndDateSupplied" />
+                <ScalarProperty Name="SupplyUserMobileId" ColumnName="SupplyUserMobileId" />
+                <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
+                <ScalarProperty Name="OrderTypeId" ColumnName="OrderTypeId" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="SupplyOrderDetail">
+            <EntityTypeMapping TypeName="GNCiPickModel.SupplyOrderDetail">
+              <MappingFragment StoreEntitySet="SupplyOrderDetail">
+                <ScalarProperty Name="Id" ColumnName="Id" />
+                <ScalarProperty Name="SKU" ColumnName="SKU" />
+                <ScalarProperty Name="Price" ColumnName="Price" />
+                <ScalarProperty Name="ToSendQtty" ColumnName="ToSendQtty" />
+                <ScalarProperty Name="SuppliedQtty" ColumnName="SuppliedQtty" />
+                <ScalarProperty Name="IsAnomaly" ColumnName="IsAnomaly" />
+                <ScalarProperty Name="AuditedQtty" ColumnName="AuditedQtty" />
+                <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
+                <ScalarProperty Name="ExternalItemID" ColumnName="ExternalItemID" />
+                <ScalarProperty Name="UnitDiscount" ColumnName="UnitDiscount" />
+                <ScalarProperty Name="UnitIVA" ColumnName="UnitIVA" />
+                <ScalarProperty Name="UnitVits" ColumnName="UnitVits" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <AssociationSetMapping Name="FK__SupplyOrd__Suppl__55F4C372" TypeName="GNCiPickModel.FK__SupplyOrd__Suppl__55F4C372" StoreEntitySet="SupplyOrderDetail">
+            <EndProperty Name="SupplyOrder">
+              <ScalarProperty Name="Id" ColumnName="SupplyOrderId" />
+            </EndProperty>
+            <EndProperty Name="SupplyOrderDetail">
+              <ScalarProperty Name="Id" ColumnName="Id" />
+            </EndProperty>
+          </AssociationSetMapping>
+          <FunctionImportMapping FunctionImportName="getEOMSupplyHistory" FunctionName="GNCiPickModel.Store.getEOMSupplyHistory">
+            <ResultMapping>
+              <ComplexTypeMapping TypeName="GNCiPickModel.getEOMSupplyHistory_Result">
+                <ScalarProperty Name="pedido" ColumnName="pedido" />
+                <ScalarProperty Name="fecha_reg" ColumnName="fecha_reg" />
+                <ScalarProperty Name="CodeEvent" ColumnName="CodeEvent" />
+                <ScalarProperty Name="EventDesc" ColumnName="EventDesc" />
+                <ScalarProperty Name="EventDesc2" ColumnName="EventDesc2" />
+              </ComplexTypeMapping>
+            </ResultMapping>
+          </FunctionImportMapping>
+          <FunctionImportMapping FunctionImportName="SpInventarioPedidoEstandar" FunctionName="GNCiPickModel.Store.SpInventarioPedidoEstandar">
+            <ResultMapping>
+              <ComplexTypeMapping TypeName="GNCiPickModel.SpInventarioPedidoEstandar_Result1">
+                <ScalarProperty Name="ID" ColumnName="ID" />
+                <ScalarProperty Name="sku" ColumnName="sku" />
+                <ScalarProperty Name="descripcion" ColumnName="descripcion" />
+                <ScalarProperty Name="RequestQtty" ColumnName="RequestQtty" />
+                <ScalarProperty Name="SuppliedQtty" ColumnName="SuppliedQtty" />
+                <ScalarProperty Name="balance" ColumnName="balance" />
+              </ComplexTypeMapping>
+            </ResultMapping>
+          </FunctionImportMapping>
+          <FunctionImportMapping FunctionImportName="SpOrdersDetail_Estandar" FunctionName="GNCiPickModel.Store.SpOrdersDetail_Estandar">
+            <ResultMapping>
+              <ComplexTypeMapping TypeName="GNCiPickModel.SpOrdersDetail_Estandar_Result">
+                <ScalarProperty Name="orden" ColumnName="orden" />
+                <ScalarProperty Name="fecha_orden" ColumnName="fecha_orden" />
+                <ScalarProperty Name="metodo_compra" ColumnName="metodo_compra" />
+                <ScalarProperty Name="ciudad_compra" ColumnName="ciudad_compra" />
+                <ScalarProperty Name="cliente_nombre" ColumnName="cliente_nombre" />
+                <ScalarProperty Name="cliente_correo" ColumnName="cliente_correo" />
+                <ScalarProperty Name="cliente_telefono" ColumnName="cliente_telefono" />
+                <ScalarProperty Name="cliente_direccion" ColumnName="cliente_direccion" />
+                <ScalarProperty Name="piezas" ColumnName="piezas" />
+                <ScalarProperty Name="fecha_recolectada" ColumnName="fecha_recolectada" />
+                <ScalarProperty Name="metodo_entrega" ColumnName="metodo_entrega" />
+                <ScalarProperty Name="numero_guia" ColumnName="numero_guia" />
+                <ScalarProperty Name="fecha_entrega" ColumnName="fecha_entrega" />
+                <ScalarProperty Name="estatus_gnc" ColumnName="estatus_gnc" />
+                <ScalarProperty Name="total_orden" ColumnName="total_orden" />
+                <ScalarProperty Name="tienda_origen" ColumnName="tienda_origen" />
+                <ScalarProperty Name="tienda_surtido" ColumnName="tienda_surtido" />
+                <ScalarProperty Name="RequestId" ColumnName="RequestId" />
+                <ScalarProperty Name="paqueteria" ColumnName="paqueteria" />
+                <ScalarProperty Name="metodo_pago" ColumnName="metodo_pago" />
+                <ScalarProperty Name="T1_Tiempo_en_que_llega_la_orden" ColumnName="T1_Tiempo_en_que_llega_la_orden" />
+                <ScalarProperty Name="TO2_surtido" ColumnName="TO2_surtido" />
+                <ScalarProperty Name="TO3_generacion_guia" ColumnName="TO3_generacion_guia" />
+                <ScalarProperty Name="T4_Tiempo_de_recoleccion" ColumnName="T4_Tiempo_de_recoleccion" />
+                <ScalarProperty Name="T5_Tiempo_de_tránsito" ColumnName="T5_Tiempo de tránsito" />
+                <ScalarProperty Name="Pedido_entregado" ColumnName="Pedido_entregado" />
+                <ScalarProperty Name="sla_carrier" ColumnName="sla_carrier" />
+                <ScalarProperty Name="sla_gnc" ColumnName="sla_gnc" />
+                <ScalarProperty Name="id_tienda_surtido" ColumnName="id_tienda_surtido" />
+                <ScalarProperty Name="Tiempo_Real" ColumnName="Tiempo_Real" />
+                <ScalarProperty Name="entregados_a_tiempo_carrier" ColumnName="entregados_a_tiempo_carrier" />
+                <ScalarProperty Name="entregados_a_tiempo_gnc" ColumnName="entregados_a_tiempo_gnc" />
+              </ComplexTypeMapping>
+            </ResultMapping>
+          </FunctionImportMapping>
+          <FunctionImportMapping FunctionImportName="getOrdersDetail" FunctionName="GNCiPickModel.Store.getOrdersDetail">
+            <ResultMapping>
+              <ComplexTypeMapping TypeName="GNCiPickModel.getOrdersDetail_Result1">
+                <ScalarProperty Name="orden" ColumnName="orden" />
+                <ScalarProperty Name="fecha_orden" ColumnName="fecha_orden" />
+                <ScalarProperty Name="metodo_compra" ColumnName="metodo_compra" />
+                <ScalarProperty Name="ciudad_compra" ColumnName="ciudad_compra" />
+                <ScalarProperty Name="cliente_nombre" ColumnName="cliente_nombre" />
+                <ScalarProperty Name="cliente_correo" ColumnName="cliente_correo" />
+                <ScalarProperty Name="cliente_telefono" ColumnName="cliente_telefono" />
+                <ScalarProperty Name="cliente_direccion" ColumnName="cliente_direccion" />
+                <ScalarProperty Name="piezas" ColumnName="piezas" />
+                <ScalarProperty Name="fecha_recolectada" ColumnName="fecha_recolectada" />
+                <ScalarProperty Name="metodo_entrega" ColumnName="metodo_entrega" />
+                <ScalarProperty Name="numero_guia" ColumnName="numero_guia" />
+                <ScalarProperty Name="fecha_entrega" ColumnName="fecha_entrega" />
+                <ScalarProperty Name="estatus_carrier" ColumnName="estatus_carrier" />
+                <ScalarProperty Name="estatus_gnc" ColumnName="estatus_gnc" />
+                <ScalarProperty Name="total_orden" ColumnName="total_orden" />
+                <ScalarProperty Name="tienda_origen" ColumnName="tienda_origen" />
+                <ScalarProperty Name="tienda_surtido" ColumnName="tienda_surtido" />
+                <ScalarProperty Name="RequestId" ColumnName="RequestId" />
+                <ScalarProperty Name="paqueteria" ColumnName="paqueteria" />
+                <ScalarProperty Name="metodo_pago" ColumnName="metodo_pago" />
+                <ScalarProperty Name="T1_Tiempo_en_que_llega_la_orden" ColumnName="T1_Tiempo_en_que_llega_la_orden" />
+                <ScalarProperty Name="TO2_surtido" ColumnName="TO2_surtido" />
+                <ScalarProperty Name="TO3_generacion_guia" ColumnName="TO3_generacion_guia" />
+                <ScalarProperty Name="T4_Tiempo_de_recoleccion" ColumnName="T4_Tiempo_de_recoleccion" />
+                <ScalarProperty Name="T5_Tiempo_de_tránsito" ColumnName="T5_Tiempo de tránsito" />
+                <ScalarProperty Name="Pedido_entregado" ColumnName="Pedido_entregado" />
+                <ScalarProperty Name="sla_carrier" ColumnName="sla_carrier" />
+                <ScalarProperty Name="sla_gnc" ColumnName="sla_gnc" />
+                <ScalarProperty Name="id_tienda_surtido" ColumnName="id_tienda_surtido" />
+                <ScalarProperty Name="Tiempo_Real" ColumnName="Tiempo_Real" />
+                <ScalarProperty Name="entregados_a_tiempo_carrier" ColumnName="entregados_a_tiempo_carrier" />
+                <ScalarProperty Name="entregados_a_tiempo_gnc" ColumnName="entregados_a_tiempo_gnc" />
+              </ComplexTypeMapping>
+            </ResultMapping>
+          </FunctionImportMapping>
+        </EntityContainerMapping>
+      </Mapping>
+    </edmx:Mappings>
+  </edmx:Runtime>
+  <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <Connection>
+      <DesignerInfoPropertySet>
+        <DesignerProperty Name="MetadataArtifactProcessing" Value="EmbedInOutputAssembly" />
+      </DesignerInfoPropertySet>
+    </Connection>
+    <Options>
+      <DesignerInfoPropertySet>
+        <DesignerProperty Name="ValidateOnBuild" Value="true" />
+        <DesignerProperty Name="EnablePluralization" Value="False" />
+        <DesignerProperty Name="IncludeForeignKeysInModel" Value="false" />
+        <DesignerProperty Name="UseLegacyProvider" Value="false" />
+        <DesignerProperty Name="CodeGenerationStrategy" Value="Ninguno" />
+      </DesignerInfoPropertySet>
+    </Options>
+    <!-- Diagram content (shape and connector positions) -->
+    <Diagrams></Diagrams>
+  </Designer>
+</edmx:Edmx>

@@ -59,8 +59,8 @@ namespace TorreControl.Controllers
 
             if (login != null)
             {
-                if (ActiveDirectoryValidation(vlUsername, vlPassword))
-                //if (login.Password == vlPassword)
+                //if (ActiveDirectoryValidation(vlUsername, vlPassword))
+                if (login.Password == vlPassword)
                 {
                     int rol = db.Perfil_Usuarios.Where(w => w.Perfil_ID == login.Perfil_ID).Select(s => s.Perfil_ID).FirstOrDefault();
                     HttpContext.Session["Usuario_ID"] = rol;
@@ -2486,8 +2486,6 @@ namespace TorreControl.Controllers
 
                             headers.Add(header);
                         }
-
-                    
                 }
             }
 

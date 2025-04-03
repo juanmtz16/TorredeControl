@@ -76,7 +76,6 @@
                         <span><img alt="GNC VIVE MEJOR" onclick="document.location.href = '@Url.Action("IndexPedidos", "Home")';" src="~/Content/logos/Logotipo-06.png" id="logo" /></span>
                         <span style="color:#a12222;padding-left:30px">@($"iDelivery")</span>
                     </a>
-
                 </div>
             </div>
             <div class="navbar-collapse collapse">
@@ -104,7 +103,7 @@
                     <li class="sidebar-item">
                         <a href="@Url.Action("ConsultaOrdenes", "EnvioEstandar")" class="sidebar-link">
                             <i class="bx bxs-search-alt-2"></i>
-                            <span>Consulta Ordenes(Nuevo)</span>
+                            <span>Ordenes</span>
                         </a>
                     </li>
                 }
@@ -280,7 +279,5 @@
     @RenderSection("scripts", required: false)
 
     <script src="@Url.Content("~/Scripts/script_sidebar3.js")"></script>
-
-
 </body>
 </html>

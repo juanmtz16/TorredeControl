@@ -1,0 +1,339 @@
+﻿@model List<TorreControl.Models.ViewModelOrdenes>
+@{
+    Layout = null;
+
+}
+
+<div id="Refresh">
+    <div class="container-fluid custom_container">
+        <div class="">
+            <div class="col-xxl-12 col-xl-12">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="p-datatable p-component p-datatable-responsive-scroll" data-scrollselectors=".p-datatable-wrapper" pv_id_11>
+                            <div class="p-datatable-header">
+                            </div>
+                            <div class="p-datatable-wrapper">
+                                <table id="table" role="table" class=" table-responsive">
+                                    <thead class="p-datatable-thead" role="rowgroup">
+                                        <tr role="row">
+                                            <!-- th's for headings -->
+                                            <td>Orden</td>
+                                            <td>Cliente</td>
+                                            <td>Surtido</td>
+                                            <td>Entrega</td>
+                                            <td>Total</td>
+                                            <td>Estatus</td>
+                                            <td>SLA</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="tbody" role="rowgroup">
+                                        @foreach (var reg in Model)
+                                        {
+                                            <tr tabindex="-1" role="row">
+                                                <!-- Orden -->
+                                                <td role="cell">
+                                                    @*<p class="orden"><a onclick="btnDetalleOrden('@reg') "># @reg.orden</a></p>*@
+                                                    <p class="orden"> @Html.ActionLink(reg.orden, "ConsultaOrdenDetalle", @reg)</p>
+                                                    @*<a href=@Url.Action("ConsultaOrdenDetalle", "EnvioEstandarController", @reg)>Link</a>*@
+                                                    <p class="dato_sec">Fecha orden: @reg.fecha_orden</p>
+                                                    <p class="dato_sec">Metodo de compra:@reg.metodo_compra</p>
+                                                    <p class="dato_sec">Ciudad:@reg.ciudad_compra</p>
+                                                </td>
+                                                <!-- Cliente -->
+                                                <td>
+                                                    <p>@reg.cliente_nombre</p>
+                                                    <p class="dato_sec">@reg.cliente_direccion</p>
+                                                    <p class="dato_sec">Correo: @reg.cliente_correo</p>
+                                                    <p class="dato_sec">Tel: @reg.cliente_telefono</p>
+                                                </td>
+                                                <!-- Surtido -->
+                                                <td>
+                                                    <p>Tiempo: @reg.tiempo_preparacion</p>
+                                                    <p class="dato_sec"> Piezas: @reg.piezas</p>
+                                                    <p class="dato_sec">Tiempo recolección: @reg.tiempo_recoleccion</p>
+                                                    <p class="dato_sec">Fecha de recolección: @reg.fecha_recolectada</p>
+                                                </td>
+                                                <!-- Entrega -->
+                                                <td>
+                                                    <p>@reg.metodo_entrega</p>
+                                                    @if (String.IsNullOrEmpty(@reg.numero_guia) == true)
+                                                    {
+                                                        <p class="dato_sec">Guia: Sin guia </p>
+                                                    }
+                                                    else
+                                                    {
+                                                        <p class="dato_sec"> Guia: @reg.numero_guia </p>
+                                                    }
+
+                                                    <p class="dato_sec">Transito: @reg.tiempo_transito</p>
+                                                    <p class="dato_sec">Timpo Total: @reg.tiempo_total</p>
+                                                    <p class="dato_sec">Fecha de entrega: @reg.fecha_entrega</p>
+                                                </td>
+                                                <!-- Total -->
+                                                <td>
+                                                    <p>@reg.total_orden</p>
+                                                    <p class="dato_sec">@reg.metodo_pago</p>
+                                                </td>
+                                                <!-- Estatus -->
+                                                <td>
+                                                    <p>@reg.estatus</p>
+                                                </td>
+                                                <!-- SLA -->
+                                                <td>
+                                                    @if (String.IsNullOrEmpty(@reg.sla_promesa) == true || reg.sla_promesa == "0")
+                                                    {
+                                                        <i class="fa fa-times" style="color: darkred; font-size: large"></i>
+                                                    }
+                                                    else
+                                                    {
+                                                        <i class="fa fa-check" style="color: darkgreen; font-size: large"></i>
+                                                    }
+                                                </td>
+                                            </tr>
+                                            <!-- spacer -->
+                                            <!--<tr style="border: none !important;">
+                                                <td style="padding: 0.5rem !important; "></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>-->
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- Loader (spinner) que se muestra hasta que el iframe cargue -->
+<div id="overlay" class="overlay">
+    <i class="fas fa-spinner fa-spin" style="margin:4px;"></i> Cargando...
+</div>
+
+
+<script>
+    var myDataTable = null;
+    DataTable.Buttons.defaults.dom.button.className = 'btn btn-default btn-md export-btn';
+
+    var myDataTable = new DataTable('#table', {
+        language: {
+            url: 'https://cdn.datatables.net/plug-ins/2.2.2/i18n/es-MX.json'
+        },
+        layout: {
+            topStart: {
+                //buttons: ['copy', 'csv', 'excel', 'pdf', 'print']
+                buttons: [
+                    {
+                        extend: 'copyHtml5',
+                        text: '<i class="bx bxs-copy-alt icon-dt"></i><span class="tooltip-text">Copiar</span>',
+                        className: 'btn-custom-dark btn-custom-dark-copy',
+                        title: 'Canceladas Pre-Pickup' + '\n'
+
+                    },
+                    {
+                        extend: 'excelHtml5',
+                        text: '<i class="bx bxs-file-export icon-dt"></i> <span class="tooltip-text">Exportar a Excel</span>',
+                        className: 'btn-custom-dark btn-custom-dark-excel',
+                        title: 'Canceladas Pre-Pickup' + '\n',
+                        filename: 'PedidosCancelados_PrePickup'
+                        //exportOptions: {
+                        //    columns: tableId === '#table' ? [1, 2, 3, 4, 5, 6] : [1, 2]
+                        //}
+                    },
+                    {
+                        extend: 'pdfHtml5',
+                        text: '<i class="bx bxs-file-pdf icon-dt"></i> <span class="tooltip-text">Exportar a PDF</span>',
+                        className: 'btn-custom-dark btn-custom-dark-pdf',
+                        title: 'Canceladas Pre-Pickup' + '\n',
+                        footer: false,
+                        filename: 'PedidosCancelados_PrePickup'
+                    }
+
+                ]
+            }
+
+        }
+    });
+
+    document.getElementById('btnPedidos').addEventListener('click', function () {
+        // Obtener el valor ingresado en el input
+        var pedido = document.getElementById('inputPedidos').value;
+        // Limpiar mensaje de error previamente mostrado
+        document.getElementById('errorMessage').style.display = 'none';
+
+        if (pedido) {
+            // Mostrar el overlay (loader flotante)
+            document.getElementById('overlay').style.display = 'flex';
+            // Realizamos la validación del pedido
+            $.ajax({
+                url: '@Url.Action("ValidarOrden", "EnvioEstandar")',  // Asegúrate de que la URL del controlador y acción sea correcta
+                type: 'GET',
+                data: { no_pedido: pedido },
+                success: function (response) {
+                    console.log("Respuesta del servidor:", response);  // Muestra la respuesta del servidor
+                    // Ocultar el overlay
+                    document.getElementById('overlay').style.display = 'none';
+                    if (response.result) {
+                        // Si la respuesta es positiva, redirigimos
+                        var url = 'ConsultaPedidosUrl?pedido=' + pedido; // Asumiendo que la ruta es "/ConsultaPedidosUrl"
+                        window.location.href = url; // Redirigir a la nueva vista
+                    } else {
+                        // Si la respuesta es negativa, mostramos el mensaje de error
+                        document.getElementById('errorMessage').textContent = 'El número de pedido no es válido.';
+                        document.getElementById('errorMessage').style.display = 'block';
+                    }
+                },
+                error: function () {
+                    // Ocultar el overlay
+                    document.getElementById('overlay').style.display = 'none';
+                    // Mostrar el mensaje de error
+                    document.getElementById('errorMessage').textContent = 'Hubo un error al validar el pedido. Inténtalo de nuevo.';
+                    document.getElementById('errorMessage').style.display = 'block';
+                }
+            });
+        } else {
+            // Si no se ingresa un número de pedido, mostrar el mensaje de error
+            document.getElementById('errorMessage').textContent = 'Por favor, ingresa un número de pedido.';
+            document.getElementById('errorMessage').style.display = 'block';
+        }
+    });
+
+new DataTable('#example', {
+    layout: {
+        top1: 'searchPanes'
+    }
+});
+</script>
+
+<style>
+    .cont {
+        width: auto;
+        height: auto;
+        margin: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .custom_container {
+        width: auto;
+        height: auto;
+        margin-left: 20px;
+        padding: 30px;
+        background-color: white;
+        border-radius: 8px;
+        box-shadow: 0px 0px 30px rgba(0, 0, 0, 0.5); /* Sombra más grande para el efecto flotante */
+        /*box-shadow: 0px 0px 30px 10px rgba(255, 255, 255, 0.6);*/ /* Sombra tipo luz suave */
+    }
+
+    h1 {
+        margin: 15px 0;
+    }
+    /* Estilos personalizados para los inputs */
+    .form_custom_control input {
+        border: none;
+        border-bottom: 2px solid red;
+        margin: 10px 0px 20px 0px;
+        padding-top: 30px !important; /* Más espacio interno */
+        font-size: 14px; /* Tamaño de texto más grande */
+        transition: all 0.3s ease; /* Transición suave */
+    }
+
+    .form_custom_control select {
+        border: none;
+        border-bottom: 2px solid red;
+        margin: 10px 0px 20px 0px;
+        padding-bottom: 0px !important;
+        */ /* Más espacio interno */
+        /*font-size: 14px;*/ /* Tamaño de texto más grande */
+        /*transition: all 0.3s ease;*/ /* Transición suave */
+    }
+
+    .form_custom_control input:focus {
+        border-color: #ea1d2d;
+        /* Color de borde al enfocarse */
+        box-shadow: 0 0 5px rgba(0, 123, 255, 0.5); /* Sombra sutil al foco */
+    }
+
+    .custom-btn {
+        background-color: #F5F5F5;
+        border-radius: 50%; /* Bordes redondeados */
+        color: blue;
+        border: 1px solid #D9D9D9;
+        font-family: 'Gotham Rounded Book', Arial, sans-serif;
+        transition: background-color 0.3s, transform 0.2s; /* Efecto de transición para el hover */
+    }
+
+        .custom-btn:hover {
+            background-color: #ea1d2d; /* Cambio de color de fondo al pasar el mouse */
+            color: white;
+            transform: scale(1.02); /* Efecto de agrandado al pasar el mouse */
+        }
+
+    .round-button {
+        display: block;
+        width: 40px;
+        height: 40px;
+        line-height: 35px;
+        border: 2px solid #f5f5f5;
+        border-radius: 50%;
+        margin: 0px 0px 0px 10px;
+        color: midnightblue;
+        text-align: center;
+        text-decoration: none;
+        background: #F9F9F9;
+        box-shadow: 0 0 3px gray;
+        font-size: 20px;
+        font-weight: bold;
+    }
+
+        .round-button:hover {
+            background: #ffffff;
+        }
+
+    /* Estilo del loader (spinner) */
+    .overlay {
+        background-color: rgba(0, 0, 0, 0.8);
+        color: white;
+        padding: 20px;
+        position: fixed;
+        border-radius: 80px;
+        top: 50%;
+        left: 55%;
+        transform: translate(-50%, -50%);
+        font-size: 20px;
+        z-index: 9999;
+        display: none; /* Inicialmente oculto */
+    }
+
+    .tooltip-text {
+        visibility: hidden; /* Ocultar el mensaje por defecto */
+        position: fixed;
+        top: auto; /* Ajusta la posición vertical del mensaje */
+        left: auto;
+        transform: translateX(-50%); /* Centra el mensaje horizontalmente */
+        background-color: rgba(0, 0, 0, 0.7); /* Fondo del mensaje */
+        color: white; /* Color del texto */
+        padding: 5px 10px;
+        border-radius: 5px; /* Bordes redondeados */
+        font-size: 12px; /* Tamaño del texto */
+        white-space: nowrap; /* Evita el salto de línea */
+        opacity: 0;
+        transition: opacity 0.3s; /* Transición suave */
+    }
+
+    .btn:hover .tooltip-text {
+        visibility: visible;
+        opacity: 1; /* Muestra el mensaje al hacer hover */
+    }
+
+    .card {
+        border: 0;
+    }
+</style>
