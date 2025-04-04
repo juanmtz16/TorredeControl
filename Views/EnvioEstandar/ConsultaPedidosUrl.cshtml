@@ -29,6 +29,10 @@
                 return "fa-check-double";
             case "Pedido Cancelado (No show)":
                 return "fa-times";
+            case "Entregado a repartidor":
+                return "fa-motorcycle";
+            case "Sin entrega al cliente":
+                return "fa-times";
             default:
                 return "fa-question";  // Un icono por defecto
         }
@@ -57,6 +61,10 @@
             case "Pedido Entregado":
                 return "estado-entregado";
             case "Pedido Cancelado (No show)":
+                return "estado-cancelado";
+            case "Entregado a repartidor":
+                return "estado-recolectado";
+            case "Sin entrega al cliente":
                 return "estado-cancelado";
             default:
                 return "estado-desconocido";  // Clase por defecto
