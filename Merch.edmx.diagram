@@ -5,7 +5,7 @@
     <!-- Diagram content (shape and connector positions) -->
     <edmx:Diagrams>
       <Diagram DiagramId="9d406f66ef5f45c3bbfbdcc310c8ca36" Name="Diagram1">
-        <EntityTypeShape EntityType="me_xpr_01Model.ATARI_LOCATION_REGION_ZONE_V" Width="1.5" PointX="0.75" PointY="0.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="me_xpr_01Model.ATARI_LOCATION_REGION_ZONE_V" Width="3.25" PointX="0.75" PointY="0.75" IsExpanded="true" />
       </Diagram>
     </edmx:Diagrams>
   </edmx:Designer>
