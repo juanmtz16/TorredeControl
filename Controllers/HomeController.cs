@@ -3416,5 +3416,193 @@ namespace TorreControl.Controllers
                 return Json(ex.Message, JsonRequestBehavior.AllowGet);
             }
         }
+
+        public ActionResult DashboardTransito()
+        {
+            if (HttpContext.Session["Usuario_ID"] == null)
+                return RedirectToAction("LogIn");
+
+            DateTime fechaFin = DateTime.Today.AddDays(1);
+            DateTime fechaIni = fechaFin.AddDays(-1);
+            ViewBag.FechaActual = DateTime.Now.Date;
+            ViewBag.Usuario_ID = HttpContext.Session["Usuario_ID"];
+
+            int preparacion = 0;
+            int transito = 0;
+            int entregados = 0;
+            int cancelados = 0;
+            int porAceptar = 0;
+            int preAsignados = 0;
+            int retrasoRecoleccion = 0;
+            int retrasoEntrega = 0;
+            int shipping = 0;
+            int canceladasprepickup = 0;
+            int canceladaspostpickup = 0;
+
+            List<PedidoHeader> pedidoscancelados = new List<PedidoHeader>();
+            List<RappiIncidencias> incidencias = new List<RappiIncidencias>();
+            List<Tienda> tiendas = new List<Tienda>();
+
+            vgFechaFin = DateTime.Today.AddDays(1);
+            vgFechaIni = vgFechaFin.AddDays(-1);
+
+            try
+            {
+                using (var db = new iRouteEntities())
+                {
+                    tiendas = db.Tienda.ToList();  // Obtener todas las tiendas
+
+                    preAsignados = db.PedidoHeader.Where(w => w.status_id == 1 && (w.last_update >= fechaIni && w.last_update <= fechaFin)).Count();
+                    porAceptar = db.PedidoHeader.Where(w => w.status_id == 2 && (w.last_update >= fechaIni && w.last_update <= fechaFin)).Count();
+                    preparacion = db.PedidoHeader.Where(w => w.status_id == 4 && (w.last_update >= fechaIni && w.last_update <= fechaFin) || w.status_id == 6 && w.last_update >= fechaIni && w.last_update <= fechaFin).Count();
+                    transito = db.PedidoHeader.Where(w => w.status_id == 13 && (w.last_update >= fechaIni && w.last_update <= fechaFin)).Count();
+                    entregados = db.PedidoHeader.Where(w => w.status_id == 14 && (w.last_update >= fechaIni && w.last_update <= fechaFin)).Count();
+                    cancelados = db.PedidoHeader.Where(w => w.status_id == 9 && (w.last_update >= fechaIni && w.last_update <= fechaFin) || w.status_id == 10 && (w.last_update >= fechaIni && w.last_update <= fechaFin)).Count();
+                    List<SP_ReporteEnTiempo_Result> result = db.SP_ReporteEnTiempo(fechaIni, fechaFin).ToList();
+                    //retrasoRecoleccion = Convert.ToInt32(result[0].PedidosFueraTiempo);
+                    shipping = db.PedidoHeader.Where(w => w.status_id == 8 && (w.last_update >= fechaIni && w.last_update <= fechaFin)).Count();
+                    //retrasoRecoleccion = Convert.ToInt32(result.Where(w=>w.PedidosEnTiempo != "NA").Select(s=>s.PedidosFueraTiempo).FirstOrDefault().ToString());
+
+                    pedidoscancelados = db.PedidoHeader.Where(w => w.status_id == 9 && (w.last_update >= fechaIni && w.last_update <= fechaFin)).ToList();
+
+                    incidencias = db.RappiIncidencias.Where(w => w.fecha_acept >= fechaIni && w.fecha_acept <= fechaFin).ToList();
+
+                    foreach (var item in incidencias)
+                    {
+                        HistoricoEstatusRappi historico = new HistoricoEstatusRappi();
+
+                        PedidoHeader pedido = db.PedidoHeader.Where(w => w.no_pedido == item.no_pedido).FirstOrDefault();
+
+                        if (pedido.status_id == 4 || pedido.status_id == 6)
+                        {
+                            historico = db.HistoricoEstatusRappi.Where(w => w.no_pedido == item.no_pedido && w.estatus_rappi == "9").FirstOrDefault();
+
+                            if (historico == null)
+                            {
+                                retrasoRecoleccion = retrasoRecoleccion + 1;
+                                preparacion = preparacion - 1;
+                            }
+                        }
+                    }
+
+                    foreach (var pedido in pedidoscancelados)
+                    {
+                        HistoricoEstatusRappi registro = new HistoricoEstatusRappi();
+
+                        registro = db.HistoricoEstatusRappi.Where(w => w.no_pedido == pedido.no_pedido && w.estatus_rappi == "9").FirstOrDefault();
+
+                        if (registro == null)
+                            canceladasprepickup = canceladasprepickup + 1;
+                        else
+                            canceladaspostpickup = canceladaspostpickup + 1;
+                    }
+
+                }
+
+                ViewBag.FechaHoy = "" + DateTime.Now.Year.ToString() + "-" + DateTime.Now.Month.ToString("D2") + "-" + DateTime.Now.Day.ToString("D2");
+
+                ViewBag.Tiendas = tiendas;
+                ViewBag.preAsignados = preAsignados;
+                ViewBag.PorAceptar = porAceptar;
+                ViewBag.Preparacion = preparacion;
+                ViewBag.Transito = transito;
+                ViewBag.Entregados = entregados;
+                ViewBag.Cancelados = cancelados;
+                ViewBag.retrasoRecoleccion = retrasoRecoleccion;
+                ViewBag.retrasoEntrega = retrasoEntrega;
+                ViewBag.Shipping = shipping;
+
+                ViewBag.canceladasprepickup = canceladasprepickup;
+                ViewBag.canceladaspostpickup = canceladaspostpickup;
+
+                ViewBag.Total = preAsignados + porAceptar + shipping + preparacion + transito + entregados + retrasoRecoleccion + retrasoEntrega + canceladaspostpickup + canceladasprepickup;
+            }
+            catch (Exception ex)
+            {
+                throw new Exception(ex.Message);
+            }
+
+            ViewBag.Tiempo = 0;
+
+            return View();
+        }
+
+        public ActionResult DashboardTransitoRefresh(DateTime prmFechaIni, DateTime prmFechaFin)
+        {
+            //DateTime fechaFin = prmFechaIni.AddDays(1);
+            DateTime vlFechaIni = prmFechaIni.Date;
+            DateTime vlFechaFin = prmFechaFin.Date.AddDays(1);
+            ViewBag.FechaActual = DateTime.Now.Date;
+            int preparacion = 0;
+            int transito = 0;
+            int entregados = 0;
+            int cancelados = 0;
+            int porAceptar = 0;
+            int preAsignados = 0;
+            int retrasoRecoleccion = 0;
+            int retrasoEntrega = 0;
+            int shipping = 0;
+            int canceladasprepickup = 0;
+            int canceladaspostpickup = 0;
+            List<PedidoHeader> pedidoscancelados = new List<PedidoHeader>();
+            vgFechaIni = vlFechaIni;
+            vgFechaFin = vlFechaFin;
+
+            try
+            {
+                using (var db = new iRouteEntities())
+                {
+                    preAsignados = db.PedidoHeader.Where(w => w.status_id == 1 && (w.last_update >= vlFechaIni && w.last_update <= vlFechaFin)).Count();
+                    porAceptar = db.PedidoHeader.Where(w => w.status_id == 2 && (w.last_update >= vlFechaIni && w.last_update <= vlFechaFin)).Count();
+                    preparacion = db.PedidoHeader.Where(w => w.status_id == 4 && (w.last_update >= vlFechaIni && w.last_update <= vlFechaFin) || w.status_id == 6 && w.last_update >= vlFechaIni && w.last_update <= vlFechaFin).Count();
+                    transito = db.PedidoHeader.Where(w => w.status_id == 13 && (w.last_update >= vlFechaIni && w.last_update <= vlFechaFin)).Count();
+                    entregados = db.PedidoHeader.Where(w => w.status_id == 14 && (w.last_update >= vlFechaIni && w.last_update <= vlFechaFin)).Count();
+                    cancelados = db.PedidoHeader.Where(w => w.status_id == 9 && (w.last_update >= vlFechaIni && w.last_update <= vlFechaFin) || w.status_id == 10 && (w.last_update >= vlFechaIni && w.last_update <= vlFechaFin)).Count();
+                    List<SP_ReporteEnTiempo_Result> result = db.SP_ReporteEnTiempo(vlFechaIni, vlFechaFin).ToList();
+                    retrasoRecoleccion = Convert.ToInt32(result[0].PedidosFueraTiempo);
+                    shipping = db.PedidoHeader.Where(w => w.status_id == 8 && (w.last_update >= vlFechaIni && w.last_update <= vlFechaFin)).Count();
+                    //retrasoRecoleccion = Convert.ToInt32(result.Where(w=>w.PedidosEnTiempo != "NA").Select(s=>s.PedidosFueraTiempo).FirstOrDefault().ToString());
+
+                    pedidoscancelados = db.PedidoHeader.Where(w => w.status_id == 9 && (w.last_update >= vlFechaIni && w.last_update <= vlFechaFin)).ToList();
+
+                    foreach (var pedido in pedidoscancelados)
+                    {
+                        HistoricoEstatusRappi registro = new HistoricoEstatusRappi();
+
+                        registro = db.HistoricoEstatusRappi.Where(w => w.no_pedido == pedido.no_pedido && w.estatus_rappi == "9").FirstOrDefault();
+
+                        if (registro == null)
+                            canceladasprepickup = canceladasprepickup + 1;
+                        else
+                            canceladaspostpickup = canceladaspostpickup + 1;
+                    }
+                }
+
+                ViewBag.FechaIni = prmFechaIni.Date.ToShortDateString();
+                ViewBag.FechaFin = prmFechaFin.Date.ToShortDateString();
+
+                ViewBag.preAsignados = preAsignados;
+                ViewBag.PorAceptar = porAceptar;
+                ViewBag.Preparacion = preparacion;
+                ViewBag.Transito = transito;
+                ViewBag.Entregados = entregados;
+                ViewBag.Cancelados = cancelados;
+                ViewBag.retrasoRecoleccion = retrasoRecoleccion;
+                ViewBag.retrasoEntrega = retrasoEntrega;
+                ViewBag.Shipping = shipping;
+
+                ViewBag.canceladasprepickup = canceladasprepickup;
+                ViewBag.canceladaspostpickup = canceladaspostpickup;
+
+                ViewBag.Total = preAsignados + porAceptar + shipping + preparacion + transito + entregados + retrasoRecoleccion + retrasoEntrega + canceladaspostpickup + canceladasprepickup;
+            }
+            catch (Exception ex)
+            {
+                throw new Exception(ex.Message);
+            }
+
+            ViewBag.Tiempo = 0;
+            return View();
+        }
     }
 }

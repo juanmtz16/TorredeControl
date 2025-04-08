@@ -21,6 +21,8 @@
                 return "fa-truck";
             case "Entregado a cliente":
                 return "fa-check-double";
+            case "Entregado al cliente":
+                return "fa-check-double";
             case "Pedido Cancelado No Stock":
                 return "fa-times";
             case "Ready for Pickup":
@@ -33,6 +35,8 @@
                 return "fa-motorcycle";
             case "Sin entrega al cliente":
                 return "fa-times";
+            case "Entrega no concluida":
+                return "fa-exclamation-circle";
             default:
                 return "fa-question";  // Un icono por defecto
         }
@@ -54,18 +58,22 @@
                 return "estado-recolectado";
             case "Entregado a cliente":
                 return "estado-entregado";
+            case "Entregado al cliente":
+                return "estado-entregado";
             case "Pedido Cancelado No Stock":
                 return "estado-cancelado";
             case "Ready for Pickup":
-                return "estado-surtida";
+                return "estado-conguia";
             case "Pedido Entregado":
                 return "estado-entregado";
             case "Pedido Cancelado (No show)":
                 return "estado-cancelado";
             case "Entregado a repartidor":
-                return "estado-recolectado";
+                return "estado-recolectadomoto";
             case "Sin entrega al cliente":
                 return "estado-cancelado";
+            case "Entrega no concluida":
+                return "estado-canceled";
             default:
                 return "estado-desconocido";  // Clase por defecto
         }
@@ -181,7 +189,7 @@
             justify-content: space-between;
             justify-content: center; /* Alinea todos los elementos al centro */
             align-items: center; /* Alinea verticalmente los elementos */
-            padding: 20px 0;
+            padding: 0px 0px 0px 0px;
             width: 100%;
             flex-wrap: wrap; /* Asegura que en pantallas pequeñas se acomoden bien */
         }
@@ -216,28 +224,34 @@
 
         /* Estados específicos (puedes cambiar el color si lo deseas) */
         .estado-creada {
-            background-color: #ff7107;
+            background-color: #66FF00;
         }
         .estado-pendiente {
-            background-color: #ff9507;
+            background-color: #8eff22;
         }
 
         .estado-surtida {
-            background-color: #ffc107;
+            background-color: #c8f500;
         }
 
         .estado-conguia {
-            background-color: #76ff07;
+            background-color: #ffdc2a;
         }
         .estado-recolectado {
-            background-color: #00ff00;
+            background-color: #FF9900;
+        }
+        .estado-recolectadomoto {
+            background-color: #f5c400;
         }
 
         .estado-entregado {
-            background-color: #32CD32;
+            background-color: #00FF00;
         }
         .estado-cancelado {
-            background-color: #ff0000;
+            background-color: #FF0000;
+        }
+        .estado-canceled {
+            background-color: #FF6600;
         }
         .estado-desconocido {
             background-color: #8cb4bb;
@@ -246,7 +260,7 @@
 
         /* Texto de estado */
         .textoSeg {
-            font-size: 16px;
+            font-size: 14px;
             font-weight: bold;
             margin-bottom: 5px;
             color: #333;
@@ -254,7 +268,7 @@
 
         /* Fecha de estado */
         .fecha {
-            font-size: 14px;
+            font-size: 12px;
             color: #777;
         }
 
@@ -262,9 +276,9 @@
         .flecha {
             display: flex;
             justify-content: center;
-            margin: 10px;
+            margin: 5px;
             align-items: center;
-            font-size: 30px;
+            font-size: 25px;
             color: #b81c34;
         }
 
@@ -336,28 +350,28 @@
     <div class="contenedor">
         <div class="detallesPedido">
             <h5>Datos de pedido</h5>
-            <p class="negritas">Número de pedido: <span class="colorTexto"> @Model.OrderDetails.OrderExternalOrderID</span></p>
-            <p class="negritas">Fecha de pedido: <span class="colorTexto"> @Model.OrderDetails.OrderDate</span></p>
-            <p class="negritas">Tipo de pedido: <span class="colorTexto"> @Model.OrderDetails.OrderType</span></p>
-            <p class="negritas">Colocada en: <span class="colorTexto"> @Model.OrderDetails.OrderSalesPerson</span></p>
-            <p class="negritas">Estatus: <span class="colorTexto"> @Model.OrderDetails.OrderStatus</span></p>
+            <p class="negritas">Número de pedido: <span class="colorTexto"> @(Model.OrderDetails.OrderExternalOrderID ?? "")</span></p>
+            <p class="negritas">Fecha de pedido: <span class="colorTexto"> @(Model.OrderDetails.OrderDate.ToString("yyyy-MM-dd") ?? "")</span></p>
+            <p class="negritas">Tipo de pedido: <span class="colorTexto"> @(Model.OrderDetails.OrderType ?? "")</span></p>
+            <p class="negritas">Colocada en: <span class="colorTexto"> @(Model.OrderDetails.OrderSalesPerson ?? "")</span></p>
+            <p class="negritas">Estatus: <span class="colorTexto"> @(Model.OrderDetails.OrderStatus ?? "")</span></p>
         </div>
 
         <div class="detallesEnvio">
             <h5>Datos de entrega</h5>
-            <p class="negritas">Contacto: <span class="colorTexto"> @Model.OrderShipping.OrderContact</span></p>
-            <p class="negritas">Direccion: <span class="colorTexto"> @Model.OrderShipping.OrderShippingAddress1 </span></p>
-            <p class="negritas" style="color: #f9f9f9;">Direccion: <span class="colorTexto"> @Model.OrderShipping.OrderShippingAddress2 </span></p>
-            <p class="negritas">Ciudad: <span class="colorTexto"> @Model.OrderShipping.OrderShippingCity</span></p>
-            <p class="negritas">Estado: <span class="colorTexto"> @Model.OrderShipping.OrderShippingStateProvince</span></p>
-            <p class="negritas">CP: <span class="colorTexto"> @Model.OrderShipping.OrderShippingZip</span></p>
-            <p class="negritas">Telefono: <span class="colorTexto"> @Model.OrderShipping.OrderShippingPhone</span></p>
+            <p class="negritas">Contacto: <span class="colorTexto"> @(Model.OrderShipping.OrderContact ?? "")</span></p>
+            <p class="negritas">Direccion: <span class="colorTexto"> @(Model.OrderShipping.OrderShippingAddress1 ?? "")</span></p>
+            <p class="negritas" style="color: #f9f9f9;">Direccion: <span class="colorTexto"> @(Model.OrderShipping.OrderShippingAddress2 ?? "")</span></p>
+            <p class="negritas">Ciudad: <span class="colorTexto"> @(Model.OrderShipping.OrderShippingCity ?? "")</span></p>
+            <p class="negritas">Estado: <span class="colorTexto"> @(Model.OrderShipping.OrderShippingStateProvince ?? "")</span></p>
+            <p class="negritas">CP: <span class="colorTexto"> @(Model.OrderShipping.OrderShippingZip ?? "")</span></p>
+            <p class="negritas">Telefono: <span class="colorTexto"> @(Model.OrderShipping.OrderShippingPhone ?? "")</span></p>
         </div>
 
         <div class="detallesCliente">
             <h5>Datos de cliente</h5>
-            <p class="negritas">Nombre: <span class="colorTexto"> @Model.OrderCustomer.CustomerFirstName @Model.OrderCustomer.CustomerLastName</span></p>
-            <p class="negritas">Correo: <span class="colorTexto"> @Model.OrderCustomer.CustomerEmail</span></p>
+            <p class="negritas">Nombre: <span class="colorTexto"> @(Model.OrderCustomer.CustomerFirstName ?? "") @(Model.OrderCustomer.CustomerLastName ?? "")</span></p>
+            <p class="negritas">Correo: <span class="colorTexto"> @(Model.OrderCustomer.CustomerEmail ?? "")</span></p>
         </div>
     </div>
 
@@ -368,7 +382,7 @@
     </div>
 
     <div class="seguimiento">
-        @foreach (var estado in Model.OrderSupplierEvents.OrderBy(e => e.EventDate))
+        @foreach (var estado in Model.OrderSupplierEvents@*.OrderBy(e => e.EventDate)*@)
         {
             if (estado.EventDesc1 == "Con Guia")
             {
@@ -391,7 +405,7 @@
                 </div>
             }
 
-            if (estado != Model.OrderSupplierEvents.OrderBy(e => e.EventDate).Last())
+            if (estado != Model.OrderSupplierEvents/*.OrderBy(e => e.EventDate)*/.Last())
             {
                 <div class="flecha">
                     <span>&#8594;</span>

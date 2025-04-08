@@ -1205,6 +1205,7 @@
     <Content Include="Views\Home\DetalleOrdenesRecuperadas.cshtml" />
     <Content Include="Views\Home\DetalleRecuperadasOrden.cshtml" />
     <Content Include="Views\Home\DetalleOrdenesCanceladas.cshtml" />
+    <Content Include="Views\Home\DashboardTransito.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

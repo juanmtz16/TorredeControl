@@ -123,12 +123,12 @@
                             </li>
                             @if (Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) != 4 && Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) != 6)
                             {
-
                                 <li class="sidebar-items"><a class="sidebar-link" href="@Url.Action("Pendientes", "EnvioEstandar")">Pendientes</a></li>
                                 <li class="sidebar-items"><a class="sidebar-link" href="@Url.Action("Tiempos", "EnvioEstandar")">Tiempos</a></li>
                                 <li class="sidebar-items"><a class="sidebar-link" href="@Url.Action("Ordenes", "EnvioEstandar")">Ordenes</a></li>
                                 <li class="sidebar-items"><a class="sidebar-link" href="@Url.Action("Detalle", "EnvioEstandar")">Detalle</a></li>
                                 <li class="sidebar-items"><a class="sidebar-link" href="@Url.Action("ReporteUTF", "Home")">UTF</a></li>
+                                <li class="sidebar-items"><a class="sidebar-link" href="@Url.Action("DashboardTransito", "Home")">En transito</a></li>
                             }
                         </ul>
                     </li>
