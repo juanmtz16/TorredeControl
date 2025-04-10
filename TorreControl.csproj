@@ -282,6 +282,9 @@
     <Compile Include="EOMNotification_Header.cs">
       <DependentUpon>EOM.tt</DependentUpon>
     </Compile>
+    <Compile Include="EOMNotification_HeaderPickUp.cs">
+      <DependentUpon>EOM.tt</DependentUpon>
+    </Compile>
     <Compile Include="Estado.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
     </Compile>
@@ -390,6 +393,7 @@
       <DesignTime>True</DesignTime>
       <DependentUpon>iPick.edmx</DependentUpon>
     </Compile>
+    <Compile Include="Models\ClickAndCollectOrderResult.cs" />
     <Compile Include="Models\EmailModel.cs" />
     <Compile Include="Models\MotivosReasignacion.cs" />
     <Compile Include="Models\OrderShip.cs" />
@@ -411,6 +415,7 @@
     <Compile Include="Models\ViewModelOrdenes.cs" />
     <Compile Include="Models\ViewModelOrdenesDistancia.cs" />
     <Compile Include="Models\ViewModelOrdenesUTF.cs" />
+    <Compile Include="Models\ViewModelPedidoDetalladoGeneral.cs" />
     <Compile Include="Models\ViewModelPedidoDetallado.cs" />
     <Compile Include="Models\ViewModelProductosReasignados.cs" />
     <Compile Include="Models\ViewModelReasignadasOmni.cs" />
@@ -508,6 +513,12 @@
     </Compile>
     <Compile Include="Tienda.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
+    </Compile>
+    <Compile Include="TrackShipmentCarrier.cs">
+      <DependentUpon>iPick.tt</DependentUpon>
+    </Compile>
+    <Compile Include="TrackShipmentDHL.cs">
+      <DependentUpon>iPick.tt</DependentUpon>
     </Compile>
     <Compile Include="Usuarios.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
@@ -1244,6 +1255,7 @@
     <Content Include="Views\EnvioEstandar\ConsultaOrdenes.cshtml" />
     <Content Include="Views\EnvioEstandar\ConsultaOrdenesRefresh.cshtml" />
     <Content Include="Views\EnvioEstandar\ConsultaOrdenDetalle.cshtml" />
+    <Content Include="Views\EnvioEstandar\DetalleGuiaShipping.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

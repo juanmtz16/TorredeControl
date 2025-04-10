@@ -126,22 +126,29 @@
                                                         {
                                                             <p class="dato_sec">Fecha de recolección: @reg.fecha_recolectada</p>
                                                         }
-
                                                     </td>
                                                     <!-- Entrega -->
                                                     <td>
                                                         <p>@reg.metodo_entrega</p>
                                                         @if (String.IsNullOrEmpty(@reg.numero_guia) == true)
                                                         {
-                                                           <p class="dato_sec">Guia: Sin guia </p>
+                                                            <p class="dato_sec">Guia: Sin guia </p>
                                                         }
-                                                        else { 
+                                                        else
+                                                        {
                                                             <p class="dato_sec"> Guia: @reg.numero_guia </p>
                                                         }
-                                                        
+
                                                         <p class="dato_sec">Transito: @reg.tiempo_transito hrs</p>
                                                         <p class="dato_sec">Tiempo Total: @reg.tiempo_total hrs</p>
-                                                        <p class="dato_sec">Fecha de entrega: @reg.fecha_entrega</p>
+                                                        @if (@reg.fecha_entrega == null)
+                                                        {
+                                                            <p class="dato_sec">Fecha de entrega: Sin entrega</p>
+                                                        }
+                                                        else
+                                                        {
+                                                            <p class="dato_sec">Fecha de entrega: @reg.fecha_entrega</p>
+                                                        }
                                                     </td>
                                                     <!-- Total -->
                                                     <td>
@@ -798,6 +805,8 @@
         var vlOrden = $('#InputOrden').val();
         var vlMetodo = $('#sel_metodo').val();
         var vlEstatus = $('#sel_estatus').val();
+        // Mostrar el overlay (loader flotante)
+        document.getElementById('overlay').style.display = 'flex';
 
         $.ajax({
             url: '@Url.Action("ConsultaOrdenesRefresh")',
@@ -816,9 +825,16 @@
                 $("#Refresh").html(response);
                 $('#Refresh').reload();
                 $('#table').DataTable().ajax.reload();
+                // Ocultar el overlay (loader flotante)
+                document.getElementById('overlay').style.display = 'none';
+            },
+            error: function () {
+                // Ocultar el overlay (loader flotante)
+                document.getElementById('overlay').style.display = 'none';
             }
         })
-
+        // Ocultar el overlay
+        document.getElementById('overlay').style.display = 'none';
     }
 
     function btnDetalleOrden(param_orden) {

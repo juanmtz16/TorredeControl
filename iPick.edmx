@@ -63,6 +63,38 @@
           <Property Name="UnitIVA" Type="decimal" Precision="10" Scale="4" />
           <Property Name="UnitVits" Type="decimal" Precision="10" Scale="4" />
         </EntityType>
+        <EntityType Name="TrackShipmentCarrier">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="CarrierId" Type="int" Nullable="false" />
+          <Property Name="ShipmentTrackingId" Type="int" Nullable="false" />
+          <Property Name="RequestId" Type="int" Nullable="false" />
+          <Property Name="CreatedDate" Type="datetime" Nullable="false" />
+          <Property Name="EventCode" Type="nvarchar" MaxLength="100" />
+          <Property Name="Event_Description" Type="nvarchar" MaxLength="200" />
+          <Property Name="RetryNumber" Type="nvarchar" MaxLength="200" />
+          <Property Name="ImageFormat" Type="nvarchar" MaxLength="200" />
+          <Property Name="GraphicImage" Type="nvarchar(max)" />
+        </EntityType>
+        <EntityType Name="TrackShipmentDHL">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="CarrierId" Type="int" Nullable="false" />
+          <Property Name="ShipmentTrackingId" Type="int" Nullable="false" />
+          <Property Name="RequestId" Type="int" Nullable="false" />
+          <Property Name="CretedDate" Type="datetime" Nullable="false" />
+          <Property Name="EventItem_Date" Type="date" />
+          <Property Name="EventItem_Time" Type="time" Precision="7" />
+          <Property Name="EventItem_Signatory" Type="nvarchar" MaxLength="200" />
+          <Property Name="EventCode" Type="nvarchar" MaxLength="50" />
+          <Property Name="EventCode_Description" Type="nvarchar" MaxLength="200" />
+          <Property Name="ServiceAreaCode" Type="nvarchar" MaxLength="50" />
+          <Property Name="ServiceAreaCode_Description" Type="nvarchar" MaxLength="200" />
+        </EntityType>
         <Association Name="FK__SupplyOrd__Suppl__55F4C372">
           <End Role="SupplyOrder" Type="Self.SupplyOrder" Multiplicity="1" />
           <End Role="SupplyOrderDetail" Type="Self.SupplyOrderDetail" Multiplicity="*" />
@@ -92,13 +124,15 @@
           <Parameter Name="fecha_inicial" Type="varchar" Mode="In" />
           <Parameter Name="fecha_final" Type="varchar" Mode="In" />
           <Parameter Name="no_pedido" Type="varchar" Mode="In" />
-          <Parameter Name="status" Type="int" Mode="In" />
+          <Parameter Name="status" Type="varchar" Mode="In" />
         </Function>
         <EntityContainer Name="GNCiPickModelStoreContainer">
           <EntitySet Name="EstatusGNC" EntityType="Self.EstatusGNC" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="SuppliedSheet" EntityType="Self.SuppliedSheet" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="SupplyOrder" EntityType="Self.SupplyOrder" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="SupplyOrderDetail" EntityType="Self.SupplyOrderDetail" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="TrackShipmentCarrier" EntityType="Self.TrackShipmentCarrier" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="TrackShipmentDHL" EntityType="Self.TrackShipmentDHL" Schema="dbo" store:Type="Tables" />
           <AssociationSet Name="FK__SupplyOrd__Suppl__55F4C372" Association="Self.FK__SupplyOrd__Suppl__55F4C372">
             <End Role="SupplyOrder" EntitySet="SupplyOrder" />
             <End Role="SupplyOrderDetail" EntitySet="SupplyOrderDetail" />
@@ -191,7 +225,7 @@
             <Parameter Name="fecha_inicial" Mode="In" Type="String" />
             <Parameter Name="fecha_final" Mode="In" Type="String" />
             <Parameter Name="no_pedido" Mode="In" Type="String" />
-            <Parameter Name="status" Mode="In" Type="Int32" />
+            <Parameter Name="status" Mode="In" Type="String" />
           </FunctionImport>
           <FunctionImport Name="getOrdersDetail" ReturnType="Collection(GNCiPickModel.getOrdersDetail_Result1)">
             <Parameter Name="fecha_inicial" Mode="In" Type="String" />
@@ -199,6 +233,8 @@
             <Parameter Name="no_pedido" Mode="In" Type="String" />
             <Parameter Name="status" Mode="In" Type="Int32" />
           </FunctionImport>
+          <EntitySet Name="TrackShipmentCarrier" EntityType="GNCiPickModel.TrackShipmentCarrier" />
+          <EntitySet Name="TrackShipmentDHL" EntityType="GNCiPickModel.TrackShipmentDHL" />
         </EntityContainer>
         <ComplexType Name="getEOMSupplyHistory_Result">
           <Property Type="String" Name="pedido" Nullable="true" MaxLength="255" />
@@ -294,6 +330,38 @@
           <Property Type="Int32" Name="entregados_a_tiempo_carrier" Nullable="false" />
           <Property Type="Int32" Name="entregados_a_tiempo_gnc" Nullable="false" />
         </ComplexType>
+        <EntityType Name="TrackShipmentCarrier">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="CarrierId" Type="Int32" Nullable="false" />
+          <Property Name="ShipmentTrackingId" Type="Int32" Nullable="false" />
+          <Property Name="RequestId" Type="Int32" Nullable="false" />
+          <Property Name="CreatedDate" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="EventCode" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="Event_Description" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+          <Property Name="RetryNumber" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+          <Property Name="ImageFormat" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+          <Property Name="GraphicImage" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+        </EntityType>
+        <EntityType Name="TrackShipmentDHL">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="CarrierId" Type="Int32" Nullable="false" />
+          <Property Name="ShipmentTrackingId" Type="Int32" Nullable="false" />
+          <Property Name="RequestId" Type="Int32" Nullable="false" />
+          <Property Name="CretedDate" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="EventItem_Date" Type="DateTime" Precision="0" />
+          <Property Name="EventItem_Time" Type="Time" Precision="7" />
+          <Property Name="EventItem_Signatory" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+          <Property Name="EventCode" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="EventCode_Description" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+          <Property Name="ServiceAreaCode" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="ServiceAreaCode_Description" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+        </EntityType>
       </Schema>
     </edmx:ConceptualModels>
     <!-- C-S mapping content -->
@@ -469,6 +537,40 @@
               </ComplexTypeMapping>
             </ResultMapping>
           </FunctionImportMapping>
+          <EntitySetMapping Name="TrackShipmentCarrier">
+            <EntityTypeMapping TypeName="GNCiPickModel.TrackShipmentCarrier">
+              <MappingFragment StoreEntitySet="TrackShipmentCarrier">
+                <ScalarProperty Name="GraphicImage" ColumnName="GraphicImage" />
+                <ScalarProperty Name="ImageFormat" ColumnName="ImageFormat" />
+                <ScalarProperty Name="RetryNumber" ColumnName="RetryNumber" />
+                <ScalarProperty Name="Event_Description" ColumnName="Event_Description" />
+                <ScalarProperty Name="EventCode" ColumnName="EventCode" />
+                <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
+                <ScalarProperty Name="RequestId" ColumnName="RequestId" />
+                <ScalarProperty Name="ShipmentTrackingId" ColumnName="ShipmentTrackingId" />
+                <ScalarProperty Name="CarrierId" ColumnName="CarrierId" />
+                <ScalarProperty Name="Id" ColumnName="Id" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="TrackShipmentDHL">
+            <EntityTypeMapping TypeName="GNCiPickModel.TrackShipmentDHL">
+              <MappingFragment StoreEntitySet="TrackShipmentDHL">
+                <ScalarProperty Name="ServiceAreaCode_Description" ColumnName="ServiceAreaCode_Description" />
+                <ScalarProperty Name="ServiceAreaCode" ColumnName="ServiceAreaCode" />
+                <ScalarProperty Name="EventCode_Description" ColumnName="EventCode_Description" />
+                <ScalarProperty Name="EventCode" ColumnName="EventCode" />
+                <ScalarProperty Name="EventItem_Signatory" ColumnName="EventItem_Signatory" />
+                <ScalarProperty Name="EventItem_Time" ColumnName="EventItem_Time" />
+                <ScalarProperty Name="EventItem_Date" ColumnName="EventItem_Date" />
+                <ScalarProperty Name="CretedDate" ColumnName="CretedDate" />
+                <ScalarProperty Name="RequestId" ColumnName="RequestId" />
+                <ScalarProperty Name="ShipmentTrackingId" ColumnName="ShipmentTrackingId" />
+                <ScalarProperty Name="CarrierId" ColumnName="CarrierId" />
+                <ScalarProperty Name="Id" ColumnName="Id" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
         </EntityContainerMapping>
       </Mapping>
     </edmx:Mappings>

@@ -2,6 +2,7 @@
 
 @{
     var orden = Request.QueryString["orden"];
+    var tipo = Request.QueryString["tipo"];
 }
 <header>
 
@@ -21,7 +22,7 @@
         </div>
     </div>
     <div class="navbar-collapse collapse w-100 order-3 dual-collapse2">
-        <ul class="d-block mr-0 ml-auto" style="display: flex; justify-content: flex-end;">
+        <ul class="d-block mr-0 ml-auto" style="display: flex; justify-content: flex-end;visibility:hidden">
             <li class="nav-item">
                 <button type="button" class="btn round-button" onclick="Refresh()">
                     <i class="bx bx-edit"></i>
@@ -70,10 +71,11 @@
         </div>
         <div class="seccion">
             <p>Metodo de entrega: @Model.metodo_entrega</p>
-            <p>Tienda que surte: @Model.desc_tienda_surtido</p>
-            <p>
-                Dirección entrega: @Model.cliente_direccion
-            </p>
+            <p>Tienda que surte: @Model.tienda_surtido</p>
+            @if (Model.metodo_entrega != "pickup") { 
+            <p>Dirección entrega: @Model.cliente_direccion</p>
+            }
+                
         </div>
     </div>
     <div class="div3 custom_container">
@@ -85,30 +87,45 @@
             <div class="column" style="border-right:solid #F5F5F5">
                 <p>#orden: @Model.orden</p>
                 <p>Fecha orden: @Model.fecha_orden</p>
+                @if (Model.metodo_entrega != "pickup")
+                {
                 <p>ubicacion: @Model.cliente_direccion</p>
-                <p>Monto:@Model.total_orden</p>
-                <p>Metodo de pago:@Model.metodo_pago</p>
-            </div>
+                }                
+                  <p>Monto:@Model.total_orden</p>
+                  <p>Metodo de pago:@Model.metodo_pago</p>
+                </div>
             <div class="column">
                 <p>Estatus:@Model.estatus</p>
-                @*@if (String.IsNullOrEmpty(Model.numero_guia) == false)
-                {*@
-                    <p>Guia:@Model.numero_guia <a onclick="btnDetalleGuia('@Model.orden','@Model.id_tienda_surtido')"><i class="fas fa-eye"></i> </a></p>
-                    @*}*@
-                @*else
+                @if (String.IsNullOrEmpty(Model.numero_guia) == false)
                 {
+                    <p>Guia:@Model.numero_guia <a onclick="btnDetalleGuia('@Model.orden','@Model.metodo_entrega','@Model.requestId','@Model.cliente_direccion','@Model.id_tienda_surtido','@Model.paqueteria')"><i class="fas fa-eye"></i> </a></p>
+
+                }
+                else
+                {
+                    if (Model.metodo_entrega != "pickup")
+                    {
+
+                    }
                     <p>Guia: Sin asignar</p>
-                }*@
-                @if (String.IsNullOrEmpty(Model.desc_carrier) == false)
+                }
+                @if (String.IsNullOrEmpty(Model.paqueteria) == false)
                 {
-                    <p>Paqueteria:@Model.desc_carrier</p>
+                    <p>Paqueteria:@Model.paqueteria</p>
                 }
                 else
                 {
                     <p>Paqueteria: Sin asignar</p>
                 }
                 <p>Tiempo preparación:@Model.tiempo_preparacion</p>
-                <p>SLA:@Model.sla_promesa</p>
+                @if (String.IsNullOrEmpty(Model.sla_promesa) == true || Model.sla_promesa == "0")
+                {
+                    <P>SLA: <i class="fa fa-times" style="color:darkred;font-size:large"></i></P>
+                }
+                else
+                {
+                    <p>SLA:<i class="fa fa-check" style="color: darkgreen; font-size:large"></i></P>
+                }
             </div>
         </div>
         <div class="">
@@ -130,7 +147,7 @@
             </div>
         </div>
 
-        <div class="container">
+        @*<div class="container">
             <div class="row">
                 <div class="column">
                     <div class="timeline-steps aos-init aos-animate" data-aos="fade-up">
@@ -138,7 +155,7 @@
                     </div>
                 </div>
             </div>
-        </div>
+        </div>*@
     </div>
 
     <div class="div4 custom_container">
@@ -154,18 +171,21 @@
                             <li class="active">
                                 <a href="#1" data-toggle="tab">Todos los productos</a>
                             </li>
+                            @if (Model.metodo_entrega != "pickup")
+                            {
                             <li>
                                 <a href="#2" data-toggle="tab">UTF</a>
                             </li>
+                            }                            
                             <li>
                                 <a href="#3" data-toggle="tab">Surtidos</a>
                             </li>
-                        </ul>
+                            </ul>
                     </div>
                     <div class="col col-sm-4">
-                        <h3 style="border-bottom: 1px solid #F5F5F5; padding-bottom: 0px;" class="justify-content-center"> 000 - Tienda @Model.id_tienda_surtido - @Model.desc_tienda_surtido </h3>
+                        <h4 style="border-bottom: 1px solid #F5F5F5; padding-bottom: 0px;" class="justify-content-center"> Tienda @Model.tienda_surtido </h4>
                     </div>
-                    <div class="col col-sm-4" style="display: flex; justify-content: flex-end;">
+                    <div class="col col-sm-4" style="display: flex; justify-content: flex-end;visibility:hidden">
                         <button type="button" class="btn round-button" onclick="Refresh()">
                             <i class="bx bxs-search-alt-2"></i>
                             <span class="">Consulta Inventario</span>
@@ -216,15 +236,104 @@
                                         </td>
                                     </tr>
                                 }
-
                             </tbody>
                         </table>
                     </div>
                     <div class="tab-pane" id="2">
-                        <h3>Info productos UTF</h3>
+                        <h3>productos UTF</h3>
+                        <table id="table" role="table" class=" table-responsive">
+                            <thead class="p-datatable-thead" role="rowgroup">
+                                <tr role="row">
+                                    <!-- th's for headings -->
+                                    <td></td>
+                                    <td>SKU</td>
+                                    <td>Producto</td>
+                                    <td>Cantidad</td>
+                                    <td>Inventario Disponible</td>
+                                </tr>
+                            </thead>
+                            <tbody class="tbody" role="rowgroup">
+                                @foreach (var producto in Model.products)
+                                {
+                                    if (producto.es_UTF != "0" && producto.es_UTF !=null)
+                                    {
+                                        <tr tabindex="-1" role="row">
+                                            <!-- Imagen -->
+                                            <td>
+                                                <p class="dato_sec">
+                                                    <i class='bx bx-image-alt' style="font-size:xx-large;color:dimgrey"></i>
+                                                </p>
+                                            </td>
+                                            <!-- SKU -->
+                                            <td>
+                                                <p>@producto.sku</p>
+                                            </td>
+                                            <!-- Descripcion -->
+                                            <td>
+                                                <p>@producto.descripcion</p>
+                                            </td>
+                                            <!-- Cantidad -->
+                                            <td>
+                                                <p>@producto.qttyOrdered</p>
+                                            </td>
+                                            <!-- Inventario -->
+                                            <td>
+                                                <p>@producto.inventario_disponible</p>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+
                     </div>
                     <div class="tab-pane" id="3">
-                        <h3>Info productos surtidos</h3>
+                        <h3>productos surtidos</h3>
+                        <table id="table" role="table" class=" table-responsive">
+                            <thead class="p-datatable-thead" role="rowgroup">
+                                <tr role="row">
+                                    <!-- th's for headings -->
+                                    <td></td>
+                                    <td>SKU</td>
+                                    <td>Producto</td>
+                                    <td>Cantidad</td>
+                                    <td>Inventario Disponible</td>
+                                </tr>
+                            </thead>
+                            <tbody class="tbody" role="rowgroup">
+                                @foreach (var producto in Model.products)
+                                {
+                                    if (producto.qttySupply > 0 )
+
+                                    {
+                                        <tr tabindex="-1" role="row">
+                                            <!-- Imagen -->
+                                            <td>
+                                                <p class="dato_sec">
+                                                    <i class='bx bx-image-alt' style="font-size:xx-large;color:dimgrey"></i>
+                                                </p>
+                                            </td>
+                                            <!-- SKU -->
+                                            <td>
+                                                <p>@producto.sku</p>
+                                            </td>
+                                            <!-- Descripcion -->
+                                            <td>
+                                                <p>@producto.descripcion</p>
+                                            </td>
+                                            <!-- Cantidad -->
+                                            <td>
+                                                <p>@producto.qttyOrdered</p>
+                                            </td>
+                                            <!-- Inventario -->
+                                            <td>
+                                                <p>@producto.inventario_disponible</p>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </div>
@@ -566,11 +675,11 @@
 
     function createAndShowPopup() {
         $("#windowForAssign").kendoWindow({
-            width: "50%",
+            width: "76%",
             height: "50%",
             modal: true,
             iframe: true,
-            resizable: false,
+            resizable: true,
             title: vltitle,
             visible: false
         });
@@ -581,19 +690,46 @@
         $("#windowForAssign").data('kendoWindow').open().center();
     }
 
-    function btnDetalleGuia(no_pedido, id_tienda_origen) {
+    function btnDetalleGuia(orden, metodo_entrega, vlrequestId, cliente_direccion, id_tienda_surtido, paqueteria) {
         $("#windowForAssign").empty();
-        var vlNo_pedido = no_pedido;
-        var vlidTienda = id_tienda_origen;
-        if (@Model.metodo_entrega.ToString()== "express") {
+        var vlNo_pedido = orden;
+        var vlidTienda = id_tienda_surtido;
+        var vlmetodo_entrega = metodo_entrega;
+        var vlrequestId = vlrequestId;
+        var vlcliente_direccion = cliente_direccion;
+        var vlpaqueteria = paqueteria;
+        if ("@Model.metodo_entrega" == "express") {
             $.ajax({
-                url: '@Url.Action("Home/DetalleTransito")',
+                url: '@Url.Action("DetalleGuiaShipping", "EnvioEstandar")',
                 cache: false,
                 type: 'GET',
                 dataType: 'html',
                 data: {
-                    no_pedido: vlNo_pedido,
-                    tienda: vlidTienda
+                    orden: vlNo_pedido,
+                    metodo_entrega: vlmetodo_entrega ,
+                    vlrequestId: vlrequestId ,
+                    cliente_direccion: vlcliente_direccion,
+                    id_tienda_surtido: vlidTienda ,
+                    paqueteria: vlpaqueteria
+                },
+                contentType: "application/x-www-form-urlencoded",
+                success: function (response) {
+                    $("#windowForAssign").html(response);
+                }
+            });
+        } else if ("@Model.metodo_entrega" == "shipping") {
+            $.ajax({
+                url: '@Url.Action("DetalleGuiaShipping", "EnvioEstandar")',
+                cache: false,
+                type: 'GET',
+                dataType: 'html',
+                data: {
+                    orden: vlNo_pedido,
+                    metodo_entrega: vlmetodo_entrega,
+                    vlrequestId: vlrequestId,
+                    cliente_direccion: vlcliente_direccion,
+                    id_tienda_surtido: vlidTienda,
+                    paqueteria: vlpaqueteria
                 },
                 contentType: "application/x-www-form-urlencoded",
                 success: function (response) {

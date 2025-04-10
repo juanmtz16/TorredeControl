@@ -31,6 +31,8 @@ namespace TorreControl
         public virtual DbSet<SuppliedSheet> SuppliedSheet { get; set; }
         public virtual DbSet<SupplyOrder> SupplyOrder { get; set; }
         public virtual DbSet<SupplyOrderDetail> SupplyOrderDetail { get; set; }
+        public virtual DbSet<TrackShipmentCarrier> TrackShipmentCarrier { get; set; }
+        public virtual DbSet<TrackShipmentDHL> TrackShipmentDHL { get; set; }
     
         public virtual ObjectResult<getEOMSupplyHistory_Result> getEOMSupplyHistory(string eom_order)
         {
@@ -54,7 +56,7 @@ namespace TorreControl
             return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<SpInventarioPedidoEstandar_Result1>("SpInventarioPedidoEstandar", no_pedidoParameter, id_tienda_surtidoParameter);
         }
     
-        public virtual ObjectResult<SpOrdersDetail_Estandar_Result> SpOrdersDetail_Estandar(string fecha_inicial, string fecha_final, string no_pedido, Nullable<int> status)
+        public virtual ObjectResult<SpOrdersDetail_Estandar_Result> SpOrdersDetail_Estandar(string fecha_inicial, string fecha_final, string no_pedido, int? status)
         {
             var fecha_inicialParameter = fecha_inicial != null ?
                 new ObjectParameter("fecha_inicial", fecha_inicial) :
@@ -68,9 +70,9 @@ namespace TorreControl
                 new ObjectParameter("no_pedido", no_pedido) :
                 new ObjectParameter("no_pedido", typeof(string));
     
-            var statusParameter = status.HasValue ?
+            var statusParameter = status != null ?
                 new ObjectParameter("status", status) :
-                new ObjectParameter("status", typeof(int));
+                new ObjectParameter("status", typeof(string));
     
             return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<SpOrdersDetail_Estandar_Result>("SpOrdersDetail_Estandar", fecha_inicialParameter, fecha_finalParameter, no_pedidoParameter, statusParameter);
         }

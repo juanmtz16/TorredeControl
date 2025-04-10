@@ -29,6 +29,7 @@ namespace TorreControl
     
         public virtual DbSet<EOMNotification_Detail> EOMNotification_Detail { get; set; }
         public virtual DbSet<EOMNotification_Header> EOMNotification_Header { get; set; }
+        public virtual DbSet<EOMNotification_HeaderPickUp> EOMNotification_HeaderPickUp { get; set; }
     
         public virtual ObjectResult<SP_ReporteUTF_Ordenes_Result> SP_ReporteUTF_Ordenes(Nullable<System.DateTime> fechaIni, Nullable<System.DateTime> fechaFin)
         {

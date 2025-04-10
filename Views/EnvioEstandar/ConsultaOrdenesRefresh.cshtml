@@ -49,10 +49,17 @@
                                                 </td>
                                                 <!-- Surtido -->
                                                 <td>
-                                                    <p>Tiempo: @reg.tiempo_preparacion</p>
+                                                    <p>Tiempo: @reg.tiempo_preparacion hrs</p>
                                                     <p class="dato_sec"> Piezas: @reg.piezas</p>
-                                                    <p class="dato_sec">Tiempo recolección: @reg.tiempo_recoleccion</p>
-                                                    <p class="dato_sec">Fecha de recolección: @reg.fecha_recolectada</p>
+                                                    <p class="dato_sec">Tiempo recolección: @reg.tiempo_recoleccion hrs</p>
+                                                    @if (@reg.fecha_recolectada == null)
+                                                    {
+                                                        <p class="dato_sec">Fecha de recolección: Sin recolectar</p>
+                                                    }
+                                                    else
+                                                    {
+                                                        <p class="dato_sec">Fecha de recolección: @reg.fecha_recolectada</p>
+                                                    }
                                                 </td>
                                                 <!-- Entrega -->
                                                 <td>
@@ -66,9 +73,16 @@
                                                         <p class="dato_sec"> Guia: @reg.numero_guia </p>
                                                     }
 
-                                                    <p class="dato_sec">Transito: @reg.tiempo_transito</p>
-                                                    <p class="dato_sec">Timpo Total: @reg.tiempo_total</p>
-                                                    <p class="dato_sec">Fecha de entrega: @reg.fecha_entrega</p>
+                                                    <p class="dato_sec">Transito: @reg.tiempo_transito hrs</p>
+                                                    <p class="dato_sec">Tiempo Total: @reg.tiempo_total hrs</p>
+                                                    @if (@reg.fecha_entrega == null)
+                                                    {
+                                                        <p class="dato_sec">Fecha de entrega: Sin entrega</p>
+                                                    }
+                                                    else
+                                                    {
+                                                        <p class="dato_sec">Fecha de entrega: @reg.fecha_entrega</p>
+                                                    }
                                                 </td>
                                                 <!-- Total -->
                                                 <td>
@@ -83,11 +97,11 @@
                                                 <td>
                                                     @if (String.IsNullOrEmpty(@reg.sla_promesa) == true || reg.sla_promesa == "0")
                                                     {
-                                                        <i class="fa fa-times" style="color: darkred; font-size: large"></i>
+                                                        <i class="fa fa-times" style="color:darkred;font-size:large"></i>
                                                     }
                                                     else
                                                     {
-                                                        <i class="fa fa-check" style="color: darkgreen; font-size: large"></i>
+                                                        <i class="fa fa-check" style="color: darkgreen; font-size:large"></i>
                                                     }
                                                 </td>
                                             </tr>

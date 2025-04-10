@@ -7,6 +7,7 @@ namespace TorreControl.Models
 {
     public class ViewModelOrdenes
     {
+        public int? requestId { get; set; }
         public string orden { get; set; }
         public DateTime? fecha_orden { get; set; }
         public string metodo_compra { get; set; }
@@ -42,6 +43,7 @@ namespace TorreControl.Models
         public string tienda_surtido { get; set; }
         public string paqueteria { get; set; }
 
+        public string arch_guia { get; set; }
 
         /*productos*/
         public List<ViewModelOrdenProduct> products { get; set; }
