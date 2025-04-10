@@ -4,10 +4,10 @@
 }
 
 <div class="table-responsive" style="margin-right:50px;">
-    <table class="table table-bordered" id="table" style="text-align: center;">
-        <thead style="background: rgb(29, 28, 28); color:white; margin-left: 20px; text-align: center;">
+    <table class="table table-bordered" id="table">
+        <thead>
             <tr>
-                <th>Fecha de Compra</th>
+                <th>Fecha</th>
                 <th>Ordenes UTF</th>
                 <th>Monto</th>
                 <th>Ordenes Recuperadas</th>
@@ -20,22 +20,31 @@
             @foreach (var reg in Model)
             {
                 <tr>
-                    <td>@reg.Fecha</td>
-                    <td>@reg.OrdenesUTF</td>
-                    <td>$ @reg.MontoUTF</td>
-                    <td>@reg.OrdenesRecuperadas</td>
-                    <td>$ @reg.MontoRecuperadas</td>
-                    <td>@reg.OrdenesCanceladas</td>
-                    <td>$ @reg.MontoCanceladas</td>
+                    <td>@(reg.Fecha.HasValue ? reg.Fecha.Value.ToString("dd/MM/yyyy") : "")</td>
+                    <td class="link"><a onclick="btnDetalleUTF('@(reg.Fecha.HasValue ? reg.Fecha.Value.ToString("yyyy-MM-dd") : "")')">@(reg.OrdenesUTF ?? 0)</a></td>
+                    <td>$ @(Convert.ToDecimal(reg.MontoUTF).ToString("N2", System.Globalization.CultureInfo.InvariantCulture))</td>
+                    <td class="link"><a onclick="btnDetalleRecuperadas('@(reg.Fecha.HasValue ? reg.Fecha.Value.ToString("yyyy-MM-dd") : "")')">@(reg.OrdenesRecuperadas ?? 0)</a></td>
+                    <td>$ @(Convert.ToDecimal(reg.MontoRecuperadas).ToString("N2", System.Globalization.CultureInfo.InvariantCulture))</td>
+                    <td class="link"><a onclick="btnDetalleCanceladas('@(reg.Fecha.HasValue ? reg.Fecha.Value.ToString("yyyy-MM-dd") : "")')">@(reg.OrdenesCanceladas ?? 0)</a></td>
+                    <td>$ @(Convert.ToDecimal(reg.MontoCanceladas).ToString("N2", System.Globalization.CultureInfo.InvariantCulture))</td>
                 </tr>
             }
         </tbody>
     </table>
 </div>
 <script>
-        function Refresh() {
+    function Refresh() {
+
     var vlFechaIni = $('#FechaDesde').val();
     var vlFechaFin = $('#FechaHasta').val();
+
+
+    if (new Date(vlFechaIni) > new Date(vlFechaFin)) {
+        alert("La fecha de inicio no puede ser posterior a la fecha final.");
+        return;
+    }
+    // Activar el radio button de "Resumen"
+    $('#resumen').prop('checked', true);  // Esto marca el radio button
 
     $.ajax({
         url: '@Url.Action("ReporteUTFRefresh")',
@@ -47,8 +56,18 @@
             prmFechaFin: vlFechaFin
         },
         contentType: "application/x-www-form-urlencoded",
+        beforeSend: function () {
+            $("#overlay").show();  // Mostrar el loader
+        },
         success: function (response) {
             $("#Refresh").html(response);
+            $("#overlay").hide();  // Ocultar el loader
+        },
+        error: function () {
+            $("#overlay").hide();  // Ocultar el loader
+            // Mostrar un mensaje de error personalizado
+            alert("Porfavor ingresa una fecha");
+            
         }
     })
     }

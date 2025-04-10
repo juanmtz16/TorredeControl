@@ -21,7 +21,7 @@
         </div>
     </div>
 </div>
-<div id="container">
+<div id="container" style=" margin:0px;">
     <input type="hidden" id="LatitudTienda" value="@Model.tienda.latitude" />
     <input type="hidden" id="LongitudTienda" value="@Model.tienda.longitude" />
     <input type="hidden" id="LatitudCliente" value="@Model.externalDestination.latitud" />
@@ -231,14 +231,15 @@
         flex: 0 1 auto;
         padding: 0;
         height: 80%;
-        width: 30%;
+        width: 25%;
     }
 
     #Info {
-        margin: 15px;
-        flex: auto;
-        height: 100%;
-        width: 30%;
+        width: 30%; /* O el tamaño deseado */
+        max-width: 100%; /* Asegura que no se salga del contenedor principal */
+        overflow: auto; /* Agrega barras de desplazamiento si es necesario */
+        box-sizing: border-box; /* Asegura que los márgenes y rellenos no afecten el tamaño del contenedor */
+        padding: 10px; /* Espaciado interno para evitar que el contenido esté pegado a los bordes */
     }
 
     /* Estilo para los títulos (h3) */

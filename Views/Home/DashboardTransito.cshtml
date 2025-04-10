@@ -1,0 +1,977 @@
+﻿<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Sharp" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.5.0/chart.min.js" integrity="sha512-asxKqQghC1oBShyhiBwA+YgotaSYKxGP1rcSYTDrB0U6DxwlJjU59B67U8+5/++uFjcuVM8Hh5cokLjZlhm3Vg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-datalabels/2.0.0/chartjs-plugin-datalabels.min.js" integrity="sha512-R/QOHLpV1Ggq22vfDAWYOaMd5RopHrJNMxi8/lJu8Oihwi4Ho4BRFeiMiCefn9rasajKjnx9/fTQ/xkWnkDACg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" href="~/Content/loader.css">
+</head>
+@*<input hidden="hidden" value="@ViewBag.Usuario_ID" id="Usuario_ID" />*@
+<br />
+<body>
+    <div id="Pantalla">
+        <div class="container">
+            <main>
+                <div class="encabezado">
+                    <div class="row custom-row">
+                        <div class="col-md-3">
+                            <label class="col-form-label">Fecha Inicio:</label>
+                            <input id="FechaIni" type="date" value="@ViewBag.FechaHoy" class="calendario" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="col-form-label">Fecha Final:</label>
+                            <input id="FechaFin" type="date" value="@ViewBag.FechaHoy" class="calendario" />
+                        </div>
+                        <div class="col-md-2">
+                            <div class="dropdown">
+                                <button class="calendario" style="background-color: white;" onclick="toggleDropdown()">Tienda Surtido: <i id="arrow" class="arrow fas fa-chevron-down"></i></button>
+                                <div id="myDropdown" class="dropdown-content">
+                                    <label><input type="checkbox" id="selectAll" onclick="toggleSelectAll()"> Seleccionar Todo</label>
+                                    @foreach (var tienda in ViewBag.Tiendas as List<Tienda>)
+                                    {
+                                        <label>
+                                            <input type="checkbox" class="option" id="option_@tienda.store_code">
+                                            @tienda.store_code - @tienda.description
+                                        </label>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="dropdownCarrier">
+                                <button class="calendario" style="background-color: white;" onclick="toggleDropdownCarrier()">Tienda Surtido: <i id="arrowCarrier" class="arrow fas fa-chevron-down"></i></button>
+                                @*<div id="myDropdownCarrier" class="dropdown-Carrier">
+                                    <label><input type="checkbox" id="selectAllCarrier" onclick="toggleSelectAllCarrier()"> Seleccionar Todo</label>
+                                    @foreach (var tienda in ViewBag.Tiendas as List<Tienda>)
+                                    {
+                                        <label>
+                                            <input type="checkbox" class="option" id="option_@tienda.store_code">
+                                            @tienda.store_code - @tienda.description
+                                        </label>
+                                    }
+                                </div>*@
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <button class="btn btn-lg btn-block custom-btn" type="button" onclick="CambioIndicadores(false)">Buscar</button>
+                        </div>
+                    </div>
+                </div>
+            </main>
+            <div class="content" id="Refresh">
+                <div class="row">
+                    <div class="pedidos">
+                        <div class="entransito">
+                            <div class="info" onclick="evEntransito()">
+                                <h2 style="text-align: center;">Ordenes en tránsito</h2>
+                                <h1 style="color: blue; text-align: center;">@ViewBag.transito</h1>
+                            </div>
+                        </div>
+                        <div class="porasignar">
+                            <div class="info" onclick="evPorAsignar()">
+                                <h2 style="text-align: center;">Recolectados</h2>
+                                <h1 style="text-align: center;">@ViewBag.preAsignados</h1>
+                            </div>
+                        </div>
+                        <div class="reasignadosomni">
+                            <div class="info" onclick="evReasignadosOmni()" id="btn_Reasignados">
+                                <h2 style="text-align: center;">Entregados</h2>
+                                <h1 style="color: orange; text-align: center;">@ViewBag.shipping</h1>
+                            </div>
+                        </div>
+
+                        <div class="TotalOrdenes">
+                            <div class="info">
+                                <h2 style="text-align: center;">Cancelados</h2>
+                                <h1 style="color: green; text-align: center;">@ViewBag.Total</h1>
+                            </div>
+                        </div>
+                        <div class="TotalOrdenes">
+                            <div class="info">
+                                <h2 style="text-align: center;">Orden Perfecta</h2>
+                                <h1 style="color: green; text-align: center;">@ViewBag.Total</h1>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <br />
+                <div class="row">
+                    <div class="pedidos">
+                        <div class="contenedor-imagen">
+                            <img src="~/Content/images/TiendaExpress.jpeg" class="imagen">
+                        </div>
+                        <div class="paceptar">
+                            <div class="info" onclick="evPorAceptar()">
+                                <h2 style="text-align: center;">Por Aceptar</h2>
+                                <h1 style="color: orange; text-align: center;">@ViewBag.porAceptar</h1>
+                            </div>
+                        </div>
+                        <div class="enpreparacion">
+                            <div class="info" onclick="evEnPreparacion()">
+                                <h2 style="text-align: center;">En preparación</h2>
+                                <h1 style="color: skyblue; text-align: center;">@ViewBag.preparacion</h1>
+                            </div>
+                        </div>
+                        <div class="retrasorecoleccion">
+                            <div class="info" onclick="evRetrasoRecoleccion()">
+                                <h2 style="text-align: center;">Retraso en recolección</h2>
+                                <h1 style="color: red; text-align: center;">@ViewBag.retrasoRecoleccion</h1>
+                            </div>
+                        </div>
+                        <div class="canceladasprepickup">
+                            <div class="info" onclick="evCanceladasPrePickup()">
+                                <h2 style="text-align: center;">Canceladas pre-pickup</h2>
+                                <h1 style="color: red; text-align: center;">@ViewBag.canceladasprepickup</h1>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <br />
+                <div class="row">
+                    <div class="pedidos">
+                        <div class="contenedor-imagen">
+                            <img src="~/Content/images/MotoExpress.jpeg" class="imagen">
+                        </div>
+                        <div class="entransito">
+                            <div class="info" onclick="evEntransito()">
+                                <h2 style="text-align: center;">En tránsito</h2>
+                                <h1 style="color: blue; text-align: center;">@ViewBag.transito</h1>
+                            </div>
+                        </div>
+                        <div class="retrasoentrega">
+                            <div class="info" onclick="evRetrasoEntrega()">
+                                <h2 style="text-align: center;">Retraso en entrega</h2>
+                                <h1 style="color: red; text-align: center;">@ViewBag.retrasoEntrega</h1>
+                            </div>
+                        </div>
+                        <div class="entregados">
+                            <div class="info" onclick="evEntregados()">
+                                <h2 style="text-align: center;">Entregados</h2>
+                                <h1 style="color: green; text-align: center;">@ViewBag.entregados</h1>
+                            </div>
+                        </div>
+                        <div class="canceladaspostpickup">
+                            <div class="info" onclick="evCanceladasPostPickup()">
+                                <h2 style="text-align: center;">Canceladas Post-Pickup</h2>
+                                <h1 style="color: red; text-align: center;">@ViewBag.canceladaspostpickup</h1>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Loader (spinner) -->
+            <div id="overlay" class="overlay">
+                <i class="fas fa-spinner fa-spin" style="margin:4px;"></i> Cargando...
+            </div>
+        </div>
+    </div>
+</body>
+
+<br />
+<br />
+<br />
+
+<script>
+    $("#btnPorcentajes").show();
+    $("#btnNumeros").hide();
+    var vlRefresh = true;
+
+    function CambioIndicadores(refresh) {
+        vlRefresh = refresh;
+        var vlFechaIni = $('#FechaIni').val();
+        var vlFechaFin = $('#FechaFin').val();
+
+        if (new Date(vlFechaIni) > new Date(vlFechaFin)) {
+            alert("La fecha de inicio no puede ser posterior a la fecha final.");
+            return;
+        }
+
+        if ($("#Normal").show()) {
+            $.ajax({
+                url: '@Url.Action("IndexPedidosRefresh")',
+                cache: false,
+                type: 'GET',
+                dataType: 'html',
+                data: {
+                    prmFechaIni: vlFechaIni,
+                    prmFechaFin: vlFechaFin
+                },
+                contentType: "application/x-www-form-urlencoded",
+                beforeSend: function () {
+                    $("#overlay").show();  // Mostrar el loader
+                },
+                success: function (response) {
+                    $("#overlay").hide();  // Ocultar el loader
+                    $("#Refresh").html(response);
+                    $("#Normal").hide();
+                    $("#Cuadricular").show();
+                    $("#btnNumeros").hide();
+                    $("#btnPorcentajes").show();
+                },
+                error: function () {
+                    $("#overlay").hide();  // Ocultar el loader
+                    $("#Normal").hide();
+                    $("#Cuadricular").show();
+                    $("#btnNumeros").hide();
+                    $("#btnPorcentajes").show();
+                    // Mostrar un mensaje de error personalizado
+                    alert("Porfavor ingresa una fecha");
+
+                }
+            })
+        }
+        else {
+            $.ajax({
+                url: '@Url.Action("IndexCuadricular")',
+                cache: false,
+                type: 'GET',
+                dataType: 'html',
+                data: {
+                    prmFechaIni: vlFechaIni,
+                    prmFechaFin: vlFechaFin
+                },
+                contentType: "application/x-www-form-urlencoded",
+                beforeSend: function () {
+                    $("#overlay").show();  // Mostrar el loader
+                },
+                success: function (response) {
+                    $("#overlay").hide();  // Ocultar el loader
+                    $("#Refresh").html(response);
+                    $("#Normal").show();
+                    $("#Cuadricular").hide();
+                },
+                error: function () {
+                    $("#overlay").hide();  // Ocultar el loader
+
+                    // Mostrar un mensaje de error personalizado
+                    alert("Porfavor ingresa una fecha");
+
+                }
+            })
+        }
+
+
+
+
+        //document.location.href = '@Url.Action("IndexPedidosRefresh","Home")';
+    }
+
+    function IndexCuadricular() {
+        vlRefresh = false;
+        var vlFechaIni = $('#FechaIni').val();
+        var vlFechaFin = $('#FechaFin').val();
+
+        if (new Date(vlFechaIni) > new Date(vlFechaFin)) {
+            alert("La fecha de inicio no puede ser posterior a la fecha final.");
+            return;
+        }
+
+        $.ajax({
+
+            url: '@Url.Action("IndexCuadricular")',
+            cache: false,
+            type: 'GET',
+            dataType: 'html',
+            data: {
+                prmFechaIni: vlFechaIni,
+                prmFechaFin: vlFechaFin
+            },
+            contentType: "application/x-www-form-urlencoded",
+            beforeSend: function () {
+                $("#overlay").show();  // Mostrar el loader
+            },
+            success: function (response) {
+                $("#overlay").hide();  // Ocultar el loader
+                $("#Refresh").html(response);
+                $("#Normal").show();
+                $("#Cuadricular").hide();
+                
+            }, error: function () {
+                $("#overlay").hide();  // Ocultar el loader
+                // Mostrar un mensaje de error personalizado
+                alert("Porfavor ingresa una fecha");
+
+            }
+        })
+    }
+
+    function IndexNormal() {
+        vlRefresh = false;
+        var vlFechaIni = $('#FechaIni').val();
+        var vlFechaFin = $('#FechaFin').val();
+
+        if (new Date(vlFechaIni) > new Date(vlFechaFin)) {
+            alert("La fecha de inicio no puede ser posterior a la fecha final.");
+            return;
+        }
+
+        $.ajax({
+            url: '@Url.Action("IndexPedidosRefresh")',
+            cache: false,
+            type: 'GET',
+            dataType: 'html',
+            data: {
+                prmFechaIni: vlFechaIni,
+                prmFechaFin: vlFechaFin
+            },
+            contentType: "application/x-www-form-urlencoded",
+            beforeSend: function () {
+                $("#overlay").show();  // Mostrar el loader
+            },
+            success: function (response) {
+                $("#overlay").hide();  // Ocultar el loader
+                $("#Refresh").html(response);
+                $("#Normal").hide();
+                $("#Cuadricular").show();
+            },
+            error: function () {
+                $("#overlay").hide();  // Ocultar el loader
+                // Mostrar un mensaje de error personalizado
+                alert("Porfavor ingresa una fecha");
+            }
+        })
+    }
+
+    function CambioPorcentajes() {
+
+        var vlFechaIni = $('#FechaIni').val();
+        var vlFechaFin = $('#FechaFin').val();
+
+        if (new Date(vlFechaIni) > new Date(vlFechaFin)) {
+            alert("La fecha de inicio no puede ser posterior a la fecha final.");
+            return;
+        }
+
+        $("#btnNumeros").show();
+        $("#btnPorcentajes").hide();
+
+        $.ajax({
+
+            url: '@Url.Action("IndexPorcentajes")',
+            cache: false,
+            type: 'GET',
+            dataType: 'html',
+            data: {
+                prmFechaIni: vlFechaIni,
+                prmFechaFin: vlFechaFin
+            },
+            contentType: "application/x-www-form-urlencoded",
+            beforeSend: function () {
+                $("#overlay").show();  // Mostrar el loader
+            },
+            success: function (response) {
+                $("#overlay").hide();  // Ocultar el loader
+                $("#Refresh").html(response);
+                
+            },
+            error: function () {
+                $("#overlay").hide();  // Ocultar el loader
+                // Mostrar un mensaje de error personalizado
+                alert("Porfavor ingresa una fecha");
+            }
+        })
+    }
+
+    function evTransito() {
+        var vlUsuario_ID = $('#Usuario_ID').val();
+
+        document.location.href = `/IndexPedidos?usuario_ID=${vlUsuario_ID}`;
+    }
+
+    function evPorAsignar() {
+        // Mostrar el overlay (loader flotante)
+        document.getElementById('overlay').style.display = 'flex';
+
+        setTimeout(function () {
+        // Ocultar el overlay antes de la redirección
+        document.getElementById('overlay').style.display = 'none';
+        // Redirigir a la nueva página
+        document.location.href = '@Url.Action("PreAsignados","Home")';
+        }, 500); // valor en milisegundos (500ms)
+    }
+
+    function evReasignadosOmni() {
+        // Mostrar el overlay (loader flotante)
+        document.getElementById('overlay').style.display = 'flex';
+        vlRefresh = false;
+        var vlFechaIni = $('#FechaIni').val();
+        var vlFechaFin = $('#FechaFin').val();
+
+        $.ajax({
+
+            url: '@Url.Action("ReasignadasOmni", "Home")',
+            cache: false,
+            type: 'GET',
+            dataType: 'html',
+            data: {
+                op: 1,
+                prmFechaIni: vlFechaIni,
+                prmFechaFin: vlFechaFin
+            },
+            contentType: "application/x-www-form-urlencoded",
+            success: function (response) {
+                document.getElementById('overlay').style.display = 'none';
+                $("#Pantalla").html(response);
+                
+                /*window.location = "/Home/ReasignadasOmni?op=" + 1 + "&prmFechaIni=" + vlFechaIni + "&prmFechaFin=" + vlFechaFin;*/
+            }
+        })
+
+       @*document.location.href = '@Url.Action("ReasignadasOmni", "Home")?op=' + 1 + "&prmFechaIni=" + vlFechaIni + "&prmFechaFin=" + vlFechaFin;*@
+     }
+
+
+    function evPorAceptar() {
+        // Mostrar el overlay (loader flotante)
+        document.getElementById('overlay').style.display = 'flex';
+
+        setTimeout(function () {
+        // Ocultar el overlay antes de la redirección
+        document.getElementById('overlay').style.display = 'none';
+        // Redirigir a la nueva página
+        document.location.href = '@Url.Action("PedidosPorAceptar", "Home")';
+        }, 500); // valor en milisegundos (500ms)
+    }
+    function evEnPreparacion() {
+        // Mostrar el overlay
+        document.getElementById('overlay').style.display = 'flex';
+
+        setTimeout(function () {
+        // Ocultar el overlay antes de la redirección
+        document.getElementById('overlay').style.display = 'none';
+        // Redirigir a la nueva página
+        document.location.href = '@Url.Action("Preparacion","Home")';
+        }, 500); // valor en milisegundos (500ms)
+    }
+    function evRetrasoRecoleccion() {
+        document.getElementById('overlay').style.display = 'flex';
+        vlRefresh = false;
+        var vlFechaIni = $('#FechaIni').val();
+        var vlFechaFin = $('#FechaFin').val();
+
+        $.ajax({
+            url: '@Url.Action("PedidosRetrasoRecoleccion")',
+            cache: false,
+            type: 'GET',
+            dataType: 'html',
+            data: {
+                op: 1,
+                prmFechaIni: vlFechaIni,
+                prmFechaFin: vlFechaFin
+            },
+            contentType: "application/x-www-form-urlencoded",
+            success: function (response) {
+                document.getElementById('overlay').style.display = 'none';
+                $("#Pantalla").html(response);
+            }
+        })
+        //document.location.href = '@Url.Action("PedidosRetrasoRecoleccion", "Home")';
+    }
+    function evCanceladasPrePickup() {
+        //        debugger
+        document.getElementById('overlay').style.display = 'flex';
+        vlRefresh = false;
+
+        var vlFechaIni = $('#FechaIni').val();
+        var vlFechaFin = $('#FechaFin').val();
+
+        $.ajax({
+            url: '@Url.Action("CanceladosPrePickup")',
+            cache: false,
+            type: 'GET',
+            dataType: 'html',
+            data: {
+                op: 1,
+                prmFechaIni: vlFechaIni,
+                prmFechaFin: vlFechaFin
+            },
+            contentType: "application/x-www-form-urlencoded",
+            success: function (response) {
+                document.getElementById('overlay').style.display = 'none';
+                $("#Pantalla").html(response);
+                
+            }
+        })
+        //document.location.href = '@Url.Action("CanceladosPrePickup", "Home")?op=' + 1 + "&prmFechaIni=" + vlFechaIni + "&prmFechaFin=" + vlFechaFin;
+    }
+    function evEntransito() {
+        // Mostrar el overlay
+        document.getElementById('overlay').style.display = 'flex';
+
+        setTimeout(function () {
+        // Ocultar el overlay antes de la redirección
+        document.getElementById('overlay').style.display = 'none';
+        // Redirigir a la nueva página
+        document.location.href = '@Url.Action("Transito","Home")';
+        }, 500); // valor en milisegundos (500ms)
+    }
+    function evRetrasoEntrega() {
+        //document.location.href = '@Url.Action("PedidosRetrasoEntrega", "Home")';
+    }
+    function evEntregados() {
+        // Mostrar el overlay
+        document.getElementById('overlay').style.display = 'flex';
+        //debugger
+        vlRefresh = false;
+        var vlFechaIni = $('#FechaIni').val();
+        var vlFechaFin = $('#FechaFin').val();
+
+        $.ajax({
+            url: '@Url.Action("PedidosEntregados")',
+            cache: false,
+            type: 'GET',
+            dataType: 'html',
+            data: {
+                op: 1,
+                prmFechaIni: vlFechaIni,
+                prmFechaFin: vlFechaFin
+            },
+            contentType: "application/x-www-form-urlencoded",
+            success: function (response) {
+                document.getElementById('overlay').style.display = 'none';
+                $("#Pantalla").html(response);
+                
+            }
+        })
+          //document.location.href = '@Url.Action("PedidosEntregados","Home")';
+    }
+    function evCanceladasPostPickup() {
+        // Mostrar el overlay
+        document.getElementById('overlay').style.display = 'flex';
+        //debugger
+        vlRefresh = false;
+
+        var vlFechaIni = $('#FechaIni').val();
+        var vlFechaFin = $('#FechaFin').val();
+
+        $.ajax({
+            url: '@Url.Action("CanceladosPostPickup")',
+            cache: false,
+            type: 'GET',
+            dataType: 'html',
+            data: {
+                op: 1,
+                prmFechaIni: vlFechaIni,
+                prmFechaFin: vlFechaFin
+            },
+            contentType: "application/x-www-form-urlencoded",
+            success: function (response) {
+                document.getElementById('overlay').style.display = 'none';
+                $("#Pantalla").html(response);
+                
+            }
+        })
+        @*document.location.href = '@Url.Action("CanceladosPostPickup", "Home")?op=' + 1 + "&prmFechaIni=" + vlFechaIni + "&prmFechaFin=" + vlFechaFin;*@
+    }
+
+    // Función para refrescar la página
+    function refrescarPantalla() {
+        if (vlRefresh) {
+            location.reload();
+        }
+    }
+
+    // Crear un temporizador que refresque la página cada 30 segundos
+    setInterval(refrescarPantalla, 30000);
+
+    function htmlExcel(nombreArchivo = '') {
+        let linkDescarga;
+        let tipoDatos = 'application/vnd.ms-excel';
+        let tablaDatos = document.getElementById("Tabla");
+        let tablaHTML = tablaDatos.outerHTML.replace(/ /g, '%20');
+
+        // Nombre del archivo
+        nombreArchivo = nombreArchivo ? nombreArchivo + '.xls' : 'PedidosReasignados.xls';
+
+        // Crear el link de descarga
+        linkDescarga = document.createElement("a");
+
+        document.body.appendChild(linkDescarga);
+
+        if (navigator.msSaveOrOpenBlob) {
+            let blob = new Blob(['\ufeff', tablaHTML], {
+                type: tipoDatos
+            });
+            navigator.msSaveOrOpenBlob(blob, nombreArchivo);
+        } else {
+            // Crear el link al archivo
+            linkDescarga.href = 'data:' + tipoDatos + ', ' + tablaHTML;
+
+            // Setear el nombre de archivo
+            linkDescarga.download = nombreArchivo;
+
+            //Ejecutar la función
+            linkDescarga.click();
+        }
+    }
+
+    // DROPDOWN TIENDAS
+
+    function toggleDropdown() {
+        document.getElementById("myDropdown").classList.toggle("show");
+        const arrow = document.getElementById("arrow");
+
+        // Cambiar la dirección de la flecha al abrir o cerrar el dropdown
+        if (document.getElementById("myDropdown").classList.contains("show")) {
+            arrow.classList.remove("fa-chevron-down");
+            arrow.classList.add("fa-chevron-up");
+        } else {
+            arrow.classList.remove("fa-chevron-up");
+            arrow.classList.add("fa-chevron-down");
+        }
+    }
+
+    // Función para seleccionar/desmarcar todas las opciones
+    function toggleSelectAll() {
+        const selectAllCheckbox = document.getElementById("selectAll");
+        const checkboxes = document.querySelectorAll(".option");
+
+        // Si "Seleccionar Todo" es marcado, marcamos todas las casillas
+        checkboxes.forEach(checkbox => {
+            checkbox.checked = selectAllCheckbox.checked;
+        });
+    }
+
+    // Función para controlar la selección de "Seleccionar Todo"
+    const checkboxes = document.querySelectorAll(".option");
+    checkboxes.forEach(checkbox => {
+        checkbox.addEventListener("change", () => {
+            const selectAllCheckbox = document.getElementById("selectAll");
+            const allChecked = Array.from(checkboxes).every(checkbox => checkbox.checked);
+
+            selectAllCheckbox.checked = allChecked;
+        });
+    });
+
+
+    // DROPDOWN CARRIER
+
+    //function toggleDropdownCarrier() {
+    //    document.getElementById("myDropdownCarrier").classList.toggle("showCarrier");
+    //    const arrow = document.getElementById("arrowCarrier");
+
+    //    // Cambiar la dirección de la flecha al abrir o cerrar el dropdown
+    //    if (document.getElementById("myDropdownCarrier").classList.contains("showCarrier")) {
+    //        arrow.classList.remove("fa-chevron-down");
+    //        arrow.classList.add("fa-chevron-up");
+    //    } else {
+    //        arrow.classList.remove("fa-chevron-up");
+    //        arrow.classList.add("fa-chevron-down");
+    //    }
+    //}
+
+    //// Función para seleccionar/desmarcar todas las opciones
+    //function toggleSelectAllCarrier() {
+    //    const selectAllCheckbox = document.getElementById("selectAllCarrier");
+    //    const checkboxes = document.querySelectorAll(".option");
+
+    //    // Si "Seleccionar Todo" es marcado, marcamos todas las casillas
+    //    checkboxes.forEach(checkbox => {
+    //        checkbox.checked = selectAllCheckbox.checked;
+    //    });
+    //}
+
+    //// Función para controlar la selección de "Seleccionar Todo"
+    //const checkboxes = document.querySelectorAll(".option");
+    //checkboxes.forEach(checkbox => {
+    //    checkbox.addEventListener("change", () => {
+    //        const selectAllCheckbox = document.getElementById("selectAllCarrier");
+    //        const allChecked = Array.from(checkboxes).every(checkbox => checkbox.checked);
+
+    //        selectAllCheckbox.checked = allChecked;
+    //    });
+    //});
+
+</script>
+
+<style>
+
+    :root {
+        --color-primary: #6C9BCF;
+        --color-danger: #FF0060;
+        --color-success: #1B9C85;
+        --color-warning: #F7D060;
+        --color-white: #fff;
+        --color-info-dark: #7d8da1;
+        --color-dark: #363949;
+        --color-light: rgba(132, 139, 200, 0.18);
+        --color-dark-variant: #677483;
+        --color-background: #f6f6f9;
+        --card-border-radius: 2rem;
+        --border-radius-1: 0.4rem;
+        --border-radius-2: 1.2rem;
+        --card-padding: 1.0rem;
+        --padding-1: 1.0rem;
+        --box-shadow: 0 2rem 3rem var(--color-light);
+    }
+
+    a {
+        color: var(--color-dark);
+    }
+
+    main {
+        margin-top: 1.0rem;
+    }
+
+    .content .pedidos {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 1.0rem;
+    }
+
+            .content .pedidos > div {
+                background-color: white;
+                padding: var(--card-padding);
+                border-radius: var(--card-border-radius);
+                margin-top: 1rem;
+                box-shadow: var(--box-shadow);
+                cursor: pointer;
+                transition: all 0.3s ease;
+            }
+
+                .content .pedidos > div:hover {
+                    box-shadow: none;
+                }
+
+                .content .pedidos > div .status {
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                }
+
+        .content .pedidos h3 {
+            margin-left: 0.6rem;
+            font-size: 1rem;
+        }
+
+        .content .pedidos .progresss {
+            position: relative;
+            width: 92px;
+            height: 92px;
+            border-radius: 20%;
+        }
+
+        .content .pedidos svg {
+            width: 7rem;
+            height: 7rem;
+        }
+
+            .content .pedidos svg circle {
+                fill: none;
+                stroke-width: 10;
+                stroke-linecap: round;
+                transform: translate(5px, 5px);
+            }
+
+        .content .pedidos .preparacion svg circle {
+            stroke: var(--color-success);
+            stroke-dashoffset: -30;
+            stroke-dasharray: 200;
+        }
+
+        .content .pedidos .transito svg circle {
+            stroke: var(--color-danger);
+            stroke-dashoffset: -30;
+            stroke-dasharray: 200;
+        }
+
+        .content .pedidos .entregados svg circle {
+            stroke: var(--color-primary);
+            stroke-dashoffset: -30;
+            stroke-dasharray: 200;
+        }
+
+        .content .pedidos .progresss .percentage {
+            position: absolute;
+            top: -3px;
+            left: -1px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            width: 100%;
+        }
+
+    .contenedor-imagen {
+        text-align: center; /* Centra el contenido del div */
+    }
+
+    .imagen {
+        width: 50%; /* Establece el ancho de la imagen al 50% del ancho del div */
+        height: auto; /* Mantiene la proporción de la imagen */
+        margin: 20px; /* Agrega un margen a la imagen */
+        border-radius: 10px; /* Agrega un borde redondeado a la imagen */
+    }
+
+    .content {
+        margin: 100px 0px 0px 0px;
+    }
+
+    .encabezado {
+        position: fixed;
+        background-color: #bed7e2;
+        padding: 10px 5px 10px 5px;
+        border-radius: 10px;
+    }
+    .custom-row {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .custom-row .col-md-2 {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .custom-btn {
+        background-color: #b81c34;
+        color: white;
+        font-family: 'Gotham Rounded Book', Arial, sans-serif;
+        transition: background-color 0.3s, transform 0.2s; /* Efecto de transición para el hover */
+    }
+
+        .custom-btn:hover {
+            background-color: #ea1d2d; /* Cambio de color de fondo al pasar el mouse */
+            color: white;
+            transform: scale(1.02); /* Efecto de agrandado al pasar el mouse */
+        }
+
+    .icon-btn {
+        background-color: white;
+        color: black;
+        border: 2px solid #FF0060;
+        /*font-size: 30px;*/ /* Tamaño inicial del icono */
+        /*padding: 3px 6px 3px 6px;*/
+        transition: transform 0.3s, font-size 0.3s; /* Transiciones suaves */
+    }
+
+        .icon-btn:hover {
+            background-color: #b81c34;
+            color: white;
+            /*font-size: 32px;*/ /* Tamaño del icono cuando pasa el ratón */
+            transform: scale(1.02); /* Agranda el icono ligeramente */
+        }
+
+    .icon-size {
+        font-size: 18px;
+        /*color: #b81c34;*/
+        /*font-size: 30px;  Tamaño inicial del icono*/
+        /*transition: transform 0.3s, font-size 0.3s;  Transiciones suaves*/
+    }
+
+        .icon-size:hover {
+            /*font-size: 32px;*/
+            /*color: #ea1d2d;
+        font-size: 32px;  Tamaño del icono cuando pasa el ratón
+        transform: scale(1.02);  Agranda el icono ligeramente */
+        }
+
+    .calendario {
+        border-radius: 10px;
+        border: 2px solid #FF0060;
+        padding: 10px;
+    }
+
+    .calendario:hover {
+        transform: scale(1.02); /* Agranda el icono ligeramente */
+    }
+
+    /* ESTILO PARA LOS DROPDOWN */
+    .dropdown {
+        width: 250px;
+    }
+
+    /* Estilo para el contenido del dropdown */
+    .dropdown-content {
+        display: none;
+        position: absolute;
+        background-color: #f9f9f9;
+        height: 200px;
+        width: 200px;
+        min-width: 250px;
+        box-shadow: 0px 8px 16px rgba(0, 0, 0, 0.2);
+        z-index: 1;
+        border: 1px solid #ccc;
+        max-height: 400px;
+        overflow-y: auto;
+        resize: both; /* Permite cambiar el tamaño */
+        overflow: auto; /* Asegura que el contenido se ajuste al tamaño */
+    }
+
+
+        .dropdown-content label {
+            display: block;
+            padding: 8px;
+            cursor: pointer;
+        }
+
+            .dropdown-content label:hover {
+                background-color: #f1f1f1;
+            }
+
+    .dropdown button {
+        width: 100%;
+        padding: 10px;
+        text-align: left;
+        display: flex;
+        justify-content: space-between;
+    }
+
+    .show {
+        display: block;
+    }
+    /* Estilo para el ícono de flecha */
+    .arrow {
+        font-size: 16px;
+    }
+
+    /* Estilo para el contenido del dropdown */
+    .dropdown-carrier {
+        display: none;
+        position: absolute;
+        background-color: #f9f9f9;
+        height: 200px;
+        width: 200px;
+        min-width: 250px;
+        box-shadow: 0px 8px 16px rgba(0, 0, 0, 0.2);
+        z-index: 1;
+        border: 1px solid #ccc;
+        max-height: 400px;
+        overflow-y: auto;
+        resize: both; /* Permite cambiar el tamaño */
+        overflow: auto; /* Asegura que el contenido se ajuste al tamaño */
+    }
+
+
+        .dropdown-carrier label {
+            display: block;
+            padding: 8px;
+            cursor: pointer;
+        }
+
+            .dropdown-carrier label:hover {
+                background-color: #f1f1f1;
+            }
+
+    .dropdown button {
+        width: 100%;
+        padding: 10px;
+        text-align: left;
+        display: flex;
+        justify-content: space-between;
+    }
+
+    .showCarrier {
+        display: block;
+    }
+    /* Estilo para el ícono de flecha */
+    .arrowCarrier {
+        font-size: 16px;
+    }
+
+
+</style>

@@ -1,0 +1,93 @@
+﻿@model List<TorreControl.Models.VMReporteUTF>
+@{
+    Layout = null;
+    int counter = 1; // Inicializamos el contador en 1
+}
+
+
+<div class="table-responsive" style="margin:50px;">
+    <table class="table table-bordered" id="table">
+        <thead>
+            <tr>
+                <th></th>
+                <th>Fecha</th>
+                <th>Orden</th>
+                <th>Metodo de compra</th>
+                <th>Tienda que Vende</th>
+                <th>Metodo de entrega</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody id="DataContent" style="text-align: center;">
+            @if (Model != null && Model.Any()) // Verificamos si la lista tiene datos
+            {
+                foreach (var reg in Model)
+                {
+                    <tr>
+                        <td>@counter</td> <!-- Aquí mostramos el contador -->
+                        <td>@reg.fecha_compra.ToString("dd/MM/yyyy")</td>
+                        <td class="link"><a onclick="btnDetalleRecuperadasDetail('@reg.orden')">@reg.orden</a></td>
+                        <td>@reg.metodo_compra</td>
+                        <td>@reg.tienda_vende</td>
+                        <td>@reg.order_type</td>
+                        <td>$@reg.total.ToString("N2", System.Globalization.CultureInfo.InvariantCulture)</td>
+                    </tr>
+                    counter++; // Incrementamos el contador en cada iteración
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="7" style="text-align: center;">No hay datos por el momento...</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+<script>
+    function createAndShowPopup3() {
+        $("#windowForAssign3").kendoWindow({
+            width: "70%",
+            height: "80%",
+            modal: true,
+            iframe: true,
+            resizable: false,
+            title: "Detalle Ordenes",
+            visible: false
+        });
+
+        var popup = $("#windowForAssign3").data('kendoWindow');
+        popup.open();
+        popup.center();
+    }
+    function btnDetalleRecuperadasDetail(orden) {
+        $("#windowForAssign3").empty();
+        //var vlorden = Orden;
+
+        $.ajax({
+            url: '@Url.Action("DetalleRecuperadasOrden", "Home")',
+            cache: false,
+            type: 'GET',
+            dataType: 'html',
+            data: { No_pedido: orden },
+            contentType: "application/x-www-form-urlencoded",
+            success: function (response) {
+                $("#windowForAssign3").html(response);
+            }
+        })
+
+        createAndShowPopup3();
+    }
+</script>
+
+<style>
+
+    #modal-content {
+        margin-left: 30px;
+        border-top: none; /* Elimina el borde superior */
+        border-right: none; /* Elimina el borde derecho */
+        border-bottom: none;
+        background-color: #f9f9f9;
+        border-left: 5px groove red; /* Borde izquierdo de color rojo */
+    }
+</style>

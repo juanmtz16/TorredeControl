@@ -1,0 +1,30 @@
+﻿/* Estilo del loader (spinner) */
+.overlay {
+    background-color: rgba(0, 0, 0, 0.8);
+    color: white;
+    padding: 20px;
+    position: fixed;
+    border-radius: 80px;
+    top: 50%;
+    left: 55%;
+    transform: translate(-50%, -50%);
+    font-size: 20px;
+    z-index: 9999;
+    display: none; /* Inicialmente oculto */
+    animation: pulse 1s ease-in-out infinite; /* Aplicar animación */
+}
+
+/* Animación para aumentar y disminuir el tamaño */
+@keyframes pulse {
+    0% {
+        transform: translate(-50%, -50%) scale(1); /* tamaño normal */
+    }
+
+    50% {
+        transform: translate(-50%, -50%) scale(1.1); /* aumenta el tamaño */
+    }
+
+    100% {
+        transform: translate(-50%, -50%) scale(1); /* regresa al tamaño normal */
+    }
+}

@@ -1,7 +1,11 @@
 ﻿using DocumentFormat.OpenXml.Wordprocessing;
 using System;
 using System.Collections.Generic;
+<<<<<<< HEAD
 using System.Globalization;
+=======
+using System.Drawing;
+>>>>>>> jpa
 using System.IO;
 using System.Linq;
 using System.Net;
@@ -13,6 +17,7 @@ using System.Web.Services.Protocols;
 using System.Xml.Serialization;
 using TorreControl.Models;
 using TorreControl.OrderServiceWS;
+<<<<<<< HEAD
 using OrderServ = TorreControl.Services;
 using Orders = TorreControl.Models.Orders;
 using System.Data.SqlClient;
@@ -28,13 +33,30 @@ using System.Net.Http;
 using System.Text;
 using System.Web.Helpers;
 using DocumentFormat.OpenXml.Math;
+=======
+using TorreControl.Services;
+using Orders = TorreControl.Models.Orders;
+using System.Net.Http;
+using System.Threading.Tasks;
+using Newtonsoft.Json;
+using Microsoft.AspNetCore.Mvc;
+using System.Net.Http.Headers;
+using System.Text.Json;
+using JsonSerializer = System.Text.Json.JsonSerializer;
+>>>>>>> jpa
 
 namespace TorreControl.Controllers
 {
     public class EnvioEstandarController : Controller
     {
+<<<<<<< HEAD
         public SqlConnection conn = null;
 
+=======
+        private readonly string fuseApiHost = "https://services.axera.com:9000/"; // Cambia por el valor adecuado
+        private readonly string basicUser = "srvgncops"; // Usuario
+        private readonly string basicPassword = "j16pLfqk23pk"; // Contraseña
+>>>>>>> jpa
         public ActionResult Dashboard()
         {
             return View();
@@ -65,9 +87,131 @@ namespace TorreControl.Controllers
             return View();
         }
 
-        public ActionResult ConsultaPedidosUrl()
+        public async Task<ActionResult> ConsultaPedidosUrl(string pedido)
         {
-            return View();
+
+            // Crea el ViewModel para almacenar el número de pedido
+            VMDetalleOmni detalle = new VMDetalleOmni();
+            detalle.Productos = new List<VMdetprod>();  // Inicializamos la lista de productos
+
+            using (var db = new EOMNotifyEntities())
+            //using (var dbProducto = new iRouteEntities())
+            {
+                EOMNotification_Header pedidodet = new EOMNotification_Header();
+                //EOMNotification_Detail productos = new EOMNotification_Detail();
+
+                pedidodet = db.EOMNotification_Header
+                            .Where(W => W.orden_number == pedido)  // Filtramos por el número de pedido
+                            .OrderByDescending(w => w.fecha_creacion)  // Ordenamos por fecha_creacion de forma descendente (más reciente)
+                            .FirstOrDefault();  // Tomamos el primer registro (el más reciente)
+                //productos = db.EOMNotification_Detail.Where(W => W.order_number == No_pedido).FirstOrDefault();
+
+                if (pedidodet != null)
+                {
+                    detalle.Email = pedidodet.customer_email;
+
+                    // Configurar HttpClient
+                    using (var client = new HttpClient())
+                    {
+                        // Crear la URL con los parámetros dinámicos
+                        var url = $"{fuseApiHost}/cxf/clickandcollect/orders/api/v1/order?orderNumber={pedido}&email={pedidodet.customer_email}";
+
+                        // Añadir los encabezados de autenticación básica
+                        var byteArray = System.Text.Encoding.ASCII.GetBytes($"{basicUser}:{basicPassword}");
+                        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Basic", Convert.ToBase64String(byteArray));
+
+                        // Hacer la solicitud GET
+                        var response = await client.GetAsync(url);
+
+                        if (response.IsSuccessStatusCode)
+                        {
+                            // Leer y deserializar la respuesta JSON
+                            var jsonResponse = await response.Content.ReadAsStringAsync();
+                            var orderData = JsonConvert.DeserializeObject<VMapi>(jsonResponse);
+
+                            // Pasar los datos a la vista
+                            return View(orderData);
+                        }
+                        else
+                        {
+                            // Manejar el error si la respuesta no es exitosa
+                            ViewBag.Error = "Error al obtener los datos de la API.";
+                            return View();
+                        }
+                    }
+                    
+
+                    //using (var dbProductos = new iRouteEntities())
+                    //{
+                    //    detalle.ExternalDestination = dbProductos.ExternalDestination
+                    //                                    .Where(w => w.no_pedido == pedido)
+                    //                                    .FirstOrDefault();
+
+                    //    if (detalle.ExternalDestination == null)
+                    //    {
+                    //        // Si es null, asigna un objeto vacío o inicializa las propiedades con valores vacíos
+                    //        detalle.ExternalDestination = new ExternalDestination
+                    //        {
+                    //            address1 = "",
+                    //            address2 = "",
+                    //            ciudad = "",
+                    //            estado = "",
+                    //            codigo_postal = "",
+                    //            telefono = ""
+                    //        };
+                    //    }
+
+                    //    // Obtener la lista de productos
+                    //    var productos = db.EOMNotification_Detail
+                    //        .Where(W => W.order_number == pedido)
+                    //        .GroupBy(p => p.sku)  // Agrupar por SKU
+                    //        .Select(g => g.OrderByDescending(p => p.fecha_creacion).FirstOrDefault()) // Tomar el más reciente por fecha_creacion
+                    //        .ToList();
+
+                    //    // Agregar cada producto a la lista
+                    //    foreach (var producto in productos)
+                    //    {
+                    //        VMdetprod Productos = new VMdetprod();
+
+                    //        Productos.SKU = producto.sku;
+                    //        Productos.Descripcion = dbProductos.Producto.Where(w => w.sku == producto.sku).Select(s => s.description).FirstOrDefault();
+                    //        Productos.Estatus = producto.item_status_description;
+                    //        Productos.Cantidad = producto.quantity;
+                    //        Productos.Precio = Convert.ToDecimal(producto.item_price);
+                    //        Productos.TotalProducto = Convert.ToDecimal(producto.item_total);
+
+                    //        detalle.Productos.Add(Productos);
+                    //    }
+
+                    //    List<EOMNotification_Header> segorden = db.EOMNotification_Header
+                    //    .Where(w => w.orden_number == pedido)
+                    //    .OrderBy(s => s.fecha_creacion) // Ordenamos por la fecha, del más antiguo al más reciente
+                    //    .ToList();
+
+                    //    // Eliminar los estados duplicados y seleccionar solo el más reciente para cada tipo de estado
+                    //    List<EstadoPedido> estatusList = segorden
+                    //        .GroupBy(s => s.OrderStatus) // Agrupamos por OrderStatus
+                    //        .Select(g => new EstadoPedido
+                    //        {
+                    //            Estado = g.Key,  // Tomamos el OrderStatus
+                    //            Fecha = g.Min(s => s.fecha_creacion ?? DateTime.Now)  // Seleccionamos la fecha más antigua de la agrupación
+                    //        })
+                    //        .OrderBy(e => e.Fecha)  // Ordenamos por fecha, del más antiguo al más reciente
+                    //        .ToList();
+
+                    //    // Asignamos la lista de estatus al ViewModel
+                    //    detalle.EstatusList = estatusList;
+
+
+                    //}
+
+                }
+                else
+                {
+                    detalle.No_pedido = "Pedido no encontrado"; // Si no se encuentra, muestra un mensaje alternativo
+                    return View();
+                }
+            }
         }
         public ActionResult ConsultaPedidosDetalles(string url)
         {
@@ -92,7 +236,7 @@ namespace TorreControl.Controllers
 
             return new EmptyResult();
         }
-
+       
         public JsonResult ValidarOrden(string no_pedido)
         {
             bool existe = false;

@@ -4,7 +4,17 @@
 }
 <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.css" />
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+<link rel="stylesheet" type="text/css" href="~/Content/loader.css">
 <div id="windowForAssign">
+
+</div>
+<div id="windowForAssign2">
+
+</div>
+<div id="windowForAssign3">
+
+</div>
+<div id="windowForAssignUTF">
 
 </div>
 <br />
@@ -38,7 +48,7 @@
 <br />
 <div class="row" style="display: flex; justify-content: space-between; margin-right:50px;">
     <div class="col-md-3">
-        <input type="radio" id="resumen" name="radio_utf" value="resumen" onchange="Refresh()">
+        <input type="radio" id="resumen" name="radio_utf" value="resumen" checked onchange="Refresh()">
         <label for="resumen" class="radio-label">Resumen</label><br>
     </div>
     <div class="col-md-3">
@@ -50,15 +60,16 @@
         <label for="productos" class="radio-label">Productos</label>
     </div>
 </div>
-<div id="Load">
-
+<!-- Loader (spinner) -->
+<div id="overlay" class="overlay">
+    <i class="fas fa-spinner fa-spin" style="margin:4px;"></i> Cargando...
 </div>
 <div class="row" id="Refresh">
     <div class="table-responsive" style="margin-right:50px;">
         <table class="table table-bordered" id="table" style="text-align: center;">
             <thead>
                 <tr>
-                    <th>Fecha de Compra</th>
+                    <th>Fecha</th>
                     <th>Ordenes UTF</th>
                     <th>Monto</th>
                     <th>Ordenes Recuperadas</th>
@@ -71,13 +82,13 @@
                 @foreach (var reg in Model)
                 {
                     <tr>
-                        <td>@reg.Fecha</td>
-                        <td>@reg.OrdenesUTF</td>
-                        <td>$ @reg.MontoUTF</td>
-                        <td>@reg.OrdenesRecuperadas</td>
-                        <td>$ @reg.MontoRecuperadas</td>
-                        <td>@reg.OrdenesCanceladas</td>
-                        <td>$ @reg.MontoCanceladas</td>
+                        <td>@(reg.Fecha.HasValue ? reg.Fecha.Value.ToString("dd/MM/yyyy") : "")</td>
+                        <td class="link"><a onclick="btnDetalleUTF('@(reg.Fecha.HasValue ? reg.Fecha.Value.ToString("yyyy-MM-dd") : "")')">@(reg.OrdenesUTF ?? 0)</a></td>
+                        <td>$ @(Convert.ToDecimal(reg.MontoUTF).ToString("N2", System.Globalization.CultureInfo.InvariantCulture))</td>
+                        <td class="link"><a onclick="btnDetalleRecuperadas('@(reg.Fecha.HasValue ? reg.Fecha.Value.ToString("yyyy-MM-dd") : "")')">@(reg.OrdenesRecuperadas ?? 0)</a></td>
+                        <td>$ @(Convert.ToDecimal(reg.MontoRecuperadas).ToString("N2", System.Globalization.CultureInfo.InvariantCulture))</td>
+                        <td class="link"><a onclick="btnDetalleCanceladas('@(reg.Fecha.HasValue ? reg.Fecha.Value.ToString("yyyy-MM-dd") : "")')">@(reg.OrdenesCanceladas ?? 0)</a></td>
+                        <td>$ @(Convert.ToDecimal(reg.MontoCanceladas).ToString("N2", System.Globalization.CultureInfo.InvariantCulture))</td>
                     </tr>
                 }
             </tbody>
@@ -88,9 +99,13 @@
     function Refresh() {
         var vlFechaIni = $('#FechaDesde').val();
         var vlFechaFin = $('#FechaHasta').val();
-        var vlop = $('#radio_utf').val();
+        // Activar el radio button de "Resumen"
+        $('#resumen').prop('checked', true);  // Esto marca el radio button
 
-        alert(vlop);
+        if (new Date(vlFechaIni) > new Date(vlFechaFin)) {
+            alert("La fecha de inicio no puede ser posterior a la fecha final.");
+            return;
+        }
 
         $.ajax({
             url: '@Url.Action("ReporteUTFRefresh")',
@@ -103,10 +118,17 @@
             },
             contentType: "application/x-www-form-urlencoded",
             beforeSend: function () {
-                $("#Load").html("Procesando, espere por favor...");
+                $("#overlay").show();  // Mostrar el loader
             },
             success: function (response) {
                 $("#Refresh").html(response);
+                $("#overlay").hide();  // Ocultar el loader
+            },
+            error: function () {
+                $("#overlay").hide();  // Ocultar el loader
+                // Mostrar un mensaje de error personalizado
+                alert("Porfavor ingresa una fecha");
+
             }
         })
     }
@@ -114,6 +136,12 @@
     function ReporteOrdenes() {
         var vlFechaIni = $('#FechaDesde').val();
         var vlFechaFin = $('#FechaHasta').val();
+        if (new Date(vlFechaIni) > new Date(vlFechaFin)) {
+            alert("La fecha de inicio no puede ser posterior a la fecha final.");
+            // Activar el radio button de "Resumen"
+            $('#resumen').prop('checked', true);  // Esto marca el radio button
+            return;
+        }
 
         $.ajax({
             url: '@Url.Action("OrdenesUTF")',
@@ -126,11 +154,17 @@
             },
             contentType: "application/x-www-form-urlencoded",
             beforeSend: function () {
-                $("#Load").html("Procesando, espere por favor...");
+                $("#overlay").show();  // Mostrar el loader
             },
             success: function (response) {
                 $("#Refresh").html(response);
-                $("#Load").html("");
+                $("#overlay").hide();  // Ocultar el loader
+            },
+            error: function () {
+                $("#overlay").hide();  // Ocultar el loader
+                // Mostrar un mensaje de error personalizado
+                alert("Porfavor ingresa una fecha");
+
             }
         })
     }
@@ -138,7 +172,12 @@
     function ReporteProductos() {
         var vlFechaIni = $('#FechaDesde').val();
         var vlFechaFin = $('#FechaHasta').val();
-
+        if (new Date(vlFechaIni) > new Date(vlFechaFin)) {
+            alert("La fecha de inicio no puede ser posterior a la fecha final.");
+            // Activar el radio button de "Resumen"
+            $('#resumen').prop('checked', true);  // Esto marca el radio button
+            return;
+        }
         $.ajax({
             url: '@Url.Action("ProductosUTF")',
             cache: false,
@@ -150,15 +189,236 @@
             },
             contentType: "application/x-www-form-urlencoded",
             beforeSend: function () {
-                $("#Load").html("Procesando, espere por favor...");
+                $("#overlay").show();  // Mostrar el loader
             },
             success: function (response) {
                 $("#Refresh").html(response);
-                $("#Load").html("");
+                $("#overlay").hide();  // Ocultar el loader
+                // Llamar a la función para aplicar colores a las celdas
+                aplicarColoresPorOrden();  // Función para aplicar el color a las celdas
+            },
+            error: function () {
+                $("#overlay").hide();  // Ocultar el loader
+                // Mostrar un mensaje de error personalizado
+                alert("Porfavor ingresa una fecha");
+
             }
         })
     }
 
+    function createAndShowPopup() {
+        $("#windowForAssign").kendoWindow({
+            width: "70%",
+            height: "80%",
+            modal: true,
+            iframe: true,
+            resizable: false,
+            title: "Detalle Ordenes Recuperadas",
+            visible: false
+        });
+
+        var popup = $("#windowForAssign").data('kendoWindow');
+        popup.open();
+        popup.center();
+    }
+    function createAndShowPopup2() {
+        $("#windowForAssign2").kendoWindow({
+            width: "70%",
+            height: "80%",
+            modal: true,
+            iframe: true,
+            resizable: false,
+            title: "Detalle Ordenes Canceladas",
+            visible: false
+        });
+
+        var popup = $("#windowForAssign2").data('kendoWindow');
+        popup.open();
+        popup.center();
+    }
+    function createAndShowPopup3() {
+    $("#windowForAssign3").kendoWindow({
+        width: "70%",
+        height: "80%",
+        modal: true,
+        iframe: true,
+        resizable: false,
+        title: "Detalle Ordenes",
+        visible: false
+    });
+
+    var popup = $("#windowForAssign3").data('kendoWindow');
+    popup.open();
+    popup.center();
+    }
+
+    function createAndShowPopupUTF() {
+        $("#windowForAssignUTF").kendoWindow({
+            width: "70%",
+            height: "80%",
+            modal: true,
+            iframe: true,
+            resizable: false,
+            title: "Detalle Ordenes UTF",
+            visible: false,
+            position: {
+                top: "50px", // Margen superior de 50px
+                left: "50px" // Margen izquierdo de 50px
+            }
+        });
+
+        var popup = $("#windowForAssignUTF").data('kendoWindow');
+        popup.open();
+        popup.center();
+    }
+
+    function btnDetalleRecuperadas(fecha) {
+        $("#windowForAssign").empty();
+        var vlFechaIni = $('#FechaDesde').val();
+        var vlFechaFin = $('#FechaHasta').val();
+
+        if (new Date(vlFechaIni) > new Date(vlFechaFin)) {
+            alert("La fecha de inicio no puede ser posterior a la fecha final.");
+            // Activar el radio button de "Resumen"
+            $('#resumen').prop('checked', true);  // Esto marca el radio button
+            return;
+        }
+
+        $.ajax({
+            url: '@Url.Action("DetalleOrdenesRecuperadas")',
+            cache: false,
+            type: 'GET',
+            dataType: 'html',
+            data: {
+                prmFechaIni: fecha,
+                prmFechaFin: fecha
+            },
+            contentType: "application/x-www-form-urlencoded",
+            success: function (response) {
+                $("#windowForAssign").html(response);
+            }
+        })
+
+        createAndShowPopup();
+    }
+
+    function btnDetalleCanceladas(fecha) {
+    $("#windowForAssign2").empty();
+    var vlFechaIni = $('#FechaDesde').val();
+    var vlFechaFin = $('#FechaHasta').val();
+
+    if (new Date(vlFechaIni) > new Date(vlFechaFin)) {
+        alert("La fecha de inicio no puede ser posterior a la fecha final.");
+        // Activar el radio button de "Resumen"
+        $('#resumen').prop('checked', true);  // Esto marca el radio button
+        return;
+    }
+
+    $.ajax({
+        url: '@Url.Action("DetalleOrdenesCanceladas")',
+        cache: false,
+        type: 'GET',
+        dataType: 'html',
+        data: {
+            prmFechaIni: fecha,
+            prmFechaFin: fecha
+        },
+        contentType: "application/x-www-form-urlencoded",
+        success: function (response) {
+            $("#windowForAssign2").html(response);
+        }
+    })
+
+    createAndShowPopup2();
+    }
+
+    function btnDetalleRecuperadasDetail(orden) {
+    $("#windowForAssign3").empty();
+    //var vlorden = Orden;
+
+    $.ajax({
+        url: '@Url.Action("DetalleRecuperadasOrden", "Home")',
+        cache: false,
+        type: 'GET',
+        dataType: 'html',
+        data: { No_pedido: orden },
+        contentType: "application/x-www-form-urlencoded",
+        success: function (response) {
+            $("#windowForAssign3").html(response);
+        }
+    })
+
+    createAndShowPopup3();
+    }
+
+    function btnDetalleUTF(fecha) {
+    $("#windowForAssignUTF").empty();
+    var vlFechaIni = $('#FechaDesde').val();
+    var vlFechaFin = $('#FechaHasta').val();
+
+    if (new Date(vlFechaIni) > new Date(vlFechaFin)) {
+        alert("La fecha de inicio no puede ser posterior a la fecha final.");
+        // Activar el radio button de "Resumen"
+        $('#resumen').prop('checked', true);  // Esto marca el radio button
+        return;
+    }
+
+    $.ajax({
+        url: '@Url.Action("OrdenesUTF")',
+        cache: false,
+        type: 'GET',
+        dataType: 'html',
+        data: {
+            prmFechaIni: fecha,
+            prmFechaFin: fecha
+        },
+        contentType: "application/x-www-form-urlencoded",
+        success: function (response) {
+            $("#windowForAssignUTF").html(response);
+        }
+    })
+
+    createAndShowPopupUTF();
+    }
+
+
+    function aplicarColoresPorOrden() {
+        // Obtener todas las filas de la tabla en el contenedor #Refresh
+        var rows = $("#Refresh").find("tr");
+
+        // Crear un objeto para almacenar los colores asignados a los números de orden
+        var orderColors = {};
+
+        rows.each(function () {
+            var row = $(this);  // Obtener cada fila
+            var orderNumber = row.find("td:eq(1)").text();  // Asumiendo que la primera celda es el número de orden
+
+            if (orderNumber) {
+                // Si aún no hemos asignado un color a este número de orden
+                if (!orderColors[orderNumber]) {
+                    // Generar un color aleatorio
+                    orderColors[orderNumber] = getRandomColor();
+                }
+
+                // Asignar el color de fondo a la fila
+                row.css("background-color", orderColors[orderNumber]);
+            }
+        });
+    }
+
+    // Función para generar un color aleatorio claro
+    function getRandomColor() {
+        //var letters = '89ABCDEF';  // Limitamos los valores posibles para hacer los colores más claros
+        //var color = '#';
+        //for (var i = 0; i < 6; i++) {
+        //    color += letters[Math.floor(Math.random() * letters.length)];
+        //}
+        //return color;
+        var colors = ['#FFB6C1', '#FFFFE0', '#B2FBA5', '#87CEEB', '#D8BFD8', '#ADD8E6', '#77DD77', '#B19CD9', '#FFFACD', '#FFDAB9', '#BDFCC9','#E6E6FA'];  // Colores predefinidos
+        var randomIndex = Math.floor(Math.random() * colors.length);  // Elegir un color aleatorio del array
+        var color = colors[randomIndex];  // Asignar el color seleccionado a la variable 'color'
+        return color;  // Retornar el color
+    }
     function htmlExcel(nombreArchivo = '') {
         let linkDescarga;
         let tipoDatos = 'application/vnd.ms-excel';
@@ -189,7 +449,13 @@
             linkDescarga.click();
         }
     }
-</script><style>
+</script>
+<style>
+    td.link {
+        text-decoration: underline;
+        color: blue;
+        cursor: pointer;
+    }
     /* Estilo para boton buscar*/
     .custom-btn {
         background-color: #b81c34;
@@ -198,11 +464,11 @@
         transition: background-color 0.3s, transform 0.2s; /* Efecto de transición para el hover */
     }
 
-    .custom-btn:hover {
-        background-color: #ea1d2d; /* Cambio de color de fondo al pasar el mouse */
-        color: white;
-        transform: scale(1.02); /* Efecto de agrandado al pasar el mouse */
-    }
+        .custom-btn:hover {
+            background-color: #ea1d2d; /* Cambio de color de fondo al pasar el mouse */
+            color: white;
+            transform: scale(1.02); /* Efecto de agrandado al pasar el mouse */
+        }
 
     /* Estilo para boton exportar a excel*/
     .tooltip-text {
@@ -230,9 +496,9 @@
         transition: background-color 0.3s, transform 0.2s; /* Efecto de transición para el hover */
     }
 
-    .export-btn:hover {
-        transform: scale(1.02); /* Efecto de agrandado al pasar el mouse */
-    }
+        .export-btn:hover {
+            transform: scale(1.02); /* Efecto de agrandado al pasar el mouse */
+        }
 
     /* Estilo para calendario*/
     .calendario {
@@ -241,9 +507,9 @@
         padding: 10px;
     }
 
-    .calendario:hover {
-        transform: scale(1.02); /* Agranda el icono ligeramente */
-    }
+        .calendario:hover {
+            transform: scale(1.02); /* Agranda el icono ligeramente */
+        }
 
     /* Estilo común para todas las tablas */
     table {
@@ -274,13 +540,17 @@
         border: 2px solid #b81c34;
     }
 
-    tr:nth-child(even) {
+    tr {
         background-color: white;
     }
 
-    tr:hover {
-        background-color: #ffd3d3;
-    }
+        tr:nth-child(even) {
+            background-color: #fff0f0;
+        }
+
+        tr:hover {
+            background-color: #ffd3d3;
+        }
     /* Ocultar los radio buttons */
     input[type="radio"] {
         display: none;
@@ -301,7 +571,7 @@
 
     /* Cambiar color cuando el radio button está seleccionado */
     input[type="radio"]:checked + .radio-label {
-        background-color: #1d6e61;
+        background-color: #00867b;
     }
 
     /* Efecto de hover */
@@ -311,7 +581,23 @@
 
     /* Efecto de selección (cuando está activo) */
     input[type="radio"]:checked + .radio-label:hover {
-        background-color: #00867b;
+        background-color: #1d6e61;
+    }
+
+    #DataContent2 tr:hover {
+        opacity: 0.8; /* Opacidad ajustable */
+    }
+    .k-window {
+        border-radius: 10px; /* Bordes redondeados */
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5); /* Sombra sutil */
+    }
+    .k-window-titlebar {
+        background-color: #b81c34;
+        text-align: center;
+        color: #ffffff; /* Color del texto en blanco */
+        font-size: 18px; /* Tamaño de fuente */
+        border-radius: 10px 10px 0 0; /* Bordes redondeados solo arriba */
+        padding: 10px 10px; /* Espaciado */
     }
 </style>
 <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.js"></script>

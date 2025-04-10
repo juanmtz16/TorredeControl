@@ -11,8 +11,7 @@
 <div id="windowForAssign">
 
 </div>
-<br />
-<h1 style="text-align:center;">Pedidos Entregados</h1>
+<h2 style="text-align:center;">Pedidos Entregados</h2>
 <br />
 <div class="row align-items-center">
     <div class="col-md-1">
@@ -211,7 +210,7 @@
             modal: true,
             iframe: true,
             resizable: false,
-            title: vltitle,
+            title: "Detalle",
             visible: false
         });
 
@@ -288,7 +287,10 @@
         var vlFechaIni = $('#FechaDesde').val();
         var vlFechaFin = $('#FechaHasta').val();
         var vlEstado = $('#Estado_ID').val();
-
+        if (new Date(vlFechaIni) > new Date(vlFechaFin)) {
+            alert("La fecha de inicio no puede ser posterior a la fecha final.");
+            return;
+        }
         $.ajax({
             url: '@Url.Action("PedidosEntregadosRefresh")',
             cache: false,
@@ -486,3 +488,4 @@
         display: none; /* Inicialmente oculto */
     }
 </style>
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.js"></script>

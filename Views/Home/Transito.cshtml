@@ -13,7 +13,7 @@
 
 </div>
 <br />
-<h1 style="text-align:center;">En Transito</h1>
+<h2 style="text-align:center;">En Transito</h2>
 
 <div class="row" id="Refresh">
     <div class="table-responsive" style="margin: 0px 40px 40px 0px;">
@@ -37,7 +37,7 @@
                     <tr>
                         @if (Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 1)
                         {
-                            <td><a onclick="btnDetalleTienda('@reg.Orden')">@reg.Orden</a></td>
+                            <td class="link"><a onclick="btnDetalleTienda('@reg.Orden')">@reg.Orden</a></td>
                         }
                         else
                         {
@@ -262,6 +262,11 @@ function btnDetalle(no_pedido, id_tienda_origen) {
     //startTimer();
 </script>
 <style>
+    td.link {
+        text-decoration: underline;
+        color: blue;
+        cursor: pointer;
+    }
     /* Estilo para boton de info y de cancelar */
     .info-btn {
         /*background-color: yellow;*/
@@ -328,8 +333,12 @@ function btnDetalle(no_pedido, id_tienda_origen) {
         border: 2px solid #b81c34;
     }
 
-    tr:nth-child(even) {
+    tr {
         background-color: white;
+    }
+
+    tr:nth-child(even) {
+        background-color: #fff0f0;
     }
 
     tr:hover {
@@ -340,7 +349,9 @@ function btnDetalle(no_pedido, id_tienda_origen) {
         text-align: center;
         background-color: white;
     }
-
+    #DataContent tr:nth-child(even) {
+        background-color: #fff0f0;
+    }
     /* Efecto hover para las filas dentro de #DataContent */
         #DataContent tr:hover {
             background-color: #ffd3d3; /* Color de fondo al pasar el ratón */
@@ -350,6 +361,27 @@ function btnDetalle(no_pedido, id_tienda_origen) {
     /* Opcional: Estilo adicional para celdas dentro de tr en hover */
     #DataContent tr:hover td {
         color: black; /* Cambia el color de texto en las celdas al pasar el ratón */
+    }
+    /* Personalización de las ventanas flotantes */
+    .k-window {
+        border-radius: 10px; /* Bordes redondeados */
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5); /* Sombra sutil */
+    }
+
+    /* Personalización de la barra de título */
+    .k-window-titlebar {
+        background-color: #b81c34;
+        /*text-align: center;*/
+        color: #ffffff; /* Color del texto en blanco */
+        font-size: 18px; /* Tamaño de fuente */
+        font-weight: bold; /* Negrita */
+        border-radius: 10px 10px 0 0; /* Bordes redondeados solo arriba */
+        padding: 10px 10px; /* Espaciado */
+    }
+
+    /* Personalizar el botón de cerrar */
+    .k-window .k-window-action .k-icon {
+        color: #ffffff; /* Color de icono de cerrar */
     }
 </style>
 <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.js"></script>

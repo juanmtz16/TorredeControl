@@ -161,7 +161,7 @@
             modal: true,
             iframe: true,
             resizable: false,
-            title: vltitle,
+            title: "Detalle",
             visible: false
         });
 
@@ -236,37 +236,41 @@
     }
 
     function Refresh() {
-    var vlFechaIni = $('#FechaDesde').val();
-    var vlFechaFin = $('#FechaHasta').val();
-    var vlEstado = $('#Estado_ID').val();
 
-    $.ajax({
-        url: '@Url.Action("PedidosEntregadosRefresh")',
-        cache: false,
-        type: 'GET',
-        dataType: 'html',
-        data: {
-            prmFechaIni: vlFechaIni,
-            prmFechaFin: vlFechaFin,
-            prmEstado: vlEstado
-        },
-        contentType: "application/x-www-form-urlencoded",
-        beforeSend: function () {
-            //$("#Load").html("Procesando, espere por favor...");
-            $("#overlay").show(); 
-        },
-        success: function (response) {
-            //$("#Load").html("");
-            $("#overlay").hide();
-            $("#Refresh").html(response);
-        },
-        error: function () {
-            // En caso de error también ocultar el overlay
-            $("#overlay").hide();
-            alert("Hubo un error al procesar la solicitud.");
+        var vlFechaIni = $('#FechaDesde').val();
+        var vlFechaFin = $('#FechaHasta').val();
+        var vlEstado = $('#Estado_ID').val();
+        if (new Date(vlFechaIni) > new Date(vlFechaFin)) {
+            alert("La fecha de inicio no puede ser posterior a la fecha final.");
+            return;
         }
-    })
-}
+        $.ajax({
+            url: '@Url.Action("PedidosEntregadosRefresh")',
+            cache: false,
+            type: 'GET',
+            dataType: 'html',
+            data: {
+                prmFechaIni: vlFechaIni,
+                prmFechaFin: vlFechaFin,
+                prmEstado: vlEstado
+            },
+            contentType: "application/x-www-form-urlencoded",
+            beforeSend: function () {
+                //$("#Load").html("Procesando, espere por favor...");
+                $("#overlay").show(); 
+            },
+            success: function (response) {
+                //$("#Load").html("");
+                $("#overlay").hide();
+                $("#Refresh").html(response);
+            },
+            error: function () {
+                // En caso de error también ocultar el overlay
+                $("#overlay").hide();
+                alert("Hubo un error al procesar la solicitud.");
+            }
+        })
+    }
 
 </script>
 <style>

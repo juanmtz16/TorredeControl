@@ -13,7 +13,7 @@
 </div>
 
 <br />
-<h1 style="text-align:center;">Ordenes por Aceptar</h1>
+<h2 style="text-align:center;">Ordenes por Aceptar</h2>
 
 <div class="row" id="Refresh">
     <div class="table-responsive" style="margin-right: 40px;">
@@ -78,7 +78,7 @@
 
     function createAndShowPopup() {
         kendoWindowAssign.kendoWindow({
-            width: "75%",
+            width: "70%",
             height: "50%",
             modal: true,
             iframe: true,
@@ -262,9 +262,13 @@
         border: 2px solid #b81c34;
     }
 
-    tr:nth-child(even) {
+    tr {
         background-color: white;
     }
+
+        tr:nth-child(even) {
+            background-color: #fff0f0;
+        }
 
     tr:hover {
         background-color: #ffd3d3;

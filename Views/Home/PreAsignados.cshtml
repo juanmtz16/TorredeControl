@@ -70,9 +70,13 @@
         border: 2px solid #b81c34;
     }
 
-    tr:nth-child(even) {
+    tr {
         background-color: white;
     }
+
+        tr:nth-child(even) {
+            background-color: #fff0f0;
+        }
 
     tr:hover {
         background-color: #ffd3d3;
@@ -91,7 +95,7 @@
 
     function createAndShowPopup() {
         kendoWindowAssign.kendoWindow({
-            width: "50%",
+            width: "70%",
             height: "50%",
             modal: true,
             iframe: true,

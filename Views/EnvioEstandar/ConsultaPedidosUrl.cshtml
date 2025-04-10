@@ -1,7 +1,85 @@
-﻿@{
+﻿@model TorreControl.Models.VMapi
+@{
     var pedido = Request.QueryString["pedido"];
     var iframeUrl = $"https://consultapedidos.gnc.com.mx/orders/omnichannel/orders/{pedido}";
+    int counter = 1; // Inicializamos el contador en 1
 }
+@functions {
+    public string GetEstadoIcon(string estado)
+    {
+        switch (estado)
+        {
+            case "Orden Creada":
+                return "fa-check";
+            case "Pendiente":
+                return "fa-hourglass-half";
+            case "Surtida":
+                return "fa-box";
+            case "Con Guia":
+                return "fas fa-compass";
+            case "Recolectado":
+                return "fa-truck";
+            case "Entregado a cliente":
+                return "fa-check-double";
+            case "Entregado al cliente":
+                return "fa-check-double";
+            case "Pedido Cancelado No Stock":
+                return "fa-times";
+            case "Ready for Pickup":
+                return "fa-clipboard-check";
+            case "Pedido Entregado":
+                return "fa-check-double";
+            case "Pedido Cancelado (No show)":
+                return "fa-times";
+            case "Entregado a repartidor":
+                return "fa-motorcycle";
+            case "Sin entrega al cliente":
+                return "fa-times";
+            case "Entrega no concluida":
+                return "fa-exclamation-circle";
+            default:
+                return "fa-question";  // Un icono por defecto
+        }
+    }
+
+    public string GetEstadoClass(string estado)
+    {
+        switch (estado)
+        {
+            case "Orden Creada":
+                return "estado-creada";
+            case "Pendiente":
+                return "estado-pendiente";
+            case "Surtida":
+                return "estado-surtida";
+            case "Con Guia":
+                return "estado-conguia";
+            case "Recolectado":
+                return "estado-recolectado";
+            case "Entregado a cliente":
+                return "estado-entregado";
+            case "Entregado al cliente":
+                return "estado-entregado";
+            case "Pedido Cancelado No Stock":
+                return "estado-cancelado";
+            case "Ready for Pickup":
+                return "estado-conguia";
+            case "Pedido Entregado":
+                return "estado-entregado";
+            case "Pedido Cancelado (No show)":
+                return "estado-cancelado";
+            case "Entregado a repartidor":
+                return "estado-recolectadomoto";
+            case "Sin entrega al cliente":
+                return "estado-cancelado";
+            case "Entrega no concluida":
+                return "estado-canceled";
+            default:
+                return "estado-desconocido";  // Clase por defecto
+        }
+    }
+}
+
 
 <head>
     <meta charset="UTF-8">
@@ -24,8 +102,226 @@
             transform: translate(-50%, -50%);
             font-size: 20px;
             z-index: 9999;
-            /*display: none;*/ /* Inicialmente oculto */
+            display: none; /* Inicialmente oculto */
         }
+
+        /* Contenedor principal */
+        .contenedor {
+            display: flex;
+            justify-content: center; /* Espaciado entre los cuadros */
+            gap: 20px; /* Espacio entre los cuadros */
+            padding-right: 20px;
+            flex-wrap: wrap; /* Para que se acomoden en pantallas más pequeñas */
+        }
+
+            /* Estilo para cada cuadro */
+            .contenedor > div {
+                background-color: #f9f9f9;
+                border-radius: 10px;
+                padding: 15px;
+                width: 30%; /* Ajusta el ancho de los cuadros */
+                border-left: 5px groove red; /* Borde izquierdo de color rojo */
+                box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+                transition: transform 0.3s ease-in-out; /* Transición para el hover */
+            }
+
+                /* Efecto hover para resaltar los cuadros */
+                .contenedor > div:hover {
+                    transform: translateY(-10px);
+                }
+
+        /* Estilo para los títulos */
+        h5 {
+            text-align: center;
+            font-size: 18px;
+            margin-bottom: 10px;
+            color: #333;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        /* Estilo para los párrafos */
+        .negritas {
+            /*font-weight: 600;*/
+            display: flex;
+            justify-content: space-between;
+            font-size: 16px;
+            color: black;
+        }
+
+        .pnoti {
+            font-size: 18px;
+            color: black;
+        }
+        /* Estilo para los textos resaltados */
+        .colorTexto {
+            font-size: 16px;
+            color: #b81c34;
+            /*font-weight: bold;*/
+        }
+
+        .separador {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 50px 20px 30px 10px;
+        }
+
+        .linea {
+            flex: 1;
+            border-bottom: 2px solid #b81c34; /* Línea de color azul */
+            margin: 0 20px; /* Espaciado entre la línea y el texto */
+        }
+
+        .texto {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333; /* Color del texto */
+            text-transform: uppercase; /* Pone el texto en mayúsculas */
+            letter-spacing: 2px; /* Espaciado entre letras */
+        }
+
+
+
+        /* Contenedor de seguimiento */
+        .seguimiento {
+            display: flex;
+            justify-content: space-between;
+            justify-content: center; /* Alinea todos los elementos al centro */
+            align-items: center; /* Alinea verticalmente los elementos */
+            padding: 0px 0px 0px 0px;
+            width: 100%;
+            flex-wrap: wrap; /* Asegura que en pantallas pequeñas se acomoden bien */
+        }
+
+        /* Cada estado */
+        .estado {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Iconos circulares */
+        .icono {
+            width: 80px;
+            height: 80px;
+            background-color: #007bff;
+            border-radius: 50%;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 40px;
+            font-weight: bold;
+        }
+        /* Efecto hover para resaltar los cuadros */
+            .icono:hover {
+                transform: scale(1.3);
+            }
+
+        /* Estados específicos (puedes cambiar el color si lo deseas) */
+        .estado-creada {
+            background-color: #66FF00;
+        }
+        .estado-pendiente {
+            background-color: #8eff22;
+        }
+
+        .estado-surtida {
+            background-color: #c8f500;
+        }
+
+        .estado-conguia {
+            background-color: #ffdc2a;
+        }
+        .estado-recolectado {
+            background-color: #FF9900;
+        }
+        .estado-recolectadomoto {
+            background-color: #f5c400;
+        }
+
+        .estado-entregado {
+            background-color: #00FF00;
+        }
+        .estado-cancelado {
+            background-color: #FF0000;
+        }
+        .estado-canceled {
+            background-color: #FF6600;
+        }
+        .estado-desconocido {
+            background-color: #8cb4bb;
+        }
+
+
+        /* Texto de estado */
+        .textoSeg {
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #333;
+        }
+
+        /* Fecha de estado */
+        .fecha {
+            font-size: 12px;
+            color: #777;
+        }
+
+        /* Flechas */
+        .flecha {
+            display: flex;
+            justify-content: center;
+            margin: 5px;
+            align-items: center;
+            font-size: 25px;
+            color: #b81c34;
+        }
+
+        /* Contenedor Notificaciones */
+        .noti {
+            display: flex;
+            justify-content: space-between; /* Espaciado entre los cuadros */
+            justify-content: center; /* Alinea todos los elementos al centro */
+            align-items: center; /* Alinea verticalmente los elementos */
+
+            padding-right: 20px;
+            flex-wrap: wrap; /* Para que se acomoden en pantallas más pequeñas */
+        }
+            /* Estilo para cada cuadro */
+            .noti > div {
+                /*background-color: #f9f9f9;*/
+                text-align: center;
+                border-radius: 10px;
+                padding: 15px;
+                width: 30%; /* Ajusta el ancho de los cuadros */
+                /*border-left: 5px groove red;*/ /* Borde izquierdo de color rojo */
+                /*box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);*/
+                /*transition: transform 0.3s ease-in-out;*/ /* Transición para el hover */
+            }
+
+        /* Contenedor Totales */
+        .totales {
+            display: flex;
+            justify-content: space-between; /* Espaciado entre los cuadros */
+            /*gap: 20px;*/ /* Espacio entre los cuadros */
+            padding-right: 50px;
+            flex-wrap: wrap; /* Para que se acomoden en pantallas más pequeñas */
+        }
+            /* Estilo para cada cuadro */
+            .totales > div {
+                /*background-color: #f9f9f9;*/
+                border-radius: 10px;
+                padding: 15px;
+                width: 30%; /* Ajusta el ancho de los cuadros */
+                /*border-left: 5px groove red;*/ /* Borde izquierdo de color rojo */
+                /*box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);*/
+                /*transition: transform 0.3s ease-in-out;*/ /* Transición para el hover */
+            }
     </style>
     <script>
         function hideLoader() {
@@ -34,31 +330,235 @@
         }
     </script>
 </head>
-<div class="cont">
-    <div class="container">
-        <!-- Título centrado -->
-        @*<h1 class="text-center mb-4" style="margin: 15px; 0px 40px 0px">Consulta de pedidos Omnicanalidad</h1>*@
-        <br />
-        <br />
-        <div class="row" style="margin-bottom: 30px;">
-            <!-- Sección -->
-            <div class="col-md-1">
-                <button class="btn btn-danger btn-lg" type="button" onclick="window.history.back()">
-                    <i class="fas fa-arrow-left"></i>
-                </button>
-            </div>
-            <div class="col-md-9">
-                <h4 class="text-center">Pedido: <strong>@pedido</strong></h4>
-            </div>
-        </div>
-    </div>
-</div>
-<!-- Loader (spinner) que se muestra hasta que el iframe cargue -->
+
 <div id="overlay" class="overlay">
     <i class="fas fa-spinner fa-spin"></i> Cargando datos...
 </div>
 
-<!-- Contenedor para el iframe que se mostrará dinámicamente -->
-<iframe id="miIframe" src="@Url.Action("ConsultaPedidosDetalles", new { url = iframeUrl })"
-        style="width: 90%; height: 450px; background-color:white; border: none; border-radius: 10px; box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1); opacity: 0.95; margin: 20px; padding: 10px; cursor: pointer;" 
-        onload="hideLoader()"/>
+<div style="position: fixed; margin-top: 35px;">
+    <button class="btn btn-danger btn-lg" type="button" onclick="window.history.back()">
+        <i class="fas fa-arrow-left"></i>
+    </button>
+</div>
+<div>
+    <div class="separador">
+        <span class="linea"></span>
+        <span class="texto">Detalle de pedido</span>
+        <span class="linea"></span>
+    </div>
+
+    <div class="contenedor">
+        <div class="detallesPedido">
+            <h5>Datos de pedido</h5>
+            <p class="negritas">Número de pedido: <span class="colorTexto"> @(Model.OrderDetails.OrderExternalOrderID ?? "")</span></p>
+            <p class="negritas">Fecha de pedido: <span class="colorTexto"> @(Model.OrderDetails.OrderDate.ToString("yyyy-MM-dd") ?? "")</span></p>
+            <p class="negritas">Tipo de pedido: <span class="colorTexto"> @(Model.OrderDetails.OrderType ?? "")</span></p>
+            <p class="negritas">Colocada en: <span class="colorTexto"> @(Model.OrderDetails.OrderSalesPerson ?? "")</span></p>
+            <p class="negritas">Estatus: <span class="colorTexto"> @(Model.OrderDetails.OrderStatus ?? "")</span></p>
+        </div>
+
+        <div class="detallesEnvio">
+            <h5>Datos de entrega</h5>
+            <p class="negritas">Contacto: <span class="colorTexto"> @(Model.OrderShipping.OrderContact ?? "")</span></p>
+            <p class="negritas">Direccion: <span class="colorTexto"> @(Model.OrderShipping.OrderShippingAddress1 ?? "")</span></p>
+            <p class="negritas" style="color: #f9f9f9;">Direccion: <span class="colorTexto"> @(Model.OrderShipping.OrderShippingAddress2 ?? "")</span></p>
+            <p class="negritas">Ciudad: <span class="colorTexto"> @(Model.OrderShipping.OrderShippingCity ?? "")</span></p>
+            <p class="negritas">Estado: <span class="colorTexto"> @(Model.OrderShipping.OrderShippingStateProvince ?? "")</span></p>
+            <p class="negritas">CP: <span class="colorTexto"> @(Model.OrderShipping.OrderShippingZip ?? "")</span></p>
+            <p class="negritas">Telefono: <span class="colorTexto"> @(Model.OrderShipping.OrderShippingPhone ?? "")</span></p>
+        </div>
+
+        <div class="detallesCliente">
+            <h5>Datos de cliente</h5>
+            <p class="negritas">Nombre: <span class="colorTexto"> @(Model.OrderCustomer.CustomerFirstName ?? "") @(Model.OrderCustomer.CustomerLastName ?? "")</span></p>
+            <p class="negritas">Correo: <span class="colorTexto"> @(Model.OrderCustomer.CustomerEmail ?? "")</span></p>
+        </div>
+    </div>
+
+    <div class="separador">
+        <span class="linea"></span>
+        <span class="texto">Seguimiento</span>
+        <span class="linea"></span>
+    </div>
+
+    <div class="seguimiento">
+        @foreach (var estado in Model.OrderSupplierEvents@*.OrderBy(e => e.EventDate)*@)
+        {
+            if (estado.EventDesc1 == "Con Guia")
+            {
+                <div class="estado">
+                    <div class="icono @GetEstadoClass(estado.EventDesc1)">
+                        <i class="fas @GetEstadoIcon(estado.EventDesc1)"></i>
+                    </div>
+                    <p class="textoSeg">@estado.EventDesc2</p>
+                    <p class="fecha">@estado.EventDate</p>
+                </div>
+            }
+            else
+            {
+                <div class="estado">
+                    <div class="icono @GetEstadoClass(estado.EventDesc1)">
+                        <i class="fas @GetEstadoIcon(estado.EventDesc1)"></i>
+                    </div>
+                    <p class="textoSeg">@estado.EventDesc1</p>
+                    <p class="fecha">@estado.EventDate</p>
+                </div>
+            }
+
+            if (estado != Model.OrderSupplierEvents/*.OrderBy(e => e.EventDate)*/.Last())
+            {
+                <div class="flecha">
+                    <span>&#8594;</span>
+                </div>
+            }
+        }
+    </div>
+
+    <div class="separador">
+        <span class="linea"></span>
+        <span class="texto">Productos</span>
+        <span class="linea"></span>
+    </div>
+
+
+    <div class="contenedorTable">
+        <div style="margin-right: 20px;">
+            <table class="table-bordered">
+                <thead>
+                    <tr>
+                        <th></th>
+                        <th>SKU</th>
+                        <th>Producto</th>
+                        <th>Estatus</th>
+                        <th>Cantidad</th>
+                        <th>Precio Unitario</th>
+                        <th>Monto</th>
+                    </tr>
+                </thead>
+                <tbody id="DataContent" style="text-align: center;">
+                    @if (Model.OrderItems != null && Model.OrderItems.Any())
+                    {
+                        foreach (var reg in Model.OrderItems)
+                        {
+                            <tr>
+                                <td>@counter</td>
+                                <td>@reg.ProductPartNo</td>
+                                <td>@reg.ProductCode</td>
+                                <td>@reg.ItemStatus</td>
+                                <td>@reg.ItemQuantity</td>
+                                <td>$@reg.ItemPrice.ToString("N2", System.Globalization.CultureInfo.InvariantCulture)</td>
+                                <td>$@reg.ItemTotal.ToString("N2", System.Globalization.CultureInfo.InvariantCulture)</td>
+                            </tr>
+                            counter++; // Incrementamos el contador en cada iteración
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="7" style="text-align: center;">No hay datos por el momento...</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+
+    <div class="separador">
+        <span class="linea"></span>
+        <span class="texto">Notificaciones</span>
+        <span class="linea"></span>
+    </div>
+
+    <div class="noti">
+        <div>
+            <h5>Fecha</h5>
+        </div>
+
+        <div>
+            <h5>Asunto</h5>
+        </div>
+
+        <div>
+            <h5>Estado</h5>
+        </div>
+        @if (Model.OrderNotificationsEvents != null && Model.OrderNotificationsEvents.Any())
+        {
+            foreach (var reg in Model.OrderNotificationsEvents)
+            {
+                <div>
+                    <p class="pnoti">@reg.OrderNotificationDate</p>
+                </div>
+
+                <div>
+                    <p class="pnoti">
+                        @reg.OrderNotificationEventSubject
+                        
+                    </p>
+                </div>
+
+                <div>
+                    <p class="pnoti">@reg.OrderNotificationEventType</p>
+                </div>
+            }
+        }
+        else
+        {
+            <div>
+                <p class="pnoti"></p>
+            </div>
+
+            <div>
+                <p class="pnoti">
+                    Sin notificaciones
+                    <span class="colorTexto"></span>
+                </p>
+            </div>
+
+            <div>
+                <p class="pnoti"></p>
+            </div>
+        }
+
+    </div>
+
+    <div class="separador">
+        <span class="linea"></span>
+        <span class="texto">Totales</span>
+        <span class="linea"></span>
+    </div>
+
+    <div class="totales" style="margin-bottom: 100px;">
+        <div>
+
+        </div>
+
+        <div class="totalesdet">
+            <h5 >Totales del pedido</h5><br />
+            <div style="display: flex; justify-content: space-between;">
+                <p class="pnoti" style="color: black">Subtotal: </p><p class="pnoti" style="text-align: right;">$ @Model.OrderTotals.OrderAmountSubTotal.ToString(new System.Globalization.CultureInfo("es-MX")) </p>
+            </div>
+            <div style="display: flex; justify-content: space-between;">
+                <p class="pnoti" style="color: black">Impuestos: </p><p class="pnoti" style="text-align: right;">$ @Model.OrderTotals.OrderAmountTax.ToString(new System.Globalization.CultureInfo("es-MX")) </p>
+            </div>
+            <div style="display: flex; justify-content: space-between;">
+                <p class="pnoti" style="color: black">Envio: </p><p class="pnoti" style="text-align: right;">$ @Model.OrderTotals.OrderAmountShipping.ToString(new System.Globalization.CultureInfo("es-MX")) </p>
+            </div>
+            <div style="display: flex; justify-content: space-between;">
+                <p class="pnoti" style="color: black">Descuentos: </p><p class="pnoti" style="text-align: right;">$ @Model.OrderTotals.OrderDiscountDetailsTotal.ToString(new System.Globalization.CultureInfo("es-MX")) </p>
+            </div>
+            <br />
+            <div style="display: flex; justify-content: space-between;">
+                <p class="pnoti" style="color: black">Total: </p><p class="pnoti" style="text-align: right;">$ @Model.OrderTotals.OrderAmountTotal.ToString(new System.Globalization.CultureInfo("es-MX")) </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@* Contenedor para el iframe que se mostrará dinámicamente*@
+@*<div class="contenedorTable">
+        <iframe id="miIframe" src="@Url.Action("ConsultaPedidosDetalles", new { url = iframeUrl })"
+                style="width: 90%; height: 450px; background-color: white; border: none; border-radius: 10px; box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1); opacity: 0.95; margin: 20px; padding: 10px; cursor: pointer;"
+                onload="hideLoader()" />
+    </div>*@

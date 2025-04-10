@@ -63,10 +63,28 @@
     <Reference Include="Irony, Version=1.0.11.0, Culture=neutral, PublicKeyToken=ca48ace7223ead47, processorArchitecture=MSIL">
       <HintPath>packages\Irony.NetCore.1.0.11\lib\net461\Irony.dll</HintPath>
     </Reference>
+    <Reference Include="Microsoft.AspNetCore.Http.Abstractions, Version=2.3.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.AspNetCore.Http.Abstractions.2.3.0\lib\netstandard2.0\Microsoft.AspNetCore.Http.Abstractions.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.AspNetCore.Http.Features, Version=2.3.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.AspNetCore.Http.Features.2.3.0\lib\netstandard2.0\Microsoft.AspNetCore.Http.Features.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.AspNetCore.Mvc.Abstractions, Version=2.3.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.AspNetCore.Mvc.Abstractions.2.3.0\lib\netstandard2.0\Microsoft.AspNetCore.Mvc.Abstractions.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.AspNetCore.Routing.Abstractions, Version=2.3.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.AspNetCore.Routing.Abstractions.2.3.0\lib\netstandard2.0\Microsoft.AspNetCore.Routing.Abstractions.dll</HintPath>
+    </Reference>
     <Reference Include="Microsoft.Bcl.AsyncInterfaces, Version=8.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>packages\Microsoft.Bcl.AsyncInterfaces.8.0.0\lib\net462\Microsoft.Bcl.AsyncInterfaces.dll</HintPath>
     </Reference>
     <Reference Include="Microsoft.CSharp" />
+    <Reference Include="Microsoft.Extensions.Primitives, Version=8.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.Extensions.Primitives.8.0.0\lib\net462\Microsoft.Extensions.Primitives.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Net.Http.Headers, Version=2.3.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.Net.Http.Headers.2.3.0\lib\netstandard2.0\Microsoft.Net.Http.Headers.dll</HintPath>
+    </Reference>
     <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
       <HintPath>packages\Newtonsoft.Json.13.0.1\lib\net45\Newtonsoft.Json.dll</HintPath>
     </Reference>
@@ -89,8 +107,8 @@
       <HintPath>packages\SixLabors.Fonts.1.0.0\lib\netstandard2.0\SixLabors.Fonts.dll</HintPath>
     </Reference>
     <Reference Include="System" />
-    <Reference Include="System.Buffers, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
-      <HintPath>packages\System.Buffers.4.5.1\lib\net461\System.Buffers.dll</HintPath>
+    <Reference Include="System.Buffers, Version=4.0.4.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>packages\System.Buffers.4.6.0\lib\net462\System.Buffers.dll</HintPath>
     </Reference>
     <Reference Include="System.ComponentModel.Composition" />
     <Reference Include="System.Data" />
@@ -395,6 +413,7 @@
     </Compile>
     <Compile Include="Models\ClickAndCollectOrderResult.cs" />
     <Compile Include="Models\EmailModel.cs" />
+    <Compile Include="Models\EstadoPedido.cs" />
     <Compile Include="Models\MotivosReasignacion.cs" />
     <Compile Include="Models\OrderShip.cs" />
     <Compile Include="Models\ViewModelOrdenTracking.cs" />
@@ -419,6 +438,10 @@
     <Compile Include="Models\ViewModelPedidoDetallado.cs" />
     <Compile Include="Models\ViewModelProductosReasignados.cs" />
     <Compile Include="Models\ViewModelReasignadasOmni.cs" />
+    <Compile Include="Models\VMapi.cs" />
+    <Compile Include="Models\VMDetalleOmni.cs" />
+    <Compile Include="Models\VMdetprod.cs" />
+    <Compile Include="Models\VMOrdRec.cs" />
     <Compile Include="Models\VMReporteUTF.cs" />
     <Compile Include="MotivosRechazos.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
@@ -492,6 +515,12 @@
     </Compile>
     <Compile Include="SP_ReporteIncidencias_Result.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
+    </Compile>
+    <Compile Include="SP_ReporteUTF_OrdenesCanceladas_Result.cs">
+      <DependentUpon>EOM.tt</DependentUpon>
+    </Compile>
+    <Compile Include="SP_ReporteUTF_OrdenesRecuperadas_Result.cs">
+      <DependentUpon>EOM.tt</DependentUpon>
     </Compile>
     <Compile Include="SP_ReporteUTF_Ordenes_Result.cs">
       <DependentUpon>EOM.tt</DependentUpon>
@@ -582,6 +611,7 @@
     <Content Include="Content\images\Captura2.PNG" />
     <Content Include="Content\images\Consulta_ruta_06.png" />
     <Content Include="Content\images\DeniedProduct.png" />
+    <Content Include="Content\images\DSC_0203 v2-min.jpg" />
     <Content Include="Content\images\DSC_0364.JPG" />
     <Content Include="Content\images\DSC_0364_opt.JPG" />
     <Content Include="Content\images\fondognc.jpg" />
@@ -937,6 +967,7 @@
     <Content Include="Content\kendo\2016.1.112\Uniform\sprite_2x.png" />
     <Content Include="Content\kendo\2016.1.112\Uniform\sprite_kpi.png" />
     <Content Include="Content\kendo\2016.1.112\Uniform\sprite_kpi_2x.png" />
+    <Content Include="Content\loader.css" />
     <Content Include="Content\login.css" />
     <Content Include="Content\logos\GNCDeliveryV1.png" />
     <Content Include="Content\logos\Logotipo-06.png" />
@@ -1252,10 +1283,17 @@
     <Content Include="Views\Home\ProductosUTF.cshtml" />
     <Content Include="Views\Home\CanceladosPrePickupRefresh.cshtml" />
     <Content Include="Views\EnvioEstandar\ConsultaPedidosDetalles.cshtml" />
+<<<<<<< HEAD
     <Content Include="Views\EnvioEstandar\ConsultaOrdenes.cshtml" />
     <Content Include="Views\EnvioEstandar\ConsultaOrdenesRefresh.cshtml" />
     <Content Include="Views\EnvioEstandar\ConsultaOrdenDetalle.cshtml" />
     <Content Include="Views\EnvioEstandar\DetalleGuiaShipping.cshtml" />
+=======
+    <Content Include="Views\Home\DetalleOrdenesRecuperadas.cshtml" />
+    <Content Include="Views\Home\DetalleRecuperadasOrden.cshtml" />
+    <Content Include="Views\Home\DetalleOrdenesCanceladas.cshtml" />
+    <Content Include="Views\Home\DashboardTransito.cshtml" />
+>>>>>>> jpa
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
