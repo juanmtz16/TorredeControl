@@ -322,6 +322,43 @@
                 /*box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);*/
                 /*transition: transform 0.3s ease-in-out;*/ /* Transición para el hover */
             }
+
+        /* Estilo común para todas las tablas */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-family: Arial, sans-serif;
+        }
+
+        table, th, td {
+            border: 1px solid #b81c34;
+        }
+
+        th {
+            background-color: #b81c34;
+            color: white;
+            text-align: center;
+            padding: 10px;
+            align-content: center;
+        }
+
+        td {
+            text-align: center;
+            align-content: center;
+            padding: 10px;
+            font-size: 16px;
+            color: black;
+            border: 2px solid #b81c34;
+        }
+
+        tr:nth-child(even) {
+            background-color: white;
+        }
+
+        tr:hover {
+            background-color: #ffd3d3;
+        }
     </style>
     <script>
         function hideLoader() {
@@ -383,35 +420,35 @@
 
     <div class="seguimiento">
         @foreach (var estado in Model.OrderSupplierEvents@*.OrderBy(e => e.EventDate)*@)
-        {
-            if (estado.EventDesc1 == "Con Guia")
-            {
-                <div class="estado">
-                    <div class="icono @GetEstadoClass(estado.EventDesc1)">
-                        <i class="fas @GetEstadoIcon(estado.EventDesc1)"></i>
-                    </div>
-                    <p class="textoSeg">@estado.EventDesc2</p>
-                    <p class="fecha">@estado.EventDate</p>
-                </div>
-            }
-            else
-            {
-                <div class="estado">
-                    <div class="icono @GetEstadoClass(estado.EventDesc1)">
-                        <i class="fas @GetEstadoIcon(estado.EventDesc1)"></i>
-                    </div>
-                    <p class="textoSeg">@estado.EventDesc1</p>
-                    <p class="fecha">@estado.EventDate</p>
-                </div>
-            }
+{
+if (estado.EventDesc1 == "Con Guia")
+{
+<div class="estado">
+    <div class="icono @GetEstadoClass(estado.EventDesc1)">
+        <i class="fas @GetEstadoIcon(estado.EventDesc1)"></i>
+    </div>
+    <p class="textoSeg">@estado.EventDesc2</p>
+    <p class="fecha">@estado.EventDate</p>
+</div>
+}
+else
+{
+<div class="estado">
+    <div class="icono @GetEstadoClass(estado.EventDesc1)">
+        <i class="fas @GetEstadoIcon(estado.EventDesc1)"></i>
+    </div>
+    <p class="textoSeg">@estado.EventDesc1</p>
+    <p class="fecha">@estado.EventDate</p>
+</div>
+}
 
-            if (estado != Model.OrderSupplierEvents/*.OrderBy(e => e.EventDate)*/.Last())
-            {
-                <div class="flecha">
-                    <span>&#8594;</span>
-                </div>
-            }
-        }
+if (estado != Model.OrderSupplierEvents/*.OrderBy(e => e.EventDate)*/.Last())
+{
+<div class="flecha">
+    <span>&#8594;</span>
+</div>
+}
+}
     </div>
 
     <div class="separador">
@@ -463,6 +500,37 @@
         </div>
     </div>
 
+    <div class="separador">
+        <span class="linea"></span>
+        <span class="texto">Totales</span>
+        <span class="linea"></span>
+    </div>
+
+    <div class="totales" style="margin-bottom: 100px;">
+        <div>
+        </div>
+        <div class="totalesdet">
+            <h5>Totales del pedido</h5><br />
+            <div style="display: flex; justify-content: space-between;">
+                <p class="pnoti" style="color: black">Subtotal: </p><p class="pnoti" style="text-align: right;">$ @Model.OrderTotals.OrderAmountSubTotal.ToString(new System.Globalization.CultureInfo("es-MX")) </p>
+            </div>
+            <div style="display: flex; justify-content: space-between;">
+                <p class="pnoti" style="color: black">Impuestos: </p><p class="pnoti" style="text-align: right;">$ @Model.OrderTotals.OrderAmountTax.ToString(new System.Globalization.CultureInfo("es-MX")) </p>
+            </div>
+            <div style="display: flex; justify-content: space-between;">
+                <p class="pnoti" style="color: black">Envio: </p><p class="pnoti" style="text-align: right;">$ @Model.OrderTotals.OrderAmountShipping.ToString(new System.Globalization.CultureInfo("es-MX")) </p>
+            </div>
+            <div style="display: flex; justify-content: space-between;">
+                <p class="pnoti" style="color: black">Descuentos: </p><p class="pnoti" style="text-align: right;">$ @Model.OrderTotals.OrderDiscountDetailsTotal.ToString(new System.Globalization.CultureInfo("es-MX")) </p>
+            </div>
+            <br />
+            <div style="display: flex; justify-content: space-between;">
+                <p class="pnoti" style="color: black">Total: </p><p class="pnoti" style="text-align: right;">$ @Model.OrderTotals.OrderAmountTotal.ToString(new System.Globalization.CultureInfo("es-MX")) </p>
+            </div>
+        </div>
+        <div>
+        </div>
+    </div>
 
     <div class="separador">
         <span class="linea"></span>
@@ -493,7 +561,7 @@
                 <div>
                     <p class="pnoti">
                         @reg.OrderNotificationEventSubject
-                        
+
                     </p>
                 </div>
 
@@ -521,38 +589,8 @@
         }
 
     </div>
-
-    <div class="separador">
-        <span class="linea"></span>
-        <span class="texto">Totales</span>
-        <span class="linea"></span>
-    </div>
-
-    <div class="totales" style="margin-bottom: 100px;">
-        <div>
-
-        </div>
-
-        <div class="totalesdet">
-            <h5 >Totales del pedido</h5><br />
-            <div style="display: flex; justify-content: space-between;">
-                <p class="pnoti" style="color: black">Subtotal: </p><p class="pnoti" style="text-align: right;">$ @Model.OrderTotals.OrderAmountSubTotal.ToString(new System.Globalization.CultureInfo("es-MX")) </p>
-            </div>
-            <div style="display: flex; justify-content: space-between;">
-                <p class="pnoti" style="color: black">Impuestos: </p><p class="pnoti" style="text-align: right;">$ @Model.OrderTotals.OrderAmountTax.ToString(new System.Globalization.CultureInfo("es-MX")) </p>
-            </div>
-            <div style="display: flex; justify-content: space-between;">
-                <p class="pnoti" style="color: black">Envio: </p><p class="pnoti" style="text-align: right;">$ @Model.OrderTotals.OrderAmountShipping.ToString(new System.Globalization.CultureInfo("es-MX")) </p>
-            </div>
-            <div style="display: flex; justify-content: space-between;">
-                <p class="pnoti" style="color: black">Descuentos: </p><p class="pnoti" style="text-align: right;">$ @Model.OrderTotals.OrderDiscountDetailsTotal.ToString(new System.Globalization.CultureInfo("es-MX")) </p>
-            </div>
-            <br />
-            <div style="display: flex; justify-content: space-between;">
-                <p class="pnoti" style="color: black">Total: </p><p class="pnoti" style="text-align: right;">$ @Model.OrderTotals.OrderAmountTotal.ToString(new System.Globalization.CultureInfo("es-MX")) </p>
-            </div>
-        </div>
-    </div>
+    <br />
+    <br />
 </div>
 
 

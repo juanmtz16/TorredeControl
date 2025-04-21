@@ -265,6 +265,9 @@
     <Compile Include="ATARI_LOCATION_REGION_ZONE_V.cs">
       <DependentUpon>Merch.tt</DependentUpon>
     </Compile>
+    <Compile Include="CarrierSLA.cs">
+      <DependentUpon>GNCipick.tt</DependentUpon>
+    </Compile>
     <Compile Include="ConfigRappi.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
     </Compile>
@@ -324,6 +327,21 @@
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
+    <Compile Include="GNCipick.Context.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>GNCipick.Context.tt</DependentUpon>
+    </Compile>
+    <Compile Include="GNCipick.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>GNCipick.tt</DependentUpon>
+    </Compile>
+    <Compile Include="GNCipick.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>GNCipick.edmx</DependentUpon>
+    </Compile>
     <Compile Include="HistoricoEstatusRappi.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
     </Compile>
@@ -381,6 +399,9 @@
       <DesignTime>True</DesignTime>
       <DependentUpon>Merch.edmx</DependentUpon>
     </Compile>
+    <Compile Include="Models\DashboardTransitoRappiViewModel.cs" />
+    <Compile Include="Models\DashboardTransitoUnionViewModel.cs" />
+    <Compile Include="Models\DashboardTransitoViewModel.cs" />
     <Compile Include="Models\EmailModel.cs" />
     <Compile Include="Models\EstadoPedido.cs" />
     <Compile Include="Models\MotivosReasignacion.cs" />
@@ -933,6 +954,16 @@
     <Content Include="favicon.ico" />
     <Content Include="Global.asax" />
     <Content Include="Content\Site.css" />
+    <Content Include="GNCipick.Context.tt">
+      <Generator>TextTemplatingFileGenerator</Generator>
+      <DependentUpon>GNCipick.edmx</DependentUpon>
+      <LastGenOutput>GNCipick.Context.cs</LastGenOutput>
+    </Content>
+    <Content Include="GNCipick.tt">
+      <Generator>TextTemplatingFileGenerator</Generator>
+      <DependentUpon>GNCipick.edmx</DependentUpon>
+      <LastGenOutput>GNCipick.cs</LastGenOutput>
+    </Content>
     <Content Include="iRoute.Context.tt">
       <Generator>TextTemplatingFileGenerator</Generator>
       <DependentUpon>iRoute.edmx</DependentUpon>
@@ -1107,6 +1138,13 @@
       <DependentUpon>Reference.svcmap</DependentUpon>
     </Content>
     <Content Include="Properties\DataSources\System.Xml.XmlNode.datasource" />
+    <EntityDeploy Include="GNCipick.edmx">
+      <Generator>EntityModelCodeGenerator</Generator>
+      <LastGenOutput>GNCipick.Designer.cs</LastGenOutput>
+    </EntityDeploy>
+    <Content Include="GNCipick.edmx.diagram">
+      <DependentUpon>GNCipick.edmx</DependentUpon>
+    </Content>
     <None Include="Properties\Settings.settings">
       <Generator>SettingsSingleFileGenerator</Generator>
       <LastGenOutput>Settings.Designer.cs</LastGenOutput>
