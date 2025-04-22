@@ -161,7 +161,10 @@
                                                     </td>
                                                     <!-- SLA -->
                                                     <td>
-                                                        @if (String.IsNullOrEmpty(@reg.sla_promesa) == true || reg.sla_promesa == "0")
+                                                        @if (reg.metodo_entrega == "pickup") { 
+                                                            <p>N/A</p>
+                                                        }
+                                                        else if (String.IsNullOrEmpty(@reg.sla_promesa) == true || reg.sla_promesa == "0")
                                                         {
                                                             <i class="fa fa-times" style="color:darkred;font-size:large"></i>
                                                         }
@@ -750,7 +753,7 @@
         }
     });
 
-    document.getElementById('btnPedidos').addEventListener('click', function () {
+    @*document.getElementById('btnPedidos').addEventListener('click', function () {
         // Obtener el valor ingresado en el input
         var pedido = document.getElementById('inputPedidos').value;
         // Limpiar mensaje de error previamente mostrado
@@ -777,21 +780,22 @@
                         document.getElementById('errorMessage').textContent = 'El número de pedido no es válido.';
                         document.getElementById('errorMessage').style.display = 'block';
                     }
-                },
-                error: function () {
-                    // Ocultar el overlay
-                    document.getElementById('overlay').style.display = 'none';
-                    // Mostrar el mensaje de error
-                    document.getElementById('errorMessage').textContent = 'Hubo un error al validar el pedido. Inténtalo de nuevo.';
-                    document.getElementById('errorMessage').style.display = 'block';
                 }
+                //},
+                //error: function () {
+                //    // Ocultar el overlay
+                //    document.getElementById('overlay').style.display = 'none';
+                //    // Mostrar el mensaje de error
+                //    document.getElementById('errorMessage').textContent = 'Hubo un error al validar el pedido. Inténtalo de nuevo.';
+                //    document.getElementById('errorMessage').style.display = 'block';
+                //}
             });
         } else {
             // Si no se ingresa un número de pedido, mostrar el mensaje de error
             document.getElementById('errorMessage').textContent = 'Por favor, ingresa un número de pedido.';
             document.getElementById('errorMessage').style.display = 'block';
         }
-    });
+    });*@
 
 //new DataTable('#example', {
 //    layout: {
@@ -806,7 +810,7 @@
         var vlMetodo = $('#sel_metodo').val();
         var vlEstatus = $('#sel_estatus').val();
         // Mostrar el overlay (loader flotante)
-        document.getElementById('overlay').style.display = 'flex';
+       /* document.getElementById('overlay').style.display = 'flex';*/
 
         $.ajax({
             url: '@Url.Action("ConsultaOrdenesRefresh")',
@@ -822,17 +826,15 @@
             },
             contentType: "application/x-www-form-urlencoded",
             success: function (response) {
+              /*  document.getElementById('overlay').style.display = 'flex';*/
                 $("#Refresh").html(response);
                 $('#Refresh').reload();
                 $('#table').DataTable().ajax.reload();
                 // Ocultar el overlay (loader flotante)
-                document.getElementById('overlay').style.display = 'none';
-            },
-            error: function () {
-                // Ocultar el overlay (loader flotante)
-                document.getElementById('overlay').style.display = 'none';
+               /* document.getElementById('overlay').style.display = 'none';*/
             }
-        })
+
+        });
         // Ocultar el overlay
         document.getElementById('overlay').style.display = 'none';
     }

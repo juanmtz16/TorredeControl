@@ -118,7 +118,10 @@
                     <p>Paqueteria: Sin asignar</p>
                 }
                 <p>Tiempo preparación:@Model.tiempo_preparacion</p>
-                @if (String.IsNullOrEmpty(Model.sla_promesa) == true || Model.sla_promesa == "0")
+                @if (Model.metodo_entrega== "pickup") { 
+                <p>N/A</p>
+                }
+                else if (String.IsNullOrEmpty(Model.sla_promesa) == true || Model.sla_promesa == "0")
                 {
                     <P>SLA: <i class="fa fa-times" style="color:darkred;font-size:large"></i></P>
                 }
@@ -173,13 +176,16 @@
                             </li>
                             @if (Model.metodo_entrega != "pickup")
                             {
-                            <li>
-                                <a href="#2" data-toggle="tab">UTF</a>
-                            </li>
-                            }                            
-                            <li>
-                                <a href="#3" data-toggle="tab">Surtidos</a>
-                            </li>
+                                <li>
+                                    <a href="#2" data-toggle="tab">UTF</a>
+                                </li>
+                            }
+                            @if (Model.metodo_entrega != "pickup")
+                            {
+                                <li>
+                                    <a href="#3" data-toggle="tab">Surtidos</a>
+                                </li>
+                            }
                             </ul>
                     </div>
                     <div class="col col-sm-4">

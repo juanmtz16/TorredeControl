@@ -1283,17 +1283,14 @@
     <Content Include="Views\Home\ProductosUTF.cshtml" />
     <Content Include="Views\Home\CanceladosPrePickupRefresh.cshtml" />
     <Content Include="Views\EnvioEstandar\ConsultaPedidosDetalles.cshtml" />
-<<<<<<< HEAD
     <Content Include="Views\EnvioEstandar\ConsultaOrdenes.cshtml" />
     <Content Include="Views\EnvioEstandar\ConsultaOrdenesRefresh.cshtml" />
     <Content Include="Views\EnvioEstandar\ConsultaOrdenDetalle.cshtml" />
     <Content Include="Views\EnvioEstandar\DetalleGuiaShipping.cshtml" />
-=======
     <Content Include="Views\Home\DetalleOrdenesRecuperadas.cshtml" />
     <Content Include="Views\Home\DetalleRecuperadasOrden.cshtml" />
     <Content Include="Views\Home\DetalleOrdenesCanceladas.cshtml" />
     <Content Include="Views\Home\DashboardTransito.cshtml" />
->>>>>>> jpa
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

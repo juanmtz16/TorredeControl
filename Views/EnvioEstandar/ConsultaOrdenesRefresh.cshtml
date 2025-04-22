@@ -175,48 +175,43 @@
         }
     });
 
-    document.getElementById('btnPedidos').addEventListener('click', function () {
-        // Obtener el valor ingresado en el input
-        var pedido = document.getElementById('inputPedidos').value;
-        // Limpiar mensaje de error previamente mostrado
-        document.getElementById('errorMessage').style.display = 'none';
+        function Refresh() {
+        var vlFechaIni = $('#FechaDesde').val();
+        var vlFechaFin = $('#FechaHasta').val();
+        var vlOrden = $('#InputOrden').val();
+        var vlMetodo = $('#sel_metodo').val();
+        var vlEstatus = $('#sel_estatus').val();
+        // Mostrar el overlay (loader flotante)
+       /* document.getElementById('overlay').style.display = 'flex';*/
 
-        if (pedido) {
-            // Mostrar el overlay (loader flotante)
-            document.getElementById('overlay').style.display = 'flex';
-            // Realizamos la validación del pedido
             $.ajax({
-                url: '@Url.Action("ValidarOrden", "EnvioEstandar")',  // Asegúrate de que la URL del controlador y acción sea correcta
+                url: '@Url.Action("ConsultaOrdenesRefresh")',
+                cache: false,
                 type: 'GET',
-                data: { no_pedido: pedido },
+                dataType: 'html',
+                data: {
+                    orden: vlOrden,
+                    prmFechaIni: vlFechaIni,
+                    prmFechaFin: vlFechaFin,
+                    sel_estatus: vlEstatus,
+                    sel_metodo: vlMetodo
+                },
+                contentType: "application/x-www-form-urlencoded",
                 success: function (response) {
-                    console.log("Respuesta del servidor:", response);  // Muestra la respuesta del servidor
-                    // Ocultar el overlay
-                    document.getElementById('overlay').style.display = 'none';
-                    if (response.result) {
-                        // Si la respuesta es positiva, redirigimos
-                        var url = 'ConsultaPedidosUrl?pedido=' + pedido; // Asumiendo que la ruta es "/ConsultaPedidosUrl"
-                        window.location.href = url; // Redirigir a la nueva vista
-                    } else {
-                        // Si la respuesta es negativa, mostramos el mensaje de error
-                        document.getElementById('errorMessage').textContent = 'El número de pedido no es válido.';
-                        document.getElementById('errorMessage').style.display = 'block';
-                    }
+                    $("#Refresh").html(response);
+                    $('#Refresh').reload();
+                    $('#table').DataTable().ajax.reload();
+                    // Ocultar el overlay (loader flotante)
+                    /*document.getElementById('overlay').style.display = 'none';*/
                 },
                 error: function () {
-                    // Ocultar el overlay
-                    document.getElementById('overlay').style.display = 'none';
-                    // Mostrar el mensaje de error
-                    document.getElementById('errorMessage').textContent = 'Hubo un error al validar el pedido. Inténtalo de nuevo.';
-                    document.getElementById('errorMessage').style.display = 'block';
+                    // Ocultar el overlay (loader flotante)
+                   /* document.getElementById('overlay').style.display = 'none';*/
                 }
             });
-        } else {
-            // Si no se ingresa un número de pedido, mostrar el mensaje de error
-            document.getElementById('errorMessage').textContent = 'Por favor, ingresa un número de pedido.';
-            document.getElementById('errorMessage').style.display = 'block';
-        }
-    });
+        // Ocultar el overlay
+        //document.getElementById('overlay').style.display = 'none';
+    }
 
 new DataTable('#example', {
     layout: {

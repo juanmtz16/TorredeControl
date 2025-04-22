@@ -35,6 +35,7 @@ namespace TorreControl.Models
 
         public string estatus { get; set; }
         public string estatus_carrier { get; set; }
+        public string estatus_id { get; set; }
 
         public string sla_promesa { get; set; }
         public string orden_perfecta { get; set; }

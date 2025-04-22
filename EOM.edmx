@@ -224,9 +224,8 @@ advertencia 6002: La tabla o vista 'EOMNotify.dbo.EOMNotification_Header' no tie
             <Parameter Name="FechaIni" Mode="In" Type="DateTime" />
             <Parameter Name="FechaFin" Mode="In" Type="DateTime" />
           </FunctionImport>
-<<<<<<< HEAD
-          <EntitySet Name="EOMNotification_HeaderPickUp" EntityType="EOMNotifyModel.EOMNotification_HeaderPickUp" />
-=======
+
+         <EntitySet Name="EOMNotification_HeaderPickUp" EntityType="EOMNotifyModel.EOMNotification_HeaderPickUp" />
           <FunctionImport Name="SP_ReporteUTF_OrdenesRecuperadas" ReturnType="Collection(EOMNotifyModel.SP_ReporteUTF_OrdenesRecuperadas_Result)">
             <Parameter Name="FechaIni" Mode="In" Type="DateTime" />
             <Parameter Name="FechaFin" Mode="In" Type="DateTime" />
@@ -235,7 +234,7 @@ advertencia 6002: La tabla o vista 'EOMNotify.dbo.EOMNotification_Header' no tie
             <Parameter Name="FechaIni" Mode="In" Type="DateTime" />
             <Parameter Name="FechaFin" Mode="In" Type="DateTime" />
           </FunctionImport>
->>>>>>> jpa
+
         </EntityContainer>
         <ComplexType Name="SP_ReporteUTF_Ordenes_Result">
           <Property Type="DateTime" Name="FechaCompra" Nullable="true" />
@@ -255,7 +254,7 @@ advertencia 6002: La tabla o vista 'EOMNotify.dbo.EOMNotification_Header' no tie
           <Property Type="Double" Name="item_price" Nullable="false" />
           <Property Type="Double" Name="order_total" Nullable="false" />
         </ComplexType>
-<<<<<<< HEAD
+
         <EntityType Name="EOMNotification_HeaderPickUp">
           <Key>
             <PropertyRef Name="Id" />
@@ -282,7 +281,7 @@ advertencia 6002: La tabla o vista 'EOMNotify.dbo.EOMNotification_Header' no tie
           <Property Name="Estatus" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
           <Property Name="TotalOrden" Type="Decimal" Precision="10" Scale="2" />
         </EntityType>
-=======
+
         <ComplexType Name="SP_ReporteUTF_OrdenesRecuperadas_Result">
           <Property Type="DateTime" Name="FechaCompra" Nullable="true" />
           <Property Type="String" Name="orden_number" Nullable="false" MaxLength="50" />
@@ -299,7 +298,7 @@ advertencia 6002: La tabla o vista 'EOMNotify.dbo.EOMNotification_Header' no tie
           <Property Type="String" Name="order_type" Nullable="false" MaxLength="50" />
           <Property Type="Double" Name="order_total" Nullable="true" />
         </ComplexType>
->>>>>>> jpa
+
       </Schema>
     </edmx:ConceptualModels>
     <!-- C-S mapping content -->
@@ -373,7 +372,7 @@ advertencia 6002: La tabla o vista 'EOMNotify.dbo.EOMNotification_Header' no tie
               </ComplexTypeMapping>
             </ResultMapping>
           </FunctionImportMapping>
-<<<<<<< HEAD
+
           <EntitySetMapping Name="EOMNotification_HeaderPickUp">
             <EntityTypeMapping TypeName="EOMNotifyModel.EOMNotification_HeaderPickUp">
               <MappingFragment StoreEntitySet="EOMNotification_HeaderPickUp">
@@ -401,7 +400,7 @@ advertencia 6002: La tabla o vista 'EOMNotify.dbo.EOMNotification_Header' no tie
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
-=======
+
           <FunctionImportMapping FunctionImportName="SP_ReporteUTF_OrdenesRecuperadas" FunctionName="EOMNotifyModel.Store.SP_ReporteUTF_OrdenesRecuperadas">
             <ResultMapping>
               <ComplexTypeMapping TypeName="EOMNotifyModel.SP_ReporteUTF_OrdenesRecuperadas_Result">
@@ -426,7 +425,7 @@ advertencia 6002: La tabla o vista 'EOMNotify.dbo.EOMNotification_Header' no tie
               </ComplexTypeMapping>
             </ResultMapping>
           </FunctionImportMapping>
->>>>>>> jpa
+
         </EntityContainerMapping>
       </Mapping>
     </edmx:Mappings>
