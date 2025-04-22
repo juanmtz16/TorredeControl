@@ -33,6 +33,7 @@ namespace TorreControl
         public virtual DbSet<SupplyOrderDetail> SupplyOrderDetail { get; set; }
         public virtual DbSet<TrackShipmentCarrier> TrackShipmentCarrier { get; set; }
         public virtual DbSet<TrackShipmentDHL> TrackShipmentDHL { get; set; }
+        public virtual DbSet<CarrierSLA> CarrierSLA { get; set; }
     
         public virtual ObjectResult<getEOMSupplyHistory_Result> getEOMSupplyHistory(string eom_order)
         {

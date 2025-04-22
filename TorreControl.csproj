@@ -266,7 +266,7 @@
       <DependentUpon>Merch.tt</DependentUpon>
     </Compile>
     <Compile Include="CarrierSLA.cs">
-      <DependentUpon>GNCipick.tt</DependentUpon>
+      <DependentUpon>iPick.tt</DependentUpon>
     </Compile>
     <Compile Include="ConfigRappi.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
@@ -341,21 +341,6 @@
     </Compile>
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
-    </Compile>
-    <Compile Include="GNCipick.Context.cs">
-      <AutoGen>True</AutoGen>
-      <DesignTime>True</DesignTime>
-      <DependentUpon>GNCipick.Context.tt</DependentUpon>
-    </Compile>
-    <Compile Include="GNCipick.cs">
-      <AutoGen>True</AutoGen>
-      <DesignTime>True</DesignTime>
-      <DependentUpon>GNCipick.tt</DependentUpon>
-    </Compile>
-    <Compile Include="GNCipick.Designer.cs">
-      <AutoGen>True</AutoGen>
-      <DesignTime>True</DesignTime>
-      <DependentUpon>GNCipick.edmx</DependentUpon>
     </Compile>
     <Compile Include="HistoricoEstatusRappi.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
@@ -1017,16 +1002,6 @@
     <Content Include="favicon.ico" />
     <Content Include="Global.asax" />
     <Content Include="Content\Site.css" />
-    <Content Include="GNCipick.Context.tt">
-      <Generator>TextTemplatingFileGenerator</Generator>
-      <DependentUpon>GNCipick.edmx</DependentUpon>
-      <LastGenOutput>GNCipick.Context.cs</LastGenOutput>
-    </Content>
-    <Content Include="GNCipick.tt">
-      <Generator>TextTemplatingFileGenerator</Generator>
-      <DependentUpon>GNCipick.edmx</DependentUpon>
-      <LastGenOutput>GNCipick.cs</LastGenOutput>
-    </Content>
     <Content Include="iPick.Context.tt">
       <Generator>TextTemplatingFileGenerator</Generator>
       <LastGenOutput>iPick.Context.cs</LastGenOutput>
@@ -1211,13 +1186,6 @@
       <DependentUpon>Reference.svcmap</DependentUpon>
     </Content>
     <Content Include="Properties\DataSources\System.Xml.XmlNode.datasource" />
-    <EntityDeploy Include="GNCipick.edmx">
-      <Generator>EntityModelCodeGenerator</Generator>
-      <LastGenOutput>GNCipick.Designer.cs</LastGenOutput>
-    </EntityDeploy>
-    <Content Include="GNCipick.edmx.diagram">
-      <DependentUpon>GNCipick.edmx</DependentUpon>
-    </Content>
     <EntityDeploy Include="iPick.edmx">
       <Generator>EntityModelCodeGenerator</Generator>
       <LastGenOutput>iPick.Designer.cs</LastGenOutput>

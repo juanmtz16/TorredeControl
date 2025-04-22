@@ -3437,10 +3437,9 @@ namespace TorreControl.Controllers
                     tiendas = db.Tienda.ToList();
                 }
 
-                using (var dbc = new GNCiPickEntities1())
+                using (var dbc = new iPickEntities())
                 {
                     carriers = dbc.CarrierSLA.ToList();
-
                 }
 
                 ViewBag.FechaHoy = fechaFin?.ToString("yyyy-MM-dd");
@@ -3464,7 +3463,7 @@ namespace TorreControl.Controllers
                 fechaFin = fechaFin ?? DateTime.Today.AddDays(1);
                 fechaIni = fechaIni ?? fechaFin.Value.AddDays(-1);
 
-                var db = new GNCiPickEntities1();
+                var db = new iPickEntities();
                 var db2 = new iRouteEntities();
 
                 // Construcción de queries base (sin cambios)

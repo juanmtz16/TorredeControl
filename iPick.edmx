@@ -5,6 +5,17 @@
     <!-- SSDL content -->
     <edmx:StorageModels>
     <Schema Namespace="GNCiPickModel.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+        <EntityType Name="CarrierSLA">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="service_id" Type="int" />
+          <Property Name="carrier_id" Type="int" />
+          <Property Name="carrier_name" Type="varchar" MaxLength="200" />
+          <Property Name="sla_carrier" Type="int" />
+          <Property Name="sla_gnc" Type="int" />
+        </EntityType>
         <EntityType Name="EstatusGNC">
           <Key>
             <PropertyRef Name="Id" />
@@ -127,6 +138,7 @@
           <Parameter Name="status" Type="varchar" Mode="In" />
         </Function>
         <EntityContainer Name="GNCiPickModelStoreContainer">
+          <EntitySet Name="CarrierSLA" EntityType="Self.CarrierSLA" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="EstatusGNC" EntityType="Self.EstatusGNC" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="SuppliedSheet" EntityType="Self.SuppliedSheet" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="SupplyOrder" EntityType="Self.SupplyOrder" Schema="dbo" store:Type="Tables" />
@@ -235,6 +247,7 @@
           </FunctionImport>
           <EntitySet Name="TrackShipmentCarrier" EntityType="GNCiPickModel.TrackShipmentCarrier" />
           <EntitySet Name="TrackShipmentDHL" EntityType="GNCiPickModel.TrackShipmentDHL" />
+          <EntitySet Name="CarrierSLA" EntityType="GNCiPickModel.CarrierSLA" />
         </EntityContainer>
         <ComplexType Name="getEOMSupplyHistory_Result">
           <Property Type="String" Name="pedido" Nullable="true" MaxLength="255" />
@@ -361,6 +374,17 @@
           <Property Name="EventCode_Description" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
           <Property Name="ServiceAreaCode" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
           <Property Name="ServiceAreaCode_Description" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+        </EntityType>
+        <EntityType Name="CarrierSLA">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="service_id" Type="Int32" />
+          <Property Name="carrier_id" Type="Int32" />
+          <Property Name="carrier_name" Type="String" MaxLength="200" FixedLength="false" Unicode="false" />
+          <Property Name="sla_carrier" Type="Int32" />
+          <Property Name="sla_gnc" Type="Int32" />
         </EntityType>
       </Schema>
     </edmx:ConceptualModels>
@@ -567,6 +591,18 @@
                 <ScalarProperty Name="RequestId" ColumnName="RequestId" />
                 <ScalarProperty Name="ShipmentTrackingId" ColumnName="ShipmentTrackingId" />
                 <ScalarProperty Name="CarrierId" ColumnName="CarrierId" />
+                <ScalarProperty Name="Id" ColumnName="Id" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="CarrierSLA">
+            <EntityTypeMapping TypeName="GNCiPickModel.CarrierSLA">
+              <MappingFragment StoreEntitySet="CarrierSLA">
+                <ScalarProperty Name="sla_gnc" ColumnName="sla_gnc" />
+                <ScalarProperty Name="sla_carrier" ColumnName="sla_carrier" />
+                <ScalarProperty Name="carrier_name" ColumnName="carrier_name" />
+                <ScalarProperty Name="carrier_id" ColumnName="carrier_id" />
+                <ScalarProperty Name="service_id" ColumnName="service_id" />
                 <ScalarProperty Name="Id" ColumnName="Id" />
               </MappingFragment>
             </EntityTypeMapping>
