@@ -2491,8 +2491,6 @@ namespace TorreControl.Controllers
 
                             headers.Add(header);
                         }
-
-                    
                 }
             }
 

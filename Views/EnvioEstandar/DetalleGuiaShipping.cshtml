@@ -1,0 +1,547 @@
+﻿@model TorreControl.Models.ViewModelPedidoDetalladoGeneral
+@{
+    Layout = null;
+}
+<br />
+
+<br />
+@*<div>
+    <div class="row" style="margin: 15px;">
+        <div class="col-md-5">
+            <label class="control-label" style="font-size: 18px; color: #b81c34; font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif">Numero de Orden: <label style=" font-size: 16px; color: black;">@Model.no_pedido</label></label>
+        </div>
+        <div class="col-md-5">
+            @if (ViewBag.Tienda_ID != 0)
+            {
+                <label class="control-label" style="font-size: 18px; color: #b81c34; font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif">Tienda: <label style=" font-size: 16px; color: black;">@Model.tienda.store_code - @Model.tienda.description</label></label>
+            }
+        </div>
+    </div>
+</div>*@
+<div id="container" style=" margin:0px;">
+    <input type="hidden" id="LatitudTienda" value="@Model.latitud_tienda" />
+    <input type="hidden" id="LongitudTienda" value="@Model.longitud_tienda" />
+    <input type="hidden" id="LatitudCliente" value="@Model.latitud_destino" />
+    <input type="hidden" id="LongitudCliente" value="@Model.longitud_destino" />
+    <div id="Info">
+
+        <div class="container">
+
+            <div class="rightbox">
+                <div class="rb-container">
+                    <ul class="rb">
+                            <li class="rb-item" ng-repeat="itembx">
+                                <div class="timestamp">
+                                    @Model.tienda.store_code - @Model.tienda.description
+                                </div>
+                                <div class="item-title"> @Model.tienda.address1 @Model.tienda.address2  @Model.tienda.city, @Model.tienda.state  @Model.tienda.zipcode</div>
+                            </li>
+
+                       <li class="rb-item" ng-repeat="itembx">
+                            <div class="timestamp">
+                                
+                            </div>
+                            <div class="item-title"> @Model.direccion_destino</div>
+
+                        </li>
+
+                    </ul>
+
+                </div>
+            </div>
+        </div>
+
+        @if (ViewBag.Tienda_ID != 0)
+        {
+            <h3>Origen</h3>
+            <label>Tienda: @Model.tienda.store_code - @Model.tienda.description</label>
+            <label>Dirección: @Model.tienda.address1</label>
+            <label>@Model.tienda.address2</label>
+            <label>@Model.tienda.city, @Model.tienda.state</label>
+            <label>@Model.tienda.zipcode</label>
+            <label>Telefono: @Model.tienda.phone</label>
+            <label>Email: @Model.tienda.email</label>
+            <label>Horarios: @Model.tienda.opening_hour : @Model.tienda.closing_hour</label>
+        }
+
+        <h3>Destino</h3>
+        @*<label>Cliente: @Model.externalDestination.nombre @Model.externalDestination.apellido</label>*@
+        <label>Direccion: @Model.direccion_destino</label>
+        @*<label>@Model.externalDestination.address2</label>*@
+        @*<label>@Model.externalDestination.ciudad, @Model.externalDestination.estado</label>
+        <label>@Model.externalDestination.codigo_postal</label>
+        <label>Telefono: @Model.externalDestination.telefono</label>
+        <label>Email: @Model.externalDestination.email</label>*@
+        <h3>Tracking</h3>
+        @*@foreach (var m in ViewBag.Seguimiento)
+        {
+            <label class="control-label">
+                @m.EstatusRappi - @m.Fecha
+            </label><br />
+        }*@
+
+        <div class="container">
+
+            <div class="rightbox">
+                <div class="rb-container">
+                    <ul class="rb">
+                        @foreach (var m in ViewBag.Seguimiento)
+                        {
+                            <li class="rb-item" ng-repeat="itembx">
+                                <div class="timestamp">
+                                    @m.Fecha
+                                </div>
+                                <div class="item-title">@m.EstatusRappi</div>
+
+                            </li>
+                        }
+
+                        @*<li class="rb-item" ng-repeat="itembx">
+                            <div class="timestamp">
+                                17st June 2020<br> 7:00 PM
+                            </div>
+                            <div class="item-title">Lucas McAlister just send you a message.</div>
+
+                        </li>*@
+
+                    </ul>
+
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="map"></div>
+    @*<div id="sidebar_ruta"></div>*@
+
+</div>
+
+@*<div class="row" style="margin: 30px;" id="Refresh">
+    <div class="table-responsive">
+        <table class="table table-bordered" id="table" style="text-align: center;">
+            <thead>
+                <tr>
+                    <th>Codigo de Producto</th>
+                    <th>Descripcion</th>
+                    <th>Piezas</th>
+
+
+                </tr>
+            </thead>
+            <tbody id="DataContent" style="text-align: center;">
+                @foreach (var reg in Model.detalle)
+                {
+                    <tr>
+                        <td>@reg.sku</td>
+                        <td>@reg.Descripcion</td>
+                        <td>@reg.cantidad</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>*@
+
+@*@if (ViewBag.Url != null)
+{
+    <div style="display: flex; justify-content: center; align-items: center;">
+        <div id="Mapa">
+            <object type="text/html" data="@ViewBag.Url" width="880" height="500" style="overflow:auto;border:5px ridge grey">
+            </object>
+        </div>
+    </div>
+}*@
+
+<script>
+
+var vlLatitudTienda = parseFloat($('#LatitudTienda').val());
+var vlLongitudTienda = parseFloat($('#LongitudTienda').val());
+
+var vlLatitudCliente = parseFloat($('#LatitudCliente').val());
+var vlLongitudCliente = parseFloat($('#LongitudCliente').val());
+
+function initMap() {
+        const directionsRenderer = new google.maps.DirectionsRenderer();
+        const directionsService = new google.maps.DirectionsService();
+        const map = new google.maps.Map(document.getElementById("map"), {
+            zoom: 15,
+            center:{ lat: vlLatitudTienda, lng: vlLongitudTienda },
+            disableDefaultUI: true,
+        });
+
+        directionsRenderer.setMap(map);
+        directionsRenderer.setPanel(document.getElementById("sidebar_ruta"));
+
+        calculateAndDisplayRoute(directionsService, directionsRenderer);
+
+}
+
+function calculateAndDisplayRoute(directionsService, directionsRenderer) {
+
+        const start = { lat: vlLatitudTienda, lng: vlLongitudTienda };
+       
+        @if (Model.latitud_destino != null && Model.longitud_destino != null)
+        {
+            <text>
+                const end = { lat: vlLatitudCliente, lng: vlLongitudCliente };
+            </text>
+        }
+        else {
+            <text>
+                const end = "@Model.direccion_destino";//.Normalize(NormalizationForm.FormC);
+
+                //end= end.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+            </text>
+       }
+
+
+
+
+        directionsService
+            .route({
+                origin: start,
+                destination: end,
+                travelMode: google.maps.TravelMode.DRIVING,
+            })
+            .then((response) => {
+                 directionsRenderer.setDirections(response);
+             })
+            .catch((e) => window.alert("Directions request failed due to " + status));
+        }
+
+window.initMap = initMap;
+
+function deleteMarkers(markersArray) {
+        for (let i = 0; i < markersArray.length; i++) {
+            markersArray[i].setMap(null);
+        }
+
+        markersArray = [];
+}
+
+window.initMap = initMap;
+
+</script>
+<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCQE_QbZPNy6XBQOQZmUzTJvG3sJy7UaPc&callback=initMap&v=weekly" defer></script>
+
+<style>
+    /* Optional: Makes the sample page fill the window. */
+
+    #container {
+        height: 100%;
+        width: 100%;
+        display: flex;
+    }
+
+    #sidebar_ruta {
+        flex-basis: 15rem;
+        flex-grow: 1;
+        padding: 1rem;
+        max-width: 30rem;
+        height: 100%;
+        box-sizing: border-box;
+        overflow: auto;
+    }
+
+    #map {
+        flex-basis: 0;
+        flex-grow: 4;
+        height: 100%;
+    }
+
+    #floating-panel {
+        position: absolute;
+        top: 10px;
+        left: 25%;
+        z-index: 5;
+        background-color: #fff;
+        padding: 5px;
+        border: 1px solid #999;
+        text-align: center;
+        font-family: "Roboto", "sans-serif";
+        line-height: 30px;
+        padding-left: 10px;
+    }
+
+    #floating-panel {
+        background-color: #fff;
+        border: 0;
+        border-radius: 2px;
+        box-shadow: 0 1px 4px -1px rgba(0, 0, 0, 0.3);
+        margin: 10px;
+        padding: 0 0.5em;
+        font: 400 18px Roboto, Arial, sans-serif;
+        overflow: hidden;
+        padding: 5px;
+        font-size: 14px;
+        text-align: center;
+        line-height: 30px;
+        height: auto;
+    }
+
+    #map {
+        flex: auto;
+        height: 80%;
+        width: 30%;
+    }
+
+    #sidebar_ruta {
+        flex: 0 1 auto;
+        padding: 0;
+        height: 80%;
+        width: 25%;
+    }
+
+    #Info {
+        width: 30%; /* O el tamaño deseado */
+        max-width: 100%; /* Asegura que no se salga del contenedor principal */
+        overflow: auto; /* Agrega barras de desplazamiento si es necesario */
+        box-sizing: border-box; /* Asegura que los márgenes y rellenos no afecten el tamaño del contenedor */
+        padding: 10px; /* Espaciado interno para evitar que el contenido esté pegado a los bordes */
+    }
+    /* Estilo para los títulos (h3) */
+    #container #Info h3 {
+        font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+        color: #b81c34;
+        font-size: 18px;
+    }
+    /* Estilo específico para los labels dentro de #Info */
+    #container #Info label {
+        font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+        font-size: 16px;
+        color: black;
+        font-style: italic; /* Cursiva para etiquetas debajo del título 'Origen' */
+    }
+
+    #sidebar_ruta > div {
+        padding: 0.5rem;
+    }
+</style>
+
+
+@*<div class="row" style="margin: 15px;">
+        <div class="col-md-4">
+            <label class="col-form-label" style="font-size: 18px; color: #b81c34; font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif">Numero de Orden: <label style=" font-size: 16px; color: black;">@ViewBag.no_pedido</label></label>
+        </div>
+        <div class="col-md-5">
+            <label class="col-form-label" style="font-size: 18px; color: #b81c34; font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif">Tienda: <label style=" font-size: 16px; color: black;">@ViewBag.tienda</label></label>
+        </div>
+    </div>
+    <div class="row" style="margin: 15px;">
+        <div class="col-md-3">
+            <label class="col-form-label" style="font-size: 18px; color: #b81c34; font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif">Handoff Code: <label style=" font-size: 16px; color: black;">@ViewBag.hanoff_code</label></label>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="table-responsive" style="margin: 30px;">
+            <table class="table table-bordered" id="table">
+                <thead>
+                    <tr>
+                        <th>Código de producto</th>
+                        <th>Descripcion</th>
+                        <th>Cantidad</th>
+                        <th>Precio</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.sku</td>
+                            <td>@item.Descripcion</td>
+                            <td>@item.cantidad</td>
+                            <td>$ @item.precio</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    @if (ViewBag.Url != null)
+    {
+        <div style="display: flex; justify-content: center; align-items: center;">
+            <div id="Mapa">
+                <object type="text/html" data="@ViewBag.Url" width="880" height="500" style="overflow:auto;border:5px ridge grey">
+                </object>
+
+            </div>
+
+        </div>
+        <div class="row" style="text-align: center; margin: 30px; ">
+            <label style="align-items: center; font-size: 18px; color: #b81c34; font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif">Seguimiento:</label>
+            <br />
+        </div>
+
+        <div style="display: flex; justify-content: center; align-items: center; margin:30px;">
+
+            @foreach (var m in ViewBag.Seguimiento)
+            {
+                <label class="control-label" style=" font-size: 16px; color: black; margin:6px;">
+                    @m.EstatusRappi - @m.Fecha
+                </label>
+            }
+        </div>
+    }*@
+
+
+
+<style>
+
+
+    .parent {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        grid-template-rows: repeat(5, 1fr);
+        gap: 8px;
+    }
+
+    .div5 {
+        grid-column: span 2 / span 2;
+        grid-row: span 5 / span 5;
+    }
+
+    .div6 {
+        grid-column: span 3 / span 3;
+        grid-row: span 5 / span 5;
+        grid-column-start: 3;
+    }
+
+    @@import url("https://fonts.googleapis.com/css2?family=PT+Sans&display=swap");
+
+/*body {
+  background: #e8cbc0;
+}
+
+.container {
+  background: #232931;
+  width: 540px;
+  height: 500px;
+  margin: 0 auto;
+  position: relative;
+  margin-top: 10%;
+  box-shadow: 2px 5px 20px rgba(119, 119, 119, 0.5);
+}*/
+
+/*.leftbox {
+  top: -5%;
+  left: 5%;
+  position: absolute;
+  width: 15%;
+  height: 110%;
+  background-color: #50d890;
+  box-shadow: 3px 3px 15px rgba(119, 119, 119, 0.5);
+}*/
+
+nav {
+  margin: 1.6em auto;
+}
+
+nav a {
+  list-style: none;
+  padding: 35px;
+  color: #232931;
+  font-size: 1.1em;
+  display: block;
+  transition: all 0.5s ease-in-out;
+}
+
+.rightbox {
+  padding: 0em 30rem 0em 0em;
+  height: 100%;
+}
+
+.rb-container {
+  font-family: "PT Sans", sans-serif;
+  width: 50%;
+  margin: auto;
+  display: block;
+  position: relative;
+}
+
+.rb-container ul.rb {
+  margin: 2.5em 0;
+  padding: 0;
+  display: inline-block;
+}
+
+    .rb-container ul.rb li {
+        list-style: none;
+        margin: auto;
+        margin-left: 0em;
+        min-height: 50px;
+        border-left: 1px dashed #232931;
+        padding: 0 0 50px 30px;
+        position: relative;
+    }
+
+.rb-container ul.rb li:last-child {
+  border-left: 0;
+}
+
+.rb-container ul.rb li::before {
+  position: absolute;
+  left: -18px;
+  top: -5px;
+  content: " ";
+  border: 8px solid rgba(255, 255, 255, 1);
+  border-radius: 500%;
+  background: darkred;
+  height: 20px;
+  width: 20px;
+  transition: all 500ms ease-in-out;
+}
+
+.rb-container ul.rb li:hover::before {
+  border-color: #232931;
+  transition: all 1000ms ease-in-out;
+}
+
+ul.rb li .timestamp {
+  color: darkred;
+  position: relative;
+  width: 200px;
+  font-size: 12px;
+}
+
+    .item-title {
+        color: #232931;
+    }
+
+/*.container-3 {
+  width: 5em;
+  vertical-align: right;
+  white-space: nowrap;
+  position: absolute;
+}*/
+/*
+.container-3 input#search {
+  width: 150px;
+  height: 30px;
+  background: #fbfbfb;
+  border: none;
+  font-size: 10pt;
+  color: #262626;
+  -webkit-border-radius: 5px;
+  -moz-border-radius: 5px;
+  border-radius: 5px;
+  margin: 0.9em 0 0 28.5em;
+  box-shadow: 3px 3px 15px rgba(119, 119, 119, 0.5);
+}*/
+
+.container-3 .icon {
+  margin: 1.3em 3em 0 31.5em;
+  position: absolute;
+  width: 150px;
+  height: 30px;
+  z-index: 1;
+  color: #4f5b66;
+}
+
+input::placeholder {
+  padding: 5em 5em 1em 1em;
+  color: darkred;
+}
+
+
+</style>

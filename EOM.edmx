@@ -68,6 +68,32 @@ advertencia 6002: La tabla o vista 'EOMNotify.dbo.EOMNotification_Header' no tie
           <Property Name="fecha_creacion" Type="datetime" />
           <Property Name="fecha_modificacion" Type="date" />
         </EntityType>
+        <EntityType Name="EOMNotification_HeaderPickUp">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="OrderNumber" Type="varchar" MaxLength="50" />
+          <Property Name="OrderDate" Type="datetime" />
+          <Property Name="MetodoCompra" Type="varchar" MaxLength="50" />
+          <Property Name="TiendaId" Type="varchar" MaxLength="50" />
+          <Property Name="Tienda" Type="varchar" MaxLength="50" />
+          <Property Name="NombreCliente" Type="varchar" MaxLength="50" />
+          <Property Name="ApellidoCliente" Type="varchar" MaxLength="50" />
+          <Property Name="Direccion1" Type="varchar" MaxLength="100" />
+          <Property Name="Direccion2" Type="varchar" MaxLength="100" />
+          <Property Name="Ciudad" Type="varchar" MaxLength="50" />
+          <Property Name="Estado" Type="varchar" MaxLength="50" />
+          <Property Name="CodigoPostal" Type="varchar" MaxLength="20" />
+          <Property Name="Pais" Type="varchar" MaxLength="50" />
+          <Property Name="TelefonoCliente" Type="varchar" MaxLength="50" />
+          <Property Name="CorreoCliente" Type="varchar" MaxLength="50" />
+          <Property Name="MetodoPago" Type="varchar" MaxLength="50" />
+          <Property Name="MetodoEntrega" Type="varchar" MaxLength="50" />
+          <Property Name="TotalPiezas" Type="int" />
+          <Property Name="Estatus" Type="varchar" MaxLength="50" />
+          <Property Name="TotalOrden" Type="decimal" Precision="10" Scale="2" />
+        </EntityType>
         <Function Name="SP_ReporteUTF_Ordenes" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
           <Parameter Name="FechaIni" Type="date" Mode="In" />
           <Parameter Name="FechaFin" Type="date" Mode="In" />
@@ -85,6 +111,7 @@ advertencia 6002: La tabla o vista 'EOMNotify.dbo.EOMNotification_Header' no tie
           <Parameter Name="FechaFin" Type="date" Mode="In" />
         </Function>
         <EntityContainer Name="EOMNotifyModelStoreContainer">
+          <EntitySet Name="EOMNotification_HeaderPickUp" EntityType="Self.EOMNotification_HeaderPickUp" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="EOMNotification_Detail" EntityType="Self.EOMNotification_Detail" store:Type="Tables" store:Schema="dbo">
             <DefiningQuery>SELECT 
     [EOMNotification_Detail].[order_number] AS [order_number], 
@@ -197,6 +224,8 @@ advertencia 6002: La tabla o vista 'EOMNotify.dbo.EOMNotification_Header' no tie
             <Parameter Name="FechaIni" Mode="In" Type="DateTime" />
             <Parameter Name="FechaFin" Mode="In" Type="DateTime" />
           </FunctionImport>
+
+         <EntitySet Name="EOMNotification_HeaderPickUp" EntityType="EOMNotifyModel.EOMNotification_HeaderPickUp" />
           <FunctionImport Name="SP_ReporteUTF_OrdenesRecuperadas" ReturnType="Collection(EOMNotifyModel.SP_ReporteUTF_OrdenesRecuperadas_Result)">
             <Parameter Name="FechaIni" Mode="In" Type="DateTime" />
             <Parameter Name="FechaFin" Mode="In" Type="DateTime" />
@@ -205,6 +234,7 @@ advertencia 6002: La tabla o vista 'EOMNotify.dbo.EOMNotification_Header' no tie
             <Parameter Name="FechaIni" Mode="In" Type="DateTime" />
             <Parameter Name="FechaFin" Mode="In" Type="DateTime" />
           </FunctionImport>
+
         </EntityContainer>
         <ComplexType Name="SP_ReporteUTF_Ordenes_Result">
           <Property Type="DateTime" Name="FechaCompra" Nullable="true" />
@@ -224,6 +254,34 @@ advertencia 6002: La tabla o vista 'EOMNotify.dbo.EOMNotification_Header' no tie
           <Property Type="Double" Name="item_price" Nullable="false" />
           <Property Type="Double" Name="order_total" Nullable="false" />
         </ComplexType>
+
+        <EntityType Name="EOMNotification_HeaderPickUp">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="OrderNumber" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+          <Property Name="OrderDate" Type="DateTime" Precision="3" />
+          <Property Name="MetodoCompra" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+          <Property Name="TiendaId" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+          <Property Name="Tienda" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+          <Property Name="NombreCliente" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+          <Property Name="ApellidoCliente" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+          <Property Name="Direccion1" Type="String" MaxLength="100" FixedLength="false" Unicode="false" />
+          <Property Name="Direccion2" Type="String" MaxLength="100" FixedLength="false" Unicode="false" />
+          <Property Name="Ciudad" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+          <Property Name="Estado" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+          <Property Name="CodigoPostal" Type="String" MaxLength="20" FixedLength="false" Unicode="false" />
+          <Property Name="Pais" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+          <Property Name="TelefonoCliente" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+          <Property Name="CorreoCliente" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+          <Property Name="MetodoPago" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+          <Property Name="MetodoEntrega" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+          <Property Name="TotalPiezas" Type="Int32" />
+          <Property Name="Estatus" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+          <Property Name="TotalOrden" Type="Decimal" Precision="10" Scale="2" />
+        </EntityType>
+
         <ComplexType Name="SP_ReporteUTF_OrdenesRecuperadas_Result">
           <Property Type="DateTime" Name="FechaCompra" Nullable="true" />
           <Property Type="String" Name="orden_number" Nullable="false" MaxLength="50" />
@@ -240,6 +298,7 @@ advertencia 6002: La tabla o vista 'EOMNotify.dbo.EOMNotification_Header' no tie
           <Property Type="String" Name="order_type" Nullable="false" MaxLength="50" />
           <Property Type="Double" Name="order_total" Nullable="true" />
         </ComplexType>
+
       </Schema>
     </edmx:ConceptualModels>
     <!-- C-S mapping content -->
@@ -313,6 +372,35 @@ advertencia 6002: La tabla o vista 'EOMNotify.dbo.EOMNotification_Header' no tie
               </ComplexTypeMapping>
             </ResultMapping>
           </FunctionImportMapping>
+
+          <EntitySetMapping Name="EOMNotification_HeaderPickUp">
+            <EntityTypeMapping TypeName="EOMNotifyModel.EOMNotification_HeaderPickUp">
+              <MappingFragment StoreEntitySet="EOMNotification_HeaderPickUp">
+                <ScalarProperty Name="TotalOrden" ColumnName="TotalOrden" />
+                <ScalarProperty Name="Estatus" ColumnName="Estatus" />
+                <ScalarProperty Name="TotalPiezas" ColumnName="TotalPiezas" />
+                <ScalarProperty Name="MetodoEntrega" ColumnName="MetodoEntrega" />
+                <ScalarProperty Name="MetodoPago" ColumnName="MetodoPago" />
+                <ScalarProperty Name="CorreoCliente" ColumnName="CorreoCliente" />
+                <ScalarProperty Name="TelefonoCliente" ColumnName="TelefonoCliente" />
+                <ScalarProperty Name="Pais" ColumnName="Pais" />
+                <ScalarProperty Name="CodigoPostal" ColumnName="CodigoPostal" />
+                <ScalarProperty Name="Estado" ColumnName="Estado" />
+                <ScalarProperty Name="Ciudad" ColumnName="Ciudad" />
+                <ScalarProperty Name="Direccion2" ColumnName="Direccion2" />
+                <ScalarProperty Name="Direccion1" ColumnName="Direccion1" />
+                <ScalarProperty Name="ApellidoCliente" ColumnName="ApellidoCliente" />
+                <ScalarProperty Name="NombreCliente" ColumnName="NombreCliente" />
+                <ScalarProperty Name="Tienda" ColumnName="Tienda" />
+                <ScalarProperty Name="TiendaId" ColumnName="TiendaId" />
+                <ScalarProperty Name="MetodoCompra" ColumnName="MetodoCompra" />
+                <ScalarProperty Name="OrderDate" ColumnName="OrderDate" />
+                <ScalarProperty Name="OrderNumber" ColumnName="OrderNumber" />
+                <ScalarProperty Name="Id" ColumnName="Id" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+
           <FunctionImportMapping FunctionImportName="SP_ReporteUTF_OrdenesRecuperadas" FunctionName="EOMNotifyModel.Store.SP_ReporteUTF_OrdenesRecuperadas">
             <ResultMapping>
               <ComplexTypeMapping TypeName="EOMNotifyModel.SP_ReporteUTF_OrdenesRecuperadas_Result">
@@ -337,6 +425,7 @@ advertencia 6002: La tabla o vista 'EOMNotify.dbo.EOMNotification_Header' no tie
               </ComplexTypeMapping>
             </ResultMapping>
           </FunctionImportMapping>
+
         </EntityContainerMapping>
       </Mapping>
     </edmx:Mappings>

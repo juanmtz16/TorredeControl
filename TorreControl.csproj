@@ -17,7 +17,7 @@
     <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
     <MvcBuildViews>false</MvcBuildViews>
     <UseIISExpress>true</UseIISExpress>
-    <Use64BitIISExpress />
+    <Use64BitIISExpress>false</Use64BitIISExpress>
     <IISExpressSSLPort>44396</IISExpressSSLPort>
     <IISExpressAnonymousAuthentication />
     <IISExpressWindowsAuthentication />
@@ -303,8 +303,14 @@
     <Compile Include="EOMNotification_Header.cs">
       <DependentUpon>EOM.tt</DependentUpon>
     </Compile>
+    <Compile Include="EOMNotification_HeaderPickUp.cs">
+      <DependentUpon>EOM.tt</DependentUpon>
+    </Compile>
     <Compile Include="Estado.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
+    </Compile>
+    <Compile Include="EstatusGNC.cs">
+      <DependentUpon>iPick.tt</DependentUpon>
     </Compile>
     <Compile Include="EstatusPedido.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
@@ -320,6 +326,15 @@
     </Compile>
     <Compile Include="ExternalDestination_Alterno.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
+    </Compile>
+    <Compile Include="getEOMSupplyHistory_Result.cs">
+      <DependentUpon>iPick.tt</DependentUpon>
+    </Compile>
+    <Compile Include="getOrdersDetail_Result.cs">
+      <DependentUpon>iPick.tt</DependentUpon>
+    </Compile>
+    <Compile Include="getOrdersDetail_Result1.cs">
+      <DependentUpon>iPick.tt</DependentUpon>
     </Compile>
     <Compile Include="GetStoreDistanceList_Result.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
@@ -347,6 +362,16 @@
     </Compile>
     <Compile Include="Inventario.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
+    </Compile>
+    <Compile Include="iPick.Context.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>iPick.Context.tt</DependentUpon>
+    </Compile>
+    <Compile Include="iPick.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>iPick.tt</DependentUpon>
     </Compile>
     <Compile Include="iRoute.Context.cs">
       <AutoGen>True</AutoGen>
@@ -402,10 +427,18 @@
     <Compile Include="Models\DashboardTransitoRappiViewModel.cs" />
     <Compile Include="Models\DashboardTransitoUnionViewModel.cs" />
     <Compile Include="Models\DashboardTransitoViewModel.cs" />
+    <Compile Include="iPick.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>iPick.edmx</DependentUpon>
+    </Compile>
+    <Compile Include="Models\ClickAndCollectOrderResult.cs" />
     <Compile Include="Models\EmailModel.cs" />
     <Compile Include="Models\EstadoPedido.cs" />
     <Compile Include="Models\MotivosReasignacion.cs" />
     <Compile Include="Models\OrderShip.cs" />
+    <Compile Include="Models\ViewModelOrdenTracking.cs" />
+    <Compile Include="Models\ViewModelOrdenProduct.cs" />
     <Compile Include="Models\ProductModel.cs" />
     <Compile Include="Models\RappiCargoOrderCancelResponse.cs" />
     <Compile Include="Models\RappiCargoOrder.cs" />
@@ -419,8 +452,10 @@
     <Compile Include="Models\ViewModelHeader.cs" />
     <Compile Include="Models\ViewModeliDeliveryAlterno.cs" />
     <Compile Include="Models\ViewModelIndexCuadricular.cs" />
+    <Compile Include="Models\ViewModelOrdenes.cs" />
     <Compile Include="Models\ViewModelOrdenesDistancia.cs" />
     <Compile Include="Models\ViewModelOrdenesUTF.cs" />
+    <Compile Include="Models\ViewModelPedidoDetalladoGeneral.cs" />
     <Compile Include="Models\ViewModelPedidoDetallado.cs" />
     <Compile Include="Models\ViewModelProductosReasignados.cs" />
     <Compile Include="Models\ViewModelReasignadasOmni.cs" />
@@ -472,6 +507,18 @@
     <Compile Include="Services\RappiCargoLM.cs" />
     <Compile Include="Services\SaveData.cs" />
     <Compile Include="Services\ShippingOrderModel.cs" />
+    <Compile Include="SpInventarioPedidoEstandar_Result.cs">
+      <DependentUpon>iPick.tt</DependentUpon>
+    </Compile>
+    <Compile Include="SpInventarioPedidoEstandar_Result1.cs">
+      <DependentUpon>iPick.tt</DependentUpon>
+    </Compile>
+    <Compile Include="SpOrdersDetail_Estandar_Result.cs">
+      <DependentUpon>iPick.tt</DependentUpon>
+    </Compile>
+    <Compile Include="spOrdersDetail_Express_Result.cs">
+      <DependentUpon>iRoute.tt</DependentUpon>
+    </Compile>
     <Compile Include="SP_GetCountMotivosShipping_Result.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
     </Compile>
@@ -505,8 +552,23 @@
     <Compile Include="SP_ReporteUTF_Result.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
     </Compile>
+    <Compile Include="SuppliedSheet.cs">
+      <DependentUpon>iPick.tt</DependentUpon>
+    </Compile>
+    <Compile Include="SupplyOrder.cs">
+      <DependentUpon>iPick.tt</DependentUpon>
+    </Compile>
+    <Compile Include="SupplyOrderDetail.cs">
+      <DependentUpon>iPick.tt</DependentUpon>
+    </Compile>
     <Compile Include="Tienda.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
+    </Compile>
+    <Compile Include="TrackShipmentCarrier.cs">
+      <DependentUpon>iPick.tt</DependentUpon>
+    </Compile>
+    <Compile Include="TrackShipmentDHL.cs">
+      <DependentUpon>iPick.tt</DependentUpon>
     </Compile>
     <Compile Include="Usuarios.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
@@ -536,6 +598,7 @@
     <Content Include="Content\bootstrap.rtl.css" />
     <Content Include="Content\bootstrap.rtl.min.css" />
     <Content Include="Content\common.css" />
+    <Content Include="Content\2nd_datatable_style.css" />
     <Content Include="Content\demo-page.css" />
     <Content Include="Content\GNCStyle.css" />
     <Content Include="Content\hover-min.css" />
@@ -964,15 +1027,25 @@
       <DependentUpon>GNCipick.edmx</DependentUpon>
       <LastGenOutput>GNCipick.cs</LastGenOutput>
     </Content>
+    <Content Include="iPick.Context.tt">
+      <Generator>TextTemplatingFileGenerator</Generator>
+      <LastGenOutput>iPick.Context.cs</LastGenOutput>
+      <DependentUpon>iPick.edmx</DependentUpon>
+    </Content>
+    <Content Include="iPick.tt">
+      <Generator>TextTemplatingFileGenerator</Generator>
+      <LastGenOutput>iPick.cs</LastGenOutput>
+      <DependentUpon>iPick.edmx</DependentUpon>
+    </Content>
     <Content Include="iRoute.Context.tt">
       <Generator>TextTemplatingFileGenerator</Generator>
-      <DependentUpon>iRoute.edmx</DependentUpon>
       <LastGenOutput>iRoute.Context.cs</LastGenOutput>
+      <DependentUpon>iRoute.edmx</DependentUpon>
     </Content>
     <Content Include="iRoute.tt">
       <Generator>TextTemplatingFileGenerator</Generator>
-      <DependentUpon>iRoute.edmx</DependentUpon>
       <LastGenOutput>iRoute.cs</LastGenOutput>
+      <DependentUpon>iRoute.edmx</DependentUpon>
     </Content>
     <Content Include="Merch.Context.tt">
       <Generator>TextTemplatingFileGenerator</Generator>
@@ -1145,6 +1218,14 @@
     <Content Include="GNCipick.edmx.diagram">
       <DependentUpon>GNCipick.edmx</DependentUpon>
     </Content>
+    <EntityDeploy Include="iPick.edmx">
+      <Generator>EntityModelCodeGenerator</Generator>
+      <LastGenOutput>iPick.Designer.cs</LastGenOutput>
+    </EntityDeploy>
+    <Content Include="iPick.edmx.diagram">
+      <DependentUpon>iPick.edmx</DependentUpon>
+    </Content>
+    <Content Include="libman.json" />
     <None Include="Properties\Settings.settings">
       <Generator>SettingsSingleFileGenerator</Generator>
       <LastGenOutput>Settings.Designer.cs</LastGenOutput>
@@ -1240,6 +1321,10 @@
     <Content Include="Views\Home\ProductosUTF.cshtml" />
     <Content Include="Views\Home\CanceladosPrePickupRefresh.cshtml" />
     <Content Include="Views\EnvioEstandar\ConsultaPedidosDetalles.cshtml" />
+    <Content Include="Views\EnvioEstandar\ConsultaOrdenes.cshtml" />
+    <Content Include="Views\EnvioEstandar\ConsultaOrdenesRefresh.cshtml" />
+    <Content Include="Views\EnvioEstandar\ConsultaOrdenDetalle.cshtml" />
+    <Content Include="Views\EnvioEstandar\DetalleGuiaShipping.cshtml" />
     <Content Include="Views\Home\DetalleOrdenesRecuperadas.cshtml" />
     <Content Include="Views\Home\DetalleRecuperadasOrden.cshtml" />
     <Content Include="Views\Home\DetalleOrdenesCanceladas.cshtml" />

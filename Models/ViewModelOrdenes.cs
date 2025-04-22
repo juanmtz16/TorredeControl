@@ -1,0 +1,55 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Web;
+
+namespace TorreControl.Models
+{
+    public class ViewModelOrdenes
+    {
+        public int? requestId { get; set; }
+        public string orden { get; set; }
+        public DateTime? fecha_orden { get; set; }
+        public string metodo_compra { get; set; }
+        public string ciudad_compra { get; set; } 
+        public string cliente_nombre { get; set; }
+        public string cliente_correo { get; set; }
+        public string cliente_telefono { get; set; }
+        public string cliente_direccion { get; set; }
+
+        public int? piezas { get; set; }
+        public float? tiempo_preparacion { get; set; }
+        public float? tiempo_recoleccion { get; set; }
+        public DateTime? fecha_recolectada { get; set; }
+        public string id_tienda_surtido { get; set; }
+        public string desc_tienda_surtido { get; set; }
+
+        public string metodo_entrega { get; set; }
+        public string numero_guia { get; set; }
+        public float? tiempo_transito { get; set; }
+        public float? tiempo_total { get; set; }
+        public DateTime? fecha_entrega { get; set; }
+        public decimal? total_orden { get; set; }
+        public string metodo_pago { get; set; }
+        public string desc_carrier { get; set; }
+
+        public string estatus { get; set; }
+        public string estatus_carrier { get; set; }
+        public string estatus_id { get; set; }
+
+        public string sla_promesa { get; set; }
+        public string orden_perfecta { get; set; }
+
+        public string tienda_origen { get; set; }
+        public string tienda_surtido { get; set; }
+        public string paqueteria { get; set; }
+
+        public string arch_guia { get; set; }
+
+        /*productos*/
+        public List<ViewModelOrdenProduct> products { get; set; }
+
+        /*historial tracking*/
+        public List<ViewModelOrdenTracking> tracking { get; set; }
+    }
+}
