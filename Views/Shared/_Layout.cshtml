@@ -152,6 +152,22 @@
                         }
                     </ul>
                 </li>
+                @if (Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) != 3)
+                {
+                    <li class="sidebar-item">
+                        <a href="#" class="sidebar-link collapsed has-dropdown sub-btn" data-bs-toggle="collapse"
+                           data-bs-target="#auth" aria-expanded="false" aria-controls="auth">
+                            <i class="bx bx-box"></i>
+                            <span>Inventario</span>
+                        </a>
+                        <ul id="auth" class="sidebar-dropdown list-unstyled collapse sub-menu" data-bs-parent="sidebar">
+                            @if (Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) != 4 && Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) != 6)
+                            {
+                                <li class="sidebar-items"><a class="sidebar-link" href="@Url.Action("Productos", "Home")">Consulta por SKU</a></li>
+                            }
+                        </ul>
+                    </li>
+                }
                 @if (Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 1 || Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 4)
                 {
                     <li class="sidebar-item">

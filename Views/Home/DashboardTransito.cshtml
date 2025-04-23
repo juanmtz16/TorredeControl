@@ -80,7 +80,7 @@
                                 <h2 style="text-align: center;">Entregados</h2>
                                 <div id="totalCompletadas"></div>
                             </div>
-                        </div> 
+                        </div>
                         <div class="pendientes" id="pendientesBox" onclick="CambioIndicadores('Pendientes')">
                             <div class="info">
                                 <h2 style="text-align: center;">Pendientes</h2>
@@ -95,8 +95,14 @@
                         </div>
 
                         <div class="buscador" style="background-color: transparent; --box-shadow: none; text-align: center;">
-                            <div style="margin-top: 60px;">
-                                <input type="text" id="buscador" class="form-control" placeholder="Buscar en resultados..." style="max-width: 300px; display: inline-block;" onkeyup="filtrarTabla()" />
+                            <div style="margin-top: 10px;">
+                                <button class="btn" style="width: 45%; background-color: white; color: black;" onclick="mostrarSoloRetrasadas()">
+                                    Retrasadas
+                                </button>
+                                <button class="btn" style="width: 45%; background-color: white; color: black;" onclick="mostrarTodasLasOrdenes()">
+                                    Todas
+                                </button>
+                                <input type="text" id="buscador" class="form-control" placeholder="Buscar en resultados..." style="max-width: 300px; margin-top: 15px; display: inline-block;" onkeyup="filtrarTabla()" />
                             </div>
                         </div>
                     </div>
@@ -109,7 +115,9 @@
             </div>
         </div>
 
+        <div id="windowForAssign3">
 
+        </div>
 
         <div id="resultadoDashboard" style="margin: 0 0 40px 0; padding: 0;">
             <!-- Aquí se insertarán los resultados -->
@@ -228,19 +236,25 @@
 
     function getHoursDifference(fechaCreacionStr, fechaRecoleccionStr) {
         if (!fechaCreacionStr || !fechaRecoleccionStr) {
-            return 0; // Si alguna no existe, devolvemos 0
+            return 'Sin fecha de recoleccion'; // Si alguna no existe, devolvemos 0
         }
 
         var timestampCreacion = parseInt(fechaCreacionStr.replace(/\/Date\((\d+)\)\//, '$1'));
         var timestampRecoleccion = parseInt(fechaRecoleccionStr.replace(/\/Date\((\d+)\)\//, '$1'));
 
         if (isNaN(timestampCreacion) || isNaN(timestampRecoleccion)) {
-            return 0; // Si algún timestamp no es válido, también devolvemos 0
+            return 'Sin fecha de recoleccion'; // Si algún timestamp no es válido, también devolvemos 0
         }
 
-        var diferenciaMs = timestampRecoleccion - timestampCreacion;
-        var diferenciaHoras = diferenciaMs / (1000 * 60 * 60);
+        // Si las fechas son exactamente iguales, usar fecha y hora actual como "fecha final"
+        if (timestampCreacion === timestampRecoleccion) {
+            var now = new Date().getTime(); // Fecha y hora actual en milisegundos
+            var diferenciaMs = now - timestampCreacion;
+        } else {
+            var diferenciaMs = timestampRecoleccion - timestampCreacion;
+        }
 
+        var diferenciaHoras = diferenciaMs / (1000 * 60 * 60);
         return diferenciaHoras.toFixed(2); // Para que salgan con decimales bonitos
     }
 
@@ -423,7 +437,7 @@
                         data-fechacreacionevento="${item.FechaCreacion ? parseDotNetDate(item.FechaCreacion) : ''}"
                         data-guia="${item.Guia || ''}"
                         >`;
-                        html += '<td>' + item.NumeroOrden + '</td>';
+                        html += `<td class="link"><a onclick="btnDetalleRecuperadasDetail('${item.NumeroOrden}')">${item.NumeroOrden}</a></td>`;
                         html += '<td>' + item.Carrier + '</td>';
                         html += '<td>' + parseDotNetDate(item.FechaCreacion) + '</td>';
                         //html += '<td>' + item.SupplyOrderStatusCatalog_Status + '</td>';
@@ -431,7 +445,8 @@
                         html += '<td>' + item.TiendaSurte + '</td>';
                         //html += '<td>' + item.Guia + '</td>';
                         let colorClass = horas > limiteHoras ? 'rojo-tiempo' : '';
-                        html += `<td class="${colorClass}">${horas}</td>`;
+                        let tiempoFormateado = formatearHorasDecimal(horas);
+                        html += `<td class="${colorClass}">${tiempoFormateado}</td>`;
                         //html += '<td>' + parseDotNetDate(item.SupplyOrder_FechaSurtido) + '</td>';
                         //html += '<td>' + parseDotNetDate(item.ShipmentTracking_FechaGuia) + '</td>';
                         //html += '<td>' + item.CarrierRates_TipoServicio + '</td>';
@@ -478,7 +493,7 @@
                     const fechaguia = row.dataset.fechaguia;
 
                     tooltip.innerHTML = `
-                   
+
                     <strong>Guía:</strong> ${guia}<br>
                     <strong>Tipo Servicio:</strong> ${tipoServicio}<br>
                     <hr style="margin: 8px 0;" />
@@ -585,6 +600,94 @@
         });
     });
 
+    // FORMATEAR HORAS DECIMAL
+    function formatearHorasDecimal(decimalHoras) {
+        // Validación: si es null, undefined o NaN
+        if (decimalHoras == null || isNaN(decimalHoras)) {
+            return 'Sin fecha de recolección';
+        }
+        let totalMinutos = Math.round(decimalHoras * 60);
+
+        let dias = Math.floor(totalMinutos / 1440); // 1440 = 24 * 60
+        totalMinutos %= 1440;
+
+        let horas = Math.floor(totalMinutos / 60);
+        let minutos = totalMinutos % 60;
+
+        let resultado = '';
+
+        if (dias > 0) {
+            resultado += dias + ' día' + (dias > 1 ? 's' : '') + ' ';
+        }
+        if (horas > 0) {
+            resultado += horas + ' hora' + (horas > 1 ? 's' : '') + ' ';
+        }
+        if (minutos > 0 || resultado === '') {
+            resultado += minutos + ' minuto' + (minutos !== 1 ? 's' : '');
+        }
+
+        return resultado.trim();
+    }
+
+
+    // FILTRO PARA ORDENES RETRASADAS
+    function mostrarSoloRetrasadas() {
+        const filas = document.querySelectorAll('#resultadoDashboard table tbody tr');
+
+        filas.forEach(fila => {
+            const celdaTiempo = fila.querySelector('td:nth-child(6)'); // 6ta columna: Tiempo en tránsito
+            if (celdaTiempo && celdaTiempo.classList.contains('rojo-tiempo')) {
+                fila.style.display = '';
+            } else {
+                fila.style.display = 'none';
+            }
+        });
+    }
+    function mostrarTodasLasOrdenes() {
+        const filas = document.querySelectorAll('#resultadoDashboard table tbody tr');
+        filas.forEach(fila => {
+            fila.style.display = '';
+        });
+    }
+
+    // DATOS DE CADA ORDEN
+
+    function btnDetalleRecuperadasDetail(orden) {
+    $("#windowForAssign3").empty();
+    //var vlorden = Orden;
+
+    $.ajax({
+        url: '@Url.Action("DetalleRecuperadasOrden", "Home")',
+        cache: false,
+        type: 'GET',
+        dataType: 'html',
+        data: { No_pedido: orden },
+        contentType: "application/x-www-form-urlencoded",
+        success: function (response) {
+            $("#windowForAssign3").html(response);
+        }
+    })
+
+    createAndShowPopup3();
+    }
+
+    function createAndShowPopup3() {
+        $("#windowForAssign3").kendoWindow({
+            width: "70%",
+            height: "80%",
+            modal: true,
+            iframe: true,
+            resizable: false,
+            title: "Detalle Ordenes",
+            visible: false
+        });
+
+        var popup = $("#windowForAssign3").data('kendoWindow');
+        popup.open();
+        popup.center();
+    }
+
+
     // DATOS DE INICIO DE PAGINA
     const fechainicio = new Date();
     fechainicio.setDate(fechainicio.getDate() - 7); // Hace 7 días
@@ -599,8 +702,8 @@
         return `${año}-${mes}-${dia}`;
     };
 
-    document.getElementById("FechaIni").value = formatoFecha(fechainicio);     
-    document.getElementById("FechaFin").value = formatoFecha(fechafin);  
+    document.getElementById("FechaIni").value = formatoFecha(fechainicio);
+    document.getElementById("FechaFin").value = formatoFecha(fechafin);
 
     // Seleccionar todas las tiendas
     document.getElementById("selectAll").checked = true;
