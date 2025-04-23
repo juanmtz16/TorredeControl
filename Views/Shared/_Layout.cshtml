@@ -56,7 +56,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
 
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
-    <link href="~/Content/datatable_style.css" rel="stylesheet" />
+    @*<link href="~/Content/datatable_style.css" rel="stylesheet" />*@
 
 
     @*<link rel="shortcut icon" href="~/Content/logos/Logotipo-06.png" />*@
@@ -76,7 +76,6 @@
                         <span><img alt="GNC VIVE MEJOR" onclick="document.location.href = '@Url.Action("IndexPedidos", "Home")';" src="~/Content/logos/Logotipo-06.png" id="logo" /></span>
                         <span style="color:#a12222;padding-left:30px">@($"iDelivery")</span>
                     </a>
-
                 </div>
             </div>
             <div class="navbar-collapse collapse">
@@ -99,6 +98,16 @@
             </div>
 
             <ul class="sidebar-nav">
+                @if (Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) != 6)
+                {
+                    <li class="sidebar-item">
+                        <a href="@Url.Action("ConsultaOrdenes", "EnvioEstandar")" class="sidebar-link">
+                            <i class="bx bxs-search-alt-2"></i>
+                            <span>Ordenes</span>
+                        </a>
+                    </li>
+                }
+
                 @if (Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) != 6)
                 {
                     <li class="sidebar-item">
@@ -275,7 +284,7 @@
     </div>
 
 
-    <div class="body-content" style="margin-top:-30px; padding-left:180px !important;" id="bodyContentToHide">
+    <div class="body-content" style="margin-top:-25px; padding-left:120px;" id="bodyContentToHide">
         <div class="space-md-top" style="padding-top:30px; margin-left: 20px;">
             @RenderBody()
         </div>
@@ -286,7 +295,5 @@
     @RenderSection("scripts", required: false)
 
     <script src="@Url.Content("~/Scripts/script_sidebar3.js")"></script>
-
-
 </body>
 </html>

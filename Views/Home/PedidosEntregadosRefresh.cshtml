@@ -3,7 +3,7 @@
     Layout = null;
 
 }
-<div class="table-responsive" style="margin: 30px; max-height: 500px; overflow-y: auto;">
+<div class="table-responsive" style="margin: 30px; max-height: 500px; overflow-y: auto;padding-top:30px;">
     <table class="table table-bordered table-sm" id="table" style="text-align: center;">
         <thead>
             <tr>
@@ -123,6 +123,8 @@
                     },
                     {
                         extend: 'pdfHtml5',
+                        pageSize: 'LEGAL',
+                        orientation: 'landscape',
                         text: '<i class="bx bxs-file-pdf icon-dt"></i> <span class="tooltip-text">Exportar a PDF</span>',
                         className: 'btn-custom-dark btn-custom-dark-pdf',
                         title: 'Pedidos Entregados' + '\n',

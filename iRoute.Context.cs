@@ -162,5 +162,26 @@ namespace TorreControl
     
             return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<SP_ReporteUTF_Result>("SP_ReporteUTF", fechaIniParameter, fechaFinParameter);
         }
+    
+        public virtual ObjectResult<spOrdersDetail_Express_Result> spOrdersDetail_Express(string fecha_inicial, string fecha_final, string no_pedido, Nullable<int> status)
+        {
+            var fecha_inicialParameter = fecha_inicial != null ?
+                new ObjectParameter("fecha_inicial", fecha_inicial) :
+                new ObjectParameter("fecha_inicial", typeof(string));
+    
+            var fecha_finalParameter = fecha_final != null ?
+                new ObjectParameter("fecha_final", fecha_final) :
+                new ObjectParameter("fecha_final", typeof(string));
+    
+            var no_pedidoParameter = no_pedido != null ?
+                new ObjectParameter("no_pedido", no_pedido) :
+                new ObjectParameter("no_pedido", typeof(string));
+    
+            var statusParameter = status.HasValue ?
+                new ObjectParameter("status", status) :
+                new ObjectParameter("status", typeof(int));
+    
+            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<spOrdersDetail_Express_Result>("spOrdersDetail_Express", fecha_inicialParameter, fecha_finalParameter, no_pedidoParameter, statusParameter);
+        }
     }
 }
