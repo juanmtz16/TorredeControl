@@ -15,7 +15,7 @@
 @*<input hidden="hidden" value="@ViewBag.Usuario_ID" id="Usuario_ID" />*@
 <br />
 <body>
-    <main>
+    <main style="margin-left: 30px;">
         <div class="encabezado">
             <div class="row custom-row">
                 <div class="col-md-3">
@@ -63,7 +63,7 @@
             </div>
         </div>
     </main>
-    <div id="Pantalla">
+    <div id="Pantalla" style="margin-left: 30px;">
         <div class="container">
 
             <div class="content" id="Refresh">
@@ -71,8 +71,14 @@
                     <div class="pedidos">
                         <div class="recolectados" id="recolectadosBox" onclick="CambioIndicadores(false)">
                             <div class="info">
-                                <h2 style="text-align: center;">Recolectados</h2>
+                                <h2 style="text-align: center;">Ordenes</h2>
                                 <div id="totalOrdenes"></div>
+                            </div>
+                        </div>
+                        <div class="pendientes" id="pendientesBox" onclick="CambioIndicadores('Pendientes')">
+                            <div class="info">
+                                <h2 style="text-align: center;">Recolectados</h2>
+                                <div id="totalPendientes"></div>
                             </div>
                         </div>
                         <div class="entregados" id="entregadosBox" onclick="CambioIndicadores('Entregado a cliente')">
@@ -81,19 +87,18 @@
                                 <div id="totalCompletadas"></div>
                             </div>
                         </div>
-                        <div class="pendientes" id="pendientesBox" onclick="CambioIndicadores('Pendientes')">
+                        @*<div class="entransito" id="entransitoBox" onclick="CambioIndicadores('En transito')">
                             <div class="info">
-                                <h2 style="text-align: center;">Pendientes</h2>
-                                <div id="totalPendientes"></div>
-                            </div>
-                        </div>
-                        <div class="entransito" id="entransitoBox" onclick="CambioIndicadores('En transito')">
-                            <div class="info">
-                                <h2 style="text-align: center;">En tránsito</h2>
+                                <h2 style="text-align: center;">Retrasadas</h2>
                                 <div id="totalEntransito"></div>
                             </div>
+                        </div>*@
+                        <div class="retrasadas" id="retrasadasBox" onclick="CambioIndicadores('Retrasadas')">
+                            <div class="info">
+                                <h2 style="text-align: center;">Retrasadas</h2>
+                                <div id="totalRetrasadas"></div>
+                            </div>
                         </div>
-
                         <div class="buscador" style="background-color: transparent; --box-shadow: none; text-align: center;">
                             <div style="margin-top: 10px;">
                                 <button class="btn" style="width: 45%; background-color: white; color: black;" onclick="mostrarSoloRetrasadas()">
@@ -311,14 +316,19 @@
                     $('#totalOrdenes').html('<h1 style="color: blue; text-align: center; font-size: 30px; margin: 0; padding: 0;">' + result.total + '</h1>');
                     $('#totalCompletadas').html('<h1 style="color: green; text-align: center; font-size: 30px; margin: 0; padding: 0;">' + result.totalCompletadas + '</h1>');
 
-                    let totalEnTransito = result.data.filter(x => x.EventCodeIPick === 'En transito').length;
-                    $('#totalEntransito').html('<h1 style="color: purple; text-align: center; font-size: 30px; margin: 0; padding: 0;">' + totalEnTransito + '</h1>');
+                    //let totalEnTransito = result.data.filter(x => x.EventCodeIPick === 'En transito').length;
+                    //$('#totalEntransito').html('<h1 style="color: purple; text-align: center; font-size: 30px; margin: 0; padding: 0;">' + totalEnTransito + '</h1>');
 
                     let totalPendientes = result.data.filter(x =>
                         x.EventCodeIPick !== 'Terminado' && x.EventCodeIPick !== 'Entregado a cliente'
                     ).length;
 
                     $('#totalPendientes').html('<h1 style="color: orange; text-align: center; font-size: 30px; margin: 0; padding: 0;">' + totalPendientes + '</h1>');
+
+                    let limitesPorCarrier = {
+                        'Rappi Cargo': 2,      // Límite para Rappi
+                        'default': 144    // Límite para todos los demás
+                    };
 
                     // Filtra por estatus si se especifica
                     let dataFiltrada = filtroEstatus
@@ -327,6 +337,11 @@
                                 return x.EventCodeIPick === 'Entregado a cliente' || x.EventCodeIPick === 'Terminado';
                             } else if (filtroEstatus === 'Pendientes') {
                                 return x.EventCodeIPick !== 'Entregado a cliente' && x.EventCodeIPick !== 'Terminado';
+                            } else if (filtroEstatus === 'Retrasadas') {
+                                if (!x.FechaRecoleccion || !x.FechaFinal) return false;
+                                let horas = getHoursDifference(x.FechaRecoleccion, x.FechaFinal);
+                                let limite = limitesPorCarrier[x.Carrier] || limitesPorCarrier['default'];
+                                return horas > limite;
                             } else {
                                 return x.EventCodeIPick === filtroEstatus;
                             }
@@ -396,13 +411,32 @@
                     document.getElementById('pendientesBox').setAttribute('data-tooltip', generarTextoTooltip(conteoPendientes));
 
                     // En tránsito
-                    let conteoTransito = contarPorCarrierPorEstatus(result.data, 'En transito');
-                    document.getElementById('entransitoBox').setAttribute('data-tooltip', generarTextoTooltip(conteoTransito));
+                    //let conteoTransito = contarPorCarrierPorEstatus(result.data, 'En transito');
+                    //document.getElementById('entransitoBox').setAttribute('data-tooltip', generarTextoTooltip(conteoTransito));
 
-                    let limitesPorCarrier = {
-                        'Rappi Cargo': 2,      // Límite para Rappi
-                        'default': 144    // Límite para todos los demás
-                    };
+                    // Retrasadas
+                    let totalRetrasadas = result.data.filter(item => {
+                        if (!item.FechaRecoleccion || !item.FechaFinal) return false;
+                        let horas = getHoursDifference(item.FechaRecoleccion, item.FechaFinal);
+                        let limite = limitesPorCarrier[item.Carrier] || limitesPorCarrier['default'];
+                        return horas > limite;
+                    }).length;
+
+                    $('#totalRetrasadas').html('<h1 style="color: red; text-align: center; font-size: 30px; margin: 0; padding: 0;">' + totalRetrasadas + '</h1>');
+
+                    // Tooltip por carrier retrasadas
+                    let conteoRetrasadas = {};
+                    result.data.forEach(item => {
+                        if (item.FechaRecoleccion && item.FechaFinal) {
+                            let horas = getHoursDifference(item.FechaRecoleccion, item.FechaFinal);
+                            let limite = limitesPorCarrier[item.Carrier] || limitesPorCarrier['default'];
+                            if (horas > limite) {
+                                const carrier = item.Carrier || 'Sin Carrier';
+                                conteoRetrasadas[carrier] = (conteoRetrasadas[carrier] || 0) + 1;
+                            }
+                        }
+                    });
+                    document.getElementById('retrasadasBox').setAttribute('data-tooltip', generarTextoTooltip(conteoRetrasadas));
 
                     var html = '<table>';
                     html += '<thead><tr>';
@@ -453,7 +487,8 @@
                         //html += '<td>' + parseDotNetDate(item.TrackShipment_FechaEvento) + '</td>';
                         //html += '<td>' + parseDotNetDate(item.TrackShipment_CreatedDate) + '</td>';
                         //html += '<td>' + item.EstatusCarrier + '</td>';
-                        html += '<td>' + item.EventCodeIPick + '</td>';
+                        let estatusMostrado = item.EventCodeIPick === 'Entregado' ? 'Entregado a Carrier' : item.EventCodeIPick;
+                        html += '<td>' + estatusMostrado + '</td>';
                         html += '</tr>';
                     });
 
@@ -463,7 +498,7 @@
                     $("#overlay").hide();  // Ocultar el loader
                     $('#totalOrdenes').html(''); // Limpia el total si no hay datos
                     $('#totalCompletadas').html(''); // Limpia el total si no hay datos
-                    $('#totalEntransito').html(''); // Limpia el total si no hay datos
+                    $('#totalRetrasadas').html(''); // Limpia el total si no hay datos
                     $('#totalPendientes').html(''); // Limpia el total si no hay datos
                     $('#resultadoDashboard').html('<div class="alert alert-warning">No se encontraron resultados.</div>');
                 }
@@ -577,7 +612,7 @@
     }
 
     //TOOLTIP DE CARRIERS
-    ['recolectadosBox', 'entregadosBox','pendientesBox', 'entransitoBox'].forEach(id => {
+    ['recolectadosBox', 'entregadosBox', 'pendientesBox', 'retrasadasBox'].forEach(id => {
         const el = document.getElementById(id);
 
         el.addEventListener('mouseover', function () {
@@ -958,6 +993,14 @@
     }
 
     /*Tabla*/
+    table {
+        background-color: white;
+    }
+        table th {
+            background-color: #b81c34;
+            color: white;
+            text-align: center;
+        }
 
     #resultadoDashboard table {
         border-collapse: collapse;
@@ -998,6 +1041,7 @@
         border: none;
         color: #444;
         vertical-align: middle;
+        text-align: center;
         white-space: nowrap;
     }
 

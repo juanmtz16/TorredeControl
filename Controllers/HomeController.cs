@@ -3,6 +3,7 @@ using DocumentFormat.OpenXml.Drawing.Charts;
 using DocumentFormat.OpenXml.Drawing.Diagrams;
 using DocumentFormat.OpenXml.EMMA;
 using DocumentFormat.OpenXml.Spreadsheet;
+using Irony.Parsing;
 using Microsoft.Ajax.Utilities;
 using Renci.SshNet;
 using System;
@@ -47,7 +48,7 @@ namespace TorreControl.Controllers
             return View();
         }
 
-        // POST: Login
+        //POST: Login
         [HttpPost]
         [AllowAnonymous]
         [ValidateAntiForgeryToken]
@@ -55,92 +56,36 @@ namespace TorreControl.Controllers
         {
             var db = new iRouteEntities();
 
-            // Asignar valores predeterminados si no se proporcionan
-            string vlUsername = string.IsNullOrEmpty(model.Username) ? "admin" : model.Username;
-            string vlPassword = string.IsNullOrEmpty(model.Password) ? "admin1234" : model.Password;
+            string vlUsername = model.Username;
+            string vlPassword = model.Password;
 
-            // Comprobar si los valores son los predeterminados (admin / admin1234)
-            if (vlUsername == "admin" && vlPassword == "admin1234")
+            Usuarios login = new Usuarios();
+
+            login = db.Usuarios.Where(w => w.Username == vlUsername).FirstOrDefault();
+
+            if (login != null)
             {
-                // Simulamos un login exitoso con los valores predeterminados
-                // Omitimos la validación de base de datos y Active Directory
-                int rol = db.Perfil_Usuarios.Where(w => w.Perfil_ID == 1).Select(s => s.Perfil_ID).FirstOrDefault();
-                HttpContext.Session["Usuario_ID"] = rol;
-                HttpContext.Session["Usuario"] = vlUsername;
-
-                // Redirigir a la página principal después de un login exitoso
-                return RedirectToAction("IndexPedidos");
-            }
-            else
-            {
-                // Si no son los valores predeterminados, buscamos al usuario en la base de datos
-                Usuarios login = db.Usuarios.Where(w => w.Username == vlUsername).FirstOrDefault();
-
-                if (login != null)
+                if (ActiveDirectoryValidation(vlUsername, vlPassword))
+                //if (login.Password == vlPassword)
                 {
-                    // Validamos las credenciales con Active Directory o con la base de datos
-                    if (ActiveDirectoryValidation(vlUsername, vlPassword))
-                    {
-                        int rol = db.Perfil_Usuarios.Where(w => w.Perfil_ID == login.Perfil_ID).Select(s => s.Perfil_ID).FirstOrDefault();
-                        HttpContext.Session["Usuario_ID"] = rol;
-                        HttpContext.Session["Usuario"] = vlUsername;
-
-                        // Redirigir a la página principal después de un login exitoso
-                        return RedirectToAction("IndexPedidos");
-                    }
-                    else
-                    {
-                        ModelState.AddModelError("", "Error en Credenciales");
-                    }
+                    int rol = db.Perfil_Usuarios.Where(w => w.Perfil_ID == login.Perfil_ID).Select(s => s.Perfil_ID).FirstOrDefault();
+                    HttpContext.Session["Usuario_ID"] = rol;
+                    HttpContext.Session["Usuario"] = vlUsername;
+                    return RedirectToAction("IndexPedidos");
                 }
                 else
                 {
-                    ModelState.AddModelError("", "No se encontró el usuario");
+                    ModelState.AddModelError("", "Error en Credenciales");
                 }
             }
+            else
+            {
+                ModelState.AddModelError("", "No se encontro el usuario");
+            }
 
-            // Si las credenciales no coinciden, regresamos a la vista de login con un mensaje de error
+
             return View();
         }
-
-        ////POST: Login
-        //[HttpPost]
-        //[AllowAnonymous]
-        //[ValidateAntiForgeryToken]
-        //public ActionResult LogIn(Usuarios model, string returnUrl)
-        //{
-        //    var db = new iRouteEntities();
-
-        //    string vlUsername = model.Username;
-        //    string vlPassword = model.Password;
-
-        //    Usuarios login = new Usuarios();
-
-        //    login = db.Usuarios.Where(w => w.Username == vlUsername).FirstOrDefault();
-
-        //    if (login != null)
-        //    {
-        //        if (ActiveDirectoryValidation(vlUsername, vlPassword))
-        //        //if (login.Password == vlPassword)
-        //        {
-        //            int rol = db.Perfil_Usuarios.Where(w => w.Perfil_ID == login.Perfil_ID).Select(s => s.Perfil_ID).FirstOrDefault();
-        //            HttpContext.Session["Usuario_ID"] = rol;
-        //            HttpContext.Session["Usuario"] = vlUsername;
-        //            return RedirectToAction("IndexPedidos");
-        //        }
-        //        else
-        //        {
-        //            ModelState.AddModelError("", "Error en Credenciales");
-        //        }
-        //    }
-        //    else
-        //    {
-        //        ModelState.AddModelError("", "No se encontro el usuario");
-        //    }
-
-
-        //    return View();
-        //}
 
         protected bool ActiveDirectoryValidation(string username, string password)
         {
@@ -3584,7 +3529,13 @@ namespace TorreControl.Controllers
                         JOIN EstatusGNC egnc ON egnc.Id = req.StatusId
                         JOIN SupplyOrderStatusCatalog sosc ON so.StatusId = sosc.Id
                         JOIN CarrierRates cr ON so.RequestId = cr.RequestId
-                        WHERE so.CreatedDate BETWEEN @FechaIni AND @FechaFin
+                        WHERE (
+                                SELECT TOP 1 tsc2.CreatedDate
+                                FROM TrackShipmentCarrier tsc2
+                                WHERE tsc2.RequestId = ut.RequestId
+                                  AND tsc2.Event_Description IN ('COLLECTED','EN RUTA DE ENTREGA','INTRANSIT')
+                                ORDER BY tsc2.CreatedDate DESC
+                            ) BETWEEN @FechaIni AND @FechaFin
 
                         UNION ALL
 
@@ -3629,7 +3580,12 @@ namespace TorreControl.Controllers
                         JOIN EstatusGNC egnc ON egnc.Id = req.StatusId
                         JOIN SupplyOrderStatusCatalog sosc ON so.StatusId = sosc.Id
                         JOIN MinCarrierRate cr ON so.RequestId = cr.RequestId
-                        WHERE so.CreatedDate BETWEEN @FechaIni AND @FechaFin
+                        WHERE (
+                                SELECT TOP 1 CAST(tsc2.EventItem_Date AS DATETIME) + CAST(tsc2.EventItem_Time AS DATETIME)
+                                FROM TrackShipmentDHL tsc2
+                                WHERE tsc2.RequestId = ut.RequestId
+                                ORDER BY tsc2.CretedDate ASC
+                            ) BETWEEN @FechaIni AND @FechaFin
                         AND csla.service_id = 1
                     )
 
@@ -3674,7 +3630,7 @@ namespace TorreControl.Controllers
                     JOIN EstatusPedidoRappi epr ON ut.estatus_rappi = epr.id
                     JOIN EstatusPedido ep ON ep.id = ph.status_id
                     JOIN LastMiller lm ON lm.id = 1
-                    WHERE ph.create_date BETWEEN @FechaIni AND @FechaFin
+                    WHERE ot.create_date BETWEEN @FechaIni AND @FechaFin
                      ";
 
                 // Funciones para construir condiciones
@@ -3778,6 +3734,41 @@ namespace TorreControl.Controllers
             }
         }
 
+        public ActionResult Inventario()
+        {
+            return View();
+        }
 
+        [HttpGet]
+        public JsonResult BuscarProducto(string sku)
+        {
+            try
+            {
+                using (var db = new iRouteEntities()) 
+                {
+                    var producto = db.Producto.FirstOrDefault(p => p.sku == sku);
+                    if (producto == null)
+                    {
+                        return Json(new { success = false, mensaje = "Producto no encontrado" }, JsonRequestBehavior.AllowGet);
+                    }
+
+                    return Json(new
+                    {
+                        success = true,
+                        producto = new
+                        {
+                            codigo = producto.sku,
+                            nombre = producto.description,
+                            estatus = producto.status,
+                            imagen = producto.image_url
+                        }
+                    }, JsonRequestBehavior.AllowGet);
+                }
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, mensaje = "Error: " + ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
     }
 }

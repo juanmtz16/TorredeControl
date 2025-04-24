@@ -17,7 +17,8 @@
     <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
     <MvcBuildViews>false</MvcBuildViews>
     <UseIISExpress>true</UseIISExpress>
-    <Use64BitIISExpress>false</Use64BitIISExpress>
+    <Use64BitIISExpress>
+    </Use64BitIISExpress>
     <IISExpressSSLPort>44396</IISExpressSSLPort>
     <IISExpressAnonymousAuthentication />
     <IISExpressWindowsAuthentication />
@@ -1297,6 +1298,7 @@
     <Content Include="Views\Home\DetalleRecuperadasOrden.cshtml" />
     <Content Include="Views\Home\DetalleOrdenesCanceladas.cshtml" />
     <Content Include="Views\Home\DashboardTransito.cshtml" />
+    <Content Include="Views\Home\Inventario.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
