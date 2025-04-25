@@ -339,6 +339,9 @@
                                 return x.EventCodeIPick !== 'Entregado a cliente' && x.EventCodeIPick !== 'Terminado';
                             } else if (filtroEstatus === 'Retrasadas') {
                                 if (!x.FechaRecoleccion || !x.FechaFinal) return false;
+                                // Omitir si la recolección y la entrega son iguales Y es 'Entregado a cliente'
+                                if (x.FechaRecoleccion === x.FechaFinal && x.EventCodeIPick === 'Entregado a cliente') return false;
+
                                 let horas = getHoursDifference(x.FechaRecoleccion, x.FechaFinal);
                                 let limite = limitesPorCarrier[x.Carrier] || limitesPorCarrier['default'];
                                 return horas > limite;
@@ -417,6 +420,10 @@
                     // Retrasadas
                     let totalRetrasadas = result.data.filter(item => {
                         if (!item.FechaRecoleccion || !item.FechaFinal) return false;
+
+                        // Omitir si FechaRecoleccion y FechaFinal son iguales Y EventCodeIPick es 'Entregado a cliente'
+                        if (item.FechaRecoleccion === item.FechaFinal && item.EventCodeIPick === 'Entregado a cliente') return false;
+
                         let horas = getHoursDifference(item.FechaRecoleccion, item.FechaFinal);
                         let limite = limitesPorCarrier[item.Carrier] || limitesPorCarrier['default'];
                         return horas > limite;
@@ -428,6 +435,9 @@
                     let conteoRetrasadas = {};
                     result.data.forEach(item => {
                         if (item.FechaRecoleccion && item.FechaFinal) {
+                            // Omitir si FechaRecoleccion y FechaFinal son iguales Y EventCodeIPick es 'Entregado a cliente'
+                            if (item.FechaRecoleccion === item.FechaFinal && item.EventCodeIPick === 'Entregado a cliente') return;
+
                             let horas = getHoursDifference(item.FechaRecoleccion, item.FechaFinal);
                             let limite = limitesPorCarrier[item.Carrier] || limitesPorCarrier['default'];
                             if (horas > limite) {

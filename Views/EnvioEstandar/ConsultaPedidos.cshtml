@@ -70,7 +70,7 @@
                     document.getElementById('overlay').style.display = 'none';
                     if (response.result) {
                         // Si la respuesta es positiva, redirigimos
-                        var url = 'ConsultaPedidosUrl?pedido=' + pedido; // Asumiendo que la ruta es "/ConsultaPedidosUrl"
+                        var url = 'ConsultaPedidosUrl?pedido=' + pedido;
                         window.location.href = url; // Redirigir a la nueva vista
                     } else {
                         // Si la respuesta es negativa, mostramos el mensaje de error

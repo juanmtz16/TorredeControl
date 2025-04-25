@@ -22,47 +22,62 @@
             <div class="tabs">
                 <button class="tab-button active" data-tab="tab-inventario">Inventario</button>
                 <button class="tab-button" data-tab="tab-detalles">Detalles</button>
-                <button class="tab-button" data-tab="tab-otros">Otros</button>
+                @*<button class="tab-button" data-tab="tab-otros">Otros</button>*@
             </div>
             <div class="tab-content" id="tab-inventario">
-                <p>Inventario disponible: <strong>20 unidades</strong></p>
-                <p>Inventario disponible: <strong>20 unidades</strong></p>
-                <p>Inventario disponible: <strong>20 unidades</strong></p>
-                <p>Inventario disponible: <strong>20 unidades</strong></p>
-                <p>Inventario disponible: <strong>20 unidades</strong></p>
-                <p>Inventario disponible: <strong>20 unidades</strong></p>
-                <p>Inventario disponible: <strong>20 unidades</strong></p> 
-                <p>Inventario disponible: <strong>20 unidades</strong></p>
-                <p>Inventario disponible: <strong>20 unidades</strong></p>
-                <p>Inventario disponible: <strong>20 unidades</strong></p>
-                <p>Inventario disponible: <strong>20 unidades</strong></p>
-                <p>Inventario disponible: <strong>20 unidades</strong></p>
-                <p>Inventario disponible: <strong>20 unidades</strong></p>
-                <p>Inventario disponible: <strong>20 unidades</strong></p>
-                <p>Inventario disponible: <strong>20 unidades</strong></p>
-                <p>Inventario disponible: <strong>20 unidades</strong></p>
-                <p>Inventario disponible: <strong>20 unidades</strong></p>
-                <p>Inventario disponible: <strong>20 unidades</strong></p>
-                <p>Inventario disponible: <strong>20 unidades</strong></p>
-                <p>Inventario disponible: <strong>20 unidades</strong></p>
-                <p>Inventario disponible: <strong>20 unidades</strong></p>
-                <p>Inventario disponible: <strong>20 unidades</strong></p>
-                <p>Inventario disponible: <strong>20 unidades</strong></p>
-                <p>Inventario disponible: <strong>20 unidades</strong></p>
-                <p>Inventario disponible: <strong>20 unidades</strong></p>
+
+                <div id="resumenTotales" style="margin: 10px 0; font-weight: bold; display: flex; justify-content: center;"></div>
+
+                <div style="display: flex; justify-content: flex-end; margin: 10px 0 15px 0;">
+                    <input type="text" id="buscadorTabla" class="form-control" placeholder="Buscar en resultados..." onkeyup="filtrarTabla()" style="max-width: 300px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);" />
+                </div>
+
+                <div id="tablaInventario"></div>
             </div>
             <div class="tab-content" id="tab-detalles">
-                <p>Aquí irían detalles técnicos del producto como peso, tamaño, materiales, etc.</p>
+                <div class="detalle-producto">
+                    <div class="cat">
+                        <h2>Estatus del producto</h2>
+                        <p id="productoEstatus"></p>
+                    </div>
+                    <h2>Dimensiones</h2>
+                    <div class="dimensiones">
+                        <p id="productoAncho">Ancho</p>
+                        <p id="productoAlto">Alto</p>
+                        <p id="productoProfundidad">Profundidad</p>
+                        <p id="productoPeso">Peso</p>
+                    </div>
+                    <div class="cat" style="margin-top: 10px;">
+                        <h2>Categoría</h2>
+                        <p id="productoCategoriaId"></p>
+                    </div>
+                    <div class="cat">
+                        <h2>Subcategoría</h2>
+                        <p id="productoSubcategoriaId"></p>
+                    </div>
+                    <div class="cat">
+                        <h2>Número de servicios</h2>
+                        <p id="productoServicio"></p>
+                    </div>
+                    <div class="cat">
+                        <h2>Tiempo de vida</h2>
+                        <p id="productoVida"></p>
+                    </div>
+                    <div class="cat">
+                        <h2>Clasificación</h2>
+                        <p id="productoClasificacion"></p>
+                    </div>
+                </div>
             </div>
-            <div class="tab-content" id="tab-otros">
+            @*<div class="tab-content" id="tab-otros">
                 <p>Otras observaciones, ofertas o notas del producto.</p>
-            </div>
+            </div>*@
         </div>
         <div class="producto-info" id="productoInfo">
             <img id="productoImg" src="" alt="Imagen del producto">
             <h2 id="productoSku"></h2>
             <p id="productoNombre"></p>
-            <p id="productoEstatus"></p>
+            <p id="productoEstatus2"></p>
         </div>
     </div>
 </body>
@@ -73,7 +88,7 @@
         const sku = document.getElementById('buscador').value;
         const mensajeDiv = document.getElementById('mensaje');
 
-        fetch(`/Home/BuscarProducto?sku=${sku}`)
+        fetch(`/Home/BuscarProductoAsync?sku=${sku}`)
             .then(response => response.json())
             .then(data => {
                 if (data.success) {
@@ -94,10 +109,105 @@
                             ${estatus}
                         </span>
                     `;
+                    document.getElementById('productoEstatus2').innerHTML = `
+                        <span class="estatus2">
+                            <span class="estatus-circle ${estatusColorClass}"></span>
+                            ${estatus}
+                        </span>
+                    `;
+                    document.getElementById('productoAncho').innerText = `Ancho: ${data.producto.ancho} cm`;
+                    document.getElementById('productoAlto').innerText = `Alto: ${data.producto.alto} cm`;
+                    document.getElementById('productoProfundidad').innerText = `Profundidad: ${data.producto.profundidad} cm`;
+                    document.getElementById('productoPeso').innerText = `Peso: ${data.producto.peso} kg`;
+                    document.getElementById('productoClasificacion').innerText = `${data.producto.clasificacion}`;
+                    document.getElementById('productoCategoriaId').innerText = `${data.producto.categoria}`;
+                    document.getElementById('productoSubcategoriaId').innerText = `${data.producto.subcategoria}`;
+                    document.getElementById('productoServicio').innerText = `${data.producto.servicio}`;
+                    document.getElementById('productoVida').innerText = `${data.producto.vida}`;
+
+                    // === Mostrar tabla de inventario ===
+                    const inventario = data.inventario;
+                    const tablaContainer = document.getElementById('tablaInventario');
+
+                    let totalDisponible = 0;
+                    let totalReservado = 0;
+                    let totalDiscrepancia = 0;
+                    let totalEnTransito = 0;
+
+                    inventario.forEach(item => {
+                        // Verificar que cada valor sea numérico y no NaN
+                        totalDisponible += isNaN(item.disponible) ? 0 : parseFloat(item.disponible);
+                        totalReservado += isNaN(item.reservado) ? 0 : parseFloat(item.reservado);
+                        totalDiscrepancia += isNaN(item.discrepancia) ? 0 : parseFloat(item.discrepancia);
+                        totalEnTransito += isNaN(item.en_transito) ? 0 : parseFloat(item.en_transito);
+                    });
+
+                    document.getElementById('resumenTotales').innerHTML = `
+                        <table class="table table-bordered resumen-totales-tabla" style="width: 100%; max-width: 700px;">
+                            <thead>
+                                <tr>
+                                    <th style="text-align: center; cursor: pointer;" onclick="filtrarPorEstatus(2)">TOTAL DISPONIBLE</th>
+                                    <th style="text-align: center; cursor: pointer;" onclick="filtrarPorEstatus(3)">TOTAL RESERVADO</th>
+                                    <th style="text-align: center; cursor: pointer;" onclick="filtrarPorEstatus(4)">TOTAL DISCREPANCIA</th>
+                                    <th style="text-align: center; cursor: pointer;" onclick="filtrarPorEstatus(5)">TOTAL EN TRANSITO</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td style="text-align: center; cursor: pointer;" onclick="filtrarPorEstatus(2)">${totalDisponible}</td>
+                                    <td style="text-align: center; cursor: pointer;" onclick="filtrarPorEstatus(3)">${totalReservado}</td>
+                                    <td style="text-align: center; cursor: pointer;" onclick="filtrarPorEstatus(4)">${totalDiscrepancia}</td>
+                                    <td style="text-align: center; cursor: pointer;" onclick="filtrarPorEstatus(5)">${totalEnTransito}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    `;
+
+                    if (inventario && inventario.length > 0) {
+                        let tablaHTML = `
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Id Tienda</th>
+                                        <th>Tienda</th>
+                                        <th>DISPONIBLE</th>
+                                        <th>RESERVADO</th>
+                                        <th>DISCREPANCIA</th>
+                                        <th>EN TRANSITO</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                        `;
+
+                        inventario.forEach(item => {
+                            tablaHTML += `
+                                <tr>
+                                    <td>${item.location_code}</td>
+                                    <td>${item.location_name}</td>
+                                    <td style="text-align: center;">${item.disponible}</td>
+                                    <td style="text-align: center;">${item.reservado}</td>
+                                    <td style="text-align: center;">${item.discrepancia}</td>
+                                    <td style="text-align: center;">${item.en_transito}</td>
+                                </tr>
+                            `;
+                        });
+
+                        tablaHTML += `</tbody></table>`;
+                        tablaContainer.innerHTML = tablaHTML;
+                    } else {
+                        tablaContainer.innerHTML = "<p>No se encontraron datos de inventario para este producto.</p>";
+                    }
 
                     mensajeDiv.style.display = "none";
                     document.getElementById('productoInfo').style.display = 'block';
                     document.getElementById('tabsProducto').style.display = 'block';
+                    // Activar la pestaña de Inventario automáticamente
+                    document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+                    document.querySelector('.tab-button[data-tab="tab-inventario"]').classList.add('active');
+                    document.getElementById('tab-inventario').classList.add('active');
+                    document.getElementById('buscadorTabla').value = '';
                 } else {
                     // Mostrar mensaje de error
                     mensajeDiv.textContent = data.mensaje;
@@ -135,6 +245,59 @@
     // Ocultar secciones hasta que se busque un producto
     document.getElementById('productoInfo').style.display = 'none';
     document.getElementById('tabsProducto').style.display = 'none';
+
+    // BUSCADOR EN TABLA
+    function filtrarTabla() {
+        var input = document.getElementById("buscadorTabla");
+        var filtro = input.value.toLowerCase();
+        var tabla = document.querySelector("#tablaInventario table");
+        if (!tabla) return;
+
+        var filas = tabla.getElementsByTagName("tr");
+
+        for (var i = 1; i < filas.length; i++) {
+            var fila = filas[i];
+            var celdas = fila.getElementsByTagName("td");
+            var coincide = false;
+
+            for (var j = 0; j < celdas.length; j++) {
+                var textoCelda = celdas[j].textContent || celdas[j].innerText;
+                if (textoCelda.toLowerCase().indexOf(filtro) > -1) {
+                    coincide = true;
+                    break;
+                }
+            }
+
+            fila.style.display = coincide ? "" : "none";
+        }
+    }
+
+    // FILTRO DE TOTALES 
+    let columnaFiltrada = null;
+
+    function filtrarPorEstatus(indiceColumna) {
+        const tabla = document.querySelector("#tablaInventario table");
+        if (!tabla) return;
+
+        const filas = tabla.getElementsByTagName("tr");
+
+        // Si ya se filtró por esta columna, quitar el filtro
+        if (columnaFiltrada === indiceColumna) {
+            for (let i = 1; i < filas.length; i++) {
+                filas[i].style.display = '';
+            }
+            columnaFiltrada = null;
+            return;
+        }
+
+        for (let i = 1; i < filas.length; i++) {
+            const celdas = filas[i].getElementsByTagName("td");
+            const valor = parseInt(celdas[indiceColumna]?.innerText || "0", 10);
+            filas[i].style.display = valor !== 0 ? "" : "none";
+        }
+
+        columnaFiltrada = indiceColumna;
+    }
 </script>
 
 <style>
@@ -214,22 +377,31 @@
         background-color: white;
         border-radius: 8px;
         box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-        padding: 16px;
+        padding: 30px;
         text-align: center;
         box-sizing: border-box;
         position: static;
-        overflow-y: auto;
+        /*overflow-y: auto;*/
     }
 
         .producto-info img {
             width: 100%;
+            object-fit: cover;
             border-radius: 6px;
             margin-bottom: 10px;
+            transition: transform 0.3s ease;
+            cursor: zoom-in;
+            display: block;
+            overflow: hidden;
         }
+
+            .producto-info img:hover {
+                transform: scale(1.1);
+            }
 
         .producto-info h2 {
             font-size: 18px;
-            margin: 10px 0 5px;
+            margin: 30px 0 5px;
         }
 
         .producto-info p {
@@ -243,7 +415,7 @@
     .tabs-container {
         width: 70%;
         height: 500px; 
-        max-width: 100%;
+        /*max-width: 100%;*/
         background-color: #fff;
         border-radius: 8px;
         box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
@@ -277,7 +449,7 @@
     .tab-content {
         display: none;
         padding: 16px;
-        height: 100%;
+        height: 90%;
         overflow-y: auto;
     }
 
@@ -285,6 +457,100 @@
             display: block;
         }
 
+    /*TABLA DE TOTALES*/
+    .resumen-totales-tabla {
+        border-collapse: collapse;
+        width: 100%;
+        max-width: 700px;
+        background-color: #fefefe;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        border-radius: 8px;
+        overflow: hidden;
+        text-align: center;
+        font-family: 'Segoe UI', sans-serif;
+        font-size: 14px;
+    }
+
+        .resumen-totales-tabla th,
+        .resumen-totales-tabla td {
+            padding: 12px 16px;
+            border-bottom: 1px solid #e0e0e0;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .resumen-totales-tabla thead {
+            background-color: #738592;
+            color: white;
+        }
+
+        .resumen-totales-tabla tbody tr:hover {
+            background-color: #f1f1f1;
+        }
+
+        .resumen-totales-tabla td:hover {
+            background-color: #a3d8fb;
+        }
+
+     /*******************TAB DE DETALLES**********************/
+
+    .detalle-producto {
+        padding: 0 15px;
+        margin: 0 0 50px 0;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        color: #333;
+    }
+
+        .detalle-producto h2 {
+            font-size: 18px;
+            color: #444;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 5px;
+        }
+
+        .detalle-producto p {
+            font-size: 16px;
+            color: #444;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 5px;
+        }
+
+        .detalle-producto .dimensiones {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+        }
+
+            .detalle-producto .dimensiones p {
+                margin: 0;
+                padding: 8px;
+                background: #f9f9f9;
+                border-radius: 6px;
+                text-align: center;
+                font-weight: 500;
+            }
+
+        .detalle-producto .cat {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            align-content: end;
+            /*text-align: center;
+            justify-content: center;*/
+            /*margin: 20px 0 0 0;*/
+            gap: 10px;
+        }
+
+            .detalle-producto .cat p {
+                align-content: end;
+                /*margin: 15px 0 0 0;*/
+                /*padding: 8px;*/
+                /*background: #f9f9f9;
+                border-radius: 6px;*/
+                /*text-align: right;*/
+                /*font-weight: 500;*/
+            }
+
+        /*OTRAS COSAS*/
     .mensaje {
         margin: 20px 30px;
         padding: 12px 20px;
@@ -306,6 +572,14 @@
         }
 
     .estatus {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        font-weight: bold;
+        /*justify-content: center;*/
+    }
+    .estatus2 {
         display: flex;
         align-items: center;
         gap: 8px;

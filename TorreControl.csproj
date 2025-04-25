@@ -421,6 +421,7 @@
     <Compile Include="Models\ClickAndCollectOrderResult.cs" />
     <Compile Include="Models\EmailModel.cs" />
     <Compile Include="Models\EstadoPedido.cs" />
+    <Compile Include="Models\InventarioProducto.cs" />
     <Compile Include="Models\MotivosReasignacion.cs" />
     <Compile Include="Models\OrderShip.cs" />
     <Compile Include="Models\ViewModelOrdenTracking.cs" />
@@ -1299,6 +1300,8 @@
     <Content Include="Views\Home\DetalleOrdenesCanceladas.cshtml" />
     <Content Include="Views\Home\DashboardTransito.cshtml" />
     <Content Include="Views\Home\Inventario.cshtml" />
+    <Content Include="Views\Home\ReporteMasivo.cshtml" />
+    <Content Include="Views\Home\InventarioGrupal.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

@@ -3740,35 +3740,112 @@ namespace TorreControl.Controllers
         }
 
         [HttpGet]
-        public JsonResult BuscarProducto(string sku)
+        public async Task<JsonResult> BuscarProductoAsync(string sku)
         {
             try
             {
-                using (var db = new iRouteEntities()) 
-                {
-                    var producto = db.Producto.FirstOrDefault(p => p.sku == sku);
-                    if (producto == null)
-                    {
-                        return Json(new { success = false, mensaje = "Producto no encontrado" }, JsonRequestBehavior.AllowGet);
-                    }
+                // Declaramos los resultados que vamos a retornar
+                List<InventarioProducto> inventario = null;
+                dynamic productoInfo = null;
 
-                    return Json(new
+                // Ejecutamos ambas tareas en paralelo
+                var tareaInventario = Task.Run(() =>
+                {
+                    using (var db = new me_xpr_01Entities())
                     {
-                        success = true,
-                        producto = new
+                        string query = @"
+
+                        SELECT 
+                            l.location_code,
+                            l.location_name,
+                            s.long_desc,
+                            s.style_code,
+                            SUM(CASE WHEN st.inventory_status_desc = 'Disponible' THEN ib.total_on_hand_units ELSE 0 END) AS DISPONIBLE,
+                            SUM(CASE WHEN st.inventory_status_desc = 'Indisp: orden de cust reservados' THEN ib.total_on_hand_units ELSE 0 END) AS RESERVADO,
+                            SUM(CASE WHEN st.inventory_status_desc = 'Indisp: discrepancia' THEN ib.total_on_hand_units ELSE 0 END) AS DISCREPANCIA,
+                            SUM(CASE WHEN st.inventory_status_desc = 'Indisp: en tránsito' THEN ib.total_on_hand_units ELSE 0 END) AS EN_TRANSITO
+                        FROM 
+                            ib_inventory_total ib
+                        INNER JOIN 
+                            location l ON l.location_id = ib.location_id
+                        INNER JOIN 
+                            sku k ON k.sku_id = ib.sku_id
+                        INNER JOIN 
+                            style s ON s.style_id = k.style_id
+                        INNER JOIN 
+                            inventory_status st ON st.inventory_status_id = ib.inventory_status_id
+                        WHERE 
+                            s.style_code = @p0
+                        GROUP BY 
+                            l.location_code, l.location_name, s.long_desc, s.style_code
+                        ORDER BY 
+                            l.location_code ASC, s.style_code ASC
+                        ";
+
+                        return db.Database.SqlQuery<InventarioProducto>(query, sku).ToList();
+                    }
+                });
+
+                var tareaProducto = Task.Run(() =>
+                {
+                    using (var db = new iRouteEntities())
+                    {
+                        var producto = db.Producto.FirstOrDefault(p => p.sku == sku);
+                        if (producto == null)
+                        {
+                            return null;
+                        }
+
+                        return new
                         {
                             codigo = producto.sku,
                             nombre = producto.description,
                             estatus = producto.status,
-                            imagen = producto.image_url
-                        }
-                    }, JsonRequestBehavior.AllowGet);
+                            imagen = producto.image_url,
+                            ancho = producto.width,
+                            alto = producto.height,
+                            profundidad = producto.depth,
+                            peso = producto.weight,
+                            clasificacion = producto.clasification_product,
+                            categoria = producto.category_id,
+                            subcategoria = producto.subcategory_id,
+                            servicio = producto.service_no,
+                            vida = producto.recommended_intake
+                        };
+                    }
+                });
+
+                // Esperamos ambas tareas
+                await Task.WhenAll(tareaInventario, tareaProducto);
+
+                inventario = tareaInventario.Result;
+                productoInfo = tareaProducto.Result;
+
+                if (productoInfo == null)
+                {
+                    return Json(new { success = false, mensaje = "Producto no encontrado" }, JsonRequestBehavior.AllowGet);
                 }
+
+                return Json(new
+                {
+                    success = true,
+                    producto = productoInfo,
+                    inventario = inventario
+                }, JsonRequestBehavior.AllowGet);
             }
             catch (Exception ex)
             {
                 return Json(new { success = false, mensaje = "Error: " + ex.Message }, JsonRequestBehavior.AllowGet);
             }
+        }
+        public ActionResult ReporteMasivo()
+        {
+            return View();
+        }
+
+        public ActionResult InventarioGrupal()
+        {
+            return View();
         }
     }
 }
