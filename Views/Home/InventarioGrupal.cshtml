@@ -11,8 +11,46 @@
 <body>
     <nav>
         <h1>Inventario de productos</h1>
+        <div class="dropdown">
+            <button class="ddTienda" style="background-color: white;" onclick="toggleDropdown('myDropdown', 'arrow')">Tiendas: <i id="arrow" class="arrow fas fa-chevron-down"></i></button>
+            <div id="myDropdown" class="dropdown-content">
+                <label><input type="checkbox" id="selectAll" onclick="selectAllOptions('myDropdown')"> Seleccionar Todo</label>
+                @foreach (var tienda in ViewBag.Tiendas as List<Tienda>)
+                {
+                    <label>
+                        <input type="checkbox" class="option" id="option_@tienda.store_code">
+                        @tienda.store_code - @tienda.description
+                    </label>
+                }
+            </div>
+        </div>
+        <div class="dropdown">
+            <button class="ddTienda" style="background-color: white;" onclick="toggleDropdown('myDropdown2', 'arrow2')">Categoria: <i id="arrow2" class="arrow fas fa-chevron-down"></i></button>
+            <div id="myDropdown2" class="dropdown-content">
+                <label><input type="checkbox" id="selectAll2" onclick="selectAllOptions('myDropdown2')"> Seleccionar Todo</label>
+                @foreach (var categoria in ViewBag.Categorias as List<Categoria>)
+                {
+                    <label>
+                        <input type="checkbox" class="option" id="option_@categoria.id">
+                        @categoria.id - @categoria.description
+                    </label>
+                }
+            </div>
+        </div>
+        <div class="dropdown">
+            <button class="ddTienda" style="background-color: white;" onclick="toggleDropdown('myDropdown3', 'arrow3')">Zonas: <i id="arrow3" class="arrow fas fa-chevron-down"></i></button>
+            <div id="myDropdown3" class="dropdown-content">
+                <label><input type="checkbox" id="selectAll3" onclick="selectAllOptions('myDropdown3')"> Seleccionar Todo</label>
+                @foreach (var zona in ViewBag.Zonas as List<ATARI_LOCATION_REGION_ZONE_V>)
+                {
+                    <label>
+                        <input type="checkbox" class="option" id="option_@zona.Zona">
+                        @zona.Zona
+                    </label>
+                }
+            </div>
+        </div>
         <div class="buscador-container">
-            <input type="number" id="buscador" class="form-control" placeholder="Codigo de producto...">
             <button class="buscar" onclick="buscarProducto()">Buscar</button>
         </div>
     </nav>
@@ -98,13 +136,155 @@
         });
     });
 
-    // Ocultar secciones hasta que se busque un producto
-    //document.getElementById('productoInfo').style.display = 'none';
-    //document.getElementById('tabsProducto').style.display = 'none';
+    //// DROPDOWN TIENDAS Y CARRIER
 
+    // Función para alternar la visibilidad del dropdown
+    function toggleDropdown(dropdownId, arrowId) {
+        const allDropdowns = document.querySelectorAll('.dropdown-content');
+        const allArrows = document.querySelectorAll('.arrow');
+
+        // Cerrar todos los dropdowns antes de abrir el nuevo
+        allDropdowns.forEach(dropdown => {
+            if (dropdown.id !== dropdownId) {
+                dropdown.classList.remove("show");
+            }
+        });
+
+        allArrows.forEach(arrow => {
+            if (arrow.id !== arrowId) {
+                arrow.classList.remove("fa-chevron-up");
+                arrow.classList.add("fa-chevron-down");
+            }
+        });
+
+        // Alternar la visibilidad del dropdown actual
+        const dropdown = document.getElementById(dropdownId);
+        const arrow = document.getElementById(arrowId);
+
+        dropdown.classList.toggle("show");
+
+        // Cambiar la dirección de la flecha al abrir o cerrar el dropdown
+        if (dropdown.classList.contains("show")) {
+            arrow.classList.remove("fa-chevron-down");
+            arrow.classList.add("fa-chevron-up");
+        } else {
+            arrow.classList.remove("fa-chevron-up");
+            arrow.classList.add("fa-chevron-down");
+        }
+    }
+
+    // Función para marcar/desmarcar todos los checkboxes
+    function toggleSelectAll(selectAllId, optionPrefix) {
+        const selectAll = document.getElementById(selectAllId);
+        const allOptions = document.querySelectorAll(`.${optionPrefix}`);
+
+        // Iterar sobre todos los checkboxes y marcar o desmarcar según el estado de "Seleccionar Todo"
+        allOptions.forEach(option => {
+            option.checked = selectAll.checked;
+        });
+    }
+
+    // Función para casillas de seleccionar todo
+    function selectAllOptions(dropdownId) {
+        var isSelected;
+
+        if (dropdownId === 'myDropdown') {
+            isSelected = document.getElementById('selectAll').checked;
+        } else if (dropdownId === 'myDropdown2') {
+            isSelected = document.getElementById('selectAll2').checked;
+        } else if (dropdownId === 'myDropdown3') {
+            isSelected = document.getElementById('selectAll3').checked;
+        }
+
+        // Encuentra todos los checkboxes dentro del dropdown correspondiente
+        var checkboxes = document.querySelectorAll(`#${dropdownId} .option`);
+
+        checkboxes.forEach(function (checkbox) {
+            checkbox.checked = isSelected;
+        });
+    }
+
+    // Cerrar el dropdown si se hace clic fuera de él
+    window.addEventListener("click", function (event) {
+        const dropdowns = document.querySelectorAll('.dropdown-content');
+        const buttons = document.querySelectorAll('.ddTienda');
+
+        dropdowns.forEach(dropdown => {
+            // Si el clic fue fuera de cualquier dropdown, se cierra
+            if (!dropdown.contains(event.target) && !event.target.closest('.ddTienda')) {
+                dropdown.classList.remove("show");
+                const arrow = dropdown.previousElementSibling.querySelector('.arrow');
+                arrow.classList.remove("fa-chevron-up");
+                arrow.classList.add("fa-chevron-down");
+            }
+        });
+    });
 </script>
 
 <style>
+    /* ESTILO PARA LOS DROPDOWN */
+    .dropdown {
+        width: 250px;
+        
+    }
+    .ddTienda {
+        border-radius: 10px;
+        /*border: 2px solid #FF0060;*/
+        padding: 0px;
+    }
+        .ddTienda:hover {
+            transform: scale(1.02); /* Agranda el icono ligeramente */
+        }
+
+    /* Estilo para el contenido del dropdown */
+    .dropdown-content {
+        display: none;
+        position: absolute;
+        color: #333;
+        background-color: #f9f9f9;
+        height: 200px;
+        width: 200px;
+        min-width: 250px;
+        box-shadow: 0px 8px 16px rgba(0, 0, 0, 0.2);
+        z-index: 1;
+        /*border: 1px solid #ccc;*/
+        max-height: 800px;
+        overflow-y: auto;
+        resize: both; /* Permite cambiar el tamaño */
+        overflow: auto; /* Asegura que el contenido se ajuste al tamaño */
+    }
+
+
+        .dropdown-content label {
+            display: block;
+            padding: 8px;
+            cursor: pointer;
+        }
+
+            .dropdown-content label:hover {
+                background-color: #f1f1f1;
+            }
+
+    .dropdown button {
+        width: 100%;
+        padding: 7px;
+        text-align: left;
+        display: flex;
+        justify-content: space-between;
+    }
+
+    .show {
+        display: block;
+    }
+    /* Estilo para el ícono de flecha */
+    .arrow {
+        font-size: 16px;
+    }
+
+    /* Estilo para el ícono de flecha */
+    .arrow2 {
+        font-size: 16px;
+    }
     /***************NAV******************/
 
     .contenido {

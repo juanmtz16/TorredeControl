@@ -54,6 +54,8 @@ namespace TorreControl
         public virtual DbSet<Tienda> Tienda { get; set; }
         public virtual DbSet<Usuarios> Usuarios { get; set; }
         public virtual DbSet<Estado> Estado { get; set; }
+        public virtual DbSet<Categoria> Categoria { get; set; }
+        public virtual DbSet<Subcategoria> Subcategoria { get; set; }
     
         public virtual ObjectResult<GetStoreDistanceList_Result> GetStoreDistanceList(Nullable<double> lAT, Nullable<double> lNG, string customer_zipcode)
         {

@@ -5,6 +5,13 @@
     <!-- SSDL content -->
     <edmx:StorageModels>
     <Schema Namespace="iRouteModel.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+        <EntityType Name="Categoria">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="int" Nullable="false" />
+          <Property Name="description" Type="nvarchar" MaxLength="255" />
+        </EntityType>
         <EntityType Name="ConfigRappi">
           <Key>
             <PropertyRef Name="id" />
@@ -317,6 +324,14 @@
           <Property Name="inicioIncidencia" Type="datetime" />
           <Property Name="fechaRecoleccion" Type="datetime" />
         </EntityType>
+        <EntityType Name="Subcategoria">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="int" Nullable="false" />
+          <Property Name="category_id" Type="int" />
+          <Property Name="description" Type="nvarchar" MaxLength="255" />
+        </EntityType>
         <EntityType Name="Tienda">
           <Key>
             <PropertyRef Name="store_code" />
@@ -349,10 +364,22 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
             <PropertyRef Name="id" />
           </Key>
           <Property Name="id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
-          <Property Name="Username" Type="varchar" MaxLength="20" />
+          <Property Name="Username" Type="varchar" MaxLength="50" />
           <Property Name="Password" Type="varchar(max)" />
           <Property Name="Perfil_ID" Type="int" />
         </EntityType>
+        <Association Name="FK__Subcatego__categ__656C112C">
+          <End Role="Categoria" Type="Self.Categoria" Multiplicity="0..1" />
+          <End Role="Subcategoria" Type="Self.Subcategoria" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Categoria">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="Subcategoria">
+              <PropertyRef Name="category_id" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
         <Function Name="GetStoreDistanceList" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
           <Parameter Name="LAT" Type="float" Mode="In" />
           <Parameter Name="LNG" Type="float" Mode="In" />
@@ -381,6 +408,7 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
           <Parameter Name="status" Type="int" Mode="In" />
         </Function>
         <EntityContainer Name="iRouteModelStoreContainer">
+          <EntitySet Name="Categoria" EntityType="Self.Categoria" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="ConfigRappi" EntityType="Self.ConfigRappi" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Estado" EntityType="Self.Estado" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="EstatusPedido" EntityType="Self.EstatusPedido" Schema="dbo" store:Type="Tables" />
@@ -406,6 +434,7 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
           <EntitySet Name="Perfil_Usuarios" EntityType="Self.Perfil_Usuarios" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Producto" EntityType="Self.Producto" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="RappiIncidencias" EntityType="Self.RappiIncidencias" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Subcategoria" EntityType="Self.Subcategoria" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Tienda" EntityType="Self.Tienda" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Usuarios" EntityType="Self.Usuarios" store:Type="Tables" store:Schema="dbo">
             <DefiningQuery>SELECT 
@@ -415,6 +444,10 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
     [Usuarios].[Perfil_ID] AS [Perfil_ID]
     FROM [dbo].[Usuarios] AS [Usuarios]</DefiningQuery>
           </EntitySet>
+          <AssociationSet Name="FK__Subcatego__categ__656C112C" Association="Self.FK__Subcatego__categ__656C112C">
+            <End Role="Categoria" EntitySet="Categoria" />
+            <End Role="Subcategoria" EntitySet="Subcategoria" />
+          </AssociationSet>
         </EntityContainer>
       </Schema></edmx:StorageModels>
     <!-- CSDL content -->
@@ -755,7 +788,7 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
             <PropertyRef Name="id" />
           </Key>
           <Property Name="id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
-          <Property Name="Username" Type="String" MaxLength="20" FixedLength="false" Unicode="false" />
+          <Property Name="Username" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
           <Property Name="Password" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
           <Property Name="Perfil_ID" Type="Int32" />
         </EntityType>
@@ -826,6 +859,12 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
             <Parameter Name="status" Mode="In" Type="Int32" />
           </FunctionImport>
           <EntitySet Name="Estado" EntityType="iRouteModel.Estado" />
+          <EntitySet Name="Categoria" EntityType="iRouteModel.Categoria" />
+          <EntitySet Name="Subcategoria" EntityType="iRouteModel.Subcategoria" />
+          <AssociationSet Name="FK__Subcatego__categ__656C112C" Association="iRouteModel.FK__Subcatego__categ__656C112C">
+            <End Role="Categoria" EntitySet="Categoria" />
+            <End Role="Subcategoria" EntitySet="Subcategoria" />
+          </AssociationSet>
         </EntityContainer>
         <ComplexType Name="GetStoreDistanceList_Result">
           <Property Type="String" Name="description" Nullable="true" MaxLength="255" />
@@ -913,6 +952,35 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
           <Property Name="state_code" Type="String" Nullable="false" MaxLength="2" FixedLength="true" Unicode="false" />
           <Property Name="state_description" Type="String" Nullable="false" MaxLength="50" FixedLength="false" Unicode="false" />
         </EntityType>
+        <EntityType Name="Categoria">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="Int32" Nullable="false" />
+          <Property Name="description" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <NavigationProperty Name="Subcategoria" Relationship="iRouteModel.FK__Subcatego__categ__656C112C" FromRole="Categoria" ToRole="Subcategoria" />
+        </EntityType>
+        <EntityType Name="Subcategoria">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="Int32" Nullable="false" />
+          <Property Name="category_id" Type="Int32" />
+          <Property Name="description" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <NavigationProperty Name="Categoria" Relationship="iRouteModel.FK__Subcatego__categ__656C112C" FromRole="Subcategoria" ToRole="Categoria" />
+        </EntityType>
+        <Association Name="FK__Subcatego__categ__656C112C">
+          <End Type="iRouteModel.Categoria" Role="Categoria" Multiplicity="0..1" />
+          <End Type="iRouteModel.Subcategoria" Role="Subcategoria" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Categoria">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="Subcategoria">
+              <PropertyRef Name="category_id" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
       </Schema>
     </edmx:ConceptualModels>
     <!-- C-S mapping content -->
@@ -1369,6 +1437,23 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
               <MappingFragment StoreEntitySet="Estado">
                 <ScalarProperty Name="state_description" ColumnName="state_description" />
                 <ScalarProperty Name="state_code" ColumnName="state_code" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Categoria">
+            <EntityTypeMapping TypeName="iRouteModel.Categoria">
+              <MappingFragment StoreEntitySet="Categoria">
+                <ScalarProperty Name="description" ColumnName="description" />
+                <ScalarProperty Name="id" ColumnName="id" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Subcategoria">
+            <EntityTypeMapping TypeName="iRouteModel.Subcategoria">
+              <MappingFragment StoreEntitySet="Subcategoria">
+                <ScalarProperty Name="description" ColumnName="description" />
+                <ScalarProperty Name="category_id" ColumnName="category_id" />
+                <ScalarProperty Name="id" ColumnName="id" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>

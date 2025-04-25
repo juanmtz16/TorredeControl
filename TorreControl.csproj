@@ -269,6 +269,9 @@
     <Compile Include="CarrierSLA.cs">
       <DependentUpon>iPick.tt</DependentUpon>
     </Compile>
+    <Compile Include="Categoria.cs">
+      <DependentUpon>iRoute.tt</DependentUpon>
+    </Compile>
     <Compile Include="ConfigRappi.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
     </Compile>
@@ -537,6 +540,9 @@
       <DependentUpon>EOM.tt</DependentUpon>
     </Compile>
     <Compile Include="SP_ReporteUTF_Result.cs">
+      <DependentUpon>iRoute.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Subcategoria.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
     </Compile>
     <Compile Include="SuppliedSheet.cs">
