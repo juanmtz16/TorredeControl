@@ -4,6 +4,7 @@ using DocumentFormat.OpenXml.Drawing.Diagrams;
 using DocumentFormat.OpenXml.EMMA;
 using DocumentFormat.OpenXml.Spreadsheet;
 using DocumentFormat.OpenXml.Vml;
+using Irony.Parsing;
 using Microsoft.Ajax.Utilities;
 using Renci.SshNet;
 using System;
@@ -3735,7 +3736,13 @@ namespace TorreControl.Controllers
                         JOIN EstatusGNC egnc ON egnc.Id = req.StatusId
                         JOIN SupplyOrderStatusCatalog sosc ON so.StatusId = sosc.Id
                         JOIN CarrierRates cr ON so.RequestId = cr.RequestId
-                        WHERE so.CreatedDate BETWEEN @FechaIni AND @FechaFin
+                        WHERE (
+                                SELECT TOP 1 tsc2.CreatedDate
+                                FROM TrackShipmentCarrier tsc2
+                                WHERE tsc2.RequestId = ut.RequestId
+                                  AND tsc2.Event_Description IN ('COLLECTED','EN RUTA DE ENTREGA','INTRANSIT')
+                                ORDER BY tsc2.CreatedDate DESC
+                            ) BETWEEN @FechaIni AND @FechaFin
 
                         UNION ALL
 
@@ -3780,7 +3787,12 @@ namespace TorreControl.Controllers
                         JOIN EstatusGNC egnc ON egnc.Id = req.StatusId
                         JOIN SupplyOrderStatusCatalog sosc ON so.StatusId = sosc.Id
                         JOIN MinCarrierRate cr ON so.RequestId = cr.RequestId
-                        WHERE so.CreatedDate BETWEEN @FechaIni AND @FechaFin
+                        WHERE (
+                                SELECT TOP 1 CAST(tsc2.EventItem_Date AS DATETIME) + CAST(tsc2.EventItem_Time AS DATETIME)
+                                FROM TrackShipmentDHL tsc2
+                                WHERE tsc2.RequestId = ut.RequestId
+                                ORDER BY tsc2.CretedDate ASC
+                            ) BETWEEN @FechaIni AND @FechaFin
                         AND csla.service_id = 1
                     )
 
@@ -3825,7 +3837,7 @@ namespace TorreControl.Controllers
                     JOIN EstatusPedidoRappi epr ON ut.estatus_rappi = epr.id
                     JOIN EstatusPedido ep ON ep.id = ph.status_id
                     JOIN LastMiller lm ON lm.id = 1
-                    WHERE ph.create_date BETWEEN @FechaIni AND @FechaFin
+                    WHERE ot.create_date BETWEEN @FechaIni AND @FechaFin
                      ";
 
                 // Funciones para construir condiciones
@@ -3929,6 +3941,157 @@ namespace TorreControl.Controllers
             }
         }
 
+        public ActionResult Inventario()
+        {
+            return View();
+        }
 
+        [HttpGet]
+        public async Task<JsonResult> BuscarProductoAsync(string sku)
+        {
+            try
+            {
+                // Declaramos los resultados que vamos a retornar
+                List<InventarioProducto> inventario = null;
+                dynamic productoInfo = null;
+
+                // Ejecutamos ambas tareas en paralelo
+                var tareaInventario = Task.Run(() =>
+                {
+                    using (var db = new me_xpr_01Entities())
+                    {
+                        string query = @"
+
+                        SELECT 
+                            l.location_code,
+                            l.location_name,
+                            s.long_desc,
+                            s.style_code,
+                            SUM(CASE WHEN st.inventory_status_desc = 'Disponible' THEN ib.total_on_hand_units ELSE 0 END) AS DISPONIBLE,
+                            SUM(CASE WHEN st.inventory_status_desc = 'Indisp: orden de cust reservados' THEN ib.total_on_hand_units ELSE 0 END) AS RESERVADO,
+                            SUM(CASE WHEN st.inventory_status_desc = 'Indisp: discrepancia' THEN ib.total_on_hand_units ELSE 0 END) AS DISCREPANCIA,
+                            SUM(CASE WHEN st.inventory_status_desc = 'Indisp: en tránsito' THEN ib.total_on_hand_units ELSE 0 END) AS EN_TRANSITO
+                        FROM 
+                            ib_inventory_total ib
+                        INNER JOIN 
+                            location l ON l.location_id = ib.location_id
+                        INNER JOIN 
+                            sku k ON k.sku_id = ib.sku_id
+                        INNER JOIN 
+                            style s ON s.style_id = k.style_id
+                        INNER JOIN 
+                            inventory_status st ON st.inventory_status_id = ib.inventory_status_id
+                        WHERE 
+                            s.style_code = @p0
+                        GROUP BY 
+                            l.location_code, l.location_name, s.long_desc, s.style_code
+                        ORDER BY 
+                            l.location_code ASC, s.style_code ASC
+                        ";
+
+                        return db.Database.SqlQuery<InventarioProducto>(query, sku).ToList();
+                    }
+                });
+
+                var tareaProducto = Task.Run(() =>
+                {
+                    using (var db = new iRouteEntities())
+                    {
+                        var producto = db.Producto.FirstOrDefault(p => p.sku == sku);
+                        if (producto == null)
+                        {
+                            return null;
+                        }
+
+                        return new
+                        {
+                            codigo = producto.sku,
+                            nombre = producto.description,
+                            estatus = producto.status,
+                            imagen = producto.image_url,
+                            ancho = producto.width,
+                            alto = producto.height,
+                            profundidad = producto.depth,
+                            peso = producto.weight,
+                            clasificacion = producto.clasification_product,
+                            categoria = producto.category_id,
+                            subcategoria = producto.subcategory_id,
+                            servicio = producto.service_no,
+                            vida = producto.recommended_intake
+                        };
+                    }
+                });
+
+                // Esperamos ambas tareas
+                await Task.WhenAll(tareaInventario, tareaProducto);
+
+                inventario = tareaInventario.Result;
+                productoInfo = tareaProducto.Result;
+
+                if (productoInfo == null)
+                {
+                    return Json(new { success = false, mensaje = "Producto no encontrado" }, JsonRequestBehavior.AllowGet);
+                }
+
+                return Json(new
+                {
+                    success = true,
+                    producto = productoInfo,
+                    inventario = inventario
+                }, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, mensaje = "Error: " + ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+        public ActionResult ReporteMasivo()
+        {
+            return View();
+        }
+
+        public ActionResult InventarioGrupal()
+        {
+            List<Tienda> tiendas = new List<Tienda>();
+            List<Categoria> categorias = new List<Categoria>();
+            List<ATARI_LOCATION_REGION_ZONE_V> zonas = new List<ATARI_LOCATION_REGION_ZONE_V>();
+            List<ATARI_LOCATION_REGION_ZONE_V> regiones = new List<ATARI_LOCATION_REGION_ZONE_V>();
+
+            try
+            {
+                using (var db = new iRouteEntities())
+                {
+                    tiendas = db.Tienda.OrderBy(t => t.store_code).ToList();
+
+                    categorias = db.Categoria.OrderBy(t => t.id).ToList();
+                }
+
+                using (var db2 = new me_xpr_01Entities())
+                {
+                    zonas = db2.ATARI_LOCATION_REGION_ZONE_V
+                        .GroupBy(z => z.Zona)
+                        .Select(g => g.FirstOrDefault())
+                        .OrderBy(z => z.Zona)
+                        .ToList();
+
+                    regiones = db2.ATARI_LOCATION_REGION_ZONE_V
+                          .GroupBy(r => r.Region)
+                          .Select(g => g.FirstOrDefault())
+                          .OrderBy(r => r.Region)
+                          .ToList();
+                }
+
+                ViewBag.Tiendas = tiendas;
+                ViewBag.Categorias = categorias;
+                ViewBag.Zonas = zonas;
+                ViewBag.Regiones = regiones;
+            }
+            catch (Exception ex)
+            {
+                throw new Exception(ex.Message);
+            }
+
+            return View();
+        }
     }
 }

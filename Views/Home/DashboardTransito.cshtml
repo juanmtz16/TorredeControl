@@ -15,7 +15,7 @@
 @*<input hidden="hidden" value="@ViewBag.Usuario_ID" id="Usuario_ID" />*@
 <br />
 <body>
-    <main>
+    <main style="margin-left: 30px;">
         <div class="encabezado">
             <div class="row custom-row">
                 <div class="col-md-3">
@@ -63,7 +63,7 @@
             </div>
         </div>
     </main>
-    <div id="Pantalla">
+    <div id="Pantalla" style="margin-left: 30px;">
         <div class="container">
 
             <div class="content" id="Refresh">
@@ -71,8 +71,14 @@
                     <div class="pedidos">
                         <div class="recolectados" id="recolectadosBox" onclick="CambioIndicadores(false)">
                             <div class="info">
-                                <h2 style="text-align: center;">Recolectados</h2>
+                                <h2 style="text-align: center;">Ordenes</h2>
                                 <div id="totalOrdenes"></div>
+                            </div>
+                        </div>
+                        <div class="pendientes" id="pendientesBox" onclick="CambioIndicadores('Pendientes')">
+                            <div class="info">
+                                <h2 style="text-align: center;">Recolectados</h2>
+                                <div id="totalPendientes"></div>
                             </div>
                         </div>
                         <div class="entregados" id="entregadosBox" onclick="CambioIndicadores('Entregado a cliente')">
@@ -80,23 +86,28 @@
                                 <h2 style="text-align: center;">Entregados</h2>
                                 <div id="totalCompletadas"></div>
                             </div>
-                        </div> 
-                        <div class="pendientes" id="pendientesBox" onclick="CambioIndicadores('Pendientes')">
-                            <div class="info">
-                                <h2 style="text-align: center;">Pendientes</h2>
-                                <div id="totalPendientes"></div>
-                            </div>
                         </div>
-                        <div class="entransito" id="entransitoBox" onclick="CambioIndicadores('En transito')">
+                        @*<div class="entransito" id="entransitoBox" onclick="CambioIndicadores('En transito')">
                             <div class="info">
-                                <h2 style="text-align: center;">En tránsito</h2>
+                                <h2 style="text-align: center;">Retrasadas</h2>
                                 <div id="totalEntransito"></div>
                             </div>
+                        </div>*@
+                        <div class="retrasadas" id="retrasadasBox" onclick="CambioIndicadores('Retrasadas')">
+                            <div class="info">
+                                <h2 style="text-align: center;">Retrasadas</h2>
+                                <div id="totalRetrasadas"></div>
+                            </div>
                         </div>
-
                         <div class="buscador" style="background-color: transparent; --box-shadow: none; text-align: center;">
-                            <div style="margin-top: 60px;">
-                                <input type="text" id="buscador" class="form-control" placeholder="Buscar en resultados..." style="max-width: 300px; display: inline-block;" onkeyup="filtrarTabla()" />
+                            <div style="margin-top: 10px;">
+                                <button class="btn" style="width: 45%; background-color: white; color: black;" onclick="mostrarSoloRetrasadas()">
+                                    Retrasadas
+                                </button>
+                                <button class="btn" style="width: 45%; background-color: white; color: black;" onclick="mostrarTodasLasOrdenes()">
+                                    Todas
+                                </button>
+                                <input type="text" id="buscador" class="form-control" placeholder="Buscar en resultados..." style="max-width: 300px; margin-top: 15px; display: inline-block;" onkeyup="filtrarTabla()" />
                             </div>
                         </div>
                     </div>
@@ -109,7 +120,9 @@
             </div>
         </div>
 
+        <div id="windowForAssign3">
 
+        </div>
 
         <div id="resultadoDashboard" style="margin: 0 0 40px 0; padding: 0;">
             <!-- Aquí se insertarán los resultados -->
@@ -228,19 +241,25 @@
 
     function getHoursDifference(fechaCreacionStr, fechaRecoleccionStr) {
         if (!fechaCreacionStr || !fechaRecoleccionStr) {
-            return 0; // Si alguna no existe, devolvemos 0
+            return 'Sin fecha de recoleccion'; // Si alguna no existe, devolvemos 0
         }
 
         var timestampCreacion = parseInt(fechaCreacionStr.replace(/\/Date\((\d+)\)\//, '$1'));
         var timestampRecoleccion = parseInt(fechaRecoleccionStr.replace(/\/Date\((\d+)\)\//, '$1'));
 
         if (isNaN(timestampCreacion) || isNaN(timestampRecoleccion)) {
-            return 0; // Si algún timestamp no es válido, también devolvemos 0
+            return 'Sin fecha de recoleccion'; // Si algún timestamp no es válido, también devolvemos 0
         }
 
-        var diferenciaMs = timestampRecoleccion - timestampCreacion;
-        var diferenciaHoras = diferenciaMs / (1000 * 60 * 60);
+        // Si las fechas son exactamente iguales, usar fecha y hora actual como "fecha final"
+        if (timestampCreacion === timestampRecoleccion) {
+            var now = new Date().getTime(); // Fecha y hora actual en milisegundos
+            var diferenciaMs = now - timestampCreacion;
+        } else {
+            var diferenciaMs = timestampRecoleccion - timestampCreacion;
+        }
 
+        var diferenciaHoras = diferenciaMs / (1000 * 60 * 60);
         return diferenciaHoras.toFixed(2); // Para que salgan con decimales bonitos
     }
 
@@ -297,14 +316,19 @@
                     $('#totalOrdenes').html('<h1 style="color: blue; text-align: center; font-size: 30px; margin: 0; padding: 0;">' + result.total + '</h1>');
                     $('#totalCompletadas').html('<h1 style="color: green; text-align: center; font-size: 30px; margin: 0; padding: 0;">' + result.totalCompletadas + '</h1>');
 
-                    let totalEnTransito = result.data.filter(x => x.EventCodeIPick === 'En transito').length;
-                    $('#totalEntransito').html('<h1 style="color: purple; text-align: center; font-size: 30px; margin: 0; padding: 0;">' + totalEnTransito + '</h1>');
+                    //let totalEnTransito = result.data.filter(x => x.EventCodeIPick === 'En transito').length;
+                    //$('#totalEntransito').html('<h1 style="color: purple; text-align: center; font-size: 30px; margin: 0; padding: 0;">' + totalEnTransito + '</h1>');
 
                     let totalPendientes = result.data.filter(x =>
                         x.EventCodeIPick !== 'Terminado' && x.EventCodeIPick !== 'Entregado a cliente'
                     ).length;
 
                     $('#totalPendientes').html('<h1 style="color: orange; text-align: center; font-size: 30px; margin: 0; padding: 0;">' + totalPendientes + '</h1>');
+
+                    let limitesPorCarrier = {
+                        'Rappi Cargo': 2,      // Límite para Rappi
+                        'default': 144    // Límite para todos los demás
+                    };
 
                     // Filtra por estatus si se especifica
                     let dataFiltrada = filtroEstatus
@@ -313,6 +337,14 @@
                                 return x.EventCodeIPick === 'Entregado a cliente' || x.EventCodeIPick === 'Terminado';
                             } else if (filtroEstatus === 'Pendientes') {
                                 return x.EventCodeIPick !== 'Entregado a cliente' && x.EventCodeIPick !== 'Terminado';
+                            } else if (filtroEstatus === 'Retrasadas') {
+                                if (!x.FechaRecoleccion || !x.FechaFinal) return false;
+                                // Omitir si la recolección y la entrega son iguales Y es 'Entregado a cliente'
+                                if (x.FechaRecoleccion === x.FechaFinal && x.EventCodeIPick === 'Entregado a cliente') return false;
+
+                                let horas = getHoursDifference(x.FechaRecoleccion, x.FechaFinal);
+                                let limite = limitesPorCarrier[x.Carrier] || limitesPorCarrier['default'];
+                                return horas > limite;
                             } else {
                                 return x.EventCodeIPick === filtroEstatus;
                             }
@@ -382,13 +414,39 @@
                     document.getElementById('pendientesBox').setAttribute('data-tooltip', generarTextoTooltip(conteoPendientes));
 
                     // En tránsito
-                    let conteoTransito = contarPorCarrierPorEstatus(result.data, 'En transito');
-                    document.getElementById('entransitoBox').setAttribute('data-tooltip', generarTextoTooltip(conteoTransito));
+                    //let conteoTransito = contarPorCarrierPorEstatus(result.data, 'En transito');
+                    //document.getElementById('entransitoBox').setAttribute('data-tooltip', generarTextoTooltip(conteoTransito));
 
-                    let limitesPorCarrier = {
-                        'Rappi Cargo': 2,      // Límite para Rappi
-                        'default': 144    // Límite para todos los demás
-                    };
+                    // Retrasadas
+                    let totalRetrasadas = result.data.filter(item => {
+                        if (!item.FechaRecoleccion || !item.FechaFinal) return false;
+
+                        // Omitir si FechaRecoleccion y FechaFinal son iguales Y EventCodeIPick es 'Entregado a cliente'
+                        if (item.FechaRecoleccion === item.FechaFinal && item.EventCodeIPick === 'Entregado a cliente') return false;
+
+                        let horas = getHoursDifference(item.FechaRecoleccion, item.FechaFinal);
+                        let limite = limitesPorCarrier[item.Carrier] || limitesPorCarrier['default'];
+                        return horas > limite;
+                    }).length;
+
+                    $('#totalRetrasadas').html('<h1 style="color: red; text-align: center; font-size: 30px; margin: 0; padding: 0;">' + totalRetrasadas + '</h1>');
+
+                    // Tooltip por carrier retrasadas
+                    let conteoRetrasadas = {};
+                    result.data.forEach(item => {
+                        if (item.FechaRecoleccion && item.FechaFinal) {
+                            // Omitir si FechaRecoleccion y FechaFinal son iguales Y EventCodeIPick es 'Entregado a cliente'
+                            if (item.FechaRecoleccion === item.FechaFinal && item.EventCodeIPick === 'Entregado a cliente') return;
+
+                            let horas = getHoursDifference(item.FechaRecoleccion, item.FechaFinal);
+                            let limite = limitesPorCarrier[item.Carrier] || limitesPorCarrier['default'];
+                            if (horas > limite) {
+                                const carrier = item.Carrier || 'Sin Carrier';
+                                conteoRetrasadas[carrier] = (conteoRetrasadas[carrier] || 0) + 1;
+                            }
+                        }
+                    });
+                    document.getElementById('retrasadasBox').setAttribute('data-tooltip', generarTextoTooltip(conteoRetrasadas));
 
                     var html = '<table>';
                     html += '<thead><tr>';
@@ -423,7 +481,7 @@
                         data-fechacreacionevento="${item.FechaCreacion ? parseDotNetDate(item.FechaCreacion) : ''}"
                         data-guia="${item.Guia || ''}"
                         >`;
-                        html += '<td>' + item.NumeroOrden + '</td>';
+                        html += `<td class="link"><a onclick="btnDetalleRecuperadasDetail('${item.NumeroOrden}')">${item.NumeroOrden}</a></td>`;
                         html += '<td>' + item.Carrier + '</td>';
                         html += '<td>' + parseDotNetDate(item.FechaCreacion) + '</td>';
                         //html += '<td>' + item.SupplyOrderStatusCatalog_Status + '</td>';
@@ -431,14 +489,16 @@
                         html += '<td>' + item.TiendaSurte + '</td>';
                         //html += '<td>' + item.Guia + '</td>';
                         let colorClass = horas > limiteHoras ? 'rojo-tiempo' : '';
-                        html += `<td class="${colorClass}">${horas}</td>`;
+                        let tiempoFormateado = formatearHorasDecimal(horas);
+                        html += `<td class="${colorClass}">${tiempoFormateado}</td>`;
                         //html += '<td>' + parseDotNetDate(item.SupplyOrder_FechaSurtido) + '</td>';
                         //html += '<td>' + parseDotNetDate(item.ShipmentTracking_FechaGuia) + '</td>';
                         //html += '<td>' + item.CarrierRates_TipoServicio + '</td>';
                         //html += '<td>' + parseDotNetDate(item.TrackShipment_FechaEvento) + '</td>';
                         //html += '<td>' + parseDotNetDate(item.TrackShipment_CreatedDate) + '</td>';
                         //html += '<td>' + item.EstatusCarrier + '</td>';
-                        html += '<td>' + item.EventCodeIPick + '</td>';
+                        let estatusMostrado = item.EventCodeIPick === 'Entregado' ? 'Entregado a Carrier' : item.EventCodeIPick;
+                        html += '<td>' + estatusMostrado + '</td>';
                         html += '</tr>';
                     });
 
@@ -448,7 +508,7 @@
                     $("#overlay").hide();  // Ocultar el loader
                     $('#totalOrdenes').html(''); // Limpia el total si no hay datos
                     $('#totalCompletadas').html(''); // Limpia el total si no hay datos
-                    $('#totalEntransito').html(''); // Limpia el total si no hay datos
+                    $('#totalRetrasadas').html(''); // Limpia el total si no hay datos
                     $('#totalPendientes').html(''); // Limpia el total si no hay datos
                     $('#resultadoDashboard').html('<div class="alert alert-warning">No se encontraron resultados.</div>');
                 }
@@ -478,7 +538,7 @@
                     const fechaguia = row.dataset.fechaguia;
 
                     tooltip.innerHTML = `
-                   
+
                     <strong>Guía:</strong> ${guia}<br>
                     <strong>Tipo Servicio:</strong> ${tipoServicio}<br>
                     <hr style="margin: 8px 0;" />
@@ -562,7 +622,7 @@
     }
 
     //TOOLTIP DE CARRIERS
-    ['recolectadosBox', 'entregadosBox','pendientesBox', 'entransitoBox'].forEach(id => {
+    ['recolectadosBox', 'entregadosBox', 'pendientesBox', 'retrasadasBox'].forEach(id => {
         const el = document.getElementById(id);
 
         el.addEventListener('mouseover', function () {
@@ -585,6 +645,94 @@
         });
     });
 
+    // FORMATEAR HORAS DECIMAL
+    function formatearHorasDecimal(decimalHoras) {
+        // Validación: si es null, undefined o NaN
+        if (decimalHoras == null || isNaN(decimalHoras)) {
+            return 'Sin fecha de recolección';
+        }
+        let totalMinutos = Math.round(decimalHoras * 60);
+
+        let dias = Math.floor(totalMinutos / 1440); // 1440 = 24 * 60
+        totalMinutos %= 1440;
+
+        let horas = Math.floor(totalMinutos / 60);
+        let minutos = totalMinutos % 60;
+
+        let resultado = '';
+
+        if (dias > 0) {
+            resultado += dias + ' día' + (dias > 1 ? 's' : '') + ' ';
+        }
+        if (horas > 0) {
+            resultado += horas + ' hora' + (horas > 1 ? 's' : '') + ' ';
+        }
+        if (minutos > 0 || resultado === '') {
+            resultado += minutos + ' minuto' + (minutos !== 1 ? 's' : '');
+        }
+
+        return resultado.trim();
+    }
+
+
+    // FILTRO PARA ORDENES RETRASADAS
+    function mostrarSoloRetrasadas() {
+        const filas = document.querySelectorAll('#resultadoDashboard table tbody tr');
+
+        filas.forEach(fila => {
+            const celdaTiempo = fila.querySelector('td:nth-child(6)'); // 6ta columna: Tiempo en tránsito
+            if (celdaTiempo && celdaTiempo.classList.contains('rojo-tiempo')) {
+                fila.style.display = '';
+            } else {
+                fila.style.display = 'none';
+            }
+        });
+    }
+    function mostrarTodasLasOrdenes() {
+        const filas = document.querySelectorAll('#resultadoDashboard table tbody tr');
+        filas.forEach(fila => {
+            fila.style.display = '';
+        });
+    }
+
+    // DATOS DE CADA ORDEN
+
+    function btnDetalleRecuperadasDetail(orden) {
+    $("#windowForAssign3").empty();
+    //var vlorden = Orden;
+
+    $.ajax({
+        url: '@Url.Action("DetalleRecuperadasOrden", "Home")',
+        cache: false,
+        type: 'GET',
+        dataType: 'html',
+        data: { No_pedido: orden },
+        contentType: "application/x-www-form-urlencoded",
+        success: function (response) {
+            $("#windowForAssign3").html(response);
+        }
+    })
+
+    createAndShowPopup3();
+    }
+
+    function createAndShowPopup3() {
+        $("#windowForAssign3").kendoWindow({
+            width: "70%",
+            height: "80%",
+            modal: true,
+            iframe: true,
+            resizable: false,
+            title: "Detalle Ordenes",
+            visible: false
+        });
+
+        var popup = $("#windowForAssign3").data('kendoWindow');
+        popup.open();
+        popup.center();
+    }
+
+
     // DATOS DE INICIO DE PAGINA
     const fechainicio = new Date();
     fechainicio.setDate(fechainicio.getDate() - 7); // Hace 7 días
@@ -599,8 +747,8 @@
         return `${año}-${mes}-${dia}`;
     };
 
-    document.getElementById("FechaIni").value = formatoFecha(fechainicio);     
-    document.getElementById("FechaFin").value = formatoFecha(fechafin);  
+    document.getElementById("FechaIni").value = formatoFecha(fechainicio);
+    document.getElementById("FechaFin").value = formatoFecha(fechafin);
 
     // Seleccionar todas las tiendas
     document.getElementById("selectAll").checked = true;
@@ -855,6 +1003,14 @@
     }
 
     /*Tabla*/
+    table {
+        background-color: white;
+    }
+        table th {
+            background-color: #b81c34;
+            color: white;
+            text-align: center;
+        }
 
     #resultadoDashboard table {
         border-collapse: collapse;
@@ -895,6 +1051,7 @@
         border: none;
         color: #444;
         vertical-align: middle;
+        text-align: center;
         white-space: nowrap;
     }
 

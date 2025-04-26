@@ -32,6 +32,9 @@
         <EntityTypeShape EntityType="iRouteModel.Tienda" Width="1.5" PointX="2.75" PointY="13.75" IsExpanded="true" />
         <EntityTypeShape EntityType="iRouteModel.Usuarios" Width="1.5" PointX="12.75" PointY="13.75" IsExpanded="true" />
         <EntityTypeShape EntityType="iRouteModel.Estado" Width="1.5" PointX="9.375" PointY="14.75" />
+        <EntityTypeShape EntityType="iRouteModel.Categoria" Width="1.5" PointX="15.375" PointY="1" />
+        <EntityTypeShape EntityType="iRouteModel.Subcategoria" Width="1.5" PointX="17.625" PointY="0.875" />
+        <AssociationConnector Association="iRouteModel.FK__Subcatego__categ__656C112C" />
       </Diagram>
     </edmx:Diagrams>
   </edmx:Designer>
