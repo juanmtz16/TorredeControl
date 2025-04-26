@@ -6,13 +6,17 @@
 @Html.Partial("_ConfirmationModal");
 
 <div id="windowForAssign"></div>
+<!-- Loader (spinner) que se muestra hasta que la pagina cargue -->
+<div id="overlay" class="overlay">
+    <i class="fas fa-spinner fa-spin" style="margin:4px;"></i> Cargando...
+</div>
 
 <div style="padding-left:30px !important;width:98%;">
     <br />
     <h2 style="text-align:center;">Ordenes Express Canceladas</h2>
     <br />
     <div class="form_custom_control">
-    <br />
+        <br />
     </div>
     <div class="row" style="display: flex; justify-content:normal; align-items:center;">
         <div class="col-md-2">
@@ -30,7 +34,7 @@
         <div class="col-md-2">
             <label for="sel_metodo" class="col-form-label">Metodo de entrega</label>
             <div class="form-floating">
-                <select class="form-control custom-dropdown" id="sel_metodo">
+                <select class="form-control custom-dropdown" id="sel_tipo">
                     <option value="all">Todos</option>
                     <option value="PRE-PICKUP">PRE-PICKUP</option>
                     <option value="POST-PICKUP">POST-PICKUP</option>
@@ -41,8 +45,8 @@
             <button class="btn btn-lg btn-block custom-btn" type="button" onclick="Refresh()">Buscar</button>
         </div>
         @*<div class="col-md-2">
-              <button type="button" onclick="htmlExcel()">Exportar a Excel</button>
-        </div>*@
+                  <button type="button" onclick="htmlExcel()">Exportar a Excel</button>
+            </div>*@
     </div>
 
     <br />
@@ -84,9 +88,9 @@
                                 @if (ViewBag.Status_ID != 10 && reg.EstatusId != 7 && Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 1)
                                 {
                                     @*<button type="button" class="btn btn-danger btn-block info-btn" onclick="showConfirmationModal('¿Desea cancelar la orden?', function() { btnCancelar('@reg.Orden'); })">
-                    <i class="fas fa-times"></i>
-                    <span class="tooltip-text">Cancelar</span>
-                </button>*@
+                                            <i class="fas fa-times"></i>
+                                            <span class="tooltip-text">Cancelar</span>
+                                        </button>*@
                                     <button type="button" class="btn btn-warning btn-block info-btn" onclick="showConfirmationModal('¿Desea recuperar la orden?', function() { btnRecuperar('@reg.Orden'); })">
                                         <i class="fas fa-sync-alt"></i>
                                         <span class="tooltip-text">Recuperar</span>
@@ -285,6 +289,7 @@
     function Refresh() {
         var vlFechaIni = $('#FechaDesde').val();
         var vlFechaFin = $('#FechaHasta').val();
+        var vlsel_tipo = $('#sel_tipo').val();
 
         $.ajax({
             url: '@Url.Action("CanceladosExpressRefresh")',
@@ -293,11 +298,22 @@
             dataType: 'html',
             data: {
                 prmFechaIni: vlFechaIni,
-                prmFechaFin: vlFechaFin
+                prmFechaFin: vlFechaFin,
+                sel_tipo: vlsel_tipo
             },
             contentType: "application/x-www-form-urlencoded",
+            beforeSend: function () {
+                // Mostrar el overlay con el spinner
+                $("#overlay").show();
+            },
             success: function (response) {
+                $("#overlay").hide();
                 $("#Refresh").html(response);
+            },
+            error: function () {
+                // En caso de error también ocultar el overlay
+                $("#overlay").hide();
+                alert("Hubo un error al procesar la solicitud.");
             }
         })
     }
@@ -306,19 +322,19 @@
 
 <script>
     //var jq$ = jQuery.noConflict();
-    
+
     function showConfirmationModal(message, confirmCallback) {
         jq$('#confirmationMessage').text(message);
         jq$('#confirmationModal').modal('show');
 
         jq$('#confirmButton').off('click').on('click', function () {
             jq$('#confirmationModal').modal('hide');
-                if (confirmCallback) {
-                    confirmCallback();
-                }
-            });
+            if (confirmCallback) {
+                confirmCallback();
+            }
+        });
     };
-   
+
 </script>
 
 <style>
@@ -366,7 +382,7 @@
         }
     /* Estilo para el Dropdown */
     .custom-dropdown {
-        width: 130px; /* Ancho fijo */
+        /* width: 130px;  Ancho fijo */
         height: auto; /* Alto fijo */
         border-radius: 8px; /* Bordes redondeados */
         background-color: white; /* Fondo suave */
@@ -578,5 +594,19 @@
     .btn:hover .tooltip-text {
         visibility: visible;
         opacity: 1; /* Muestra el mensaje al hacer hover */
+    }
+    /* Estilo del loader (spinner) */
+    .overlay {
+        background-color: rgba(0, 0, 0, 0.8);
+        color: white;
+        padding: 20px;
+        position: fixed;
+        border-radius: 80px;
+        top: 50%;
+        left: 55%;
+        transform: translate(-50%, -50%);
+        font-size: 20px;
+        z-index: 9999;
+        display: none; /* Inicialmente oculto */
     }
 </style>

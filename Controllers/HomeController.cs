@@ -2671,12 +2671,12 @@ namespace TorreControl.Controllers
 
             if (prmFechaIni != null && prmFechaFin != null)
             {
-                fechaFin = Convert.ToDateTime(prmFechaFin).Date;
+                fechaFin = Convert.ToDateTime(prmFechaFin).Date.AddHours(23).AddMinutes(59);
                 fechaIni = Convert.ToDateTime(prmFechaIni).Date;
             }
             else
             {
-                fechaFin = DateTime.Today;
+                fechaFin = DateTime.Today.Date.AddHours(23).AddMinutes(59); ;
                 fechaIni = fechaFin;
             }
            
@@ -2701,12 +2701,13 @@ namespace TorreControl.Controllers
             }
 
             List<ViewModelOrdenesCanceladas> headers = new List<ViewModelOrdenesCanceladas>();
+            List<ViewModelOrdenesCanceladas> headers_sf = new List<ViewModelOrdenesCanceladas>();
             using (var db = new iRouteEntities())
             {
                 //pedidosPost = db.PedidoHeader.Where(w => w.status_id == 9 && (w.last_update >= fechaIni && w.last_update <= fechaFin) || w.status_id == 10 && w.last_update >= fechaIni && w.last_update <= fechaFin).ToList();
 
                 var estatusId = new string[] { "9", "12", "7", "10" };
-                headers = (from t1 in db.PedidoHeader.Where(w => estatusId.Contains(w.status_id.ToString()) && (w.create_date >= fechaIni && w.create_date <= fechaFin))
+                headers_sf = (from t1 in db.PedidoHeader.Where(w => estatusId.Contains(w.status_id.ToString()) && (w.create_date >= fechaIni && w.create_date <= fechaFin))
                            from t2 in db.HistoricoEstatusRappi.Where(w => t1.no_pedido == w.no_pedido && w.estatus_rappi == "9").DefaultIfEmpty()
                            from t3 in db.LogCancelacion.Where(o => t1.no_pedido == o.no_pedido && o.motivo != "Cancelacion total por tienda").OrderByDescending(o => o.fecha).Take(1).DefaultIfEmpty()
                            from t4 in db.EstatusPedido.Where(o => o.id == t1.status_id)
@@ -2727,7 +2728,7 @@ namespace TorreControl.Controllers
                            }).ToList();
 
                 // Filtrar por tipo de cancelacion: pre o post pickup.
-                headers = headers.Where(w => temp.Contains(w.Tipo)).ToList();
+                headers = headers_sf.Where(w => temp.Contains(w.Tipo)).ToList();
 
                 // Agregar motivo a ordenes sin motivo de cancelación.
                 foreach (var item in headers)
