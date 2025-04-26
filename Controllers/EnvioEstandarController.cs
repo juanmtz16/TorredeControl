@@ -35,6 +35,8 @@ using System.Threading.Tasks;
 using System.Text.Json;
 using JsonSerializer = System.Text.Json.JsonSerializer;
 using System.Net.NetworkInformation;
+using DocumentFormat.OpenXml.Drawing.Charts;
+using DataTable = System.Data.DataTable;
 
 namespace TorreControl.Controllers
 {
@@ -317,7 +319,13 @@ namespace TorreControl.Controllers
         public ActionResult ConsultaOrdenes(int? op, DateTime? prmFechaIni = null, DateTime? prmFechaFin = null)
         {
             if (HttpContext.Session["Usuario_ID"] == null)
-                return RedirectToAction("LogIn");
+            {
+                Session.Clear();   // Elimina todos los valores de la sesión
+                Session.Abandon(); // Finaliza la sesión actual
+
+                Response.Redirect(Url.Action("LogIn", "Home"));
+            }
+
             DateTime fechaIni = new DateTime();
             DateTime fechaFin = new DateTime();
             if (prmFechaIni != null && prmFechaFin != null)
@@ -452,64 +460,94 @@ namespace TorreControl.Controllers
                 //consulta pedidos Pickup
                 using (var db = new EOMNotifyEntities())
                 {
-                    var lista_pedidos_pickup = db.EOMNotification_HeaderPickUp.Where(w => (w.OrderDate >= fechaIni && w.OrderDate <= fechaFin) && w.MetodoEntrega=="pickup").ToList(); //(fechaIni.ToString("s"), fechaFin.ToString("s"), null, null).ToList();
+                    //var lista_pedidos_pickup = db.EOMNotification_HeaderPickUp.Where(w => (w.OrderDate >= fechaIni && w.OrderDate <= fechaFin) && w.MetodoEntrega=="pickup").ToList(); //(fechaIni.ToString("s"), fechaFin.ToString("s"), null, null).ToList();
 
-                    if (lista_pedidos_pickup != null)
+                    var lista_pickup = (from t1 in db.EOMNotification_HeaderPickUp.Where(w => (w.OrderDate >= fechaIni && w.OrderDate <= fechaFin) && w.MetodoEntrega == "pickup")
+                                        from t2 in db.EOMNotification_Detail.Where(o => t1.OrderNumber == o.order_number).OrderByDescending(o => o.fecha_creacion).Take(1).DefaultIfEmpty()
+                               select new ViewModelOrdenes
+                               {
+                                   orden = t1.OrderNumber,
+                                   fecha_orden = t1.OrderDate,
+                                   metodo_compra = t1.MetodoCompra,
+                                   ciudad_compra = t1.Ciudad,
+                                   tienda_origen = t1.Tienda,
+                                   tienda_surtido =t2.supplier_name,
+                                   id_tienda_surtido = t2.supplier_name,
+                                   cliente_nombre = t1.NombreCliente +" "+ t1.ApellidoCliente,
+                                   cliente_direccion=null,
+                                   cliente_telefono=t1.TelefonoCliente,
+                                   cliente_correo=t1.CorreoCliente,
+                                   metodo_pago=t1.MetodoPago,
+                                   metodo_entrega=t1.MetodoEntrega,
+                                   piezas=t1.TotalPiezas,
+                                   estatus_id=t2.item_status_id,
+                                   estatus = (
+                                   t2.item_status_id == "4" ? "Pendiente" :
+                                   t2.item_status_id == "15" ? "Surtida" :
+                                   t2.item_status_id == "17" ? "Entregada" :
+                                   t2.item_status_id == "29" ? "Cancelada" : t2.item_status_description
+                                   ),
+                                   total_orden=t1.TotalOrden
+                               }).ToList();
+
+                    if (lista_pickup != null)
                     {
-                        foreach (var item in lista_pedidos_pickup)
-                        {
-                            var pedido = new ViewModelOrdenes();
+                        headers.AddRange(lista_pickup);
 
-                            //identificar estatus 
-                            var lista_estatus =db.EOMNotification_Detail.Where(w => w.order_number == item.OrderNumber).ToList();
-                            var ob_estatus = lista_estatus.OrderByDescending(o => o.fecha_creacion).FirstOrDefault();
-                            var estatus = string.Empty;
+                        //foreach (var item in lista_pickup)
+                        //{
+                        //    var pedido = new ViewModelOrdenes();
 
-                            if (ob_estatus != null) { 
-                                if (ob_estatus.item_status_id == "4") {
-                                    estatus = "Pendiente";
-                                } else if (ob_estatus.item_status_id == "15") {
-                                    estatus = "Surtida";
-                                } else if (ob_estatus.item_status_id == "17") {
-                                    estatus = "Entregada";
-                                } else if (ob_estatus.item_status_id == "29") {
-                                    estatus = "Cancelada";
-                                } else {
-                                    estatus = ob_estatus.item_status_description;
-                                }
-                            }
+                        //    //identificar estatus 
+                        //    //var lista_estatus =db.EOMNotification_Detail.Where(w => w.order_number == item.OrderNumber).ToList();
+                        //    //var ob_estatus = lista_estatus.OrderByDescending(o => o.fecha_creacion).FirstOrDefault();
+                        //    //var estatus = string.Empty;
 
-                            pedido.orden = item.OrderNumber.ToString();
-                            pedido.fecha_orden = String.IsNullOrEmpty(item.OrderDate.ToString()) ? null : (DateTime?)item.OrderDate;
-                            pedido.metodo_compra = item.MetodoCompra.ToString();
-                            pedido.ciudad_compra = item.Ciudad.ToString();
-                            pedido.cliente_nombre = String.Format("{0} {1}",item.NombreCliente,item.ApellidoCliente);                           
-                            pedido.cliente_correo = item.CorreoCliente.ToString();
-                            pedido.cliente_telefono = item.TelefonoCliente.ToString();
-                            pedido.cliente_direccion = null; //item.cliente_direccion.ToString();
-                            pedido.piezas = (int?)item.TotalPiezas;
-                            pedido.fecha_recolectada = null; // String.IsNullOrEmpty(item.fecha_recolectada.ToString()) ? null : (DateTime?)item.fecha_recolectada;
-                            pedido.metodo_entrega = item.MetodoEntrega.ToString();
-                            pedido.numero_guia = null; //item.numero_guia is null ? string.Empty : item.numero_guia.ToString();
-                            pedido.fecha_entrega = null; //String.IsNullOrEmpty(item.fecha_entrega.ToString()) ? null : (DateTime?)item.fecha_entrega;
-                            //estatus_carrier = item.estatus_gnc.ToString(),
-                            pedido.estatus = estatus;
-                            pedido.total_orden = (decimal?)item.TotalOrden;
-                            pedido.tienda_origen = item.Tienda.ToString();
-                            pedido.tienda_surtido = db.EOMNotification_Detail.Where(w => w.order_number == item.OrderNumber.ToString()).Select(s=> s.supplier_name).FirstOrDefault();  //item.affiliate_externalid.ToString();
-                            // RequestId--> 18
-                            pedido.paqueteria = null; //String.IsNullOrEmpty(item.paqueteria) ? string.Empty : item.paqueteria.ToString();
-                            pedido.metodo_pago = (string)item.MetodoPago;
-                            ////t1_orden = dr.GetValue(21).ToString(),
-                            pedido.tiempo_preparacion = null;//(float)((String.IsNullOrEmpty(item.TO2_Tiempo_de_procesamiento_surtido.ToString()) == true ? decimal.Parse("0.0") : decimal.Parse(item.TO2_Tiempo_de_procesamiento_surtido.ToString()))                // + (String.IsNullOrEmpty(item.TO3_Tiempo_de_generacion_de_guia.ToString()) == true ? decimal.Parse("0.0") : decimal.Parse(item.TO3_Tiempo_de_generacion_de_guia.ToString())));
-                            pedido.tiempo_recoleccion = null; //(float)(String.IsNullOrEmpty(item.T4_Tiempo_de_recoleccion.ToString()) == true ? decimal.Parse("0.0") : decimal.Parse(item.T4_Tiempo_de_recoleccion.ToString()));
-                            pedido.tiempo_transito = null; //(float)(String.IsNullOrEmpty(item.T5_Tiempo_de_tránsito.ToString()) == true ? decimal.Parse("0.0") : decimal.Parse(item.T5_Tiempo_de_tránsito.ToString()));
-                            pedido.sla_promesa = null;//item.entregados_a_tiempo_gnc.ToString();
-                            //orden_perfecta = dr.GetValue(28).ToString(),
-                            pedido.tiempo_total = null; //(float)(String.IsNullOrEmpty(item.Tiempo_Real.ToString()) == true ? decimal.Parse("0.0") : decimal.Parse(item.Tiempo_Real.ToString()));
-                            pedido.id_tienda_surtido = db.EOMNotification_Detail.Where(w => w.order_number == item.OrderNumber.ToString()).Select(s => s.supplier_name).FirstOrDefault(); // item.id_tienda_surtido.ToString();
-                            headers.Add(pedido);
-                        }
+                        //    //if (ob_estatus != null) { 
+                        //    //    if (ob_estatus.item_status_id == "4") {
+                        //    //        estatus = "Pendiente";
+                        //    //    } else if (ob_estatus.item_status_id == "15") {
+                        //    //        estatus = "Surtida";
+                        //    //    } else if (ob_estatus.item_status_id == "17") {
+                        //    //        estatus = "Entregada";
+                        //    //    } else if (ob_estatus.item_status_id == "29") {
+                        //    //        estatus = "Cancelada";
+                        //    //    } else {
+                        //    //        estatus = ob_estatus.item_status_description;
+                        //    //    }
+                        //    //}
+
+                        //    //pedido.orden = item.OrderNumber.ToString();
+                        //    //pedido.fecha_orden = String.IsNullOrEmpty(item.OrderDate.ToString()) ? null : (DateTime?)item.OrderDate;
+                        //    //pedido.metodo_compra = item.MetodoCompra.ToString();
+                        //    //pedido.ciudad_compra = item.Ciudad.ToString();
+                        //    //pedido.cliente_nombre = String.Format("{0} {1}",item.NombreCliente,item.ApellidoCliente);                           
+                        //    //pedido.cliente_correo = item.CorreoCliente.ToString();
+                        //    //pedido.cliente_telefono = item.TelefonoCliente.ToString();
+                        //    //pedido.cliente_direccion = null; //item.cliente_direccion.ToString();
+                        //    //pedido.piezas = (int?)item.TotalPiezas;
+                        //    //pedido.fecha_recolectada = null; // String.IsNullOrEmpty(item.fecha_recolectada.ToString()) ? null : (DateTime?)item.fecha_recolectada;
+                        //    //pedido.metodo_entrega = item.MetodoEntrega.ToString();
+                        //    //pedido.numero_guia = null; //item.numero_guia is null ? string.Empty : item.numero_guia.ToString();
+                        //    //pedido.fecha_entrega = null; //String.IsNullOrEmpty(item.fecha_entrega.ToString()) ? null : (DateTime?)item.fecha_entrega;
+                        //    ////estatus_carrier = item.estatus_gnc.ToString(),
+                        //    //pedido.estatus = estatus;
+                        //    //pedido.total_orden = (decimal?)item.TotalOrden;
+                        //    //pedido.tienda_origen = item.Tienda.ToString();
+                        //    //pedido.tienda_surtido = db.EOMNotification_Detail.Where(w => w.order_number == item.OrderNumber.ToString()).Select(s=> s.supplier_name).FirstOrDefault();  //item.affiliate_externalid.ToString();
+                        //    //// RequestId--> 18
+                        //    //pedido.paqueteria = null; //String.IsNullOrEmpty(item.paqueteria) ? string.Empty : item.paqueteria.ToString();
+                        //    //pedido.metodo_pago = (string)item.MetodoPago;
+                        //    //////t1_orden = dr.GetValue(21).ToString(),
+                        //    //pedido.tiempo_preparacion = null;//(float)((String.IsNullOrEmpty(item.TO2_Tiempo_de_procesamiento_surtido.ToString()) == true ? decimal.Parse("0.0") : decimal.Parse(item.TO2_Tiempo_de_procesamiento_surtido.ToString()))                // + (String.IsNullOrEmpty(item.TO3_Tiempo_de_generacion_de_guia.ToString()) == true ? decimal.Parse("0.0") : decimal.Parse(item.TO3_Tiempo_de_generacion_de_guia.ToString())));
+                        //    //pedido.tiempo_recoleccion = null; //(float)(String.IsNullOrEmpty(item.T4_Tiempo_de_recoleccion.ToString()) == true ? decimal.Parse("0.0") : decimal.Parse(item.T4_Tiempo_de_recoleccion.ToString()));
+                        //    //pedido.tiempo_transito = null; //(float)(String.IsNullOrEmpty(item.T5_Tiempo_de_tránsito.ToString()) == true ? decimal.Parse("0.0") : decimal.Parse(item.T5_Tiempo_de_tránsito.ToString()));
+                        //    //pedido.sla_promesa = null;//item.entregados_a_tiempo_gnc.ToString();
+                        //    ////orden_perfecta = dr.GetValue(28).ToString(),
+                        //    //pedido.tiempo_total = null; //(float)(String.IsNullOrEmpty(item.Tiempo_Real.ToString()) == true ? decimal.Parse("0.0") : decimal.Parse(item.Tiempo_Real.ToString()));
+                        //    //pedido.id_tienda_surtido = db.EOMNotification_Detail.Where(w => w.order_number == item.OrderNumber.ToString()).Select(s => s.supplier_name).FirstOrDefault(); // item.id_tienda_surtido.ToString();
+                        //    headers.Add(pedido);
+                        //}
                     }
                 }
             }
@@ -527,7 +565,12 @@ namespace TorreControl.Controllers
         public ActionResult ConsultaOrdenesRefresh(string orden, DateTime prmFechaIni, DateTime prmFechaFin, string sel_estatus, string sel_metodo)
         {
             if (HttpContext.Session["Usuario_ID"] == null)
-                return RedirectToAction("LogIn");
+            {
+                Session.Clear();   // Elimina todos los valores de la sesión
+                Session.Abandon(); // Finaliza la sesión actual
+
+                Response.Redirect(Url.Action("LogIn", "Home"));
+            }
 
             DateTime fechaIni = new DateTime();
             DateTime fechaFin = new DateTime();
@@ -701,160 +744,237 @@ namespace TorreControl.Controllers
                         }
                     }
 
-
+                  
                     //consulta pedidos Pickup
                     using (var db = new EOMNotifyEntities() )
                     {
                         using (var dbiRoute = new iRouteEntities())
                         {
-                            var lista_pedidos_pickup = db.EOMNotification_HeaderPickUp.Where(w => (w.OrderDate >= fechaIni && w.OrderDate <= fechaFin) && w.MetodoEntrega == "pickup").ToList();
-                            var lista_ids_remover = new  List<int>();
-                            //var lista_pedidos_pickup_filtrada = List<EOMNotification_HeaderPickUp>();
-                            foreach (var item in lista_pedidos_pickup) {
-                                var ob_estatus = db.EOMNotification_Detail.OrderByDescending(o => o.fecha_creacion).Where(w => w.order_number == item.OrderNumber).FirstOrDefault();
+                            List<EOMNotification_HeaderPickUp> lista_pedidos_pickup = new List<EOMNotification_HeaderPickUp>();
+                            List<ViewModelOrdenes> lista_pickup = new List<ViewModelOrdenes>();
 
-                                if (temp.Contains("all") == true)
+                            if (orden != null) {
+                               //lista_pedidos_pickup = db.EOMNotification_HeaderPickUp.Where(w => (w.OrderDate >= fechaIni && w.OrderDate <= fechaFin) && w.MetodoEntrega == "pickup" && w.OrderNumber == orden).ToList();
+
+                               lista_pickup = (from t1 in db.EOMNotification_HeaderPickUp.Where(w => (w.OrderDate >= fechaIni && w.OrderDate <= fechaFin) && w.MetodoEntrega == "pickup" && w.OrderNumber == orden)
+                                                    from t2 in db.EOMNotification_Detail.Where(o => t1.OrderNumber == o.order_number).OrderByDescending(o => o.fecha_creacion).Take(1).DefaultIfEmpty()
+                                                    select new ViewModelOrdenes
+                                                    {
+                                                        orden = t1.OrderNumber,
+                                                        fecha_orden = t1.OrderDate,
+                                                        metodo_compra = t1.MetodoCompra,
+                                                        ciudad_compra = t1.Ciudad,
+                                                        tienda_origen = t1.Tienda,
+                                                        tienda_surtido = t2.supplier_name,
+                                                        id_tienda_surtido = t2.supplier_name,
+                                                        cliente_nombre = t1.NombreCliente + " " + t1.ApellidoCliente,
+                                                        cliente_direccion = null,
+                                                        cliente_telefono = t1.TelefonoCliente,
+                                                        cliente_correo = t1.CorreoCliente,
+                                                        metodo_pago = t1.MetodoPago,
+                                                        metodo_entrega = t1.MetodoEntrega,
+                                                        piezas = t1.TotalPiezas,
+                                                        estatus_id = t2.item_status_id,
+                                                        estatus = (
+                                                        t2.item_status_id == "4" ? "Pendiente" :
+                                                        t2.item_status_id == "15" ? "Surtida" :
+                                                        t2.item_status_id == "17" ? "Entregada" :
+                                                        t2.item_status_id == "29" ? "Cancelada" : t2.item_status_description
+                                                        ),
+                                                        total_orden = t1.TotalOrden
+                                                    }).ToList();
+
+                                if (temp.Contains("all") == false)
                                 {
-                                    if (ob_estatus != null)
-                                    {
-                                        if (ob_estatus.item_status_id == "4")
-                                        {
-                                            estatus = "Pendiente";
-                                        }
-                                        else if (ob_estatus.item_status_id == "15")
-                                        {
-                                            estatus = "Surtida";
-                                        }
-                                        else if (ob_estatus.item_status_id == "17")
-                                        {
-                                            estatus = "Entregada";
-                                        }
-                                        else if (ob_estatus.item_status_id == "29")
-                                        {
-                                            estatus = "Cancelada";
-                                        }
-                                        else
-                                        {
-                                            estatus = ob_estatus.item_status_description;
-                                        }
-                                    }
-                                    else {
-                                        estatus = "Pendiente";
-                                    }
-                               
-                                }
-                                else {
-                                    if (ob_estatus == null)
-                                    {
-                                        estatus = "Pendiente";
-                                        if (temp.Contains("4") == false)
-                                        {
-                                            lista_ids_remover.Add(item.Id);
-                                        }
-                                        else {
-                                            item.Estatus = estatus;
-                                        }
-                                    }
-                                    else { 
-                                        if (temp.Contains(ob_estatus.item_status_id) == true)
-                                        {
-
-                                            if (ob_estatus.item_status_id == "4")
-                                            {
-                                                estatus = "Pendiente";
-                                            }
-                                            else if (ob_estatus.item_status_id == "15")
-                                            {
-                                                estatus = "Surtida";
-                                            }
-                                            else if (ob_estatus.item_status_id == "17")
-                                            {
-                                                estatus = "Entregada";
-                                            }
-                                            else if (ob_estatus.item_status_id == "29")
-                                            {
-                                                estatus = "Cancelada";
-                                            }
-                                            else
-                                            {
-                                                estatus = ob_estatus.item_status_description;
-                                            }
-                                            item.Estatus = estatus;
-                                        }
-                                        else {
-                                            // lista_pedidos_pickup.Remove(item);
-                                            lista_ids_remover.Add(item.Id);
-                                        }
-                                    }
+                                    lista_pickup = lista_pickup.Where(w => temp.Contains(w.estatus_id)).ToList();
                                 }
                             }
-                            lista_pedidos_pickup.RemoveAll(x => lista_ids_remover.Contains(x.Id));
-
-
-                            if (lista_pedidos_pickup != null)
+                            else
                             {
-                                foreach (var item in lista_pedidos_pickup)
-                                {
-                                    var pedido = new ViewModelOrdenes();
+                                //lista_pedidos_pickup = db.EOMNotification_HeaderPickUp.Where(w => (w.OrderDate >= fechaIni && w.OrderDate <= fechaFin) && w.MetodoEntrega == "pickup").ToList();
+                                lista_pickup = (from t1 in db.EOMNotification_HeaderPickUp.Where(w => (w.OrderDate >= fechaIni && w.OrderDate <= fechaFin) && w.MetodoEntrega == "pickup")
+                                                    from t2 in db.EOMNotification_Detail.Where(o => t1.OrderNumber == o.order_number).OrderByDescending(o => o.fecha_creacion).Take(1).DefaultIfEmpty()
+                                                    select new ViewModelOrdenes
+                                                    {
+                                                        orden = t1.OrderNumber,
+                                                        fecha_orden = t1.OrderDate,
+                                                        metodo_compra = t1.MetodoCompra,
+                                                        ciudad_compra = t1.Ciudad,
+                                                        tienda_origen = t1.Tienda,
+                                                        tienda_surtido = t2.supplier_name,
+                                                        id_tienda_surtido = t2.supplier_name,
+                                                        cliente_nombre = t1.NombreCliente + " " + t1.ApellidoCliente,
+                                                        cliente_direccion = null,
+                                                        cliente_telefono = t1.TelefonoCliente,
+                                                        cliente_correo = t1.CorreoCliente,
+                                                        metodo_pago = t1.MetodoPago,
+                                                        metodo_entrega = t1.MetodoEntrega,
+                                                        piezas = t1.TotalPiezas,
+                                                        estatus_id = t2.item_status_id,
+                                                        estatus = (
+                                                        t2.item_status_id == "4" ? "Pendiente" :
+                                                        t2.item_status_id == "15" ? "Surtida" :
+                                                        t2.item_status_id == "17" ? "Entregada" :
+                                                        t2.item_status_id == "29" ? "Cancelada" : t2.item_status_description
+                                                        ),
+                                                        total_orden = t1.TotalOrden
+                                                    }).ToList();
 
-                                    //identificar estatus 
-                                    //var lista_estatus = db.EOMNotification_Detail.Where(w => w.order_number == item.OrderNumber).ToList();
-                                    //var ob_estatus = lista_estatus.OrderByDescending(o => o.fecha_creacion).FirstOrDefault();
-                                    //var estatus = string.Empty;
-
-                                    //if (ob_estatus != null)
-                                    //{
-                                    //    if (ob_estatus.item_status_id == "4")
-                                    //    {
-                                    //        estatus = "Pendiente";
-                                    //    }
-                                    //    else if (ob_estatus.item_status_id == "15")
-                                    //    {
-                                    //        estatus = "Surtida";
-                                    //    }
-                                    //    else if (ob_estatus.item_status_id == "17")
-                                    //    {
-                                    //        estatus = "Entregada";
-                                    //    }
-                                    //    else if (ob_estatus.item_status_id == "29")
-                                    //    {
-                                    //        estatus = "Cancelada";
-                                    //    }
-                                    //    else
-                                    //    {
-                                    //        estatus = ob_estatus.item_status_description;
-                                    //    }
-                                    //}
-
-                                    pedido.orden = item.OrderNumber.ToString();
-                                    pedido.fecha_orden = String.IsNullOrEmpty(item.OrderDate.ToString()) ? null : (DateTime?)item.OrderDate;
-                                    pedido.metodo_compra = item.MetodoCompra.ToString();
-                                    pedido.ciudad_compra = item.Ciudad.ToString();
-                                    pedido.cliente_nombre = String.Format("{0} {1}", item.NombreCliente, item.ApellidoCliente);
-                                    pedido.cliente_correo = item.CorreoCliente.ToString();
-                                    pedido.cliente_telefono = item.TelefonoCliente.ToString();
-                                    pedido.cliente_direccion = null; //item.cliente_direccion.ToString();
-                                    pedido.piezas = (int?)item.TotalPiezas;
-                                    pedido.fecha_recolectada = null; // String.IsNullOrEmpty(item.fecha_recolectada.ToString()) ? null : (DateTime?)item.fecha_recolectada;
-                                    pedido.metodo_entrega = item.MetodoEntrega.ToString();
-                                    pedido.numero_guia = null; //item.numero_guia is null ? string.Empty : item.numero_guia.ToString();
-                                    pedido.fecha_entrega = null; //String.IsNullOrEmpty(item.fecha_entrega.ToString()) ? null : (DateTime?)item.fecha_entrega;
-                                    pedido.estatus = item.Estatus;
-                                    pedido.total_orden = (decimal?)item.TotalOrden;
-                                    var id_tienda_origen= Int32.Parse(item.TiendaId);
-                                    pedido.tienda_origen = dbiRoute.Tienda.Where(w=>w.store_code == id_tienda_origen).Select(s=> s.description).FirstOrDefault();
-                                    var id_tienda = Convert.ToInt32(db.EOMNotification_Detail.Where(iw => iw.order_number == item.OrderNumber.ToString()).OrderByDescending(o => o.fecha_creacion).Select(ins => ins.supplier_name).FirstOrDefault());
-                                    pedido.tienda_surtido = dbiRoute.Tienda.Where(w => w.store_code == id_tienda).Select(s => s.description).FirstOrDefault();  //item.affiliate_externalid.ToString();                                                                                                                                                                                             // RequestId--> 18
-                                    pedido.paqueteria = null; //String.IsNullOrEmpty(item.paqueteria) ? string.Empty : item.paqueteria.ToString();
-                                    pedido.metodo_pago = (string)item.MetodoPago;
-                                    pedido.tiempo_preparacion = null;//(float)((String.IsNullOrEmpty(item.TO2_Tiempo_de_procesamiento_surtido.ToString()) == true ? decimal.Parse("0.0") : decimal.Parse(item.TO2_Tiempo_de_procesamiento_surtido.ToString()))                // + (String.IsNullOrEmpty(item.TO3_Tiempo_de_generacion_de_guia.ToString()) == true ? decimal.Parse("0.0") : decimal.Parse(item.TO3_Tiempo_de_generacion_de_guia.ToString())));
-                                    pedido.tiempo_recoleccion = null; //(float)(String.IsNullOrEmpty(item.T4_Tiempo_de_recoleccion.ToString()) == true ? decimal.Parse("0.0") : decimal.Parse(item.T4_Tiempo_de_recoleccion.ToString()));
-                                    pedido.tiempo_transito = null; //(float)(String.IsNullOrEmpty(item.T5_Tiempo_de_tránsito.ToString()) == true ? decimal.Parse("0.0") : decimal.Parse(item.T5_Tiempo_de_tránsito.ToString()));
-                                    pedido.sla_promesa = null;//item.entregados_a_tiempo_gnc.ToString();
-                                    pedido.tiempo_total = null; //(float)(String.IsNullOrEmpty(item.Tiempo_Real.ToString()) == true ? decimal.Parse("0.0") : decimal.Parse(item.Tiempo_Real.ToString()));
-                                    pedido.id_tienda_surtido = db.EOMNotification_Detail.Where(w => w.order_number == item.OrderNumber.ToString()).Select(s => s.supplier_name).FirstOrDefault(); // item.id_tienda_surtido.ToString();
-                                    headers.Add(pedido);
+                                if (temp.Contains("all") == false) {
+                                    lista_pickup = lista_pickup.Where(w => temp.Contains(w.estatus_id)).ToList();
                                 }
+                                
+                            }
+
+                            //var lista_ids_remover = new  List<int>();
+                            //var lista_pedidos_pickup_filtrada = List<EOMNotification_HeaderPickUp>();
+                            //foreach (var item in lista_pedidos_pickup) {
+                            //    var ob_estatus = db.EOMNotification_Detail.OrderByDescending(o => o.fecha_creacion).Where(w => w.order_number == item.OrderNumber).FirstOrDefault();
+
+                            //    if (temp.Contains("all") == true)
+                            //    {
+                            //        if (ob_estatus != null)
+                            //        {
+                            //            if (ob_estatus.item_status_id == "4")
+                            //            {
+                            //                estatus = "Pendiente";
+                            //            }
+                            //            else if (ob_estatus.item_status_id == "15")
+                            //            {
+                            //                estatus = "Surtida";
+                            //            }
+                            //            else if (ob_estatus.item_status_id == "17")
+                            //            {
+                            //                estatus = "Entregada";
+                            //            }
+                            //            else if (ob_estatus.item_status_id == "29")
+                            //            {
+                            //                estatus = "Cancelada";
+                            //            }
+                            //            else
+                            //            {
+                            //                estatus = ob_estatus.item_status_description;
+                            //            }
+                            //        }
+                            //        else {
+                            //            estatus = "Pendiente";
+                            //        }  
+                            //    }
+                            //    else {
+                            //        if (ob_estatus == null)
+                            //        {
+                            //            estatus = "Pendiente";
+                            //            if (temp.Contains("4") == false)
+                            //            {
+                            //                lista_ids_remover.Add(item.Id);
+                            //            }
+                            //            else {
+                            //                item.Estatus = estatus;
+                            //            }
+                            //        }
+                            //        else { 
+                            //            if (temp.Contains(ob_estatus.item_status_id) == true)
+                            //            {
+
+                            //                if (ob_estatus.item_status_id == "4")
+                            //                {
+                            //                    estatus = "Pendiente";
+                            //                }
+                            //                else if (ob_estatus.item_status_id == "15")
+                            //                {
+                            //                    estatus = "Surtida";
+                            //                }
+                            //                else if (ob_estatus.item_status_id == "17")
+                            //                {
+                            //                    estatus = "Entregada";
+                            //                }
+                            //                else if (ob_estatus.item_status_id == "29")
+                            //                {
+                            //                    estatus = "Cancelada";
+                            //                }
+                            //                else
+                            //                {
+                            //                    estatus = ob_estatus.item_status_description;
+                            //                }
+                            //                //item.Estatus = estatus;
+                            //            }
+                            //            else {
+                            //                // lista_pedidos_pickup.Remove(item);
+                            //                lista_ids_remover.Add(item.Id);
+                            //            }
+                            //        }
+
+                            //    }
+                            //    item.Estatus = estatus;
+                            //}
+                            //lista_pedidos_pickup.RemoveAll(x => lista_ids_remover.Contains(x.Id));
+
+
+                            if (lista_pickup != null)
+                            {
+                                headers.AddRange(lista_pickup);
+                                //foreach (var item in lista_pedidos_pickup)
+                                //{
+                                //    var pedido = new ViewModelOrdenes();
+
+                                //    //identificar estatus 
+                                //    //var lista_estatus = db.EOMNotification_Detail.Where(w => w.order_number == item.OrderNumber).ToList();
+                                //    //var ob_estatus = lista_estatus.OrderByDescending(o => o.fecha_creacion).FirstOrDefault();
+                                //    //var estatus = string.Empty;
+
+                                //    //if (ob_estatus != null)
+                                //    //{
+                                //    //    if (ob_estatus.item_status_id == "4")
+                                //    //    {
+                                //    //        estatus = "Pendiente";
+                                //    //    }
+                                //    //    else if (ob_estatus.item_status_id == "15")
+                                //    //    {
+                                //    //        estatus = "Surtida";
+                                //    //    }
+                                //    //    else if (ob_estatus.item_status_id == "17")
+                                //    //    {
+                                //    //        estatus = "Entregada";
+                                //    //    }
+                                //    //    else if (ob_estatus.item_status_id == "29")
+                                //    //    {
+                                //    //        estatus = "Cancelada";
+                                //    //    }
+                                //    //    else
+                                //    //    {
+                                //    //        estatus = ob_estatus.item_status_description;
+                                //    //    }
+                                //    //}
+
+                                //    pedido.orden = item.OrderNumber.ToString();
+                                //    pedido.fecha_orden = String.IsNullOrEmpty(item.OrderDate.ToString()) ? null : (DateTime?)item.OrderDate;
+                                //    pedido.metodo_compra = item.MetodoCompra.ToString();
+                                //    pedido.ciudad_compra = item.Ciudad.ToString();
+                                //    pedido.cliente_nombre = String.Format("{0} {1}", item.NombreCliente, item.ApellidoCliente);
+                                //    pedido.cliente_correo = item.CorreoCliente.ToString();
+                                //    pedido.cliente_telefono = item.TelefonoCliente.ToString();
+                                //    pedido.cliente_direccion = null; //item.cliente_direccion.ToString();
+                                //    pedido.piezas = (int?)item.TotalPiezas;
+                                //    pedido.fecha_recolectada = null; // String.IsNullOrEmpty(item.fecha_recolectada.ToString()) ? null : (DateTime?)item.fecha_recolectada;
+                                //    pedido.metodo_entrega = item.MetodoEntrega.ToString();
+                                //    pedido.numero_guia = null; //item.numero_guia is null ? string.Empty : item.numero_guia.ToString();
+                                //    pedido.fecha_entrega = null; //String.IsNullOrEmpty(item.fecha_entrega.ToString()) ? null : (DateTime?)item.fecha_entrega;
+                                //    pedido.estatus = item.Estatus;
+                                //    pedido.total_orden = (decimal?)item.TotalOrden;
+                                //    var id_tienda_origen= Int32.Parse(item.TiendaId);
+                                //    pedido.tienda_origen = dbiRoute.Tienda.Where(w=>w.store_code == id_tienda_origen).Select(s=> s.description).FirstOrDefault();
+                                //    var id_tienda = Convert.ToInt32(db.EOMNotification_Detail.Where(iw => iw.order_number == item.OrderNumber.ToString() && iw.supplier_name != string.Empty).OrderByDescending(o => o.fecha_creacion).Select(ins => ins.supplier_name).FirstOrDefault());
+                                //    pedido.tienda_surtido = dbiRoute.Tienda.Where(w => w.store_code == id_tienda).Select(s => s.description).FirstOrDefault();  //item.affiliate_externalid.ToString();                                                                                                                                                                                             // RequestId--> 18
+                                //    pedido.paqueteria = null; //String.IsNullOrEmpty(item.paqueteria) ? string.Empty : item.paqueteria.ToString();
+                                //    pedido.metodo_pago = (string)item.MetodoPago;
+                                //    pedido.tiempo_preparacion = null;//(float)((String.IsNullOrEmpty(item.TO2_Tiempo_de_procesamiento_surtido.ToString()) == true ? decimal.Parse("0.0") : decimal.Parse(item.TO2_Tiempo_de_procesamiento_surtido.ToString()))                // + (String.IsNullOrEmpty(item.TO3_Tiempo_de_generacion_de_guia.ToString()) == true ? decimal.Parse("0.0") : decimal.Parse(item.TO3_Tiempo_de_generacion_de_guia.ToString())));
+                                //    pedido.tiempo_recoleccion = null; //(float)(String.IsNullOrEmpty(item.T4_Tiempo_de_recoleccion.ToString()) == true ? decimal.Parse("0.0") : decimal.Parse(item.T4_Tiempo_de_recoleccion.ToString()));
+                                //    pedido.tiempo_transito = null; //(float)(String.IsNullOrEmpty(item.T5_Tiempo_de_tránsito.ToString()) == true ? decimal.Parse("0.0") : decimal.Parse(item.T5_Tiempo_de_tránsito.ToString()));
+                                //    pedido.sla_promesa = null;//item.entregados_a_tiempo_gnc.ToString();
+                                //    pedido.tiempo_total = null; //(float)(String.IsNullOrEmpty(item.Tiempo_Real.ToString()) == true ? decimal.Parse("0.0") : decimal.Parse(item.Tiempo_Real.ToString()));
+                                //    pedido.id_tienda_surtido = db.EOMNotification_Detail.Where(w => w.order_number == item.OrderNumber.ToString()).Select(s => s.supplier_name).FirstOrDefault(); // item.id_tienda_surtido.ToString();
+                                //    headers.Add(pedido);
+                                //}
                             }
                         }
                     }

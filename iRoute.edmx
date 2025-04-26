@@ -349,7 +349,7 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
             <PropertyRef Name="id" />
           </Key>
           <Property Name="id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
-          <Property Name="Username" Type="varchar" MaxLength="20" />
+          <Property Name="Username" Type="varchar" MaxLength="50" />
           <Property Name="Password" Type="varchar(max)" />
           <Property Name="Perfil_ID" Type="int" />
         </EntityType>
@@ -357,6 +357,14 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
           <Parameter Name="LAT" Type="float" Mode="In" />
           <Parameter Name="LNG" Type="float" Mode="In" />
           <Parameter Name="customer_zipcode" Type="varchar" Mode="In" />
+        </Function>
+        <Function Name="SP_GetTopTiendasSinInventario" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="FechaIni" Type="datetime" Mode="In" />
+          <Parameter Name="FechaFin" Type="datetime" Mode="In" />
+        </Function>
+        <Function Name="SP_ReporteDesgloseReasignadasSinInventario" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="FechaIni" Type="datetime" Mode="In" />
+          <Parameter Name="FechaFin" Type="datetime" Mode="In" />
         </Function>
         <Function Name="SP_ReporteDiarioEntregas" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
           <Parameter Name="FechaIni" Type="datetime" Mode="In" />
@@ -755,7 +763,7 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
             <PropertyRef Name="id" />
           </Key>
           <Property Name="id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
-          <Property Name="Username" Type="String" MaxLength="20" FixedLength="false" Unicode="false" />
+          <Property Name="Username" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
           <Property Name="Password" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
           <Property Name="Perfil_ID" Type="Int32" />
         </EntityType>
@@ -795,14 +803,6 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
             <Parameter Name="FechaIni" Mode="In" Type="DateTime" />
             <Parameter Name="FechaFin" Mode="In" Type="DateTime" />
           </FunctionImport>
-          <FunctionImport Name="SP_GetTopTiendasSinInventario" ReturnType="Collection(iRouteModel.SP_GetTopTiendasSinInventario_Result)">
-            <Parameter Name="FechaIni" Mode="In" Type="DateTime" />
-            <Parameter Name="FechaFin" Mode="In" Type="DateTime" />
-          </FunctionImport>
-          <FunctionImport Name="SP_ReporteDesgloseReasignadasSinInventario" ReturnType="Collection(iRouteModel.SP_ReporteDesgloseReasignadasSinInventario_Result)">
-            <Parameter Name="FechaIni" Mode="In" Type="DateTime" />
-            <Parameter Name="FechaFin" Mode="In" Type="DateTime" />
-          </FunctionImport>
           <FunctionImport Name="SP_ReporteDiarioEntregas" ReturnType="Collection(iRouteModel.SP_ReporteDiarioEntregas_Result)">
             <Parameter Name="FechaIni" Mode="In" Type="DateTime" />
             <Parameter Name="FechaFin" Mode="In" Type="DateTime" />
@@ -826,6 +826,14 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
             <Parameter Name="status" Mode="In" Type="Int32" />
           </FunctionImport>
           <EntitySet Name="Estado" EntityType="iRouteModel.Estado" />
+          <FunctionImport Name="SP_GetTopTiendasSinInventario1" ReturnType="Collection(iRouteModel.SP_GetTopTiendasSinInventario1_Result)">
+            <Parameter Name="FechaIni" Mode="In" Type="DateTime" />
+            <Parameter Name="FechaFin" Mode="In" Type="DateTime" />
+          </FunctionImport>
+          <FunctionImport Name="SP_ReporteDesgloseReasignadasSinInventario" ReturnType="Collection(iRouteModel.SP_ReporteDesgloseReasignadasSinInventario_Result)">
+            <Parameter Name="FechaIni" Mode="In" Type="DateTime" />
+            <Parameter Name="FechaFin" Mode="In" Type="DateTime" />
+          </FunctionImport>
         </EntityContainer>
         <ComplexType Name="GetStoreDistanceList_Result">
           <Property Type="String" Name="description" Nullable="true" MaxLength="255" />
@@ -835,20 +843,6 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
         <ComplexType Name="SP_GetCountMotivosShipping_Result">
           <Property Type="String" Name="motivo" Nullable="true" MaxLength="200" />
           <Property Type="Int32" Name="cant" Nullable="true" />
-        </ComplexType>
-        <ComplexType Name="SP_GetTopTiendasSinInventario_Result">
-          <Property Type="String" Name="TiendaAnalizada" Nullable="true" MaxLength="308" />
-          <Property Type="Int32" Name="cant" Nullable="true" />
-        </ComplexType>
-        <ComplexType Name="SP_ReporteDesgloseReasignadasSinInventario_Result">
-          <Property Type="String" Name="Orden" Nullable="false" MaxLength="25" />
-          <Property Type="DateTime" Name="FechaOrden" Nullable="true" Precision="23" />
-          <Property Type="String" Name="TiendaAnalizada" Nullable="true" MaxLength="308" />
-          <Property Type="String" Name="sku" Nullable="false" MaxLength="20" />
-          <Property Type="String" Name="description" Nullable="true" MaxLength="255" />
-          <Property Type="Int32" Name="ordenado" Nullable="false" />
-          <Property Type="Int32" Name="inventario_teorico" Nullable="false" />
-          <Property Type="Int32" Name="Diferencia" Nullable="true" />
         </ComplexType>
         <ComplexType Name="SP_ReporteDiarioEntregas_Result">
           <Property Type="Int32" Name="Entregados" Nullable="true" />
@@ -913,6 +907,20 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
           <Property Name="state_code" Type="String" Nullable="false" MaxLength="2" FixedLength="true" Unicode="false" />
           <Property Name="state_description" Type="String" Nullable="false" MaxLength="50" FixedLength="false" Unicode="false" />
         </EntityType>
+        <ComplexType Name="SP_GetTopTiendasSinInventario1_Result">
+          <Property Type="String" Name="TiendaAnalizada" Nullable="true" MaxLength="308" />
+          <Property Type="Int32" Name="cant" Nullable="true" />
+        </ComplexType>
+        <ComplexType Name="SP_ReporteDesgloseReasignadasSinInventario_Result">
+          <Property Type="String" Name="Orden" Nullable="false" MaxLength="25" />
+          <Property Type="DateTime" Name="FechaOrden" Nullable="true" Precision="23" />
+          <Property Type="String" Name="TiendaAnalizada" Nullable="true" MaxLength="308" />
+          <Property Type="String" Name="sku" Nullable="false" MaxLength="20" />
+          <Property Type="String" Name="description" Nullable="true" MaxLength="255" />
+          <Property Type="Int32" Name="ordenado" Nullable="false" />
+          <Property Type="Int32" Name="inventario_teorico" Nullable="false" />
+          <Property Type="Int32" Name="Diferencia" Nullable="true" />
+        </ComplexType>
       </Schema>
     </edmx:ConceptualModels>
     <!-- C-S mapping content -->
@@ -1372,6 +1380,28 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
+          <FunctionImportMapping FunctionImportName="SP_GetTopTiendasSinInventario1" FunctionName="iRouteModel.Store.SP_GetTopTiendasSinInventario">
+            <ResultMapping>
+              <ComplexTypeMapping TypeName="iRouteModel.SP_GetTopTiendasSinInventario1_Result">
+                <ScalarProperty Name="TiendaAnalizada" ColumnName="TiendaAnalizada" />
+                <ScalarProperty Name="cant" ColumnName="cant" />
+              </ComplexTypeMapping>
+            </ResultMapping>
+          </FunctionImportMapping>
+          <FunctionImportMapping FunctionImportName="SP_ReporteDesgloseReasignadasSinInventario" FunctionName="iRouteModel.Store.SP_ReporteDesgloseReasignadasSinInventario">
+            <ResultMapping>
+              <ComplexTypeMapping TypeName="iRouteModel.SP_ReporteDesgloseReasignadasSinInventario_Result">
+                <ScalarProperty Name="Orden" ColumnName="Orden" />
+                <ScalarProperty Name="FechaOrden" ColumnName="FechaOrden" />
+                <ScalarProperty Name="TiendaAnalizada" ColumnName="TiendaAnalizada" />
+                <ScalarProperty Name="sku" ColumnName="sku" />
+                <ScalarProperty Name="description" ColumnName="description" />
+                <ScalarProperty Name="ordenado" ColumnName="ordenado" />
+                <ScalarProperty Name="inventario_teorico" ColumnName="inventario_teorico" />
+                <ScalarProperty Name="Diferencia" ColumnName="Diferencia" />
+              </ComplexTypeMapping>
+            </ResultMapping>
+          </FunctionImportMapping>
         </EntityContainerMapping>
       </Mapping>
     </edmx:Mappings>

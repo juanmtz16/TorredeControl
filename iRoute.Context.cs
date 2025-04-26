@@ -85,32 +85,6 @@ namespace TorreControl
             return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<SP_GetCountMotivosShipping_Result>("SP_GetCountMotivosShipping", fechaIniParameter, fechaFinParameter);
         }
     
-        public virtual ObjectResult<SP_GetTopTiendasSinInventario_Result> SP_GetTopTiendasSinInventario(Nullable<System.DateTime> fechaIni, Nullable<System.DateTime> fechaFin)
-        {
-            var fechaIniParameter = fechaIni.HasValue ?
-                new ObjectParameter("FechaIni", fechaIni) :
-                new ObjectParameter("FechaIni", typeof(System.DateTime));
-    
-            var fechaFinParameter = fechaFin.HasValue ?
-                new ObjectParameter("FechaFin", fechaFin) :
-                new ObjectParameter("FechaFin", typeof(System.DateTime));
-    
-            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<SP_GetTopTiendasSinInventario_Result>("SP_GetTopTiendasSinInventario", fechaIniParameter, fechaFinParameter);
-        }
-    
-        public virtual ObjectResult<SP_ReporteDesgloseReasignadasSinInventario_Result> SP_ReporteDesgloseReasignadasSinInventario(Nullable<System.DateTime> fechaIni, Nullable<System.DateTime> fechaFin)
-        {
-            var fechaIniParameter = fechaIni.HasValue ?
-                new ObjectParameter("FechaIni", fechaIni) :
-                new ObjectParameter("FechaIni", typeof(System.DateTime));
-    
-            var fechaFinParameter = fechaFin.HasValue ?
-                new ObjectParameter("FechaFin", fechaFin) :
-                new ObjectParameter("FechaFin", typeof(System.DateTime));
-    
-            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<SP_ReporteDesgloseReasignadasSinInventario_Result>("SP_ReporteDesgloseReasignadasSinInventario", fechaIniParameter, fechaFinParameter);
-        }
-    
         public virtual ObjectResult<SP_ReporteDiarioEntregas_Result> SP_ReporteDiarioEntregas(Nullable<System.DateTime> fechaIni, Nullable<System.DateTime> fechaFin)
         {
             var fechaIniParameter = fechaIni.HasValue ?
@@ -182,6 +156,32 @@ namespace TorreControl
                 new ObjectParameter("status", typeof(int));
     
             return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<spOrdersDetail_Express_Result>("spOrdersDetail_Express", fecha_inicialParameter, fecha_finalParameter, no_pedidoParameter, statusParameter);
+        }
+    
+        public virtual ObjectResult<SP_GetTopTiendasSinInventario1_Result> SP_GetTopTiendasSinInventario1(Nullable<System.DateTime> fechaIni, Nullable<System.DateTime> fechaFin)
+        {
+            var fechaIniParameter = fechaIni.HasValue ?
+                new ObjectParameter("FechaIni", fechaIni) :
+                new ObjectParameter("FechaIni", typeof(System.DateTime));
+    
+            var fechaFinParameter = fechaFin.HasValue ?
+                new ObjectParameter("FechaFin", fechaFin) :
+                new ObjectParameter("FechaFin", typeof(System.DateTime));
+    
+            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<SP_GetTopTiendasSinInventario1_Result>("SP_GetTopTiendasSinInventario1", fechaIniParameter, fechaFinParameter);
+        }
+    
+        public virtual ObjectResult<SP_ReporteDesgloseReasignadasSinInventario_Result> SP_ReporteDesgloseReasignadasSinInventario(Nullable<System.DateTime> fechaIni, Nullable<System.DateTime> fechaFin)
+        {
+            var fechaIniParameter = fechaIni.HasValue ?
+                new ObjectParameter("FechaIni", fechaIni) :
+                new ObjectParameter("FechaIni", typeof(System.DateTime));
+    
+            var fechaFinParameter = fechaFin.HasValue ?
+                new ObjectParameter("FechaFin", fechaFin) :
+                new ObjectParameter("FechaFin", typeof(System.DateTime));
+    
+            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<SP_ReporteDesgloseReasignadasSinInventario_Result>("SP_ReporteDesgloseReasignadasSinInventario", fechaIniParameter, fechaFinParameter);
         }
     }
 }

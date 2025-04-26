@@ -1,0 +1,207 @@
+﻿@model List<TorreControl.Models.ViewModelOrdenesCanceladas>
+@{
+    Layout = null;
+}
+@Html.Partial("_ConfirmationModal")
+
+<div class="table-responsive" style="margin: 30px 30px 0px 0px; max-height: 500px; overflow-y: auto; ">
+    <br />
+    <table class="table table-bordered" id="table">
+        <thead>
+            <tr>
+                <th>Orden</th>
+                <th>Fecha Orden</th>
+                <th>Estatus</th>
+                <th>Tipo</th>
+                <th>Fecha de confirmación</th>
+                <th>Fecha de recolección</th>
+                <th>Fecha Cancelación</th>
+                <th>Motivo</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var reg in Model)
+            {
+                <tr>
+                    <td class="link"><a onclick="btnDetalleTienda('@reg.Orden')">@reg.Orden</a></td>
+                    <td>@reg.FechaCreacion</td>
+                    <td>@reg.Estatus</td>
+                    <td>@reg.Tipo</td>
+                    <td>@reg.FechaAceptado</td>
+                    <td>@reg.FechaRecolectada</td>
+                    <td>@reg.FechaCancelacion</td>
+                    <td>@reg.Motivo</td>
+                    <td>
+                        <button type="button" class="btn btn-success btn-block info-btn" onclick="btnDetalle('@reg.Orden', @reg.Tienda_ID)">
+                            <i class="fas fa-eye"></i>
+                            <span class="tooltip-text">Seguir</span>
+                        </button>
+                        @if (reg.EstatusId != 10 && reg.EstatusId != 7 && Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 1)
+                        {
+                            @*<button type="button" class="btn btn-danger btn-block info-btn" onclick="showConfirmationModal('¿Desea cancelar la orden?', function() { btnCancelar('@reg.Orden'); })">
+                    <i class="fas fa-times"></i>
+                    <span class="tooltip-text">Cancelar</span>
+                </button>*@
+                            <button type="button" class="btn btn-warning btn-block info-btn" onclick="showConfirmationModal('¿Desea recuperar la orden?', function() { btnRecuperar('@reg.Orden'); })">
+                                <i class="fas fa-sync-alt"></i>
+                                <span class="tooltip-text">Recuperar</span>
+                            </button>
+                        }
+
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+<script>
+    var myDataTable = null;
+    DataTable.Buttons.defaults.dom.button.className = 'btn btn-default btn-md export-btn';
+
+    var myDataTable = new DataTable('#table', {
+        language: {
+            url: 'https://cdn.datatables.net/plug-ins/2.2.2/i18n/es-MX.json'
+        },
+        layout: {
+            topStart: {
+                buttons: [
+                    {
+                        extend: 'copyHtml5',
+                        text: '<i class="bx bxs-copy-alt icon-dt"></i><span class="tooltip-text">Copiar</span>',
+                        className: 'btn-custom-dark btn-custom-dark-copy',
+                        title: 'Ordenes Express Canceladas' + '\n'
+                    },
+                    {
+                        extend: 'excelHtml5',
+                        text: '<i class="bx bxs-file-export icon-dt"></i> <span class="tooltip-text">Exportar a Excel</span>',
+                        className: 'btn-custom-dark btn-custom-dark-excel',
+                        title: 'Ordenes Express Canceladas' + '\n',
+                        filename: 'CanceladosExpress'
+                        //exportOptions: {
+                        //    columns: tableId === '#table' ? [1, 2, 3, 4, 5, 6] : [1, 2]
+                        //}
+                    },
+                    {
+                        extend: 'pdfHtml5',
+                        pageSize: 'LEGAL',
+                        orientation: 'landscape',
+                        text: '<i class="bx bxs-file-pdf icon-dt"></i> <span class="tooltip-text">Exportar a PDF</span>',
+                        className: 'btn-custom-dark btn-custom-dark-pdf',
+                        title: 'Ordenes Express Canceladas' + '\n',
+                        footer: false,
+                        filename: 'CanceladosExpress'
+                    }
+
+                ]
+            }
+
+        }
+    });
+
+    $(document).ready(function () {
+        resizeGrid();
+    });
+    $(document).ready(function () {
+        $('#TablePedidos').DataTable();
+    });
+    var kendoWindowAssign = $("#windowForAssign");
+    var vltitle = "Detalle";
+
+    //function createAndShowPopup() {
+    //    kendoWindowAssign.kendoWindow({
+    //        width: "50%",
+    //        height: "50%",
+    //        modal: true,
+    //        iframe: true,
+    //        resizable: false,
+    //        title: vltitle,
+    //        visible: false
+    //    });
+
+    //    var popup = $("#windowForAssign").data('kendoWindow');
+    //    popup.open();
+    //    popup.center();
+    //}
+
+    @*function btnDetalle(no_pedido, id_tienda_origen) {
+        $("#windowForAssign").empty();
+        var vlNo_pedido = no_pedido;
+        var vlidTienda = id_tienda_origen;
+
+        $.ajax({
+            url: '@Url.Action("Detalle")',
+            cache: false,
+            type: 'GET',
+            dataType: 'html',
+            data: {
+                no_pedido: vlNo_pedido,
+                tienda: vlidTienda
+            },
+            contentType: "application/x-www-form-urlencoded",
+            success: function (response) {
+                $("#windowForAssign").html(response);
+            }
+        })
+
+        createAndShowPopup();
+    }
+
+    function btnCancelar(no_pedido) {
+    var vlNo_pedido = no_pedido;
+
+    $.ajax({
+        url: '@Url.Action("CancelarTorreControl")',
+        cache: false,
+        type: 'GET',
+        dataType: 'html',
+        data: {
+            no_pedido: vlNo_pedido
+        },
+        contentType: "application/x-www-form-urlencoded",
+        success: function (response) {
+            alert("Se ha cancelado correctamente el pedido: " + vlNo_pedido);
+        }
+    })
+}
+
+    function btnRecuperar(no_pedido) {
+        var vlnoPedido = no_pedido;
+
+        $.ajax({
+            url: '@Url.Action("Recuperar")',
+            cache: false,
+            type: 'GET',
+            dataType: 'html',
+            data: {
+                no_pedido: vlnoPedido
+            },
+            contentType: "application/x-www-form-urlencoded",
+            success: function (response) {
+                if (response)
+                alert("Se recupero el pedido correctamente");
+            }
+        })
+    }*@
+
+    @*function Refresh() {
+        var vlFechaIni = $('#FechaDesde').val();
+        var vlFechaFin = $('#FechaHasta').val();
+
+        $.ajax({
+            url: '@Url.Action("CanceladosExpressRefresh")',
+            cache: false,
+            type: 'GET',
+            dataType: 'html',
+            data: {
+                prmFechaIni: vlFechaIni,
+                prmFechaFin: vlFechaFin
+            },
+            contentType: "application/x-www-form-urlencoded",
+            success: function (response) {
+                $("#Refresh").html(response);
+            }
+        })
+    }*@
+
+</script>

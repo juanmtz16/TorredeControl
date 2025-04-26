@@ -1,0 +1,42 @@
+/*Estilo en botones DataTable*/
+.icon-dt {
+    font-size: 20px !important;
+    padding: 2px !important;
+}
+
+.btn-custom-dark {
+    color: #fff !important;
+    background-color: #212529 !important;
+    border-color: #212529 !important;
+}
+
+.dt-input {
+    /* border-radius: 10px !important;
+    border: 2px solid #FF0060 !important;
+    padding: 10px !important;
+    background-color: #fff !important;*/
+    border: none;
+    border-bottom: 2px solid red !important;
+    margin: 10px 0px 20px 0px !important;
+    padding-top: 10px !important; /* Más espacio interno */
+    font-size: 14px !important; /* Tamaño de texto más grande */
+    transition: all 0.3s ease !important; /* Transición suave */
+}
+
+.btn-custom-dark-copy:hover {
+    background-color: #f0ad4e !important;
+    color: #fff !important;
+    border-color: #f0ad4e !important;
+}
+
+.btn-custom-dark-excel:hover {
+    background-color: #1cba63 !important;
+    color: #fff !important;
+    border-color: #1cba63 !important;
+}
+
+.btn-custom-dark-pdf:hover {
+    background-color: #ef4844 !important;
+    color: #fff !important;
+    border-color: #ef4844 !important;
+}

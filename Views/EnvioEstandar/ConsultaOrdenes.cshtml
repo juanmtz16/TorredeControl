@@ -8,6 +8,11 @@
 </head>
 
 <br />
+<!-- Loader (spinner) que se muestra hasta que la pagina cargue -->
+<div id="overlay" class="overlay">
+    <i class="fas fa-spinner fa-spin" style="margin:4px;"></i> Cargando...
+</div>
+
 <div id="pantalla">
 
     <div class="navbar navbar-default" style="background-color:white">
@@ -40,8 +45,8 @@
                 <div class="col">
                     <div class="form-floating">
                         @*<select name="storeList"class="form-select" asp-for="vlEstatus" asp-items="@(((IEnumerable<SelectListItem>) ViewBag.Estatus).Select(m => new SelectListItem { Text = m.Text.ToString(), Value = m.Value.ToString() }))">
-                        </select>*@
-                        @Html.DropDownList("vlEstatus",((IEnumerable<SelectListItem>) ViewBag.Estatus).Select(m => new SelectListItem { Text = m.Text.ToString(), Value = m.Value.ToString()}), new { @class = "form-select", id="sel_estatus" })
+                            </select>*@
+                        @Html.DropDownList("vlEstatus", ((IEnumerable<SelectListItem>)ViewBag.Estatus).Select(m => new SelectListItem { Text = m.Text.ToString(), Value = m.Value.ToString() }), new { @class = "form-select", id = "sel_estatus" })
 
                         <label for="floatingSelectGrid" style="font-size:12px;">Estatus</label>
                     </div>
@@ -57,17 +62,17 @@
                         <label for="sel_metodo" style="font-size:12px;">Metodo de entrega</label>
                     </div>
                 </div>
-                    <div class="col">
-                        <div class="row">
-                            <button type="button" class="btn round-button" onclick="Refresh()">
-                                <i class="bx bx-filter-alt"></i>
-                                <span class="tooltip-text">Buscar</span>
-                            </button>
-                        </div>
+                <div class="col">
+                    <div class="row">
+                        <button type="button" class="btn round-button" onclick="Refresh()">
+                            <i class="bx bx-filter-alt"></i>
+                            <span class="tooltip-text">Buscar</span>
+                        </button>
                     </div>
                 </div>
-                <br />
             </div>
+            <br />
+        </div>
     </div>
 
     <div id="Refresh">
@@ -161,7 +166,8 @@
                                                     </td>
                                                     <!-- SLA -->
                                                     <td>
-                                                        @if (reg.metodo_entrega == "pickup") { 
+                                                        @if (reg.metodo_entrega == "pickup")
+                                                        {
                                                             <p>N/A</p>
                                                         }
                                                         else if (String.IsNullOrEmpty(@reg.sla_promesa) == true || reg.sla_promesa == "0")
@@ -176,11 +182,11 @@
                                                 </tr>
                                                 <!-- spacer -->
                                                 <!--<tr style="border: none !important;">
-                                                <td style="padding: 0.5rem !important; "></td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>-->
+                                                    <td style="padding: 0.5rem !important; "></td>
+                                                    <td></td>
+                                                    <td></td>
+                                                    <td></td>
+                                                </tr>-->
                                             }
                                         </tbody>
                                     </table>
@@ -700,10 +706,6 @@
 </div>-->
 <br />
 <br />
-<!-- Loader (spinner) que se muestra hasta que el iframe cargue -->
-<div id="overlay" class="overlay">
-    <i class="fas fa-spinner fa-spin" style="margin:4px;"></i> Cargando...
-</div>
 
 <!-- Script para capturar el número de pedido y redirigir -->
 @*<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>*@
@@ -809,8 +811,6 @@
         var vlOrden = $('#InputOrden').val();
         var vlMetodo = $('#sel_metodo').val();
         var vlEstatus = $('#sel_estatus').val();
-        // Mostrar el overlay (loader flotante)
-       /* document.getElementById('overlay').style.display = 'flex';*/
 
         $.ajax({
             url: '@Url.Action("ConsultaOrdenesRefresh")',
@@ -825,18 +825,26 @@
                 sel_metodo: vlMetodo
             },
             contentType: "application/x-www-form-urlencoded",
+            beforeSend: function () {
+                // Mostrar el overlay con el spinner
+                $("#overlay").show(); 
+            },
             success: function (response) {
-              /*  document.getElementById('overlay').style.display = 'flex';*/
+                // Ocultar el overlay cuando termine la carga
+                $("#overlay").hide();
                 $("#Refresh").html(response);
-                $('#Refresh').reload();
-                $('#table').DataTable().ajax.reload();
-                // Ocultar el overlay (loader flotante)
-               /* document.getElementById('overlay').style.display = 'none';*/
+                //$('#Refresh').reload();
+                //$('#table').DataTable().ajax.reload();
+               
+            },
+            error: function () {
+                // En caso de error también ocultar el overlay
+                $("#overlay").hide();
+                alert("Hubo un error al procesar la solicitud.");
             }
 
         });
-        // Ocultar el overlay
-        document.getElementById('overlay').style.display = 'none';
+       
     }
 
     function btnDetalleOrden(param_orden) {
@@ -904,29 +912,31 @@
     .form_custom_control {
         padding-left: 20px;
     }
-    .form_custom_control input {
-        border: none;
-        border-bottom: 2px solid red;
-        margin: 10px 0px 20px 0px;
-        padding-top: 30px !important; /* Más espacio interno */
-        font-size: 14px; /* Tamaño de texto más grande */
-        transition: all 0.3s ease; /* Transición suave */
-    }
 
-    .form_custom_control select {
-        border: none;
-        border-bottom: 2px solid red;
-        margin: 10px 0px 20px 0px;
-        padding-bottom: 0px !important;*/ /* Más espacio interno */
-        /*font-size: 14px;*/ /* Tamaño de texto más grande */
-        /*transition: all 0.3s ease;*/ /* Transición suave */
-    }
+        .form_custom_control input {
+            border: none;
+            border-bottom: 2px solid red;
+            margin: 10px 0px 20px 0px;
+            padding-top: 30px !important; /* Más espacio interno */
+            font-size: 14px; /* Tamaño de texto más grande */
+            transition: all 0.3s ease; /* Transición suave */
+        }
 
-    .form_custom_control input:focus {
-        border-color: #ea1d2d;
-        /* Color de borde al enfocarse */
-        box-shadow: 0 0 5px rgba(0, 123, 255, 0.5); /* Sombra sutil al foco */
-    }
+        .form_custom_control select {
+            border: none;
+            border-bottom: 2px solid red;
+            margin: 10px 0px 20px 0px;
+            padding-bottom: 0px !important;
+            */ /* Más espacio interno */
+            /*font-size: 14px;*/ /* Tamaño de texto más grande */
+            /*transition: all 0.3s ease;*/ /* Transición suave */
+        }
+
+        .form_custom_control input:focus {
+            border-color: #ea1d2d;
+            /* Color de borde al enfocarse */
+            box-shadow: 0 0 5px rgba(0, 123, 255, 0.5); /* Sombra sutil al foco */
+        }
 
     .custom-btn {
         background-color: #F5F5F5;
@@ -1003,5 +1013,4 @@
     .card {
         border: 0;
     }
-    
 </style>
