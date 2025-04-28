@@ -3786,6 +3786,44 @@ namespace TorreControl.Controllers
                     }
                 });
 
+                var tareaInventarioShipping = Task.Run(() =>
+                {
+                    using (var db = new me_xpr_01Entities())
+                    {
+                        string queryShipping = @"
+
+                        SELECT 
+                            l.location_code,
+                            l.location_name,
+                            s.long_desc,
+                            s.style_code,
+                            SUM(CASE WHEN st.inventory_status_desc = 'Disponible' THEN ib.total_on_hand_units ELSE 0 END) AS DISPONIBLE,
+                            SUM(CASE WHEN st.inventory_status_desc = 'Indisp: orden de cust reservados' THEN ib.total_on_hand_units ELSE 0 END) AS RESERVADO,
+                            SUM(CASE WHEN st.inventory_status_desc = 'Indisp: discrepancia' THEN ib.total_on_hand_units ELSE 0 END) AS DISCREPANCIA,
+                            SUM(CASE WHEN st.inventory_status_desc = 'Indisp: en tránsito' THEN ib.total_on_hand_units ELSE 0 END) AS EN_TRANSITO
+                        FROM 
+                            ib_inventory_total ib
+                        INNER JOIN 
+                            location l ON l.location_id = ib.location_id
+                        INNER JOIN 
+                            sku k ON k.sku_id = ib.sku_id
+                        INNER JOIN 
+                            style s ON s.style_id = k.style_id
+                        INNER JOIN 
+                            inventory_status st ON st.inventory_status_id = ib.inventory_status_id
+                        WHERE 
+                            s.style_code = @p0
+	                    AND l.allow_customer_shipment_flag = 1
+                        GROUP BY 
+                            l.location_code, l.location_name, s.long_desc, s.style_code
+                        ORDER BY 
+                            l.location_code ASC, s.style_code ASC
+                        ";
+
+                        return db.Database.SqlQuery<InventarioProducto>(queryShipping, sku).ToList();
+                    }
+                });
+
                 var tareaProducto = Task.Run(() =>
                 {
                     using (var db = new iRouteEntities())
@@ -3815,10 +3853,11 @@ namespace TorreControl.Controllers
                     }
                 });
 
-                // Esperamos ambas tareas
-                await Task.WhenAll(tareaInventario, tareaProducto);
+                // Esperamos tareas
+                await Task.WhenAll(tareaInventario,tareaInventarioShipping, tareaProducto);
 
                 inventario = tareaInventario.Result;
+                var inventarioShipping = tareaInventarioShipping.Result;
                 productoInfo = tareaProducto.Result;
 
                 if (productoInfo == null)
@@ -3830,7 +3869,8 @@ namespace TorreControl.Controllers
                 {
                     success = true,
                     producto = productoInfo,
-                    inventario = inventario
+                    inventario = inventario,
+                    shipping = inventarioShipping
                 }, JsonRequestBehavior.AllowGet);
             }
             catch (Exception ex)

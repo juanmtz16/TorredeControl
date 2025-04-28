@@ -7,6 +7,7 @@
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Sharp" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" href="~/Content/loader.css">
 </head>
 <body>
     <nav>
@@ -26,7 +27,7 @@
             </div>
             <div class="tab-content" id="tab-inventario">
 
-                <div id="resumenTotales" style="margin: 10px 0; font-weight: bold; display: flex; justify-content: center;"></div>
+                <div id="resumen" style="margin: 10px 0; font-weight: bold; display: flex; justify-content: center;"></div>
 
                 <div style="display: flex; justify-content: flex-end; margin: 10px 0 15px 0;">
                     <input type="text" id="buscadorTabla" class="form-control" placeholder="Buscar en resultados..." onkeyup="filtrarTabla()" style="max-width: 300px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);" />
@@ -70,8 +71,8 @@
                 </div>
             </div>
             @*<div class="tab-content" id="tab-otros">
-                <p>Otras observaciones, ofertas o notas del producto.</p>
-            </div>*@
+                    <p>Otras observaciones, ofertas o notas del producto.</p>
+                </div>*@
         </div>
         <div class="producto-info" id="productoInfo">
             <img id="productoImg" src="" alt="Imagen del producto">
@@ -80,18 +81,29 @@
             <p id="productoEstatus2"></p>
         </div>
     </div>
+    <!-- Loader (spinner) -->
+    <div id="overlay" class="overlay">
+        <i class="fas fa-spinner fa-spin" style="margin:4px;"></i> Cargando...
+    </div>
 </body>
 </html>
 
 <script>
+    let inventario = [];
+    let inventarioShipping = [];
+
     function buscarProducto() {
         const sku = document.getElementById('buscador').value;
         const mensajeDiv = document.getElementById('mensaje');
+
+        // Mostrar el loader antes de realizar la petición
+        document.getElementById('overlay').style.display = 'block';
 
         fetch(`/Home/BuscarProductoAsync?sku=${sku}`)
             .then(response => response.json())
             .then(data => {
                 if (data.success) {
+                    document.getElementById('overlay').style.display = 'none';
                     const imagenPorDefecto = "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/No_image_available.svg/480px-No_image_available.svg.png";
                     const imagen = data.producto.imagen && data.producto.imagen.trim() !== ""
                         ? data.producto.imagen
@@ -126,38 +138,54 @@
                     document.getElementById('productoVida').innerText = `${data.producto.vida}`;
 
                     // === Mostrar tabla de inventario ===
-                    const inventario = data.inventario;
+                    inventario = data.inventario;
+                    inventarioShipping = data.shipping;
+
                     const tablaContainer = document.getElementById('tablaInventario');
 
-                    let totalDisponible = 0;
-                    let totalReservado = 0;
-                    let totalDiscrepancia = 0;
-                    let totalEnTransito = 0;
+                    let disponible = 0;
+                    let shipping = 0;
+                    let ecomm = 0;
+                    let cedis = 0;
 
                     inventario.forEach(item => {
                         // Verificar que cada valor sea numérico y no NaN
-                        totalDisponible += isNaN(item.disponible) ? 0 : parseFloat(item.disponible);
-                        totalReservado += isNaN(item.reservado) ? 0 : parseFloat(item.reservado);
-                        totalDiscrepancia += isNaN(item.discrepancia) ? 0 : parseFloat(item.discrepancia);
-                        totalEnTransito += isNaN(item.en_transito) ? 0 : parseFloat(item.en_transito);
+                        disponible += isNaN(item.disponible) ? 0 : parseFloat(item.disponible);
+
+                        // CEDIS: tienda con ID 0002
+                        if (item.location_code === "0002") {
+                            cedis += item.disponible;
+                        }
+
+                        // ECOMMERCE: tienda con ID 1198 
+                        if (item.location_code === "1198") {
+                            ecomm += item.disponible;
+                        }
+
                     });
 
-                    document.getElementById('resumenTotales').innerHTML = `
+                    inventarioShipping.forEach(item => {
+
+                        shipping += isNaN(item.disponible) ? 0 : parseFloat(item.disponible);
+
+                    });
+
+                    document.getElementById('resumen').innerHTML = `
                         <table class="table table-bordered resumen-totales-tabla" style="width: 100%; max-width: 700px;">
                             <thead>
                                 <tr>
-                                    <th style="text-align: center; cursor: pointer;" onclick="filtrarPorEstatus(2)">TOTAL DISPONIBLE</th>
-                                    <th style="text-align: center; cursor: pointer;" onclick="filtrarPorEstatus(3)">TOTAL RESERVADO</th>
-                                    <th style="text-align: center; cursor: pointer;" onclick="filtrarPorEstatus(4)">TOTAL DISCREPANCIA</th>
-                                    <th style="text-align: center; cursor: pointer;" onclick="filtrarPorEstatus(5)">TOTAL EN TRANSITO</th>
+                                    <th style="text-align: center; cursor: pointer;" onclick="filtrarPorTipo('disponible')">DISPONIBLE</th>
+                                    <th style="text-align: center; cursor: pointer;" onclick="filtrarPorTipo('shipping')">SHIPPING</th>
+                                    <th style="text-align: center; cursor: pointer;" onclick="filtrarPorTipo('ecommerce')">ECOMMERCE</th>
+                                    <th style="text-align: center; cursor: pointer;" onclick="filtrarPorTipo('cedis')">CEDIS</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <tr>
-                                    <td style="text-align: center; cursor: pointer;" onclick="filtrarPorEstatus(2)">${totalDisponible}</td>
-                                    <td style="text-align: center; cursor: pointer;" onclick="filtrarPorEstatus(3)">${totalReservado}</td>
-                                    <td style="text-align: center; cursor: pointer;" onclick="filtrarPorEstatus(4)">${totalDiscrepancia}</td>
-                                    <td style="text-align: center; cursor: pointer;" onclick="filtrarPorEstatus(5)">${totalEnTransito}</td>
+                                    <td style="text-align: center; cursor: pointer;" onclick="filtrarPorTipo('disponible')">${disponible}</td>
+                                    <td style="text-align: center; cursor: pointer;" onclick="filtrarPorTipo('shipping')">${shipping}</td>
+                                    <td style="text-align: center; cursor: pointer;" onclick="filtrarPorTipo('ecommerce')">${ecomm}</td>
+                                    <td style="text-align: center; cursor: pointer;" onclick="filtrarPorTipo('cedis')">${cedis}</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -213,12 +241,13 @@
                     mensajeDiv.textContent = data.mensaje;
                     mensajeDiv.className = "mensaje error";
                     mensajeDiv.style.display = "block";
-
+                    document.getElementById('overlay').style.display = 'none';
                     document.getElementById('productoInfo').style.display = 'none';
                     document.getElementById('tabsProducto').style.display = 'none';
                 }
             })
             .catch(error => {
+                document.getElementById('overlay').style.display = 'none';
                 mensajeDiv.textContent = `Error al buscar producto: ${error.message}`;
                 mensajeDiv.className = "mensaje error";
                 mensajeDiv.style.display = "block";
@@ -271,32 +300,88 @@
             fila.style.display = coincide ? "" : "none";
         }
     }
+    // FILTROS DE TABLA RESUMEN
+    function filtrarPorTipo(tipo) {
+        const tablaContainer = document.getElementById('tablaInventario');
 
-    // FILTRO DE TOTALES 
-    let columnaFiltrada = null;
+        let tablaHTML = `
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Id Tienda</th>
+                    <th>Tienda</th>
+                    <th>DISPONIBLE</th>
+                    <th>RESERVADO</th>
+                    <th>DISCREPANCIA</th>
+                    <th>EN TRANSITO</th>
+                </tr>
+            </thead>
+            <tbody>
+        `;
 
-    function filtrarPorEstatus(indiceColumna) {
-        const tabla = document.querySelector("#tablaInventario table");
-        if (!tabla) return;
+        if (tipo === 'shipping') {
 
-        const filas = tabla.getElementsByTagName("tr");
+            // Filtrar según el tipo seleccionado
+            inventarioShipping.forEach(item => {
+                // Verificar el tipo de filtro
+                    tablaHTML += `
+                <tr>
+                    <td>${item.location_code}</td>
+                    <td>${item.location_name}</td>
+                    <td style="text-align: center;">${item.disponible}</td>
+                    <td style="text-align: center;">${item.reservado}</td>
+                    <td style="text-align: center;">${item.discrepancia}</td>
+                    <td style="text-align: center;">${item.en_transito}</td>
+                </tr>
+            `;
+                
+            });
+            tablaHTML += `</tbody></table>`;
 
-        // Si ya se filtró por esta columna, quitar el filtro
-        if (columnaFiltrada === indiceColumna) {
-            for (let i = 1; i < filas.length; i++) {
-                filas[i].style.display = '';
-            }
-            columnaFiltrada = null;
-            return;
+        } else {
+            // Filtrar según el tipo seleccionado
+            inventario.forEach(item => {
+                // Verificar el tipo de filtro
+                if (tipo === 'disponible') {
+                    tablaHTML += `
+                <tr>
+                    <td>${item.location_code}</td>
+                    <td>${item.location_name}</td>
+                    <td style="text-align: center;">${item.disponible}</td>
+                    <td style="text-align: center;">${item.reservado}</td>
+                    <td style="text-align: center;">${item.discrepancia}</td>
+                    <td style="text-align: center;">${item.en_transito}</td>
+                </tr>
+            `;
+                        } else if (tipo === 'cedis' && item.location_code === "0002") {
+                            tablaHTML += `
+                <tr>
+                    <td>${item.location_code}</td>
+                    <td>${item.location_name}</td>
+                    <td style="text-align: center;">${item.disponible}</td>
+                    <td style="text-align: center;">${item.reservado}</td>
+                    <td style="text-align: center;">${item.discrepancia}</td>
+                    <td style="text-align: center;">${item.en_transito}</td>
+                </tr>
+            `;
+                        } else if (tipo === 'ecommerce' && item.location_code === "1198") {
+                            tablaHTML += `
+                <tr>
+                    <td>${item.location_code}</td>
+                    <td>${item.location_name}</td>
+                    <td style="text-align: center;">${item.disponible}</td>
+                    <td style="text-align: center;">${item.reservado}</td>
+                    <td style="text-align: center;">${item.discrepancia}</td>
+                    <td style="text-align: center;">${item.en_transito}</td>
+                </tr>
+            `;
+                        }
+            });
+            tablaHTML += `</tbody></table>`;
         }
 
-        for (let i = 1; i < filas.length; i++) {
-            const celdas = filas[i].getElementsByTagName("td");
-            const valor = parseInt(celdas[indiceColumna]?.innerText || "0", 10);
-            filas[i].style.display = valor !== 0 ? "" : "none";
-        }
-
-        columnaFiltrada = indiceColumna;
+        // Actualiza la tabla en la interfaz
+        tablaContainer.innerHTML = tablaHTML;
     }
 </script>
 
