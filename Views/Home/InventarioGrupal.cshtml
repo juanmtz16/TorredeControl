@@ -7,11 +7,12 @@
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Sharp" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
     <link rel="stylesheet" type="text/css" href="~/Content/loader.css">
 </head>
 <body>
     <nav>
-        <h1 style="margin:0px 50px 0px 30px;">Inventario</h1>
+        <h1 style="margin:0px 50px 0px 10px;">Inventario</h1>
         <div class="dropdown">
             <button class="ddTienda" style="background-color: white;" onclick="toggleDropdown('myDropdown4', 'arrow4')">Region: <i id="arrow4" class="arrow fas fa-chevron-down"></i></button>
             <div id="myDropdown4" class="dropdown-content">
@@ -86,7 +87,14 @@
                 <button class="tab-button" data-tab="tab-tipos">Tipos de Inventario</button>
             </div>
             <div class="tab-content" id="tab-inventario">
-                <div style="display: flex; justify-content: flex-end; margin: 10px 0 15px 0;">
+                <div style="display: flex; justify-content: flex-end; align-items: center; margin: 10px 0 15px 0;">
+                    <div id="exportDropdownContainer" style="position: relative; display: none;">
+                        <button id="btnExportarDropdown" class="btn-exportar" onclick="toggleExportDropdown()"><i class="fas fa-download"></i></button>
+                        <div id="exportDropdownMenu" class="dropdown-menu-exportar" style="display: none;">
+                            <div onclick="exportarTabla('csv')">Exportar como CSV</div>
+                            <div onclick="exportarTabla('xlsx')">Exportar como Excel</div>
+                        </div>
+                    </div>
                     <input type="text" id="buscadorTabla" class="form-control" placeholder="Buscar en resultados..." onkeyup="filtrarTabla()" style="max-width: 300px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2); display:none;" />
                 </div>
 
@@ -308,10 +316,13 @@
                         tablaContainer.innerHTML = tablaHTML;
                         document.getElementById('prodSele').style.display = 'block';
                         document.getElementById('buscadorTabla').style.display = 'block';
+                        // EXPORTAR
+                        document.getElementById('exportDropdownContainer').style.display = 'inline-block';
                     } else {
                         tablaContainer.innerHTML = "<h3>No se encontraron datos de inventario</h3>";
                         document.getElementById('buscadorTabla').style.display = 'none';
                         document.getElementById('prodSele').style.display = 'none';
+                        document.getElementById('exportDropdownContainer').style.display = 'none';
                     }
 
                     document.querySelectorAll('.fila-producto').forEach(fila => {
@@ -329,6 +340,7 @@
                     document.getElementById('productoEstatus2').style.display = 'none';
                     document.getElementById('productoInfo').style.display = 'block'; 
                     document.getElementById('tabsProducto').style.display = 'block';
+
                     // Activar la pestaña de Inventario automáticamente
                     document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
                     document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
@@ -729,13 +741,64 @@
         // Actualiza la tabla en la interfaz
         tablaContainer.innerHTML = tablaHTML;
     }
+
+    // FUNCIONES PARA EXPORTAR TABLA
+    function toggleExportDropdown() {
+        const menu = document.getElementById("exportDropdownMenu");
+        menu.style.display = (menu.style.display === "block") ? "none" : "block";
+    }
+
+    // Cerrar el menú si se hace clic fuera de él
+    document.addEventListener("click", function (event) {
+        const dropdown = document.getElementById("exportDropdownContainer");
+        if (!dropdown.contains(event.target)) {
+            document.getElementById("exportDropdownMenu").style.display = "none";
+        }
+    });
+    function exportarTabla(formato) {
+        if (formato === "csv") {
+            exportarCSV();
+        } else if (formato === "xlsx") {
+            exportarExcel();
+        }
+    }
+    function exportarCSV() {
+        const tabla = document.querySelector("#tablaInventario table");
+        if (!tabla) return;
+
+        let csv = [];
+        const filas = tabla.querySelectorAll("tr");
+        filas.forEach(fila => {
+            const cols = fila.querySelectorAll("td, th");
+            const filaCSV = Array.from(cols).map(col => `"${col.innerText.replace(/"/g, '""')}"`).join(",");
+            csv.push(filaCSV);
+        });
+
+        const csvContent = "data:text/csv;charset=utf-8," + csv.join("\n");
+        const link = document.createElement("a");
+        link.setAttribute("href", encodeURI(csvContent));
+        link.setAttribute("download", "inventario.csv");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+    function exportarExcel() {
+        const tabla = document.querySelector("#tablaInventario table");
+        if (!tabla) return;
+
+        const wb = XLSX.utils.book_new();
+        const ws = XLSX.utils.table_to_sheet(tabla);
+        XLSX.utils.book_append_sheet(wb, ws, "Inventario");
+
+        XLSX.writeFile(wb, "inventario.xlsx");
+    }
 </script>
 
 <style>
     /* ESTILO PARA LOS DROPDOWN */
     .dropdown {
         width: 250px;
-        margin: 0px 15px 0px 15px;
+        margin: 0px 10px 0px 10px;
     }
     .ddTienda {
         border-radius: 10px;
@@ -1097,4 +1160,45 @@
     .estatus-inactivo {
         background-color: #dc3545; /* rojo */
     }
+    /* BOTON EXPORTAR*/
+    .btn-exportar {
+        background-color: #6c7679;
+        color: white;
+        padding: 8px 16px;
+        border: none;
+        cursor: pointer;
+        border-radius: 4px;
+        font-weight: bold;
+        margin-right: 10px;
+    }
+
+        .btn-exportar:hover {
+            background-color: #05788c;
+        }
+
+    .dropdown-menu-exportar {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        background-color: white;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        width: 180px;
+        z-index: 10;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    }
+
+        .dropdown-menu-exportar div {
+            padding: 10px;
+            cursor: pointer;
+            border-bottom: 1px solid #eee;
+        }
+
+            .dropdown-menu-exportar div:hover {
+                background-color: #f1f1f1;
+            }
+
+            .dropdown-menu-exportar div:last-child {
+                border-bottom: none;
+            }
 </style>
