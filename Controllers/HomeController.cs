@@ -3,6 +3,7 @@ using DocumentFormat.OpenXml.Drawing.Charts;
 using DocumentFormat.OpenXml.Drawing.Diagrams;
 using DocumentFormat.OpenXml.EMMA;
 using DocumentFormat.OpenXml.Spreadsheet;
+using DocumentFormat.OpenXml.Wordprocessing;
 using Irony.Parsing;
 using Microsoft.Ajax.Utilities;
 using Renci.SshNet;
@@ -82,7 +83,6 @@ namespace TorreControl.Controllers
             {
                 ModelState.AddModelError("", "No se encontro el usuario");
             }
-
 
             return View();
         }
@@ -3885,22 +3885,31 @@ namespace TorreControl.Controllers
 
         public ActionResult InventarioGrupal()
         {
-            List<Tienda> tiendas = new List<Tienda>();
-            List<Categoria> categorias = new List<Categoria>();
+            List<ATARI_LOCATION_REGION_ZONE_V> tiendas = new List<ATARI_LOCATION_REGION_ZONE_V>();
+            List<Producto> categorias = new List<Producto>();
             List<ATARI_LOCATION_REGION_ZONE_V> zonas = new List<ATARI_LOCATION_REGION_ZONE_V>();
             List<ATARI_LOCATION_REGION_ZONE_V> regiones = new List<ATARI_LOCATION_REGION_ZONE_V>();
+            List<TipoInventario> tipos = new List<TipoInventario>();
 
             try
             {
                 using (var db = new iRouteEntities())
                 {
-                    tiendas = db.Tienda.OrderBy(t => t.store_code).ToList();
-
-                    categorias = db.Categoria.OrderBy(t => t.id).ToList();
+                    categorias = db.Producto
+                              .GroupBy(z => z.category_id)
+                            .Select(g => g.FirstOrDefault())
+                            .OrderBy(z => z.category_id)
+                            .ToList();
                 }
 
                 using (var db2 = new me_xpr_01Entities())
                 {
+                    tiendas = db2.ATARI_LOCATION_REGION_ZONE_V
+                        .GroupBy(z => z.location_code)
+                        .Select(g => g.FirstOrDefault())
+                        .OrderBy(z => z.location_code)
+                        .ToList();
+
                     zonas = db2.ATARI_LOCATION_REGION_ZONE_V
                         .GroupBy(z => z.Zona)
                         .Select(g => g.FirstOrDefault())
@@ -3914,10 +3923,20 @@ namespace TorreControl.Controllers
                           .ToList();
                 }
 
+                // Poblar la lista de Tipos manualmente
+                tipos = new List<TipoInventario>
+                {
+                    new TipoInventario { Tipo = "Omnicanal" },
+                    new TipoInventario { Tipo = "Shipping" },
+                    new TipoInventario { Tipo = "Ecommerce" },
+                    new TipoInventario { Tipo = "Cedis" }
+                };
+
                 ViewBag.Tiendas = tiendas;
                 ViewBag.Categorias = categorias;
                 ViewBag.Zonas = zonas;
                 ViewBag.Regiones = regiones;
+                ViewBag.Tipos = tipos;
             }
             catch (Exception ex)
             {
@@ -3925,6 +3944,119 @@ namespace TorreControl.Controllers
             }
 
             return View();
+        }
+
+        [HttpGet]
+        public async Task<JsonResult> BuscarInventarioAsync(List<int> tiendas,List<string> tipos, List<string> zonas, List<string> regiones, List<string> categorias)
+        {
+            try
+            {
+                // Declaramos los resultados que vamos a retornar
+                List<InventarioProducto> inventario = null;
+
+                // Paso 1: Cargar categorías desde iRoute
+                Dictionary<string, string> styleCodeCategoriaMap;
+                using (var db = new iRouteEntities())
+                {
+                    styleCodeCategoriaMap = db.Producto
+                                            .GroupBy(p => p.sku)
+                                            .Select(g => g.FirstOrDefault())
+                                            .ToDictionary(p => p.sku, p => p.category_id);
+                }
+
+                // Ejecutamos ambas tareas en paralelo
+                var tareaInventario = Task.Run(() =>
+                {
+                    using (var db = new me_xpr_01Entities())
+                    {
+                        string query = @"
+
+                        SELECT 
+                            l.location_code,
+                            l.location_name,
+                            s.long_desc,
+                            s.style_code,
+	                        al.Region as Region,
+	                        al.Zona as Zona,
+                            SUM(CASE WHEN st.inventory_status_desc = 'Disponible' THEN ib.total_on_hand_units ELSE 0 END) AS DISPONIBLE,
+                            SUM(CASE WHEN st.inventory_status_desc = 'Indisp: orden de cust reservados' THEN ib.total_on_hand_units ELSE 0 END) AS RESERVADO,
+                            SUM(CASE WHEN st.inventory_status_desc = 'Indisp: discrepancia' THEN ib.total_on_hand_units ELSE 0 END) AS DISCREPANCIA,
+                            SUM(CASE WHEN st.inventory_status_desc = 'Indisp: en tránsito' THEN ib.total_on_hand_units ELSE 0 END) AS EN_TRANSITO
+                        FROM 
+                            ib_inventory_total ib
+                        INNER JOIN 
+                            location l ON l.location_id = ib.location_id
+                        INNER JOIN 
+                            sku k ON k.sku_id = ib.sku_id
+                        INNER JOIN 
+                            style s ON s.style_id = k.style_id
+                        INNER JOIN 
+                            inventory_status st ON st.inventory_status_id = ib.inventory_status_id
+                        INNER JOIN 
+                            ATARI_LOCATION_REGION_ZONE_V al ON al.location_code = l.location_code
+                        WHERE 
+                            1=1
+                        ";
+
+                        // Funciones para construir condiciones
+                        Func<string, string> construirCondiciones = (extraCondition) =>
+                        {
+                            var condiciones = "";
+                            if (tiendas?.Any() == true)
+                                condiciones += $" AND l.location_code IN ({string.Join(",", tiendas)})";
+                            if (tipos?.Any() == true)
+                            {
+                                if (tipos.Contains("Shipping"))
+                                    condiciones += " AND l.allow_customer_shipment_flag = 1";
+                                if (tipos.Contains("Omnicanal"))
+                                    condiciones += " AND 1=1";
+                                if (tipos.Contains("Ecommerce"))
+                                    condiciones += " AND l.location_code = 1198";
+                                if (tipos.Contains("Cedis"))
+                                    condiciones += " AND l.location_code = 0002";
+                            }
+                            if (zonas?.Any() == true)
+                            {
+                                condiciones += $" AND al.Zona IN ({string.Join(",", zonas.Select(c => $"'{c.Replace("'", "''")}'"))})";
+                            }
+                            if (regiones?.Any() == true)
+                            {
+                                condiciones += $" AND al.Region IN ({string.Join(",", regiones.Select(c => $"'{c.Replace("'", "''")}'"))})";
+                            }
+
+                            if (!string.IsNullOrEmpty(extraCondition))
+                                condiciones += $" AND {extraCondition}";
+
+                            return condiciones;
+                        };
+
+                        var queryPrincipal = query + construirCondiciones(null) + "GROUP BY l.location_code, l.location_name, s.long_desc, s.style_code, al.Region, al.Zona ORDER BY l.location_code ASC, s.style_code ASC";
+
+                        return db.Database.SqlQuery<InventarioProducto>(queryPrincipal).ToList();
+                    }
+                });
+
+                await Task.WhenAll(tareaInventario);
+
+                inventario = tareaInventario.Result;
+
+                if (categorias?.Any() == true)
+                {
+                    inventario = inventario
+                        .Where(p => styleCodeCategoriaMap.TryGetValue(p.style_code, out string cat) && categorias.Contains(cat))
+                        .ToList();
+                }
+
+                return Json(new
+                {
+                    success = true,
+                    inventario = inventario
+                }, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, mensaje = "Error: " + ex.Message }, JsonRequestBehavior.AllowGet);
+            }
         }
     }
 }

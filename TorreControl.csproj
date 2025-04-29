@@ -427,6 +427,7 @@
     <Compile Include="Models\InventarioProducto.cs" />
     <Compile Include="Models\MotivosReasignacion.cs" />
     <Compile Include="Models\OrderShip.cs" />
+    <Compile Include="Models\TipoInventario.cs" />
     <Compile Include="Models\ViewModelOrdenTracking.cs" />
     <Compile Include="Models\ViewModelOrdenProduct.cs" />
     <Compile Include="Models\ProductModel.cs" />

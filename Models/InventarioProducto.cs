@@ -11,6 +11,8 @@ namespace TorreControl.Models
         public string location_name { get; set; }
         public string long_desc { get; set; }
         public string style_code { get; set; }
+        public string Region { get; set; }
+        public string Zona { get; set; }
         public int disponible { get; set; }
         public int reservado { get; set; }
         public int discrepancia { get; set; }

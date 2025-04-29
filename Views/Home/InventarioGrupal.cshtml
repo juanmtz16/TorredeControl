@@ -7,19 +7,43 @@
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Sharp" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" href="~/Content/loader.css">
 </head>
 <body>
     <nav>
-        <h1>Inventario de productos</h1>
+        <h1 style="margin:0px 50px 0px 30px;">Inventario</h1>
         <div class="dropdown">
-            <button class="ddTienda" style="background-color: white;" onclick="toggleDropdown('myDropdown', 'arrow')">Tiendas: <i id="arrow" class="arrow fas fa-chevron-down"></i></button>
-            <div id="myDropdown" class="dropdown-content">
-                <label><input type="checkbox" id="selectAll" onclick="selectAllOptions('myDropdown')"> Seleccionar Todo</label>
-                @foreach (var tienda in ViewBag.Tiendas as List<Tienda>)
+            <button class="ddTienda" style="background-color: white;" onclick="toggleDropdown('myDropdown4', 'arrow4')">Region: <i id="arrow4" class="arrow fas fa-chevron-down"></i></button>
+            <div id="myDropdown4" class="dropdown-content">
+                @foreach (var region in ViewBag.Regiones as List<ATARI_LOCATION_REGION_ZONE_V>)
                 {
                     <label>
-                        <input type="checkbox" class="option" id="option_@tienda.store_code">
-                        @tienda.store_code - @tienda.description
+                        <input type="checkbox" class="option" id="option_@region.Region" onclick="onlyOneChecked(this)" />
+                        @region.Region
+                    </label>
+                }
+            </div>
+        </div>
+        <div class="dropdown">
+            <button class="ddTienda" style="background-color: white;" onclick="toggleDropdown('myDropdown3', 'arrow3')">Zona: <i id="arrow3" class="arrow fas fa-chevron-down"></i></button>
+            <div id="myDropdown3" class="dropdown-content">
+                @foreach (var zona in ViewBag.Zonas as List<ATARI_LOCATION_REGION_ZONE_V>)
+                {
+                    <label data-region="@zona.Region">
+                        <input type="checkbox" class="option" id="option_@zona.Zona" onclick="onlyOneChecked(this)" />
+                        @zona.Zona
+                    </label>
+                }
+            </div>
+        </div>
+        <div class="dropdown">
+            <button class="ddTienda" style="background-color: white;" onclick="toggleDropdown('myDropdown', 'arrow')">Tienda: <i id="arrow" class="arrow fas fa-chevron-down"></i></button>
+            <div id="myDropdown" class="dropdown-content">
+                @foreach (var tienda in ViewBag.Tiendas as List<ATARI_LOCATION_REGION_ZONE_V>)
+                {
+                    <label data-zona="@tienda.Zona">
+                        <input type="checkbox" class="option" id="option_@tienda.location_code" onclick="onlyOneChecked(this)" />
+                        @tienda.location_code - @tienda.location_name
                     </label>
                 }
             </div>
@@ -28,24 +52,23 @@
             <button class="ddTienda" style="background-color: white;" onclick="toggleDropdown('myDropdown2', 'arrow2')">Categoria: <i id="arrow2" class="arrow fas fa-chevron-down"></i></button>
             <div id="myDropdown2" class="dropdown-content">
                 <label><input type="checkbox" id="selectAll2" onclick="selectAllOptions('myDropdown2')"> Seleccionar Todo</label>
-                @foreach (var categoria in ViewBag.Categorias as List<Categoria>)
+                @foreach (var categoria in ViewBag.Categorias)
                 {
                     <label>
-                        <input type="checkbox" class="option" id="option_@categoria.id">
-                        @categoria.id - @categoria.description
+                        <input type="checkbox" class="option" id="option_@categoria.category_id" />
+                         @categoria.category_id
                     </label>
                 }
             </div>
         </div>
         <div class="dropdown">
-            <button class="ddTienda" style="background-color: white;" onclick="toggleDropdown('myDropdown3', 'arrow3')">Zonas: <i id="arrow3" class="arrow fas fa-chevron-down"></i></button>
-            <div id="myDropdown3" class="dropdown-content">
-                <label><input type="checkbox" id="selectAll3" onclick="selectAllOptions('myDropdown3')"> Seleccionar Todo</label>
-                @foreach (var zona in ViewBag.Zonas as List<ATARI_LOCATION_REGION_ZONE_V>)
+            <button class="ddTienda" style="background-color: white;" onclick="toggleDropdown('myDropdown5', 'arrow5')">Tipo: <i id="arrow5" class="arrow fas fa-chevron-down"></i></button>
+            <div id="myDropdown5" class="dropdown-content">
+                @foreach (var tipo in ViewBag.Tipos)
                 {
                     <label>
-                        <input type="checkbox" class="option" id="option_@zona.Zona">
-                        @zona.Zona
+                        <input type="checkbox" class="option" id="option_@tipo.Tipo" onclick="onlyOneChecked(this)" />
+                        @tipo.Tipo
                     </label>
                 }
             </div>
@@ -60,11 +83,12 @@
             <div class="tabs">
                 <button class="tab-button active" data-tab="tab-inventario">Inventario</button>
                 <button class="tab-button" data-tab="tab-detalles">Detalles</button>
-                @*<button class="tab-button" data-tab="tab-otros">Otros</button>*@
+                <button class="tab-button" data-tab="tab-tipos">Tipos de Inventario</button>
             </div>
             <div class="tab-content" id="tab-inventario">
-
-                <div id="resumenTotales" style="margin: 10px 0; font-weight: bold; display: flex; justify-content: center;"></div>
+                <div style="display: flex; justify-content: flex-end; margin: 10px 0 15px 0;">
+                    <input type="text" id="buscadorTabla" class="form-control" placeholder="Buscar en resultados..." onkeyup="filtrarTabla()" style="max-width: 300px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2); display:none;" />
+                </div>
 
                 <div id="tablaInventario"></div>
             </div>
@@ -103,21 +127,410 @@
                     </div>
                 </div>
             </div>
-            @*<div class="tab-content" id="tab-otros">
-                    <p>Otras observaciones, ofertas o notas del producto.</p>
-                </div>*@
+            <div class="tab-content" id="tab-tipos">
+                <div id="resumen" style="margin: 10px 0; font-weight: bold; display: flex; justify-content: center;"></div>
+
+                <div style="display: flex; justify-content: flex-end; margin: 10px 0 15px 0;">
+                    <input type="text" id="buscadorTabla2" class="form-control" placeholder="Buscar en resultados..." onkeyup="filtrarTabla2()" style="max-width: 300px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2); display:none;" />
+                </div>
+
+                <div id="tablaInventario2"></div>
+            </div>
         </div>
         <div class="producto-info" id="productoInfo">
-            <img id="productoImg" src="" alt="Imagen del producto">
+            <h2 id="prodSele" style="display:none;">Selecciona un producto</h2>
+            <img id="productoImg" src="" alt="Imagen del producto" style="display:none;">
             <h2 id="productoSku"></h2>
             <p id="productoNombre"></p>
             <p id="productoEstatus2"></p>
         </div>
     </div>
+    <!-- Loader (spinner) -->
+    <div id="overlay" class="overlay">
+        <i class="fas fa-spinner fa-spin" style="margin:4px;"></i> Cargando...
+    </div>
 </body>
 </html>
 
 <script>
+    // SELECCION DE REGION
+    // Escuchar cuando se selecciona una región
+    document.querySelectorAll('#myDropdown4 input[type=checkbox].option').forEach(cb => {
+        cb.addEventListener('change', function () {
+            // Obtener la región seleccionada
+            const selectedRegion = this.checked ? this.id.replace('option_', '') : null;
+
+            // Mostrar/ocultar zonas según la región seleccionada
+            document.querySelectorAll('#myDropdown3 label').forEach(label => {
+                const regionAttr = label.getAttribute('data-region');
+                label.style.display = (regionAttr === selectedRegion) ? 'block' : 'none';
+
+                // Desmarcar zonas ocultas
+                if (regionAttr !== selectedRegion) {
+                    const checkbox = label.querySelector('input[type=checkbox]');
+                    if (checkbox) checkbox.checked = false;
+                }
+            });
+        });
+    });
+    document.querySelectorAll('#myDropdown3 label').forEach(label => label.style.display = 'none');
+    // SELECCION DE ZONAS
+    // Escuchar cuando se selecciona una zona
+    document.querySelectorAll('#myDropdown3 input[type=checkbox].option').forEach(cb => {
+        cb.addEventListener('change', function () {
+            // Obtener la zona seleccionada
+            const selectedZona = this.checked ? this.id.replace('option_', '') : null;
+
+            // Mostrar/ocultar tiendas según la zona seleccionada
+            document.querySelectorAll('#myDropdown label[data-zona]').forEach(label => {
+                const zonaAttr = label.getAttribute('data-zona');
+                label.style.display = (zonaAttr === selectedZona) ? 'block' : 'none';
+
+                // Desmarcar las tiendas que no se ven
+                if (zonaAttr !== selectedZona) {
+                    const checkbox = label.querySelector('input[type=checkbox]');
+                    if (checkbox) checkbox.checked = false;
+                }
+            });
+        });
+    });
+    document.querySelectorAll('#myDropdown label[data-zona]').forEach(label => label.style.display = 'none');
+
+    // BOTON BUSCAR
+    let inventario = [];
+
+    function buscarProducto() {
+
+        var tiendas = [];
+        $('#myDropdown input[type=checkbox].option:checked').each(function () {
+            tiendas.push(parseInt($(this).attr('id').replace('option_', '')));
+        });
+        var categorias = [];
+        $('#myDropdown2 input[type=checkbox].option:checked').each(function () {
+            categorias.push($(this).attr('id').replace('option_', ''));
+        });
+        var zonas = [];
+        $('#myDropdown3 input[type=checkbox].option:checked').each(function () {
+            zonas.push($(this).attr('id').replace('option_', ''));
+        });
+        var regiones = [];
+        $('#myDropdown4 input[type=checkbox].option:checked').each(function () {
+            regiones.push($(this).attr('id').replace('option_', ''));
+        });
+        var tipos = [];
+        $('#myDropdown5 input[type=checkbox].option:checked').each(function () {
+            tipos.push($(this).attr('id').replace('option_', ''));
+        });
+
+        const mensajeDiv = document.getElementById('mensaje');
+
+        // VALIDACIONES
+        if (regiones.length === 0) {
+            mensajeDiv.textContent = `Selecciona una Region`;
+            mensajeDiv.className = "mensaje error";
+            mensajeDiv.style.display = "block";
+            return;
+        }
+        if (zonas.length === 0) {
+            mensajeDiv.textContent = `Selecciona una Zona`;
+            mensajeDiv.className = "mensaje error";
+            mensajeDiv.style.display = "block";
+            return;
+        }
+        if (tiendas.length === 0) {
+            mensajeDiv.textContent = `Selecciona una Tienda`;
+            mensajeDiv.className = "mensaje error";
+            mensajeDiv.style.display = "block";
+            return;
+        }
+
+        
+
+        // Mostrar el loader antes de realizar la petición
+        document.getElementById('overlay').style.display = 'block';
+
+        const params = new URLSearchParams();
+        // Agregar tiendas
+        tiendas.forEach(tienda => params.append("tiendas", tienda));
+        // Agregar tipos
+        tipos.forEach(tipo => params.append("tipos", tipo));
+        // Agregar zonas
+        zonas.forEach(zona => params.append("zonas", zona));
+        // Agregar regiones
+        regiones.forEach(region => params.append("regiones", region));
+        // Agregar categorias
+        categorias.forEach(categoria => params.append("categorias", categoria));
+
+        fetch(`/Home/BuscarInventarioAsync?${params.toString()}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('overlay').style.display = 'none';
+
+                    const tablaContainer = document.getElementById('tablaInventario');
+
+                    // === Mostrar tabla de inventario ===
+                    inventario = data.inventario;
+
+                    if (inventario && inventario.length > 0) {
+                        
+                        let tablaHTML = `
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>SKU</th>
+                                    <th>Nombre</th>
+                                    <th>Tienda</th>
+                                    <th>DISPONIBLE</th>
+                                    <th>RESERVADO</th>
+                                    <th>DISCREPANCIA</th>
+                                    <th>EN TRANSITO</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                    `;
+
+                        inventario.forEach(item => {
+                            tablaHTML += `
+                            <tr class="fila-producto" data-sku="${item.style_code}">
+                                <td>${item.style_code}</td>
+                                <td>${item.long_desc}</td>
+                                <td>${item.location_code}</td>
+                                <td style="text-align: center;">${item.disponible}</td>
+                                <td style="text-align: center;">${item.reservado}</td>
+                                <td style="text-align: center;">${item.discrepancia}</td>
+                                <td style="text-align: center;">${item.en_transito}</td>
+                            </tr>
+                        `;
+                        });
+
+                        tablaHTML += `</tbody></table>`;
+                        tablaContainer.innerHTML = tablaHTML;
+                        document.getElementById('prodSele').style.display = 'block';
+                        document.getElementById('buscadorTabla').style.display = 'block';
+                    } else {
+                        tablaContainer.innerHTML = "<h3>No se encontraron datos de inventario</h3>";
+                        document.getElementById('buscadorTabla').style.display = 'none';
+                        document.getElementById('prodSele').style.display = 'none';
+                    }
+
+                    document.querySelectorAll('.fila-producto').forEach(fila => {
+                        fila.addEventListener('click', function () {
+                            const sku = this.getAttribute('data-sku');
+                            mostrarDetallesProducto(sku); // Esta función la explico abajo
+                        });
+                    });
+
+                    mensajeDiv.style.display = "none";
+                    document.getElementById('prodSele').style.display = 'block';
+                    document.getElementById('productoImg').style.display = 'none';
+                    document.getElementById('productoSku').style.display = 'none';
+                    document.getElementById('productoNombre').style.display = 'none';
+                    document.getElementById('productoEstatus2').style.display = 'none';
+                    document.getElementById('productoInfo').style.display = 'block'; 
+                    document.getElementById('tabsProducto').style.display = 'block';
+                    // Activar la pestaña de Inventario automáticamente
+                    document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+                    document.querySelector('.tab-button[data-tab="tab-inventario"]').classList.add('active');
+                    document.getElementById('tab-inventario').classList.add('active');
+                } else {
+                    // Mostrar mensaje de error
+                    mensajeDiv.textContent = data.mensaje;
+                    mensajeDiv.className = "mensaje error";
+                    mensajeDiv.style.display = "block";
+                    document.getElementById('overlay').style.display = 'none';
+                    document.getElementById('prodSele').style.display = 'none';
+                    document.getElementById('productoImg').style.display = 'none';
+                    document.getElementById('productoInfo').style.display = 'none';
+                    document.getElementById('tabsProducto').style.display = 'none';
+                }
+            })
+            .catch(error => {
+                document.getElementById('overlay').style.display = 'none';
+                mensajeDiv.textContent = `Error al buscar producto: ${error.message}`;
+                mensajeDiv.className = "mensaje error";
+                mensajeDiv.style.display = "block";
+            });
+    }
+    // Ocultar secciones hasta que se busque un producto
+    document.getElementById('productoInfo').style.display = 'none';
+    document.getElementById('tabsProducto').style.display = 'none';
+
+    // DETALLES DE PRODUCTO
+    function mostrarDetallesProducto(sku) {
+        const mensajeDiv = document.getElementById('mensaje');
+        document.getElementById('overlay').style.display = 'block';
+
+        fetch(`/Home/BuscarProductoAsync?sku=${sku}`)
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('overlay').style.display = 'none';
+                if (data.success) {
+                    const imagenPorDefecto = "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/No_image_available.svg/480px-No_image_available.svg.png";
+                    const imagen = data.producto.imagen && data.producto.imagen.trim() !== ""
+                        ? data.producto.imagen
+                        : imagenPorDefecto;
+
+                    document.getElementById('productoImg').src = imagen;
+                    document.getElementById('productoSku').innerText = `Sku: ${data.producto.codigo}`;
+                    document.getElementById('productoNombre').innerText = `${data.producto.nombre}`;
+                    const estatus = data.producto.estatus;
+                    const estatusColorClass = estatus.toLowerCase() === 'activo' ? 'estatus-activo' : 'estatus-inactivo';
+                    document.getElementById('productoEstatus').innerHTML = `
+                    <span class="estatus">
+                        <span class="estatus-circle ${estatusColorClass}"></span>
+                        ${estatus}
+                    </span>
+                `;
+                    document.getElementById('productoEstatus2').innerHTML = `
+                    <span class="estatus2">
+                        <span class="estatus-circle ${estatusColorClass}"></span>
+                        ${estatus}
+                    </span>
+                `;
+                    document.getElementById('productoAncho').innerText = `Ancho: ${data.producto.ancho} cm`;
+                    document.getElementById('productoAlto').innerText = `Alto: ${data.producto.alto} cm`;
+                    document.getElementById('productoProfundidad').innerText = `Profundidad: ${data.producto.profundidad} cm`;
+                    document.getElementById('productoPeso').innerText = `Peso: ${data.producto.peso} kg`;
+                    document.getElementById('productoClasificacion').innerText = `${data.producto.clasificacion}`;
+                    document.getElementById('productoCategoriaId').innerText = `${data.producto.categoria}`;
+                    document.getElementById('productoSubcategoriaId').innerText = `${data.producto.subcategoria}`;
+                    document.getElementById('productoServicio').innerText = `${data.producto.servicio}`;
+                    document.getElementById('productoVida').innerText = `${data.producto.vida}`;
+
+                    // === Mostrar tabla de inventario ===
+                    inventario = data.inventario;
+                    inventarioShipping = data.shipping;
+
+                    let disponible = 0;
+                    let shipping = 0;
+                    let ecomm = 0;
+                    let cedis = 0;
+
+                    inventario.forEach(item => {
+                        // Verificar que cada valor sea numérico y no NaN
+                        disponible += isNaN(item.disponible) ? 0 : parseFloat(item.disponible);
+
+                        // CEDIS: tienda con ID 0002
+                        if (item.location_code === "0002") {
+                            cedis += item.disponible;
+                        }
+
+                        // ECOMMERCE: tienda con ID 1198 
+                        if (item.location_code === "1198") {
+                            ecomm += item.disponible;
+                        }
+
+                    });
+
+                    inventarioShipping.forEach(item => {
+
+                        shipping += isNaN(item.disponible) ? 0 : parseFloat(item.disponible);
+
+                    });
+
+                    document.getElementById('resumen').innerHTML = `
+                        <table class="table table-bordered resumen-totales-tabla" style="width: 100%; max-width: 700px;">
+                            <thead>
+                                <tr>
+                                    <th style="text-align: center; cursor: pointer;" onclick="filtrarPorTipo('disponible')">DISPONIBLE</th>
+                                    <th style="text-align: center; cursor: pointer;" onclick="filtrarPorTipo('shipping')">SHIPPING</th>
+                                    <th style="text-align: center; cursor: pointer;" onclick="filtrarPorTipo('ecommerce')">ECOMMERCE</th>
+                                    <th style="text-align: center; cursor: pointer;" onclick="filtrarPorTipo('cedis')">CEDIS</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td style="text-align: center; cursor: pointer;" onclick="filtrarPorTipo('disponible')">${disponible}</td>
+                                    <td style="text-align: center; cursor: pointer;" onclick="filtrarPorTipo('shipping')">${shipping}</td>
+                                    <td style="text-align: center; cursor: pointer;" onclick="filtrarPorTipo('ecommerce')">${ecomm}</td>
+                                    <td style="text-align: center; cursor: pointer;" onclick="filtrarPorTipo('cedis')">${cedis}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    `;
+
+                    mensajeDiv.style.display = "none";
+                    document.getElementById('prodSele').style.display = 'none';
+                    document.getElementById('productoImg').style.display = 'block'; 
+                    document.getElementById('productoSku').style.display = 'block';
+                    document.getElementById('productoNombre').style.display = 'block';
+                    document.getElementById('productoEstatus2').style.display = 'block';
+                    document.getElementById('buscadorTabla2').style.display = 'none';
+                    document.getElementById('tablaInventario2').style.display = 'none';
+                    document.getElementById('productoInfo').style.display = 'block';
+                    document.getElementById('tabsProducto').style.display = 'block';
+                    document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+                    document.querySelector('.tab-button[data-tab="tab-inventario"]').classList.add('active');
+                    document.getElementById('tab-inventario').classList.add('active');
+                } else {
+                    mensajeDiv.textContent = data.mensaje;
+                    mensajeDiv.className = "mensaje error";
+                    mensajeDiv.style.display = "block";
+                }
+            })
+            .catch(error => {
+                document.getElementById('overlay').style.display = 'none';
+                mensajeDiv.textContent = `Error al obtener datos del producto: ${error.message}`;
+                mensajeDiv.className = "mensaje error";
+                mensajeDiv.style.display = "block";
+            });
+    }
+
+    // BUSCADOR EN TABLA 
+    function filtrarTabla() {
+        var input = document.getElementById("buscadorTabla");
+        var filtro = input.value.toLowerCase();
+        var tabla = document.querySelector("#tablaInventario table");
+        if (!tabla) return;
+
+        var filas = tabla.getElementsByTagName("tr");
+
+        for (var i = 1; i < filas.length; i++) {
+            var fila = filas[i];
+            var celdas = fila.getElementsByTagName("td");
+            var coincide = false;
+
+            for (var j = 0; j < celdas.length; j++) {
+                var textoCelda = celdas[j].textContent || celdas[j].innerText;
+                if (textoCelda.toLowerCase().indexOf(filtro) > -1) {
+                    coincide = true;
+                    break;
+                }
+            }
+
+            fila.style.display = coincide ? "" : "none";
+        }
+    }
+    // BUSCADOR EN TABLA TIPOS
+    function filtrarTabla2() {
+        var input = document.getElementById("buscadorTabla2");
+        var filtro = input.value.toLowerCase();
+        var tabla = document.querySelector("#tablaInventario2 table");
+        if (!tabla) return;
+
+        var filas = tabla.getElementsByTagName("tr");
+
+        for (var i = 1; i < filas.length; i++) {
+            var fila = filas[i];
+            var celdas = fila.getElementsByTagName("td");
+            var coincide = false;
+
+            for (var j = 0; j < celdas.length; j++) {
+                var textoCelda = celdas[j].textContent || celdas[j].innerText;
+                if (textoCelda.toLowerCase().indexOf(filtro) > -1) {
+                    coincide = true;
+                    break;
+                }
+            }
+
+            fila.style.display = coincide ? "" : "none";
+        }
+    }
 
     // Función para manejar el cambio de pestañas
     document.querySelectorAll('.tab-button').forEach(button => {
@@ -194,6 +607,8 @@
             isSelected = document.getElementById('selectAll2').checked;
         } else if (dropdownId === 'myDropdown3') {
             isSelected = document.getElementById('selectAll3').checked;
+        } else if (dropdownId === 'myDropdown4') {
+            isSelected = document.getElementById('selectAll4').checked;
         }
 
         // Encuentra todos los checkboxes dentro del dropdown correspondiente
@@ -203,7 +618,17 @@
             checkbox.checked = isSelected;
         });
     }
+    // FUNCION PARA SELECCIONAR SOLO 1 CHECKBOX
+    function onlyOneChecked(clickedCheckbox) {
+        const parent = clickedCheckbox.closest('.dropdown');
+        const checkboxes = parent.querySelectorAll('.option');
 
+        checkboxes.forEach(cb => {
+            if (cb !== clickedCheckbox) {
+                cb.checked = false;
+            }
+        });
+    }
     // Cerrar el dropdown si se hace clic fuera de él
     window.addEventListener("click", function (event) {
         const dropdowns = document.querySelectorAll('.dropdown-content');
@@ -219,13 +644,98 @@
             }
         });
     });
+    // FILTROS DE TABLA RESUMEN
+    function filtrarPorTipo(tipo) {
+        const tablaContainer = document.getElementById('tablaInventario2');
+        document.getElementById('tablaInventario2').style.display = 'block';
+        document.getElementById('buscadorTabla2').style.display = 'block';
+
+        let tablaHTML = `
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Id Tienda</th>
+                <th>Tienda</th>
+                <th>DISPONIBLE</th>
+                <th>RESERVADO</th>
+                <th>DISCREPANCIA</th>
+                <th>EN TRANSITO</th>
+            </tr>
+        </thead>
+        <tbody>
+    `;
+
+        if (tipo === 'shipping') {
+
+            // Filtrar según el tipo seleccionado
+            inventarioShipping.forEach(item => {
+                // Verificar el tipo de filtro
+                tablaHTML += `
+            <tr>
+                <td>${item.location_code}</td>
+                <td>${item.location_name}</td>
+                <td style="text-align: center;">${item.disponible}</td>
+                <td style="text-align: center;">${item.reservado}</td>
+                <td style="text-align: center;">${item.discrepancia}</td>
+                <td style="text-align: center;">${item.en_transito}</td>
+            </tr>
+        `;
+
+            });
+            tablaHTML += `</tbody></table>`;
+
+        } else {
+            // Filtrar según el tipo seleccionado
+            inventario.forEach(item => {
+                // Verificar el tipo de filtro
+                if (tipo === 'disponible') {
+                    tablaHTML += `
+            <tr>
+                <td>${item.location_code}</td>
+                <td>${item.location_name}</td>
+                <td style="text-align: center;">${item.disponible}</td>
+                <td style="text-align: center;">${item.reservado}</td>
+                <td style="text-align: center;">${item.discrepancia}</td>
+                <td style="text-align: center;">${item.en_transito}</td>
+            </tr>
+        `;
+                } else if (tipo === 'cedis' && item.location_code === "0002") {
+                    tablaHTML += `
+            <tr>
+                <td>${item.location_code}</td>
+                <td>${item.location_name}</td>
+                <td style="text-align: center;">${item.disponible}</td>
+                <td style="text-align: center;">${item.reservado}</td>
+                <td style="text-align: center;">${item.discrepancia}</td>
+                <td style="text-align: center;">${item.en_transito}</td>
+            </tr>
+        `;
+                } else if (tipo === 'ecommerce' && item.location_code === "1198") {
+                    tablaHTML += `
+            <tr>
+                <td>${item.location_code}</td>
+                <td>${item.location_name}</td>
+                <td style="text-align: center;">${item.disponible}</td>
+                <td style="text-align: center;">${item.reservado}</td>
+                <td style="text-align: center;">${item.discrepancia}</td>
+                <td style="text-align: center;">${item.en_transito}</td>
+            </tr>
+        `;
+                }
+            });
+            tablaHTML += `</tbody></table>`;
+        }
+
+        // Actualiza la tabla en la interfaz
+        tablaContainer.innerHTML = tablaHTML;
+    }
 </script>
 
 <style>
     /* ESTILO PARA LOS DROPDOWN */
     .dropdown {
         width: 250px;
-        
+        margin: 0px 15px 0px 15px;
     }
     .ddTienda {
         border-radius: 10px;
@@ -242,13 +752,13 @@
         position: absolute;
         color: #333;
         background-color: #f9f9f9;
-        height: 200px;
+        height: auto;
+        max-height: 400px;
         width: 200px;
         min-width: 250px;
         box-shadow: 0px 8px 16px rgba(0, 0, 0, 0.2);
         z-index: 1;
         /*border: 1px solid #ccc;*/
-        max-height: 800px;
         overflow-y: auto;
         resize: both; /* Permite cambiar el tamaño */
         overflow: auto; /* Asegura que el contenido se ajuste al tamaño */
@@ -282,7 +792,7 @@
     }
 
     /* Estilo para el ícono de flecha */
-    .arrow2 {
+    .arrow2, .arrow3, .arrow4 {
         font-size: 16px;
     }
     /***************NAV******************/

@@ -283,45 +283,92 @@
         }
 
         /* Contenedor Notificaciones */
-        .noti {
-            display: flex;
-            justify-content: space-between; /* Espaciado entre los cuadros */
-            justify-content: center; /* Alinea todos los elementos al centro */
-            align-items: center; /* Alinea verticalmente los elementos */
-
-            padding-right: 20px;
-            flex-wrap: wrap; /* Para que se acomoden en pantallas más pequeñas */
+        .noti-container {
+            max-width: 800px;
+            margin: 20px auto;
+            text-align: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            overflow: hidden;
         }
-            /* Estilo para cada cuadro */
-            .noti > div {
-                /*background-color: #f9f9f9;*/
-                text-align: center;
-                border-radius: 10px;
-                padding: 15px;
-                width: 30%; /* Ajusta el ancho de los cuadros */
-                /*border-left: 5px groove red;*/ /* Borde izquierdo de color rojo */
-                /*box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);*/
-                /*transition: transform 0.3s ease-in-out;*/ /* Transición para el hover */
-            }
+
+        .noti-header,
+        .noti-row {
+            display: grid;
+            grid-template-columns: 1fr 2fr 1fr;
+            padding: 12px 20px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .noti-header {
+            background-color: #f9f9f9;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .noti-row:nth-child(even) {
+            background-color: #fafafa;
+        }
+
+        .noti-row p.pnoti {
+            margin: 0;
+            color: #444;
+            font-size: 14px;
+        }
+
+        .empty-row p.pnoti {
+            text-align: center;
+            color: #888;
+            font-style: italic;
+        }
 
         /* Contenedor Totales */
         .totales {
             display: flex;
-            justify-content: space-between; /* Espaciado entre los cuadros */
-            /*gap: 20px;*/ /* Espacio entre los cuadros */
-            padding-right: 50px;
-            flex-wrap: wrap; /* Para que se acomoden en pantallas más pequeñas */
+            justify-content: center;
+            margin: 30px 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         }
-            /* Estilo para cada cuadro */
-            .totales > div {
-                /*background-color: #f9f9f9;*/
-                border-radius: 10px;
-                padding: 15px;
-                width: 30%; /* Ajusta el ancho de los cuadros */
-                /*border-left: 5px groove red;*/ /* Borde izquierdo de color rojo */
-                /*box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);*/
-                /*transition: transform 0.3s ease-in-out;*/ /* Transición para el hover */
+
+        .totalesdet {
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            padding: 30px;
+            max-width: 400px;
+            width: 100%;
+        }
+
+            .totalesdet h5 {
+                margin-bottom: 20px;
+                color: #333;
+                font-size: 18px;
+                border-bottom: 2px solid #f0f0f0;
+                padding-bottom: 10px;
             }
+
+        .total-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            color: #444;
+            font-size: 15px;
+        }
+
+        .total-final {
+            margin-top: 15px;
+            font-size: 16px;
+            color: #222;
+            font-weight: bold;
+        }
+
+        hr {
+            border: none;
+            border-top: 1px solid #e0e0e0;
+            margin: 15px 0;
+        }
 
         /* Estilo común para todas las tablas */
         table {
@@ -372,7 +419,7 @@
     <i class="fas fa-spinner fa-spin"></i> Cargando datos...
 </div>
 
-<div style="position: fixed; margin-top: 35px;">
+<div style="position: fixed; margin: 35px 0px 0px 35px;">
     <button class="btn btn-danger btn-lg" type="button" onclick="window.history.back()">
         <i class="fas fa-arrow-left"></i>
     </button>
@@ -420,35 +467,35 @@
 
     <div class="seguimiento">
         @foreach (var estado in Model.OrderSupplierEvents@*.OrderBy(e => e.EventDate)*@)
-{
-if (estado.EventDesc1 == "Con Guia")
-{
-<div class="estado">
-    <div class="icono @GetEstadoClass(estado.EventDesc1)">
-        <i class="fas @GetEstadoIcon(estado.EventDesc1)"></i>
-    </div>
-    <p class="textoSeg">@estado.EventDesc2</p>
-    <p class="fecha">@estado.EventDate</p>
-</div>
-}
-else
-{
-<div class="estado">
-    <div class="icono @GetEstadoClass(estado.EventDesc1)">
-        <i class="fas @GetEstadoIcon(estado.EventDesc1)"></i>
-    </div>
-    <p class="textoSeg">@estado.EventDesc1</p>
-    <p class="fecha">@estado.EventDate</p>
-</div>
-}
+        {
+        if (estado.EventDesc1 == "Con Guia")
+        {
+        <div class="estado">
+            <div class="icono @GetEstadoClass(estado.EventDesc1)">
+                <i class="fas @GetEstadoIcon(estado.EventDesc1)"></i>
+            </div>
+            <p class="textoSeg">@estado.EventDesc2</p>
+            <p class="fecha">@estado.EventDate</p>
+        </div>
+        }
+        else
+        {
+        <div class="estado">
+            <div class="icono @GetEstadoClass(estado.EventDesc1)">
+                <i class="fas @GetEstadoIcon(estado.EventDesc1)"></i>
+            </div>
+            <p class="textoSeg">@estado.EventDesc1</p>
+            <p class="fecha">@estado.EventDate</p>
+        </div>
+        }
 
-if (estado != Model.OrderSupplierEvents/*.OrderBy(e => e.EventDate)*/.Last())
-{
-<div class="flecha">
-    <span>&#8594;</span>
-</div>
-}
-}
+        if (estado != Model.OrderSupplierEvents/*.OrderBy(e => e.EventDate)*/.Last())
+        {
+        <div class="flecha">
+            <span>&#8594;</span>
+        </div>
+        }
+        }
     </div>
 
     <div class="separador">
@@ -459,7 +506,7 @@ if (estado != Model.OrderSupplierEvents/*.OrderBy(e => e.EventDate)*/.Last())
 
 
     <div class="contenedorTable">
-        <div style="margin-right: 20px;">
+        <div style="margin: 0px 30px 0px 30px;">
             <table class="table-bordered">
                 <thead>
                     <tr>
@@ -506,30 +553,33 @@ if (estado != Model.OrderSupplierEvents/*.OrderBy(e => e.EventDate)*/.Last())
         <span class="linea"></span>
     </div>
 
-    <div class="totales" style="margin-bottom: 100px;">
-        <div>
-        </div>
+    <div class="totales">
+        <div></div>
         <div class="totalesdet">
-            <h5>Totales del pedido</h5><br />
-            <div style="display: flex; justify-content: space-between;">
-                <p class="pnoti" style="color: black">Subtotal: </p><p class="pnoti" style="text-align: right;">$ @Model.OrderTotals.OrderAmountSubTotal.ToString(new System.Globalization.CultureInfo("es-MX")) </p>
+            <h5>Totales del pedido</h5>
+            <div class="total-item">
+                <span>Subtotal:</span>
+                <span>$ @Model.OrderTotals.OrderAmountSubTotal.ToString(new System.Globalization.CultureInfo("es-MX"))</span>
             </div>
-            <div style="display: flex; justify-content: space-between;">
-                <p class="pnoti" style="color: black">Impuestos: </p><p class="pnoti" style="text-align: right;">$ @Model.OrderTotals.OrderAmountTax.ToString(new System.Globalization.CultureInfo("es-MX")) </p>
+            <div class="total-item">
+                <span>Impuestos:</span>
+                <span>$ @Model.OrderTotals.OrderAmountTax.ToString(new System.Globalization.CultureInfo("es-MX"))</span>
             </div>
-            <div style="display: flex; justify-content: space-between;">
-                <p class="pnoti" style="color: black">Envio: </p><p class="pnoti" style="text-align: right;">$ @Model.OrderTotals.OrderAmountShipping.ToString(new System.Globalization.CultureInfo("es-MX")) </p>
+            <div class="total-item">
+                <span>Envío:</span>
+                <span>$ @Model.OrderTotals.OrderAmountShipping.ToString(new System.Globalization.CultureInfo("es-MX"))</span>
             </div>
-            <div style="display: flex; justify-content: space-between;">
-                <p class="pnoti" style="color: black">Descuentos: </p><p class="pnoti" style="text-align: right;">$ @Model.OrderTotals.OrderDiscountDetailsTotal.ToString(new System.Globalization.CultureInfo("es-MX")) </p>
+            <div class="total-item">
+                <span>Descuentos:</span>
+                <span>$ @Model.OrderTotals.OrderDiscountDetailsTotal.ToString(new System.Globalization.CultureInfo("es-MX"))</span>
             </div>
-            <br />
-            <div style="display: flex; justify-content: space-between;">
-                <p class="pnoti" style="color: black">Total: </p><p class="pnoti" style="text-align: right;">$ @Model.OrderTotals.OrderAmountTotal.ToString(new System.Globalization.CultureInfo("es-MX")) </p>
+            <hr />
+            <div class="total-item total-final">
+                <strong>Total:</strong>
+                <strong>$ @Model.OrderTotals.OrderAmountTotal.ToString(new System.Globalization.CultureInfo("es-MX"))</strong>
             </div>
         </div>
-        <div>
-        </div>
+        <div></div>
     </div>
 
     <div class="separador">
@@ -538,56 +588,34 @@ if (estado != Model.OrderSupplierEvents/*.OrderBy(e => e.EventDate)*/.Last())
         <span class="linea"></span>
     </div>
 
-    <div class="noti">
-        <div>
-            <h5>Fecha</h5>
+    <div class="noti-container">
+        <div class="noti-header">
+            <div><h5>Fecha</h5></div>
+            <div><h5>Asunto</h5></div>
+            <div><h5>Estado</h5></div>
         </div>
 
-        <div>
-            <h5>Asunto</h5>
-        </div>
-
-        <div>
-            <h5>Estado</h5>
-        </div>
-        @if (Model.OrderNotificationsEvents != null && Model.OrderNotificationsEvents.Any())
-        {
-            foreach (var reg in Model.OrderNotificationsEvents)
+        <div class="noti-body">
+            @if (Model.OrderNotificationsEvents != null && Model.OrderNotificationsEvents.Any())
             {
-                <div>
-                    <p class="pnoti">@reg.OrderNotificationDate</p>
-                </div>
-
-                <div>
-                    <p class="pnoti">
-                        @reg.OrderNotificationEventSubject
-
-                    </p>
-                </div>
-
-                <div>
-                    <p class="pnoti">@reg.OrderNotificationEventType</p>
+                foreach (var reg in Model.OrderNotificationsEvents)
+                {
+                    <div class="noti-row">
+                        <div><p class="pnoti">@reg.OrderNotificationDate</p></div>
+                        <div><p class="pnoti">@reg.OrderNotificationEventSubject</p></div>
+                        <div><p class="pnoti">@reg.OrderNotificationEventType</p></div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="noti-row empty-row">
+                    <div></div>
+                    <div><p class="pnoti">Sin notificaciones</p></div>
+                    <div></div>
                 </div>
             }
-        }
-        else
-        {
-            <div>
-                <p class="pnoti"></p>
-            </div>
-
-            <div>
-                <p class="pnoti">
-                    Sin notificaciones
-                    <span class="colorTexto"></span>
-                </p>
-            </div>
-
-            <div>
-                <p class="pnoti"></p>
-            </div>
-        }
-
+        </div>
     </div>
     <br />
     <br />

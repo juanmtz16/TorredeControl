@@ -74,7 +74,7 @@
                         window.location.href = url; // Redirigir a la nueva vista
                     } else {
                         // Si la respuesta es negativa, mostramos el mensaje de error
-                        document.getElementById('errorMessage').textContent = 'El número de pedido no es válido.';
+                        document.getElementById('errorMessage').textContent = 'El numero de pedido no es valido.';
                         document.getElementById('errorMessage').style.display = 'block';
                     }
                 },
@@ -82,13 +82,13 @@
                     // Ocultar el overlay
                     document.getElementById('overlay').style.display = 'none';
                     // Mostrar el mensaje de error
-                    document.getElementById('errorMessage').textContent = 'Hubo un error al validar el pedido. Inténtalo de nuevo.';
+                    document.getElementById('errorMessage').textContent = 'Hubo un error al validar el pedido. Intentalo de nuevo.';
                     document.getElementById('errorMessage').style.display = 'block';
                 }
             });
         } else {
             // Si no se ingresa un número de pedido, mostrar el mensaje de error
-            document.getElementById('errorMessage').textContent = 'Por favor, ingresa un número de pedido.';
+            document.getElementById('errorMessage').textContent = 'Por favor, ingresa un numero de pedido.';
             document.getElementById('errorMessage').style.display = 'block';
         }
     });
