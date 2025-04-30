@@ -43,7 +43,7 @@ namespace TorreControl.Controllers
     {
         public SqlConnection conn = null;
 
-        private readonly string fuseApiHost = "https://services.axera.com:9000/"; // Cambia por el valor adecuado
+        private readonly string fuseApiHost = "https://services.axera.com:9000/"; 
         private readonly string basicUser = "srvgncops"; // Usuario
         private readonly string basicPassword = "j16pLfqk23pk"; // Contraseña
 

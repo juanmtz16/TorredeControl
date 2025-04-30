@@ -251,6 +251,7 @@
                         @if (HttpContext.Current.Session["Usuario_ID"] != null && Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) != 6)
                         {
                             <li class="sidebar-items"><a class="sidebar-link" href="@Url.Action("InventarioGrupal", "Home")">Consulta grupal</a></li>
+                            <li class="sidebar-items"><a class="sidebar-link" href="@Url.Action("InventarioDisponible", "Home")">Inventario Shipping</a></li>
                         }
                         @if (HttpContext.Current.Session["Usuario_ID"] != null && Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) != 3 && Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) != 5)
                         {

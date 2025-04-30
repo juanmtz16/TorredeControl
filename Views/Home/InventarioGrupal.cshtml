@@ -447,7 +447,7 @@
                         <table class="table table-bordered resumen-totales-tabla" style="width: 100%; max-width: 700px;">
                             <thead>
                                 <tr>
-                                    <th style="text-align: center; cursor: pointer;" onclick="filtrarPorTipo('disponible')">DISPONIBLE</th>
+                                    <th style="text-align: center; cursor: pointer;" onclick="filtrarPorTipo('disponible')">OMNICANAL</th>
                                     <th style="text-align: center; cursor: pointer;" onclick="filtrarPorTipo('shipping')">SHIPPING</th>
                                     <th style="text-align: center; cursor: pointer;" onclick="filtrarPorTipo('ecommerce')">ECOMMERCE</th>
                                     <th style="text-align: center; cursor: pointer;" onclick="filtrarPorTipo('cedis')">CEDIS</th>
@@ -748,7 +748,7 @@
         menu.style.display = (menu.style.display === "block") ? "none" : "block";
     }
 
-    // Cerrar el menú si se hace clic fuera de él
+    // Cerrar boton si se hace clic fuera de él
     document.addEventListener("click", function (event) {
         const dropdown = document.getElementById("exportDropdownContainer");
         if (!dropdown.contains(event.target)) {

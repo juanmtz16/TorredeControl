@@ -1,0 +1,1175 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Inventario</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Sharp" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+    <link rel="stylesheet" type="text/css" href="~/Content/loader.css">
+</head>
+<body>
+    <nav>
+        <h1 style="margin:0px 50px 0px 10px;">Inventario Shipping</h1>
+        <div class="sep">
+            <div class="dropdown">
+                <button class="ddTienda" style="background-color: white;" onclick="toggleDropdown('myDropdown4', 'arrow4')">Region: <i id="arrow4" class="arrow fas fa-chevron-down"></i></button>
+                <div id="myDropdown4" class="dropdown-content">
+                    @foreach (var region in ViewBag.Regiones as List<ATARI_LOCATION_REGION_ZONE_V>)
+                    {
+                        <label>
+                            <input type="checkbox" class="option" id="option_@region.Region" onclick="onlyOneChecked(this)" />
+                            @region.Region
+                        </label>
+                    }
+                </div>
+            </div>
+            <div class="dropdown">
+                <button class="ddTienda" style="background-color: white;" onclick="toggleDropdown('myDropdown3', 'arrow3')">Zona: <i id="arrow3" class="arrow fas fa-chevron-down"></i></button>
+                <div id="myDropdown3" class="dropdown-content">
+                    @foreach (var zona in ViewBag.Zonas as List<ATARI_LOCATION_REGION_ZONE_V>)
+                    {
+                        <label data-region="@zona.Region">
+                            <input type="checkbox" class="option" id="option_@zona.Zona" onclick="onlyOneChecked(this)" />
+                            @zona.Zona
+                        </label>
+                    }
+                </div>
+            </div>
+            <div class="dropdown">
+                <button class="ddTienda" style="background-color: white;" onclick="toggleDropdown('myDropdown', 'arrow')">Tienda: <i id="arrow" class="arrow fas fa-chevron-down"></i></button>
+                <div id="myDropdown" class="dropdown-content">
+                    @foreach (var tienda in ViewBag.Tiendas as List<ATARI_LOCATION_REGION_ZONE_V>)
+                    {
+                        <label data-zona="@tienda.Zona">
+                            <input type="checkbox" class="option" id="option_@tienda.location_code" onclick="onlyOneChecked(this)" />
+                            @tienda.location_code - @tienda.location_name
+                        </label>
+                    }
+                </div>
+            </div>
+            <div class="buscador-container">
+                <button class="buscar" onclick="buscarProducto()">Buscar</button>
+            </div>
+        </div>
+
+    </nav>
+    <div id="mensaje" class="mensaje"></div>
+    <div id="Pantalla" style="padding-left:30px;">
+        <div class="container">
+            <div id="TiendaSeleccionada" style="text-align: end; margin: 10px 0 0 0;"></div>
+            <main>
+                <div id="Refresh">
+                    <div class="row">
+                        <div class="pedidos">
+                            <div class="info">
+                                <div class="contenedor-imagen">
+                                    <img src="~/Content/images/inv.png" class="imagen">
+                                </div>
+                            </div>
+                            <div class="Productos" onclick="filtrarTablaPorTipo('total', this)">
+                                <div class="info">
+                                    <h2 style="text-align: center;">Productos</h2>
+                                    <h1 id="totalProductos" style="color: blue; text-align: center;"></h1>
+                                </div>
+                            </div>
+                            <div class="Productos" onclick="filtrarTablaPorTipo('disponible', this)">
+                                <div class="info">
+                                    <h2 style="text-align: center;">En tienda</h2>
+                                    <h1 id="artDisp" style="color: limegreen; text-align: center;"></h1>
+                                </div>
+                            </div>
+
+                            <div class="Productos" onclick="filtrarTablaPorTipo('en_riesgo', this)">
+                                <div class="info">
+                                    <h2 style="text-align: center;">En riesgo</h2>
+                                    <h1 id="artRiesgo" style="color: orange; text-align: center;"></h1>
+                                </div>
+                            </div>
+                            <div class="Productos" onclick="filtrarTablaPorTipo('agotado', this)">
+                                <div class="info">
+                                    <h2 style="text-align: center;">Agotado</h2>
+                                    <h1 id="artAgo" style="color: red; text-align: center;"></h1>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    @*<div class="row">
+                        <div class="pedidos">
+                            <div class="info">
+                                <div class="contenedor-imagen">
+                                    <img src="~/Content/images/inv2.png" class="imagen">
+                                </div>
+                            </div>
+                            <div class="Productos">
+                                <div class="info" onclick="">
+                                    <h2 style="text-align: center;">Disponibles</h2>
+                                    <h1 id="totalDisponible" style="color: deeppink; text-align: center;"></h1>
+                                </div>
+                            </div>
+
+                            <div class="Productos">
+                                <div class="info">
+                                    <h2 style="text-align: center;">Reservados</h2>
+                                    <h1 id="totalReservado" style="color: saddlebrown; text-align: center;"></h1>
+                                </div>
+                            </div>
+                            <div class="Productos">
+                                <div class="info" onclick="">
+                                    <h2 style="text-align: center;">Discrepancia</h2>
+                                    <h1 id="totalDiscrepancia" style="color: orange; text-align: center;"></h1>
+                                </div>
+                            </div>
+                            <div class="Productos">
+                                <div class="info" onclick="">
+                                    <h2 style="text-align: center;">En transito</h2>
+                                    <h1 id="totalEnTransito" style="color: fuchsia; text-align: center;"></h1>
+                                </div>
+                            </div>
+                        </div>
+                    </div>*@
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <div class="contenido-principal">
+        <div class="tabs-container" id="tabsProducto">
+            <div class="tabs">
+                <button class="tab-button active" data-tab="tab-inventario">Inventario</button>
+            </div>
+            <div class="tab-content" id="tab-inventario">
+                <div style="display: flex; justify-content: flex-end; align-items: center; margin: 10px 0 15px 0;">
+                    <div id="exportDropdownContainer" style="position: relative; display: none;">
+                        <button id="btnExportarDropdown" class="btn-exportar" onclick="toggleExportDropdown()"><i class="fas fa-download"></i></button>
+                        <div id="exportDropdownMenu" class="dropdown-menu-exportar" style="display: none;">
+                            <div onclick="exportarTabla('csv')">Exportar como CSV</div>
+                            <div onclick="exportarTabla('xlsx')">Exportar como Excel</div>
+                        </div>
+                    </div>
+                    <input type="text" id="buscadorTabla" class="form-control" placeholder="Buscar en resultados..." onkeyup="filtrarTabla()" style="max-width: 300px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2); display:none;" />
+                </div>
+
+                <div id="tablaInventario"></div>
+            </div>
+        </div>
+    </div>
+    <!-- Loader (spinner) -->
+    <div id="overlay" class="overlay">
+        <i class="fas fa-spinner fa-spin" style="margin:4px;"></i> Cargando...
+    </div>
+</body>
+</html>
+
+<script>
+    // SELECCION DE REGION
+    // Escuchar cuando se selecciona una región
+    document.querySelectorAll('#myDropdown4 input[type=checkbox].option').forEach(cb => {
+        cb.addEventListener('change', function () {
+            // Obtener la región seleccionada
+            const selectedRegion = this.checked ? this.id.replace('option_', '') : null;
+
+            // Mostrar/ocultar zonas según la región seleccionada
+            document.querySelectorAll('#myDropdown3 label').forEach(label => {
+                const regionAttr = label.getAttribute('data-region');
+                label.style.display = (regionAttr === selectedRegion) ? 'block' : 'none';
+
+                // Desmarcar zonas ocultas
+                if (regionAttr !== selectedRegion) {
+                    const checkbox = label.querySelector('input[type=checkbox]');
+                    if (checkbox) checkbox.checked = false;
+                }
+            });
+        });
+    });
+    document.querySelectorAll('#myDropdown3 label').forEach(label => label.style.display = 'none');
+    // SELECCION DE ZONAS
+    // Escuchar cuando se selecciona una zona
+    document.querySelectorAll('#myDropdown3 input[type=checkbox].option').forEach(cb => {
+        cb.addEventListener('change', function () {
+            // Obtener la zona seleccionada
+            const selectedZona = this.checked ? this.id.replace('option_', '') : null;
+
+            // Mostrar/ocultar tiendas según la zona seleccionada
+            document.querySelectorAll('#myDropdown label[data-zona]').forEach(label => {
+                const zonaAttr = label.getAttribute('data-zona');
+                label.style.display = (zonaAttr === selectedZona) ? 'block' : 'none';
+
+                // Desmarcar las tiendas que no se ven
+                if (zonaAttr !== selectedZona) {
+                    const checkbox = label.querySelector('input[type=checkbox]');
+                    if (checkbox) checkbox.checked = false;
+                }
+            });
+        });
+    });
+    document.querySelectorAll('#myDropdown label[data-zona]').forEach(label => label.style.display = 'none');
+
+    // BOTON BUSCAR
+    let inventario = [];
+
+    function buscarProducto() {
+
+        var tiendas = [];
+        var nombresTiendas = [];
+        $('#myDropdown input[type=checkbox].option:checked').each(function () {
+            tiendas.push(parseInt($(this).attr('id').replace('option_', '')));
+
+            // Obtener el texto del label donde está el checkbox
+            var nombreTienda = $(this).parent('label').text().trim();
+            nombresTiendas.push(nombreTienda);
+        });
+        var zonas = [];
+        $('#myDropdown3 input[type=checkbox].option:checked').each(function () {
+            zonas.push($(this).attr('id').replace('option_', ''));
+        });
+        var regiones = [];
+        $('#myDropdown4 input[type=checkbox].option:checked').each(function () {
+            regiones.push($(this).attr('id').replace('option_', ''));
+        });
+
+        const mensajeDiv = document.getElementById('mensaje');
+
+        // VALIDACIONES
+        if (regiones.length === 0) {
+            mensajeDiv.textContent = `Selecciona una Region`;
+            mensajeDiv.className = "mensaje error";
+            mensajeDiv.style.display = "block";
+            return;
+        }
+        if (zonas.length === 0) {
+            mensajeDiv.textContent = `Selecciona una Zona`;
+            mensajeDiv.className = "mensaje error";
+            mensajeDiv.style.display = "block";
+            return;
+        }
+        if (tiendas.length === 0) {
+            mensajeDiv.textContent = `Selecciona una Tienda`;
+            mensajeDiv.className = "mensaje error";
+            mensajeDiv.style.display = "block";
+            return;
+        }
+
+        // MOSTRAR TIENDA SELECCIONADA
+        document.getElementById("TiendaSeleccionada").innerHTML = `
+        Tienda: ${nombresTiendas.join(', ')}
+        `;
+
+        // Mostrar el loader antes de realizar la petición
+        document.getElementById('overlay').style.display = 'block';
+
+        const params = new URLSearchParams();
+        // Agregar tiendas
+        tiendas.forEach(tienda => params.append("tiendas", tienda));
+        // Agregar zonas
+        zonas.forEach(zona => params.append("zonas", zona));
+        // Agregar regiones
+        regiones.forEach(region => params.append("regiones", region));
+
+        fetch(`/Home/BuscarInventarioDispAsync?${params.toString()}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('overlay').style.display = 'none';
+
+                    // PARTE DE TOTALES
+                    const resumen = data.resumen;
+
+                    document.getElementById("totalProductos").innerHTML = `
+                        ${resumen.totalProductos}
+                    `;
+                    //document.getElementById("totalDisponible").innerHTML = `
+                    //    ${resumen.totalDisponible}
+                    //`;
+                    //document.getElementById("totalReservado").innerHTML = `
+                    //    ${resumen.totalReservado}
+                    //`;
+                    //document.getElementById("totalDiscrepancia").innerHTML = `
+                    //    ${resumen.totalDiscrepancia}
+                    //`;
+                    //document.getElementById("totalEnTransito").innerHTML = `
+                    //    ${resumen.totalEnTransito}
+                    //`;
+                    document.getElementById("artDisp").innerHTML = `
+                        ${resumen.artDisp}
+                    `;
+                    //document.getElementById("artTran").innerHTML = `
+                    //    ${resumen.artTran}
+                    //`;
+                    document.getElementById("artRiesgo").innerHTML = `
+                        ${resumen.artRiesgo}
+                    `;
+                    document.getElementById("artAgo").innerHTML = `
+                        ${resumen.artAgo}
+                    `;
+
+                    const tablaContainer = document.getElementById('tablaInventario');
+
+
+                    // === Mostrar tabla de inventario ===
+                    inventario = data.inventario;
+
+                    if (inventario && inventario.length > 0) {
+
+                        let tablaHTML = `
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>SKU</th>
+                                    <th>Nombre</th>
+                                    <th>Tienda</th>
+                                    <th>DISPONIBLE</th>
+                                    <th>RESERVADO</th>
+                                    <th>DISCREPANCIA</th>
+                                    <th>EN TRANSITO</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                    `;
+
+                        inventario.forEach(item => {
+                            // Verificamos si el producto no tiene disponible
+                            const claseSinStock = item.disponible < 1 ? 'sin-stock' : '';
+                            // Verificamos si el producto está en riesgo (disponible > 0 y < 5)
+                            const claseRiesgo = item.disponible > 0 && item.disponible < 5 ? 'en-riesgo' : '';
+
+                            tablaHTML += `
+                            <tr class="fila-producto ${claseSinStock} ${claseRiesgo}">
+                                <td>${item.style_code}</td>
+                                <td>${item.long_desc}</td>
+                                <td>${item.location_code}</td>
+                                <td style="text-align: center;">${item.disponible}</td>
+                                <td style="text-align: center;">${item.reservado}</td>
+                                <td style="text-align: center;">${item.discrepancia}</td>
+                                <td style="text-align: center;">${item.en_transito}</td>
+                            </tr>
+                        `;
+                        });
+
+                        tablaHTML += `</tbody></table>`;
+                        tablaContainer.innerHTML = tablaHTML;
+                        document.getElementById('buscadorTabla').style.display = 'block';
+                        document.getElementById('tabsProducto').style.display = 'block';
+                        document.getElementById('Pantalla').style.display = 'block';
+                        // EXPORTAR
+                        document.getElementById('exportDropdownContainer').style.display = 'inline-block';
+                    } else {
+                        tablaContainer.innerHTML = "<h3>No se encontraron datos de inventario</h3>";
+                        document.getElementById('Pantalla').style.display = 'none';
+                        document.getElementById('buscadorTabla').style.display = 'none';
+                        document.getElementById('tabsProducto').style.display = 'none';
+                        document.getElementById('exportDropdownContainer').style.display = 'none';
+                    }
+
+                    mensajeDiv.style.display = "none";
+
+                    // Activar la pestaña de Inventario automáticamente
+                    document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+                    document.querySelector('.tab-button[data-tab="tab-inventario"]').classList.add('active');
+                    document.getElementById('tab-inventario').classList.add('active');
+                } else {
+                    // Mostrar mensaje de error
+                    mensajeDiv.textContent = data.mensaje;
+                    mensajeDiv.className = "mensaje error";
+                    mensajeDiv.style.display = "block";
+                    document.getElementById('overlay').style.display = 'none';
+                }
+            })
+            .catch(error => {
+                document.getElementById('overlay').style.display = 'none';
+                mensajeDiv.textContent = `Error al buscar producto: ${error.message}`;
+                mensajeDiv.className = "mensaje error";
+                mensajeDiv.style.display = "block";
+            });
+    }
+    // Ocultar secciones hasta que se busque un producto
+    document.getElementById('tabsProducto').style.display = 'none';
+    document.getElementById('Pantalla').style.display = 'none';
+
+    // BUSCADOR EN TABLA
+    function filtrarTabla() {
+        var input = document.getElementById("buscadorTabla");
+        var filtro = input.value.toLowerCase();
+        var tabla = document.querySelector("#tablaInventario table");
+        if (!tabla) return;
+
+        var filas = tabla.getElementsByTagName("tr");
+
+        for (var i = 1; i < filas.length; i++) {
+            var fila = filas[i];
+            var celdas = fila.getElementsByTagName("td");
+            var coincide = false;
+
+            for (var j = 0; j < celdas.length; j++) {
+                var textoCelda = celdas[j].textContent || celdas[j].innerText;
+                if (textoCelda.toLowerCase().indexOf(filtro) > -1) {
+                    coincide = true;
+                    break;
+                }
+            }
+
+            fila.style.display = coincide ? "" : "none";
+        }
+    }
+
+    // Función para manejar el cambio de pestañas
+    document.querySelectorAll('.tab-button').forEach(button => {
+        button.addEventListener('click', () => {
+            const tab = button.getAttribute('data-tab');
+
+            // Remover clase active de todos los botones
+            document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+
+            // Remover clase active de todos los contenidos
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+            // Activar el botón clicado y el contenido correspondiente
+            button.classList.add('active');
+            document.getElementById(tab).classList.add('active');
+        });
+    });
+
+    //// DROPDOWN TIENDAS
+
+    // Función para alternar la visibilidad del dropdown
+    function toggleDropdown(dropdownId, arrowId) {
+        const allDropdowns = document.querySelectorAll('.dropdown-content');
+        const allArrows = document.querySelectorAll('.arrow');
+
+        // Cerrar todos los dropdowns antes de abrir el nuevo
+        allDropdowns.forEach(dropdown => {
+            if (dropdown.id !== dropdownId) {
+                dropdown.classList.remove("show");
+            }
+        });
+
+        allArrows.forEach(arrow => {
+            if (arrow.id !== arrowId) {
+                arrow.classList.remove("fa-chevron-up");
+                arrow.classList.add("fa-chevron-down");
+            }
+        });
+
+        // Alternar la visibilidad del dropdown actual
+        const dropdown = document.getElementById(dropdownId);
+        const arrow = document.getElementById(arrowId);
+
+        dropdown.classList.toggle("show");
+
+        // Cambiar la dirección de la flecha al abrir o cerrar el dropdown
+        if (dropdown.classList.contains("show")) {
+            arrow.classList.remove("fa-chevron-down");
+            arrow.classList.add("fa-chevron-up");
+        } else {
+            arrow.classList.remove("fa-chevron-up");
+            arrow.classList.add("fa-chevron-down");
+        }
+    }
+
+    // FUNCION PARA SELECCIONAR SOLO 1 CHECKBOX
+    function onlyOneChecked(clickedCheckbox) {
+        const parent = clickedCheckbox.closest('.dropdown');
+        const checkboxes = parent.querySelectorAll('.option');
+
+        checkboxes.forEach(cb => {
+            if (cb !== clickedCheckbox) {
+                cb.checked = false;
+            }
+        });
+    }
+    // Cerrar el dropdown si se hace clic fuera de él
+    window.addEventListener("click", function (event) {
+        const dropdowns = document.querySelectorAll('.dropdown-content');
+        const buttons = document.querySelectorAll('.ddTienda');
+
+        dropdowns.forEach(dropdown => {
+            // Si el clic fue fuera de cualquier dropdown, se cierra
+            if (!dropdown.contains(event.target) && !event.target.closest('.ddTienda')) {
+                dropdown.classList.remove("show");
+                const arrow = dropdown.previousElementSibling.querySelector('.arrow');
+                arrow.classList.remove("fa-chevron-up");
+                arrow.classList.add("fa-chevron-down");
+            }
+        });
+    });
+
+    // ********* FUNCIONES PARA FILTRAR TABLA *********************
+    let filtroActivo = null;
+    let botonActivo = null;
+
+    function filtrarTablaPorTipo(tipo, boton) {
+        // Si es el mismo filtro, quitar
+        if (filtroActivo === tipo) {
+            renderizarTabla(inventario); // mostrar todos
+            filtroActivo = null;
+
+            if (botonActivo) {
+                botonActivo.classList.remove('activo');
+                botonActivo = null;
+            }
+
+            scrollATabla();
+            return;
+        }
+
+        // Aplicar filtro
+        let inventarioFiltrado = [];
+
+        switch (tipo) {
+            case 'total':
+                inventarioFiltrado = inventario;
+                break;
+            case 'disponible':
+                inventarioFiltrado = inventario.filter(item => item.disponible > 0);
+                break;
+            case 'en_riesgo':
+                inventarioFiltrado = inventario.filter(item => item.disponible > 0 && item.disponible < 5);
+                break;
+            case 'agotado':
+                inventarioFiltrado = inventario.filter(item => item.disponible <= 0);
+                break;
+            default:
+                inventarioFiltrado = inventario;
+                break;
+        }
+
+        filtroActivo = tipo;
+        renderizarTabla(inventarioFiltrado);
+
+        // Actualizar visual del botón activo
+        if (botonActivo) {
+            botonActivo.classList.remove('activo');
+        }
+
+        boton.classList.add('activo');
+        botonActivo = boton;
+
+        scrollATabla();
+    }
+
+    function renderizarTabla(data) {
+        const tablaContainer = document.getElementById('tablaInventario');
+
+        if (data && data.length > 0) {
+            let tablaHTML = `
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>SKU</th>
+                        <th>Nombre</th>
+                        <th>Tienda</th>
+                        <th>DISPONIBLE</th>
+                        <th>RESERVADO</th>
+                        <th>DISCREPANCIA</th>
+                        <th>EN TRANSITO</th>
+                    </tr>
+                </thead>
+                <tbody>
+        `;
+
+            data.forEach(item => {
+                const claseSinStock = item.disponible < 1 ? 'sin-stock' : '';
+
+                const claseRiesgo = item.disponible > 0 && item.disponible < 5 ? 'en-riesgo' : '';
+                tablaHTML += `
+                <tr class="fila-producto ${claseSinStock} ${claseRiesgo}" data-sku="${item.style_code}">
+                    <td>${item.style_code}</td>
+                    <td>${item.long_desc}</td>
+                    <td>${item.location_code}</td>
+                    <td style="text-align: center;">${item.disponible}</td>
+                    <td style="text-align: center;">${item.reservado}</td>
+                    <td style="text-align: center;">${item.discrepancia}</td>
+                    <td style="text-align: center;">${item.en_transito}</td>
+                </tr>
+            `;
+            });
+
+            tablaHTML += `</tbody></table>`;
+            tablaContainer.innerHTML = tablaHTML;
+        } else {
+            tablaContainer.innerHTML = "<h3>No se encontraron datos de inventario</h3>";
+        }
+    }
+
+    function scrollATabla() {
+        const tabla = document.getElementById('tablaInventario');
+        if (tabla) {
+            tabla.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    }
+    // ********* FUNCIONES PARA EXPORTAR TABLA *********************
+    function toggleExportDropdown() {
+        const menu = document.getElementById("exportDropdownMenu");
+        menu.style.display = (menu.style.display === "block") ? "none" : "block";
+    }
+
+    // Cerrar boton si se hace clic fuera de él
+    document.addEventListener("click", function (event) {
+        const dropdown = document.getElementById("exportDropdownContainer");
+        if (!dropdown.contains(event.target)) {
+            document.getElementById("exportDropdownMenu").style.display = "none";
+        }
+    });
+    function exportarTabla(formato) {
+        if (formato === "csv") {
+            exportarCSV();
+        } else if (formato === "xlsx") {
+            exportarExcel();
+        }
+    }
+    function exportarCSV() {
+        const tabla = document.querySelector("#tablaInventario table");
+        if (!tabla) return;
+
+        let csv = [];
+        const filas = tabla.querySelectorAll("tr");
+        filas.forEach(fila => {
+            const cols = fila.querySelectorAll("td, th");
+            const filaCSV = Array.from(cols).map(col => `"${col.innerText.replace(/"/g, '""')}"`).join(",");
+            csv.push(filaCSV);
+        });
+
+        const csvContent = "data:text/csv;charset=utf-8," + csv.join("\n");
+        const link = document.createElement("a");
+        link.setAttribute("href", encodeURI(csvContent));
+        link.setAttribute("download", "inventario.csv");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+    function exportarExcel() {
+        const tabla = document.querySelector("#tablaInventario table");
+        if (!tabla) return;
+
+        const wb = XLSX.utils.book_new();
+        const ws = XLSX.utils.table_to_sheet(tabla);
+        XLSX.utils.book_append_sheet(wb, ws, "Inventario");
+
+        XLSX.writeFile(wb, "inventario.xlsx");
+    }
+</script>
+
+<style>
+    /* ESTILO PARA LOS DROPDOWN */
+    .dropdown {
+        width: 250px;
+        margin: 0px 10px 0px 10px;
+    }
+
+    .ddTienda {
+        border-radius: 10px;
+        /*border: 2px solid #FF0060;*/
+        padding: 0px;
+    }
+
+        .ddTienda:hover {
+            transform: scale(1.02); /* Agranda el icono ligeramente */
+        }
+
+    /* Estilo para el contenido del dropdown */
+    .dropdown-content {
+        display: none;
+        position: absolute;
+        color: #333;
+        background-color: #f9f9f9;
+        height: auto;
+        max-height: 400px;
+        width: 200px;
+        min-width: 250px;
+        box-shadow: 0px 8px 16px rgba(0, 0, 0, 0.2);
+        z-index: 1;
+        /*border: 1px solid #ccc;*/
+        overflow-y: auto;
+        resize: both; /* Permite cambiar el tamaño */
+        overflow: auto; /* Asegura que el contenido se ajuste al tamaño */
+    }
+
+
+        .dropdown-content label {
+            display: block;
+            padding: 8px;
+            cursor: pointer;
+        }
+
+            .dropdown-content label:hover {
+                background-color: #f1f1f1;
+            }
+
+    .dropdown button {
+        width: 100%;
+        padding: 7px;
+        text-align: left;
+        display: flex;
+        justify-content: space-between;
+    }
+
+    .show {
+        display: block;
+    }
+    /* Estilo para el ícono de flecha */
+    .arrow {
+        font-size: 16px;
+    }
+
+    /* Estilo para el ícono de flecha */
+    .arrow2, .arrow3, .arrow4 {
+        font-size: 16px;
+    }
+    /***************NAV******************/
+
+    .contenido {
+        margin-left: 30px;
+    }
+
+    nav {
+        background-color: #2c3e50;
+        padding: 10px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        color: white;
+        margin-top: 20px;
+        max-width: 100%;
+    }
+    .sep {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        color: white;
+        max-width: 100%;
+    }
+
+        nav h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+
+    .producto {
+        display: flex;
+        align-items: center;
+        align-content: flex-start;
+        gap: 20px;
+    }
+
+    .buscador-container {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+    }
+
+    .form-control {
+        padding: 8px;
+        width: 300px;
+        border-radius: 4px;
+        border: none;
+        outline: none;
+        font-size: 14px;
+    }
+
+    .buscar {
+        padding: 8px 16px;
+        background-color: #3498db;
+        border: none;
+        border-radius: 4px;
+        color: white;
+        cursor: pointer;
+        font-size: 14px;
+        transition: background-color 0.3s ease;
+    }
+
+        .buscar:hover {
+            background-color: #2980b9;
+        }
+
+    /************* CONTENEDOR PRINCIPAL *************/
+
+    .contenido-principal {
+        display: flex;
+        gap: 20px;
+        padding: 30px;
+        align-items: flex-start;
+    }
+
+    /*****************PRODUCTO************/
+
+    .producto-info {
+        width: 30%;
+        height: 500px;
+        background-color: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        padding: 30px;
+        text-align: center;
+        box-sizing: border-box;
+        position: static;
+        /*overflow-y: auto;*/
+    }
+
+        .producto-info img {
+            width: 100%;
+            object-fit: cover;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            transition: transform 0.3s ease;
+            cursor: zoom-in;
+            display: block;
+            overflow: hidden;
+        }
+
+            .producto-info img:hover {
+                transform: scale(1.1);
+            }
+
+        .producto-info h2 {
+            font-size: 18px;
+            margin: 30px 0 5px;
+        }
+
+        .producto-info p {
+            margin: 5px 0;
+            font-size: 14px;
+            color: #333;
+        }
+
+    /*****************TABS************/
+
+    .tabs-container {
+        width: 100%;
+        height: 500px;
+        /*max-width: 100%;*/
+        background-color: #fff;
+        border-radius: 8px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+        overflow: hidden;
+    }
+
+    .tabs {
+        display: flex;
+        border-bottom: 1px solid #ddd;
+    }
+
+    .tab-button {
+        flex: 1;
+        padding: 12px;
+        background-color: #f5f5f5;
+        border: none;
+        cursor: pointer;
+        font-weight: bold;
+        transition: background 0.3s ease;
+    }
+
+        .tab-button:hover {
+            background-color: #e0e0e0;
+        }
+
+        .tab-button.active {
+            background-color: #3498db;
+            color: white;
+        }
+
+    .tab-content {
+        display: none;
+        padding: 16px;
+        height: 90%;
+        overflow-y: auto;
+    }
+
+        .tab-content.active {
+            display: block;
+        }
+
+    /*TABLA DE TOTALES*/
+    .resumen-totales-tabla {
+        border-collapse: collapse;
+        width: 100%;
+        max-width: 700px;
+        background-color: #fefefe;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        border-radius: 8px;
+        overflow: hidden;
+        text-align: center;
+        font-family: 'Segoe UI', sans-serif;
+        font-size: 14px;
+    }
+
+        .resumen-totales-tabla th,
+        .resumen-totales-tabla td {
+            padding: 12px 16px;
+            border-bottom: 1px solid #e0e0e0;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .resumen-totales-tabla thead {
+            background-color: #738592;
+            color: white;
+        }
+
+        .resumen-totales-tabla tbody tr:hover {
+            background-color: #f1f1f1;
+        }
+
+        .resumen-totales-tabla td:hover {
+            background-color: #a3d8fb;
+        }
+
+    /*******************TAB DE DETALLES**********************/
+
+    .detalle-producto {
+        padding: 0 15px;
+        margin: 0 0 50px 0;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        color: #333;
+    }
+
+        .detalle-producto h2 {
+            font-size: 18px;
+            color: #444;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 5px;
+        }
+
+        .detalle-producto p {
+            font-size: 16px;
+            color: #444;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 5px;
+        }
+
+        .detalle-producto .dimensiones {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+        }
+
+            .detalle-producto .dimensiones p {
+                margin: 0;
+                padding: 8px;
+                background: #f9f9f9;
+                border-radius: 6px;
+                text-align: center;
+                font-weight: 500;
+            }
+
+        .detalle-producto .cat {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            align-content: end;
+            /*text-align: center;
+            justify-content: center;*/
+            /*margin: 20px 0 0 0;*/
+            gap: 10px;
+        }
+
+            .detalle-producto .cat p {
+                align-content: end;
+                /*margin: 15px 0 0 0;*/
+                /*padding: 8px;*/
+                /*background: #f9f9f9;
+                border-radius: 6px;*/
+                /*text-align: right;*/
+                /*font-weight: 500;*/
+            }
+
+    /*OTRAS COSAS*/
+    .mensaje {
+        margin: 20px 30px;
+        padding: 12px 20px;
+        border-radius: 6px;
+        font-size: 16px;
+        display: none;
+    }
+
+        .mensaje.exito {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .mensaje.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+    .estatus {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        font-weight: bold;
+        /*justify-content: center;*/
+    }
+
+    .estatus2 {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        font-weight: bold;
+        justify-content: center;
+    }
+
+    .estatus-circle {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        display: inline-block;
+    }
+
+    .estatus-activo {
+        background-color: #28a745; /* verde */
+    }
+
+    .estatus-inactivo {
+        background-color: #dc3545; /* rojo */
+    }
+    /* BOTON EXPORTAR*/
+    .btn-exportar {
+        background-color: #6c7679;
+        color: white;
+        padding: 8px 16px;
+        border: none;
+        cursor: pointer;
+        border-radius: 4px;
+        font-weight: bold;
+        margin-right: 10px;
+    }
+
+        .btn-exportar:hover {
+            background-color: #05788c;
+        }
+
+    .dropdown-menu-exportar {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        background-color: white;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        width: 180px;
+        z-index: 10;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    }
+
+        .dropdown-menu-exportar div {
+            padding: 10px;
+            cursor: pointer;
+            border-bottom: 1px solid #eee;
+        }
+
+            .dropdown-menu-exportar div:hover {
+                background-color: #f1f1f1;
+            }
+
+            .dropdown-menu-exportar div:last-child {
+                border-bottom: none;
+            }
+
+    /* *****************  DASHBOARD ******************/
+
+    :root {
+        --color-primary: #6C9BCF;
+        --color-danger: #FF0060;
+        --color-success: #1B9C85;
+        --color-warning: #F7D060;
+        --color-white: #fff;
+        --color-info-dark: #7d8da1;
+        --color-dark: #363949;
+        --color-light: rgba(132, 139, 200, 0.18);
+        --color-dark-variant: #677483;
+        --color-background: #f6f6f9;
+        --card-border-radius: 2rem;
+        --border-radius-1: 0.4rem;
+        --border-radius-2: 1.2rem;
+        --card-padding: 1.0rem;
+        --padding-1: 1.0rem;
+        --box-shadow: 0 2rem 3rem var(--color-light);
+    }
+
+    a {
+        color: var(--color-dark);
+    }
+
+    main {
+        margin-top: 1.0rem;
+    }
+
+        main .pedidos {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 1.0rem;
+        }
+
+            main .pedidos > div {
+                background-color: white;
+                padding: var(--card-padding);
+                border-radius: var(--card-border-radius);
+                margin-top: 1rem;
+                box-shadow: var(--box-shadow);
+                cursor: pointer;
+                transition: all 0.3s ease;
+            }
+
+                main .pedidos > div:hover {
+                    box-shadow: none;
+                }
+
+                main .pedidos > div .status {
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                }
+
+            main .pedidos h3 {
+                margin-left: 0.6rem;
+                font-size: 1rem;
+            }
+            main .pedidos h1 {
+                font-size: 50px;
+            }
+
+    .contenedor-imagen {
+        text-align: center; /* Centra el contenido del div */
+    }
+
+    .imagen {
+        width: 100%;
+        height: auto;
+        padding: 20px;
+    }
+        .imagen:hover {
+            transform: scale(1.1);
+        }
+    /***********COLORES EN CELDAS DE TABLA***********/
+    .sin-stock {
+        background-color: #f8d7da !important; /* Rojo claro tipo alerta */
+        color: #721c24; /* Texto oscuro para contraste */
+    }
+    .en-riesgo {
+        background-color: #fff3cd; /* Amarillo claro */
+        color: #856404;
+    }
+    .Productos {
+        border: none;
+        padding: 10px 15px;
+        margin: 5px;
+        cursor: pointer;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        transition: all 0.3s ease;
+        background-color: #f2f2f2;
+    }
+
+        .Productos.activo {
+            background-color: #3498db;
+            color: white;
+            box-shadow: 0 4px 10px rgba(0, 123, 255, 0.8); /* sombra azul */
+        }
+            .Productos.activo h1 {
+                color: white !important;
+            }
+</style>

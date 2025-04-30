@@ -3951,10 +3951,8 @@ namespace TorreControl.Controllers
         {
             try
             {
-                // Declaramos los resultados que vamos a retornar
                 List<InventarioProducto> inventario = null;
 
-                // Paso 1: Cargar categorías desde iRoute
                 Dictionary<string, string> styleCodeCategoriaMap;
                 using (var db = new iRouteEntities())
                 {
@@ -3964,7 +3962,6 @@ namespace TorreControl.Controllers
                                             .ToDictionary(p => p.sku, p => p.category_id);
                 }
 
-                // Ejecutamos ambas tareas en paralelo
                 var tareaInventario = Task.Run(() =>
                 {
                     using (var db = new me_xpr_01Entities())
@@ -4030,6 +4027,7 @@ namespace TorreControl.Controllers
                             return condiciones;
                         };
 
+
                         var queryPrincipal = query + construirCondiciones(null) + "GROUP BY l.location_code, l.location_name, s.long_desc, s.style_code, al.Region, al.Zona ORDER BY l.location_code ASC, s.style_code ASC";
 
                         return db.Database.SqlQuery<InventarioProducto>(queryPrincipal).ToList();
@@ -4051,6 +4049,170 @@ namespace TorreControl.Controllers
                 {
                     success = true,
                     inventario = inventario
+                }, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, mensaje = "Error: " + ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+        public ActionResult InventarioDisponible()
+        {
+            List<ATARI_LOCATION_REGION_ZONE_V> tiendas = new List<ATARI_LOCATION_REGION_ZONE_V>();
+            List<ATARI_LOCATION_REGION_ZONE_V> zonas = new List<ATARI_LOCATION_REGION_ZONE_V>();
+            List<ATARI_LOCATION_REGION_ZONE_V> regiones = new List<ATARI_LOCATION_REGION_ZONE_V>();
+
+            try
+            {
+                using (var db2 = new me_xpr_01Entities())
+                {
+                    var locationCodesShipping = db2.Database.SqlQuery<string>(
+                        "SELECT location_code FROM location WHERE allow_customer_shipment_flag = 1"
+                    ).ToList();
+
+                    tiendas = db2.ATARI_LOCATION_REGION_ZONE_V
+                        .Where(z => locationCodesShipping.Contains(z.location_code))
+                        .GroupBy(z => z.location_code)
+                        .Select(g => g.FirstOrDefault())
+                        .OrderBy(z => z.location_code)
+                        .ToList();
+
+                    zonas = db2.ATARI_LOCATION_REGION_ZONE_V
+                        .Where(z => locationCodesShipping.Contains(z.location_code))
+                        .GroupBy(z => z.Zona)
+                        .Select(g => g.FirstOrDefault())
+                        .OrderBy(z => z.Zona)
+                        .ToList();
+
+                    regiones = db2.ATARI_LOCATION_REGION_ZONE_V
+                        .Where(z => locationCodesShipping.Contains(z.location_code))
+                        .GroupBy(r => r.Region)
+                        .Select(g => g.FirstOrDefault())
+                        .OrderBy(r => r.Region)
+                        .ToList();
+                }
+
+                ViewBag.Tiendas = tiendas;
+                ViewBag.Zonas = zonas;
+                ViewBag.Regiones = regiones;
+            }
+            catch (Exception ex)
+            {
+                throw new Exception(ex.Message);
+            }
+
+            return View();
+        }
+
+        [HttpGet]
+        public async Task<JsonResult> BuscarInventarioDispAsync(List<int> tiendas, List<string> zonas, List<string> regiones)
+        {
+            try
+            {
+                List<InventarioProducto> inventario = null;
+
+                var tareaInventario = Task.Run(() =>
+                {
+                    using (var db = new me_xpr_01Entities())
+                    {
+                        string query = @"
+
+                        SELECT 
+                            l.location_code,
+                            l.location_name,
+                            s.long_desc,
+                            s.style_code,
+	                        al.Region as Region,
+	                        al.Zona as Zona,
+                            SUM(CASE WHEN st.inventory_status_desc = 'Disponible' THEN ib.total_on_hand_units ELSE 0 END) AS DISPONIBLE,
+                            SUM(CASE WHEN st.inventory_status_desc = 'Indisp: orden de cust reservados' THEN ib.total_on_hand_units ELSE 0 END) AS RESERVADO,
+                            SUM(CASE WHEN st.inventory_status_desc = 'Indisp: discrepancia' THEN ib.total_on_hand_units ELSE 0 END) AS DISCREPANCIA,
+                            SUM(CASE WHEN st.inventory_status_desc = 'Indisp: en tránsito' THEN ib.total_on_hand_units ELSE 0 END) AS EN_TRANSITO
+                        FROM 
+                            ib_inventory_total ib
+                        INNER JOIN 
+                            location l ON l.location_id = ib.location_id
+                        INNER JOIN 
+                            sku k ON k.sku_id = ib.sku_id
+                        INNER JOIN 
+                            style s ON s.style_id = k.style_id
+                        INNER JOIN 
+                            inventory_status st ON st.inventory_status_id = ib.inventory_status_id
+                        INNER JOIN 
+                            ATARI_LOCATION_REGION_ZONE_V al ON al.location_code = l.location_code
+                        WHERE 
+                            allow_customer_shipment_flag = 1
+                        ";
+
+                        // Funciones para construir condiciones
+                        Func<string, string> construirCondiciones = (extraCondition) =>
+                        {
+                            var condiciones = "";
+                            if (tiendas?.Any() == true)
+                            {
+                                condiciones += $" AND l.location_code IN ({string.Join(",", tiendas)})";
+                            }
+                            if (zonas?.Any() == true)
+                            {
+                                condiciones += $" AND al.Zona IN ({string.Join(",", zonas.Select(c => $"'{c.Replace("'", "''")}'"))})";
+                            }
+                            if (regiones?.Any() == true)
+                            {
+                                condiciones += $" AND al.Region IN ({string.Join(",", regiones.Select(c => $"'{c.Replace("'", "''")}'"))})";
+                            }
+
+                            if (!string.IsNullOrEmpty(extraCondition))
+                                condiciones += $" AND {extraCondition}";
+
+                            return condiciones;
+                        };
+
+                        string query2 = @"
+                        GROUP BY 
+                            l.location_code, l.location_name, s.long_desc, s.style_code, al.Region, al.Zona
+                        ORDER BY 
+                            l.location_code ASC, s.style_code ASC;
+                        ";
+
+                        var queryPrincipal = query + construirCondiciones(null) + query2;
+
+                        return db.Database.SqlQuery<InventarioProducto>(queryPrincipal).ToList();
+                    }
+                });
+
+                await Task.WhenAll(tareaInventario);
+
+                inventario = tareaInventario.Result;
+
+                var totalProductos = inventario.Count;
+                var totalDisponible = inventario.Sum(x => x.disponible);
+                var totalReservado = inventario.Sum(x => x.reservado);
+                var totalDiscrepancia = inventario.Sum(x => x.discrepancia);
+                var totalEnTransito = inventario.Sum(x => x.en_transito);
+                var artDisp = inventario.Count(x => x.disponible > 0);
+                var artRes = inventario.Count(x => x.reservado > 0); 
+                var artTran = inventario.Count(x => x.en_transito > 0);
+                var artAgo = inventario.Count(x => x.disponible <= 0);
+                var artRiesgo = inventario.Count(x => x.disponible > 0 && x.disponible < 5);
+
+                return Json(new
+                {
+                    success = true,
+                    inventario = inventario,
+                    resumen = new
+                    {
+                        totalProductos,
+                        totalDisponible,
+                        totalReservado,
+                        totalDiscrepancia,
+                        totalEnTransito,
+                        artDisp,
+                        artRes,
+                        artTran,
+                        artAgo,
+                        artRiesgo
+
+                    }
                 }, JsonRequestBehavior.AllowGet);
             }
             catch (Exception ex)

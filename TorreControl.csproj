@@ -632,6 +632,12 @@
     <Content Include="Content\images\fondognc.jpg" />
     <Content Include="Content\images\IMG_8695.jpeg" />
     <Content Include="Content\images\IMG_gnc1.png" />
+    <Content Include="Content\images\inv.png" />
+    <Content Include="Content\images\inv2.png" />
+    <Content Include="Content\images\inv3.png" />
+    <Content Include="Content\images\inventario.png" />
+    <Content Include="Content\images\inventario2.png" />
+    <Content Include="Content\images\inventario3.png" />
     <Content Include="Content\images\Menu\Analitica-06.png" />
     <Content Include="Content\images\Menu\Asignacion_pedido_06.png" />
     <Content Include="Content\images\Menu\Consulta_ruta_06.png" />
@@ -641,6 +647,8 @@
     <Content Include="Content\images\MotoExpress.jpeg" />
     <Content Include="Content\images\Productivity.png" />
     <Content Include="Content\images\ProductivityRed.png" />
+    <Content Include="Content\images\producto.png" />
+    <Content Include="Content\images\producto2.png" />
     <Content Include="Content\images\RutaExpress.jpeg" />
     <Content Include="Content\images\TiendaExpress.jpeg" />
     <Content Include="Content\images\Usuarios-06.png" />
@@ -1309,6 +1317,7 @@
     <Content Include="Views\Home\Inventario.cshtml" />
     <Content Include="Views\Home\ReporteMasivo.cshtml" />
     <Content Include="Views\Home\InventarioGrupal.cshtml" />
+    <Content Include="Views\Home\InventarioDisponible.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
