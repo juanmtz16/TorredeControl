@@ -5,7 +5,7 @@
 <div class="row">
     <div class="col-md-4">
         <div class="table-responsive">
-            <table class="table table-bordered" id="table" style="text-align: center;">
+            <table class="table table-bordered" id="tabla_resumen" style="text-align: center;">
                 <thead style="background: rgb(29, 28, 28); color:white; margin-left: 20px; text-align: center;">
                     <tr>
                         <th>Tienda</th>
@@ -27,7 +27,7 @@
 </div>
 <br />
 <br />
-<div class="table-responsive" id="Tabla">
+<div class="table-responsive" id="tabla">
     <table class="table table-bordered" id="table" style="text-align: center;">
         <thead style="background: rgb(29, 28, 28); color:white; margin-left: 20px; text-align: center;">
             <tr>
@@ -44,8 +44,6 @@
         <tbody id="DataContent" style="text-align: center;">
             @foreach (var reg in Model)
             {
-
-
                 <tr>
                     <td>@reg.Orden</td>
                     <td>@reg.FechaOrden</td>
@@ -61,15 +59,60 @@
     </table>
 </div>
 <script>
-    $(document).ready(function () {
-        //$('#table').DataTable();
-        new DataTable('#table', {
-            layout: {
-                topStart: {
-                    buttons: ['copy', 'csv', 'excel', 'pdf', 'print']
-                }
+    //$(document).ready(function () {
+    //    //resizeGrid();
+    //});
+    //$(document).ready(function () {
+    //    //$('#table').DataTable();
+    //    new DataTable('#table', {
+    //        layout: {
+    //            topStart: {
+    //                buttons: ['copy', 'csv', 'excel', 'pdf', 'print']
+    //            }
+    //        }
+    //    })
+    //});
+
+    var myDataTable = null;
+    DataTable.Buttons.defaults.dom.button.className = 'btn btn-default btn-md export-btn';
+
+    var myDataTable = new DataTable('#table', {
+        language: {
+            url: 'https://cdn.datatables.net/plug-ins/2.2.2/i18n/es-MX.json'
+        },
+        layout: {
+            topStart: {
+                //buttons: ['copy', 'csv', 'excel', 'pdf', 'print']
+                buttons: [
+                    {
+                        extend: 'copyHtml5',
+                        text: '<i class="bx bxs-copy-alt icon-dt"></i><span class="tooltip-text">Copiar</span>',
+                        className: 'btn-custom-dark btn-custom-dark-copy',
+                        title: 'Desglose Reasignados' + '\n'
+
+                    },
+                    {
+                        extend: 'excelHtml5',
+                        text: '<i class="bx bxs-file-export icon-dt"></i> <span class="tooltip-text">Exportar a Excel</span>',
+                        className: 'btn-custom-dark btn-custom-dark-excel',
+                        title: 'Desglose Reasignados' + '\n',
+                        filename: 'Desglose_Reasignados'
+                    },
+                    {
+                        extend: 'pdfHtml5',
+                        pageSize: 'LEGAL',
+                        orientation: 'landscape',
+                        text: '<i class="bx bxs-file-pdf icon-dt"></i> <span class="tooltip-text">Exportar a PDF</span>',
+                        className: 'btn-custom-dark btn-custom-dark-pdf',
+                        title: 'Desglose Reasignados' + '\n',
+                        footer: false,
+                        filename: 'Desglose_Reasignados'
+                    }
+
+                ]
             }
-        })
+
+        }
     });
 
     function Refresh() {

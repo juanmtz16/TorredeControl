@@ -427,7 +427,11 @@
     <Compile Include="Models\InventarioProducto.cs" />
     <Compile Include="Models\MotivosReasignacion.cs" />
     <Compile Include="Models\OrderShip.cs" />
+<<<<<<< HEAD
     <Compile Include="Models\TipoInventario.cs" />
+=======
+    <Compile Include="Models\ViewModelOrdenesCanceladas.cs" />
+>>>>>>> arod_st
     <Compile Include="Models\ViewModelOrdenTracking.cs" />
     <Compile Include="Models\ViewModelOrdenProduct.cs" />
     <Compile Include="Models\ProductModel.cs" />
@@ -513,7 +517,7 @@
     <Compile Include="SP_GetCountMotivosShipping_Result.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
     </Compile>
-    <Compile Include="SP_GetTopTiendasSinInventario_Result.cs">
+    <Compile Include="SP_GetTopTiendasSinInventario1_Result.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
     </Compile>
     <Compile Include="SP_ReporteDesgloseReasignadasSinInventario_Result.cs">
@@ -575,6 +579,7 @@
       <Generator>WCF Proxy Generator</Generator>
       <LastGenOutput>Reference.cs</LastGenOutput>
     </None>
+    <Content Include="Content\buttons_dataTable.css" />
     <Content Include="Content\bootstrap-grid.css" />
     <Content Include="Content\bootstrap-grid.min.css" />
     <Content Include="Content\bootstrap-grid.rtl.css" />
@@ -1314,6 +1319,9 @@
     <Content Include="Views\Home\DetalleRecuperadasOrden.cshtml" />
     <Content Include="Views\Home\DetalleOrdenesCanceladas.cshtml" />
     <Content Include="Views\Home\DashboardTransito.cshtml" />
+    <Content Include="Views\Home\CanceladosExpress.cshtml" />
+    <Content Include="Views\Home\CanceladosExpressRefresh.cshtml" />
+    <Content Include="Views\Home\_ConfirmationModal.cshtml" />
     <Content Include="Views\Home\Inventario.cshtml" />
     <Content Include="Views\Home\ReporteMasivo.cshtml" />
     <Content Include="Views\Home\InventarioGrupal.cshtml" />

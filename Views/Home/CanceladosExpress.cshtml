@@ -1,0 +1,617 @@
+﻿@model List<TorreControl.Models.ViewModelOrdenesCanceladas>
+@{
+    ViewBag.Title = "Cancelados";
+}
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+@Html.Partial("_ConfirmationModal");
+
+<div id="windowForAssign"></div>
+<!-- Loader (spinner) que se muestra hasta que la pagina cargue -->
+<div id="overlay" class="overlay">
+    <i class="fas fa-spinner fa-spin" style="margin:4px;"></i> Cargando...
+</div>
+
+<div style="padding-left:30px !important;width:98%;">
+    <br />
+    <h2 style="text-align:center;">Ordenes Express Canceladas</h2>
+    <br />
+    <div class="form_custom_control">
+        <br />
+    </div>
+    <div class="row" style="display: flex; justify-content:normal; align-items:center;">
+        <div class="col-md-2">
+            <label class="col-form-label">Fecha desde:</label>
+            <div class="form-floating">
+                <input class="calendario" type="date" id="FechaDesde" value="@ViewBag.FechaIni" />
+            </div>
+        </div>
+        <div class="col-md-2">
+            <label class="col-form-label">Fecha Hasta:</label>
+            <div class="form-floating">
+                <input class="calendario" type="date" id="FechaHasta" value="@ViewBag.FechaFin" />
+            </div>
+        </div>
+        <div class="col-md-2">
+            <label for="sel_metodo" class="col-form-label">Tipo</label>
+            <div class="form-floating">
+                <select class="form-control custom-dropdown" id="sel_tipo">
+                    <option value="all">Todos</option>
+                    <option value="PRE-PICKUP">PRE-PICKUP</option>
+                    <option value="POST-PICKUP">POST-PICKUP</option>
+                </select>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <button class="btn btn-lg btn-block custom-btn" type="button" onclick="Refresh()">Buscar</button>
+        </div>
+        @*<div class="col-md-2">
+                  <button type="button" onclick="htmlExcel()">Exportar a Excel</button>
+            </div>*@
+    </div>
+
+    <br />
+    <br />
+    <div class="row" id="Refresh">
+        <div class="table-responsive" style="margin: 30px 30px 0px 0px; ">
+            <br />
+            <table class="table table-bordered" id="table">
+                <thead>
+                    <tr>
+                        <th>Orden</th>
+                        <th>Fecha Orden</th>
+                        <th>Estatus</th>
+                        <th>Tipo</th>
+                        <th>Fecha de confirmación</th>
+                        <th>Fecha de recolección</th>
+                        <th>Fecha de cancelación</th>
+                        <th>Motivo</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var reg in Model)
+                    {
+                        <tr>
+                            <td class="link"><a onclick="btnDetalleTienda('@reg.Orden')">@reg.Orden</a></td>
+                            @*<td class=""><a>@reg.Orden</a></td>*@
+                            <td>@reg.FechaCreacion</td>
+                            <td>@reg.Estatus</td>
+                            <td>@reg.Tipo</td>
+                            <td>@reg.FechaAceptado</td>
+                            <td>@reg.FechaRecolectada</td>
+                            <td>@reg.FechaCancelacion</td>
+                            <td>@reg.Motivo</td>
+                            <td>
+                                <button type="button" class="btn btn-success btn-block info-btn" onclick="btnDetalle('@reg.Orden', @reg.Tienda_ID)">
+                                    <i class="fas fa-eye"></i>
+                                    <span class="tooltip-text">Seguir</span>
+                                </button>
+                                @if (ViewBag.Status_ID != 10 && reg.EstatusId != 7 && Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 1)
+                                {
+                                    @*<button type="button" class="btn btn-danger btn-block info-btn" onclick="showConfirmationModal('¿Desea cancelar la orden?', function() { btnCancelar('@reg.Orden'); })">
+                <i class="fas fa-times"></i>
+                <span class="tooltip-text">Cancelar</span>
+            </button>*@
+                                    <button type="button" class="btn btn-warning btn-block info-btn" onclick="showConfirmationModal('¿Desea recuperar la orden?', function() { btnRecuperar('@reg.Orden'); })">
+                                        <i class="fas fa-sync-alt"></i>
+                                        <span class="tooltip-text">Recuperar</span>
+                                    </button>
+                                    @*<button type="button" class="btn btn-warning btn-block info-btn" onclick="btnRecuperar('@reg.Orden')">
+                                        <i class="fas fa-sync-alt"></i>
+                                        <span class="tooltip-text">Recuperar</span>
+                                    </button>*@
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+<script>
+
+    var myDataTable = null;
+    DataTable.Buttons.defaults.dom.button.className = 'btn btn-default btn-md export-btn';
+
+    var myDataTable = new DataTable('#table', {
+        language: {
+            url: 'https://cdn.datatables.net/plug-ins/2.2.2/i18n/es-MX.json'
+        },
+        layout: {
+            topStart: {
+                buttons: [
+                    {
+                        extend: 'copyHtml5',
+                        text: '<i class="bx bxs-copy-alt icon-dt"></i><span class="tooltip-text">Copiar</span>',
+                        className: 'btn-custom-dark btn-custom-dark-copy',
+                        title: 'Ordenes Express Canceladas' + '\n'
+                    },
+                    {
+                        extend: 'excelHtml5',
+                        text: '<i class="bx bxs-file-export icon-dt"></i> <span class="tooltip-text">Exportar a Excel</span>',
+                        className: 'btn-custom-dark btn-custom-dark-excel',
+                        title: 'Ordenes Express Canceladas' + '\n',
+                        filename: 'CanceladosExpress'
+                        //exportOptions: {
+                        //  columns: tableId === '#table' ? [1, 2, 3, 4, 5, 6] : [1, 2]
+                        //}
+                    },
+                    {
+                        extend: 'pdfHtml5',
+                        pageSize: 'LEGAL',
+                        orientation: 'landscape',
+                        text: '<i class="bx bxs-file-pdf icon-dt"></i> <span class="tooltip-text">Exportar a PDF</span>',
+                        className: 'btn-custom-dark btn-custom-dark-pdf',
+                        title: 'Ordenes Express Canceladas' + '\n',
+                        footer: false,
+                        filename: 'CanceladosExpress'
+                    }
+
+                ]
+            }
+
+        }
+    });
+
+    $(document).ready(function () {
+        //resizeGrid();
+    });
+    var kendoWindowAssign = $("#windowForAssign");
+    var vltitle = "Detalle";
+
+    function createAndShowPopup() {
+        kendoWindowAssign.kendoWindow({
+            width: "70%",
+            height: "50%",
+            modal: true,
+            iframe: true,
+            resizable: false,
+            title: vltitle,
+            visible: false
+        });
+
+        var popup = $("#windowForAssign").data('kendoWindow');
+        popup.open();
+        popup.center();
+    }
+
+    function htmlExcel(nombreArchivo = '') {
+        let linkDescarga;
+        let tipoDatos = 'application/vnd.ms-excel';
+        let tablaDatos = document.getElementById("Refresh");
+        let tablaHTML = tablaDatos.outerHTML.replace(/ /g, '%20');
+
+        // Nombre del archivo
+        nombreArchivo = nombreArchivo ? nombreArchivo + '.xlsx' : 'PedidosCancelados.xlsx';
+
+        // Crear el link de descarga
+        linkDescarga = document.createElement("a");
+
+        document.body.appendChild(linkDescarga);
+
+        if (navigator.msSaveOrOpenBlob) {
+            let blob = new Blob(['\ufeff', tablaHTML], {
+                type: tipoDatos
+            });
+            navigator.msSaveOrOpenBlob(blob, nombreArchivo);
+        } else {
+            // Crear el link al archivo
+            linkDescarga.href = 'data:' + tipoDatos + ', ' + tablaHTML;
+
+            // Setear el nombre de archivo
+            linkDescarga.download = nombreArchivo;
+
+            //Ejecutar la función
+            linkDescarga.click();
+        }
+    }
+
+    function btnDetalleTienda(Orden) {
+    $("#windowForAssign").empty();
+    var vlorden = Orden;
+
+    $.ajax({
+        url: '@Url.Action("DetallePedidosShipping")',
+        cache: false,
+        type: 'GET',
+        dataType: 'html',
+        data: {
+            no_pedido: vlorden
+        },
+        contentType: "application/x-www-form-urlencoded",
+        success: function (response) {
+            $("#windowForAssign").html(response);
+        }
+    })
+
+    createAndShowPopup();
+}
+
+    function btnDetalle(no_pedido, id_tienda_origen) {
+        $("#windowForAssign").empty();
+        var vlNo_pedido = no_pedido;
+        var vlidTienda = id_tienda_origen;
+
+        $.ajax({
+            url: '@Url.Action("DetalleCanceladosPost")',
+            cache: false,
+            type: 'GET',
+            dataType: 'html',
+            data: {
+                no_pedido: vlNo_pedido,
+                tienda: vlidTienda
+            },
+            contentType: "application/x-www-form-urlencoded",
+            success: function (response) {
+                $("#windowForAssign").html(response);
+            }
+        })
+
+        createAndShowPopup();
+    }
+
+    function btnCancelar(no_pedido) {
+    var vlNo_pedido = no_pedido;
+
+        $.ajax({
+            url: '@Url.Action("CancelarTorreControl")',
+            cache: false,
+            type: 'GET',
+            dataType: 'html',
+            data: {
+                no_pedido: vlNo_pedido
+            },
+            contentType: "application/x-www-form-urlencoded",
+            success: function (response) {
+                alert("Se ha cancelado correctamente el pedido: " + vlNo_pedido);
+            }
+        })
+    }
+//jQuery.noConflict();
+
+
+    function btnRecuperar(no_pedido) {
+        var vlnoPedido = no_pedido;
+
+        $.ajax({
+            url: '@Url.Action("Recuperar")',
+            cache: false,
+            type: 'GET',
+            dataType: 'html',
+            data: {
+                no_pedido: vlnoPedido
+            },
+            contentType: "application/x-www-form-urlencoded",
+            success: function (response) {
+                if (response)
+                alert("Se recupero el pedido correctamente");
+            }
+        })
+    }
+
+    function Refresh() {
+        var vlFechaIni = $('#FechaDesde').val();
+        var vlFechaFin = $('#FechaHasta').val();
+        var vlsel_tipo = $('#sel_tipo').val();
+
+        $.ajax({
+            url: '@Url.Action("CanceladosExpressRefresh")',
+            cache: false,
+            type: 'GET',
+            dataType: 'html',
+            data: {
+                prmFechaIni: vlFechaIni,
+                prmFechaFin: vlFechaFin,
+                sel_tipo: vlsel_tipo
+            },
+            contentType: "application/x-www-form-urlencoded",
+            beforeSend: function () {
+                // Mostrar el overlay con el spinner
+                $("#overlay").show();
+            },
+            success: function (response) {
+                $("#overlay").hide();
+                $("#Refresh").html(response);
+            },
+            error: function () {
+                // En caso de error también ocultar el overlay
+                $("#overlay").hide();
+                alert("Hubo un error al procesar la solicitud.");
+            }
+        })
+    }
+
+</script>
+
+<script>
+    //var jq$ = jQuery.noConflict();
+
+    function showConfirmationModal(message, confirmCallback) {
+        jq$('#confirmationMessage').text(message);
+        jq$('#confirmationModal').modal('show');
+
+        jq$('#confirmButton').off('click').on('click', function () {
+            jq$('#confirmationModal').modal('hide');
+            if (confirmCallback) {
+                confirmCallback();
+            }
+        });
+    };
+
+</script>
+
+<style>
+    td.link {
+        text-decoration: underline;
+        color: blue;
+        cursor: pointer;
+    }
+    /* Estilo para boton buscar*/
+    .custom-btn {
+        background-color: #b81c34;
+        color: white;
+        font-family: 'Gotham Rounded Book', Arial, sans-serif;
+        transition: background-color 0.3s, transform 0.2s; /* Efecto de transición para el hover */
+    }
+
+        .custom-btn:hover {
+            background-color: #ea1d2d; /* Cambio de color de fondo al pasar el mouse */
+            color: white;
+            transform: scale(1.02); /* Efecto de agrandado al pasar el mouse */
+        }
+
+    .btn:hover .tooltip-text {
+        visibility: visible;
+        opacity: 1; /* Muestra el mensaje al hacer hover */
+    }
+
+    .export-btn {
+        transition: background-color 0.3s, transform 0.2s; /* Efecto de transición para el hover */
+    }
+
+        .export-btn:hover {
+            transform: scale(1.02); /* Efecto de agrandado al pasar el mouse */
+        }
+
+    /* Estilo para calendario*/
+    .calendario {
+        border-radius: 10px;
+        border: 2px solid #FF0060;
+        padding: 10px;
+    }
+
+        .calendario:hover {
+            transform: scale(1.02); /* Agranda el icono ligeramente */
+        }
+    /* Estilo para el Dropdown */
+    .custom-dropdown {
+        /* width: 130px;  Ancho fijo */
+        height: auto; /* Alto fijo */
+        border-radius: 8px; /* Bordes redondeados */
+        background-color: white; /* Fondo suave */
+        border: 2px solid #FF0060;
+        padding: 10px; /* Relleno interno */
+        font-size: 16px; /* Tamaño de la fuente */
+        color: black;
+        transition: background-color 0.3s ease, border-color 0.3s ease; /* Transiciones suaves */
+    }
+
+        /* Estilo al pasar el mouse por encima del dropdown */
+        .custom-dropdown:hover, .custom-dropdown:focus {
+            background-color: #e9ecef; /* Fondo ligeramente más oscuro al pasar el mouse */
+            border-color: red; /* Color de borde más visible */
+            outline: none; /* Elimina el borde azul predeterminado */
+            transform: scale(1.02); /* Agranda el icono ligeramente */
+        }
+
+        /* Estilo de los elementos dentro del Dropdown */
+        .custom-dropdown option {
+            padding: 8px 12px; /* Relleno interno */
+            font-size: 14px; /* Tamaño de fuente para las opciones */
+        }
+
+            /* Efecto de hover sobre las opciones */
+            .custom-dropdown option:hover {
+                background-color: #ff9191; /* Fondo azul para la opción */
+                color: white; /* Color de texto blanco */
+            }
+
+    .info-btn {
+        /*background-color: yellow;*/
+        /*font-size: 15px;*/
+        /*color: white;*/
+        border: none;
+        /*border-radius: 5%;*/
+        transition: background-color 0.3s, transform 0.2s; /* Efecto de transición para el hover */
+    }
+
+        .info-btn:hover {
+            background-color: #00b2a7;
+            color: white;
+            transform: scale(1.08); /* Efecto de agrandado al pasar el mouse */
+        }
+
+    .tooltip-text {
+        visibility: hidden; /* Ocultar el mensaje por defecto */
+        position: absolute;
+        left: -70%;
+        transform: translateX(-50%); /* Centra el mensaje horizontalmente */
+        background-color: rgba(0, 0, 0, 0.7); /* Fondo del mensaje */
+        color: white; /* Color del texto */
+        padding: 5px 10px;
+        border-radius: 5px; /* Bordes redondeados */
+        font-size: 12px; /* Tamaño del texto */
+        white-space: nowrap; /* Evita el salto de línea */
+        opacity: 0;
+        transition: opacity 0.3s; /* Transición suave */
+    }
+
+        .tooltip-text::before {
+            content: ''; /* Sin contenido, solo el triángulo */
+            position: absolute;
+            top: 50%; /* Centrado verticalmente */
+            left: 99%;
+            transform: translateY(-50%); /* Centra la flecha verticalmente */
+            border-width: 5px; /* Tamaño de la flecha */
+            border-style: solid;
+            border-color: transparent transparent transparent rgba(0, 0, 0, 0.7); /* Flecha en el color del tooltip */
+        }
+
+    .btn:hover .tooltip-text {
+        visibility: visible;
+        opacity: 1; /* Muestra el mensaje al hacer hover */
+    }
+
+    /* Estilo común para todas las tablas */
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 0px;
+        font-family: Arial, sans-serif;
+    }
+
+    table, th, td {
+        border: 1px solid #b81c34;
+    }
+
+    th {
+        background-color: #b81c34;
+        color: white;
+        text-align: center;
+        padding: 10px;
+        align-content: center;
+        position: sticky;
+        top: 0;
+        z-index: 1; /* Asegura que los encabezados se mantengan sobre el contenido */
+    }
+
+    td {
+        text-align: center;
+        align-content: center;
+        padding: 0px;
+        font-size: 12px;
+        color: black;
+        border: 2px solid #b81c34;
+        background-color: white;
+    }
+
+    tr {
+        background-color: white;
+    }
+
+        tr:nth-child(even) {
+            background-color: #fff0f0;
+        }
+
+        tr:hover {
+            background-color: #ffd3d3;
+        }
+    /* Estilo para boton buscar*/
+    .custom-btn {
+        background-color: #b81c34;
+        color: white;
+        font-family: 'Gotham Rounded Book', Arial, sans-serif;
+        transition: background-color 0.3s, transform 0.2s; /* Efecto de transición para el hover */
+    }
+
+        .custom-btn:hover {
+            background-color: #ea1d2d; /* Cambio de color de fondo al pasar el mouse */
+            color: white;
+            transform: scale(1.02); /* Efecto de agrandado al pasar el mouse */
+        }
+
+    /* Estilo para boton exportar a excel*/
+    .tooltip-text {
+        visibility: hidden; /* Ocultar el mensaje por defecto */
+        position: absolute;
+        top: -30px; /* Ajusta la posición vertical del mensaje */
+        left: 50%;
+        transform: translateX(-50%); /* Centra el mensaje horizontalmente */
+        background-color: rgba(0, 0, 0, 0.7); /* Fondo del mensaje */
+        color: white; /* Color del texto */
+        padding: 5px 10px;
+        border-radius: 5px; /* Bordes redondeados */
+        font-size: 12px; /* Tamaño del texto */
+        white-space: nowrap; /* Evita el salto de línea */
+        opacity: 0;
+        transition: opacity 0.3s; /* Transición suave */
+    }
+
+    .btn:hover .tooltip-text {
+        visibility: visible;
+        opacity: 1; /* Muestra el mensaje al hacer hover */
+    }
+
+    .export-btn {
+        transition: background-color 0.3s, transform 0.2s; /* Efecto de transición para el hover */
+    }
+
+        .export-btn:hover {
+            transform: scale(1.02); /* Efecto de agrandado al pasar el mouse */
+        }
+
+
+
+    /* Estilo para calendario*/
+    .calendario {
+        border-radius: 10px;
+        border: 2px solid #FF0060;
+        padding: 10px;
+    }
+
+        .calendario:hover {
+            transform: scale(1.02); /* Agranda el icono ligeramente */
+        }
+
+    .info-btn {
+        /*background-color: yellow;*/
+        /*font-size: 15px;*/
+        /*color: white;*/
+        border: none;
+        /*border-radius: 5%;*/
+        transition: background-color 0.3s, transform 0.2s; /* Efecto de transición para el hover */
+    }
+
+        .info-btn:hover {
+            background-color: #00b2a7;
+            color: white;
+            transform: scale(1.08); /* Efecto de agrandado al pasar el mouse */
+        }
+
+    .tooltip-text {
+        visibility: hidden; /* Ocultar el mensaje por defecto */
+        position: absolute;
+        top: -30px; /* Ajusta la posición vertical del mensaje */
+        left: 50%;
+        transform: translateX(-50%); /* Centra el mensaje horizontalmente */
+        background-color: rgba(0, 0, 0, 0.7); /* Fondo del mensaje */
+        color: white; /* Color del texto */
+        padding: 5px 10px;
+        border-radius: 5px; /* Bordes redondeados */
+        font-size: 12px; /* Tamaño del texto */
+        white-space: nowrap; /* Evita el salto de línea */
+        opacity: 0;
+        transition: opacity 0.3s; /* Transición suave */
+    }
+
+    .btn:hover .tooltip-text {
+        visibility: visible;
+        opacity: 1; /* Muestra el mensaje al hacer hover */
+    }
+    /* Estilo del loader (spinner) */
+    .overlay {
+        background-color: rgba(0, 0, 0, 0.8);
+        color: white;
+        padding: 20px;
+        position: fixed;
+        border-radius: 80px;
+        top: 50%;
+        left: 55%;
+        transform: translate(-50%, -50%);
+        font-size: 20px;
+        z-index: 9999;
+        display: none; /* Inicialmente oculto */
+    }
+</style>

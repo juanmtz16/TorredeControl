@@ -95,7 +95,11 @@
                                                 </td>
                                                 <!-- SLA -->
                                                 <td>
-                                                    @if (String.IsNullOrEmpty(@reg.sla_promesa) == true || reg.sla_promesa == "0")
+                                                    @if (reg.metodo_entrega == "pickup")
+                                                    {
+                                                        <p>N/A</p>
+                                                    }
+                                                    else if (String.IsNullOrEmpty(@reg.sla_promesa) == true || reg.sla_promesa == "0")
                                                     {
                                                         <i class="fa fa-times" style="color:darkred;font-size:large"></i>
                                                     }
@@ -176,13 +180,11 @@
     });
 
         function Refresh() {
-        var vlFechaIni = $('#FechaDesde').val();
-        var vlFechaFin = $('#FechaHasta').val();
-        var vlOrden = $('#InputOrden').val();
-        var vlMetodo = $('#sel_metodo').val();
-        var vlEstatus = $('#sel_estatus').val();
-        // Mostrar el overlay (loader flotante)
-       /* document.getElementById('overlay').style.display = 'flex';*/
+            var vlFechaIni = $('#FechaDesde').val();
+            var vlFechaFin = $('#FechaHasta').val();
+            var vlOrden = $('#InputOrden').val();
+            var vlMetodo = $('#sel_metodo').val();
+            var vlEstatus = $('#sel_estatus').val();
 
             $.ajax({
                 url: '@Url.Action("ConsultaOrdenesRefresh")',
@@ -197,27 +199,34 @@
                     sel_metodo: vlMetodo
                 },
                 contentType: "application/x-www-form-urlencoded",
+                beforeSend: function () {
+                    // Mostrar el overlay con el spinner
+                    $("#overlay").show();
+                },
                 success: function (response) {
+                    // Ocultar el overlay cuando termine la carga
+                    $("#overlay").hide();
                     $("#Refresh").html(response);
-                    $('#Refresh').reload();
-                    $('#table').DataTable().ajax.reload();
-                    // Ocultar el overlay (loader flotante)
-                    /*document.getElementById('overlay').style.display = 'none';*/
+                    //$('#Refresh').reload();
+                    //$('#table').DataTable().ajax.reload();
+
                 },
                 error: function () {
-                    // Ocultar el overlay (loader flotante)
-                   /* document.getElementById('overlay').style.display = 'none';*/
+                    // En caso de error también ocultar el overlay
+                    $("#overlay").hide();
+                    alert("Hubo un error al procesar la solicitud.");
                 }
-            });
-        // Ocultar el overlay
-        //document.getElementById('overlay').style.display = 'none';
-    }
 
-new DataTable('#example', {
-    layout: {
-        top1: 'searchPanes'
-    }
-});
+            });
+
+        }
+
+
+//new DataTable('#example', {
+//    layout: {
+//        top1: 'searchPanes'
+//    }
+//});
 </script>
 
 <style>
