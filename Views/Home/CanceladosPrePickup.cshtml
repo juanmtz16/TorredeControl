@@ -19,7 +19,7 @@
 <h1 style="text-align:center;">Canceladas Pre-Pickup</h1>
 
 <br />
-<div class="row" style="display: flex; justify-content: center; align-items: center;">
+<div class="row margen" style="display: flex; justify-content: center; align-items: center;">
     <input id="tipo" type="hidden" value="1"/>
     <div class="col-md-1.5">
         <label class="col-form-label">Fecha desde:</label>
@@ -111,19 +111,6 @@
 <br />
 <br />
 <script>
-    //$(document).ready(function () {
-    //    //resizeGrid();
-    //    $('#table').DataTable({
-    //        dom: 'Bfrtip',
-    //        buttons: [
-    //            'copy', 'excel', 'pdf'
-    //        ],
-    //        layout: {
-    //            topStart: 'buttons'
-    //        }
-    //    });
-    //});
-
         var myDataTable = null;
         DataTable.Buttons.defaults.dom.button.className = 'btn btn-default btn-md export-btn';
         
@@ -290,7 +277,6 @@
             contentType: "application/x-www-form-urlencoded",
             success: function (response) {
                 $("#Refresh").html(response);
-                $('#Refresh').reload();
                 $('#table').DataTable().ajax.reload();
             }
         })

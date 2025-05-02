@@ -9,7 +9,7 @@
 <br />
 <h1 style="text-align: center;">Ordenes por Asignar</h1>
 
-<div class="row" id="Refresh">
+<div class="row margen margen2" id="Refresh">
     <div class="table-responsive" style="margin-right: 70px;">
         <table class="table table-bordered table-sm" id="table">
             <thead>
@@ -40,7 +40,6 @@
     </div>
 </div>
 <style>
-
     /* Estilo común para todas las tablas */
     table {
         width: 100%;
@@ -78,15 +77,12 @@
             background-color: #fff0f0;
         }
 
-    tr:hover {
-        background-color: #ffd3d3;
-    }
+        tr:hover {
+            background-color: #ffd3d3;
+        }
 </style>
 
 <script>
-    $(document).ready(function () {
-        resizeGrid();
-    });
     $(document).ready(function () {
         $('#table').DataTable();
     });

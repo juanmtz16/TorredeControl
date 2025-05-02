@@ -423,7 +423,7 @@
 
                     inventario.forEach(item => {
                         // Verificar que cada valor sea numérico y no NaN
-                        disponible += isNaN(item.disponible) ? 0 : parseFloat(item.disponible);
+/*                        disponible += isNaN(item.disponible) ? 0 : parseFloat(item.disponible);*/
 
                         // CEDIS: tienda con ID 0002
                         if (item.location_code === "0002") {
@@ -447,7 +447,6 @@
                         <table class="table table-bordered resumen-totales-tabla" style="width: 100%; max-width: 700px;">
                             <thead>
                                 <tr>
-                                    <th style="text-align: center; cursor: pointer;" onclick="filtrarPorTipo('disponible')">OMNICANAL</th>
                                     <th style="text-align: center; cursor: pointer;" onclick="filtrarPorTipo('shipping')">SHIPPING</th>
                                     <th style="text-align: center; cursor: pointer;" onclick="filtrarPorTipo('ecommerce')">ECOMMERCE</th>
                                     <th style="text-align: center; cursor: pointer;" onclick="filtrarPorTipo('cedis')">CEDIS</th>
@@ -455,7 +454,6 @@
                             </thead>
                             <tbody>
                                 <tr>
-                                    <td style="text-align: center; cursor: pointer;" onclick="filtrarPorTipo('disponible')">${disponible}</td>
                                     <td style="text-align: center; cursor: pointer;" onclick="filtrarPorTipo('shipping')">${shipping}</td>
                                     <td style="text-align: center; cursor: pointer;" onclick="filtrarPorTipo('ecommerce')">${ecomm}</td>
                                     <td style="text-align: center; cursor: pointer;" onclick="filtrarPorTipo('cedis')">${cedis}</td>

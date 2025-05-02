@@ -183,7 +183,6 @@
     });
 
     $(document).ready(function () {
-        //resizeGrid();
 
         // Hacer que la página se desplace hacia arriba
         $('html, body').scrollTop(0);
@@ -487,5 +486,47 @@
         z-index: 9999;
         display: none; /* Inicialmente oculto */
     }
+
+    /* Estilo común para todas las tablas */
+    table {
+        /*width: 100%;*/
+        /* width: 300px;
+    height: 300px;*/
+        border-collapse: collapse;
+        font-family: Arial, sans-serif;
+    }
+
+    table, th, td {
+        border: 1px solid #b81c34;
+    }
+
+    th {
+        background-color: #b81c34;
+        color: white;
+        text-align: center;
+        padding: 0px;
+        align-content: center;
+        position: sticky;
+        top: 0;
+        z-index: 1; /* Asegura que los encabezados se mantengan sobre el contenido */
+    }
+
+    td {
+        text-align: center;
+        align-content: center;
+        padding: 10px;
+        font-size: 16px;
+        color: black;
+        border: 2px solid #b81c34;
+    }
+
+    tr:nth-child(even) {
+        background-color: white;
+    }
+
+    tr:hover {
+        background-color: #ffd3d3;
+    }
+
 </style>
 <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.js"></script>

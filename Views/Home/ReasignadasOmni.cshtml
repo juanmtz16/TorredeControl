@@ -25,7 +25,7 @@
 <br />
 <h2 style="text-align:center;">Reporte de ordenes reasignadas a envío estándar</h2>
 <br />
-<div class="row align-items-center">
+<div class="row  margen align-items-center">
     <div class="col-md-1">
         <label class="col-form-label">Fecha desde:</label>
     </div>
@@ -64,7 +64,7 @@
         <h3>Resumen de ordenes asignadas a Envío Estándar</h3>
     </div>
     <br />*@
-<div class="row" id="Refresh">
+<div class="row margen" id="Refresh">
     <div class="row" style="display: flex;">
         <div class="col-md-5" style="display: flex; flex-direction: column;">
             <div class="table-responsive" style="flex-grow: 1; align-content: center;">
@@ -358,7 +358,8 @@
             },
             contentType: "application/x-www-form-urlencoded",
             beforeSend: function () {
-                $("#Load").html("Procesando, espere por favor...");
+                // Mostrar el overlay (loader flotante)
+                document.getElementById('overlay').style.display = 'flex';
             },
             success: function (response) {
                 $("#Load").html("");

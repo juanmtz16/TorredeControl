@@ -26,6 +26,12 @@ li {
     list-style: none;
 }
 
+.margen {
+    margin-left: 50px !important;
+}
+.margen20 {
+    margin-left: 20px !important;
+}
 
 /*        #sidebar .sidebar-account {
             display: flex;
