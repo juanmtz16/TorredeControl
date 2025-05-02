@@ -32,7 +32,7 @@
             </div>
         </div>
         <div class="col-md-2">
-            <label for="sel_metodo" class="col-form-label">Metodo de entrega</label>
+            <label for="sel_metodo" class="col-form-label">Tipo</label>
             <div class="form-floating">
                 <select class="form-control custom-dropdown" id="sel_tipo">
                     <option value="all">Todos</option>
@@ -73,6 +73,7 @@
                     {
                         <tr>
                             <td class="link"><a onclick="btnDetalleTienda('@reg.Orden')">@reg.Orden</a></td>
+                            @*<td class=""><a>@reg.Orden</a></td>*@
                             <td>@reg.FechaCreacion</td>
                             <td>@reg.Estatus</td>
                             <td>@reg.Tipo</td>
@@ -88,13 +89,17 @@
                                 @if (ViewBag.Status_ID != 10 && reg.EstatusId != 7 && Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 1)
                                 {
                                     @*<button type="button" class="btn btn-danger btn-block info-btn" onclick="showConfirmationModal('¿Desea cancelar la orden?', function() { btnCancelar('@reg.Orden'); })">
-                                            <i class="fas fa-times"></i>
-                                            <span class="tooltip-text">Cancelar</span>
-                                        </button>*@
+                <i class="fas fa-times"></i>
+                <span class="tooltip-text">Cancelar</span>
+            </button>*@
                                     <button type="button" class="btn btn-warning btn-block info-btn" onclick="showConfirmationModal('¿Desea recuperar la orden?', function() { btnRecuperar('@reg.Orden'); })">
                                         <i class="fas fa-sync-alt"></i>
                                         <span class="tooltip-text">Recuperar</span>
                                     </button>
+                                    @*<button type="button" class="btn btn-warning btn-block info-btn" onclick="btnRecuperar('@reg.Orden')">
+                                        <i class="fas fa-sync-alt"></i>
+                                        <span class="tooltip-text">Recuperar</span>
+                                    </button>*@
                                 }
                             </td>
                         </tr>

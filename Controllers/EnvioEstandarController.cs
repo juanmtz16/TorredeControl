@@ -1114,7 +1114,6 @@ GROUP BY so.ID, SOD.sku,VI.descripcion,SO.RequestQtty,SO.SuppliedQtty,INV.balanc
 
                 }
 				else if (modelo.metodo_entrega == "pickup") {
-                    //PENDIENTE
                     //llamada json
                     string URLBase = "https://services.axera.com:9000";
                     string endpoint = "/cxf/clickandcollect/orders/api/v1/order?orderNumber=";
