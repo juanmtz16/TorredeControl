@@ -11,110 +11,160 @@
 
 </div>
 <br />
-<h1>Ordenes reasignadas por falta de inventario</h1>
-<br />
-<div class="row">
-    <div class="col-md-2">
-        <label class="col-form-label">Fecha desde:</label>
-    </div>
-    <div class="col-md-2">
-        <input type="date" id="FechaDesde" value="@ViewBag.FechaIni" />
-    </div>
-    <div class="col-md-1"></div>
-    <div class="col-md-2">
-        <label class="col-form-label">Fecha Hasta:</label>
-    </div>
-    <div class="col-md-1">
-        <input type="date" id="FechaHasta" value="@ViewBag.FechaFin" />
-    </div>
-    <div class="col-md-1"></div>
-    <div class="col-md-1">
-        <button type="button" onclick="Refresh()">Buscar</button>
-    </div>
-    <div class="col-md-2">
-        <button type="button" onclick="htmlExcel()">Exportar a Excel</button>
-    </div>
-</div>
-<br />
-<br />
-<div class="row">
-    <label class="control-label">Top 10 tiendas con ordenes no asigandas por falta de Inventario</label>
-</div>
-<br />
-<div class="row" id="Refresh">
+<div style="padding-left:30px !important;width:98%;">
+    <h1>Ordenes reasignadas por falta de inventario</h1>
+    <br />
     <div class="row">
-        <div class="col-md-4">
-            <div class="table-responsive">
-                <table class="table table-bordered" id="table" style="text-align: center;">
-                    <thead style="background: rgb(29, 28, 28); color:white; margin-left: 20px; text-align: center;">
-                        <tr>
-                            <th>Tienda</th>
-                            <th>Ordenes</th>
-                        </tr>
-                    </thead>
-                    <tbody id="DataContent" style="text-align: center;">
-                        @foreach (var item in ViewBag.TopTiendas)
-                        {
+        <div class="col-md-2">
+            <label class="col-form-label">Fecha desde:</label>
+        </div>
+        <div class="col-md-2">
+            <input type="date" class="calendario" id="FechaDesde" value="@ViewBag.FechaIni" />
+        </div>
+        <div class="col-md-1"></div>
+        <div class="col-md-2">
+            <label class="col-form-label">Fecha Hasta:</label>
+        </div>
+        <div class="col-md-1">
+            <input type="date" class="calendario" id="FechaHasta" value="@ViewBag.FechaFin" />
+        </div>
+        <div class="col-md-1"></div>
+        <div class="col-md-1">
+            <button type="button" class="btn btn-lg btn-block custom-btn" onclick="Refresh()">Buscar</button>
+        </div>
+        @*<div class="col-md-2">
+            <button type="button" onclick="htmlExcel()">Exportar a Excel</button>
+        </div>*@
+    </div>
+    <br />
+    <br />
+    <div class="row">
+        <label class="control-label">Top 10 tiendas con ordenes no asigandas por falta de Inventario</label>
+    </div>
+    <br />
+    <div class="row" id="Refresh">
+        <div class="row">
+            <div class="col-md-4">
+                <div class="table-responsive">
+                    <table class="table table-bordered" id="table_resumen" style="text-align: center;">
+                        <thead style="background: rgb(29, 28, 28); color:white; margin-left: 20px; text-align: center;">
                             <tr>
-                                <td>@item.TiendaAnalizada</td>
-                                <td>@item.cant</td>
+                                <th>Tienda</th>
+                                <th>Ordenes</th>
                             </tr>
-                        }
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody id="DataContent" style="text-align: center;">
+                            @foreach (var item in ViewBag.TopTiendas)
+                            {
+                                <tr>
+                                    <td>@item.TiendaAnalizada</td>
+                                    <td>@item.cant</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
-    </div>
-    <br />
-    <br />
-    <div class="table-responsive" id="Tabla">
-        <table class="table table-bordered" id="table" style="text-align: center;">
-            <thead style="background: rgb(29, 28, 28); color:white; margin-left: 20px; text-align: center;">
-                <tr>
-                    <th>Orden</th>
-                    <th>Fecha Orden</th>
-                    <th>Tienda Analizada</th>
-                    <th>Código de producto</th>
-                    <th>Descripcion</th>
-                    <th>Ordenadas</th>
-                    <th>Teorico</th>
-                    <th>Diferencia</th>
-                </tr>
-            </thead>
-            <tbody id="DataContent" style="text-align: center;">
-                @foreach (var reg in Model)
-                {
-
-
+        <br />
+        <br />
+        <div class="table-responsive" id="tabla">
+            <table class="table table-bordered" id="table" style="text-align: center;">
+                <thead style="background: rgb(29, 28, 28); color:white; margin-left: 20px; text-align: center;">
                     <tr>
-                        <td>@reg.Orden</td>
-                        <td>@reg.FechaOrden</td>
-                        <td>@reg.TiendaAnalizada</td>
-                        <td>@reg.sku</td>
-                        <td>@reg.description</td>
-                        <td>@reg.ordenado</td>
-                        <td>@reg.inventario_teorico</td>
-                        <td>@reg.Diferencia</td>
+                        <th>Orden</th>
+                        <th>Fecha Orden</th>
+                        <th>Tienda Analizada</th>
+                        <th>Código de producto</th>
+                        <th>Descripcion</th>
+                        <th>Ordenadas</th>
+                        <th>Teorico</th>
+                        <th>Diferencia</th>
                     </tr>
-                }
-            </tbody>
-        </table>
+                </thead>
+                <tbody id="DataContent" style="text-align: center;">
+                    @foreach (var reg in Model)
+                    {
+
+
+                        <tr>
+                            <td>@reg.Orden</td>
+                            <td>@reg.FechaOrden</td>
+                            <td>@reg.TiendaAnalizada</td>
+                            <td>@reg.sku</td>
+                            <td>@reg.description</td>
+                            <td>@reg.ordenado</td>
+                            <td>@reg.inventario_teorico</td>
+                            <td>@reg.Diferencia</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
     </div>
+<br />
 </div>
+
+
+
 <script>
     $(document).ready(function () {
         //resizeGrid();
     });
-    $(document).ready(function () {
-        //$('#table').DataTable();
-        new DataTable('#table', {
-            layout: {
-                topStart: {
-                    buttons: ['copy', 'csv', 'excel', 'pdf', 'print']
-                }
+    //$(document).ready(function () {
+    //    //$('#table').DataTable();
+    //    new DataTable('#table', {
+    //        layout: {
+    //            topStart: {
+    //                buttons: ['copy', 'csv', 'excel', 'pdf', 'print']
+    //            }
+    //        }
+    //    })
+    //});
+
+    //inicializar DataTable
+    var myDataTable = null;
+    DataTable.Buttons.defaults.dom.button.className = 'btn btn-default btn-md export-btn';
+
+    var myDataTable = new DataTable('#table', {
+        language: {
+            url: 'https://cdn.datatables.net/plug-ins/2.2.2/i18n/es-MX.json'
+        },
+        layout: {
+            topStart: {
+                //buttons: ['copy', 'csv', 'excel', 'pdf', 'print']
+                buttons: [
+                    {
+                        extend: 'copyHtml5',
+                        text: '<i class="bx bxs-copy-alt icon-dt"></i><span class="tooltip-text">Copiar</span>',
+                        className: 'btn-custom-dark btn-custom-dark-copy',
+                        title: 'Desglose Reasignados' + '\n'
+
+                    },
+                    {
+                        extend: 'excelHtml5',
+                        text: '<i class="bx bxs-file-export icon-dt"></i> <span class="tooltip-text">Exportar a Excel</span>',
+                        className: 'btn-custom-dark btn-custom-dark-excel',
+                        title: 'Desglose Reasignados' + '\n',
+                        filename: 'Desglose_Reasignados'
+                    },
+                    {
+                        extend: 'pdfHtml5',
+                        pageSize: 'LEGAL',
+                        orientation: 'landscape',
+                        text: '<i class="bx bxs-file-pdf icon-dt"></i> <span class="tooltip-text">Exportar a PDF</span>',
+                        className: 'btn-custom-dark btn-custom-dark-pdf',
+                        title: 'Desglose Reasignados' + '\n',
+                        footer: false,
+                        filename: 'Desglose_Reasignados'
+                    }
+
+                ]
             }
-        })
+
+        }
     });
+
 
     function Refresh() {
     var vlFechaIni = $('#FechaDesde').val();
@@ -137,34 +187,209 @@
 }
 
 
-    function htmlExcel(nombreArchivo = '') {
-        let linkDescarga;
-        let tipoDatos = 'application/vnd.ms-excel';
-        let tablaDatos = document.getElementById("Tabla");
-        let tablaHTML = tablaDatos.outerHTML.replace(/ /g, '%20');
+    //function htmlExcel(nombreArchivo = '') {
+    //    let linkDescarga;
+    //    let tipoDatos = 'application/vnd.ms-excel';
+    //    let tablaDatos = document.getElementById("Tabla");
+    //    let tablaHTML = tablaDatos.outerHTML.replace(/ /g, '%20');
 
-        // Nombre del archivo
-        nombreArchivo = nombreArchivo ? nombreArchivo + '.xls' : 'Desglose Reasignados.xls';
+    //    // Nombre del archivo
+    //    nombreArchivo = nombreArchivo ? nombreArchivo + '.xls' : 'Desglose Reasignados.xls';
 
-        // Crear el link de descarga
-        linkDescarga = document.createElement("a");
+    //    // Crear el link de descarga
+    //    linkDescarga = document.createElement("a");
 
-        document.body.appendChild(linkDescarga);
+    //    document.body.appendChild(linkDescarga);
 
-        if (navigator.msSaveOrOpenBlob) {
-            let blob = new Blob(['\ufeff', tablaHTML], {
-                type: tipoDatos
-            });
-            navigator.msSaveOrOpenBlob(blob, nombreArchivo);
-        } else {
-            // Crear el link al archivo
-            linkDescarga.href = 'data:' + tipoDatos + ', ' + tablaHTML;
+    //    if (navigator.msSaveOrOpenBlob) {
+    //        let blob = new Blob(['\ufeff', tablaHTML], {
+    //            type: tipoDatos
+    //        });
+    //        navigator.msSaveOrOpenBlob(blob, nombreArchivo);
+    //    } else {
+    //        // Crear el link al archivo
+    //        linkDescarga.href = 'data:' + tipoDatos + ', ' + tablaHTML;
 
-            // Setear el nombre de archivo
-            linkDescarga.download = nombreArchivo;
+    //        // Setear el nombre de archivo
+    //        linkDescarga.download = nombreArchivo;
 
-            //Ejecutar la función
-            linkDescarga.click();
-        }
-    }
+    //        //Ejecutar la función
+    //        linkDescarga.click();
+    //    }
+    //}
 </script>
+
+<style>
+    td.link {
+        text-decoration: underline;
+        color: blue;
+        cursor: pointer;
+    }
+
+    .custom-btn {
+        background-color: #b81c34;
+        color: white;
+        font-family: 'Gotham Rounded Book', Arial, sans-serif;
+        transition: background-color 0.3s, transform 0.2s; /* Efecto de transición para el hover */
+    }
+
+        .custom-btn:hover {
+            background-color: #ea1d2d; /* Cambio de color de fondo al pasar el mouse */
+            color: white;
+            transform: scale(1.02); /* Efecto de agrandado al pasar el mouse */
+        }
+
+    .calendario {
+        border-radius: 10px;
+        border: 2px solid #FF0060;
+        padding: 10px;
+    }
+
+        .calendario:hover {
+            transform: scale(1.02); /* Agranda el icono ligeramente */
+        }
+
+    /* Estilo para boton de info y de cancelar */
+    .info-btn {
+        /*background-color: yellow;*/
+        /*font-size: 15px;*/
+        /*color: white;*/
+        border: none;
+        border-radius: 50%;
+        transition: background-color 0.3s, transform 0.2s; /* Efecto de transición para el hover */
+    }
+
+        .info-btn:hover {
+            background-color: #00b2a7;
+            color: white;
+            transform: scale(1.08); /* Efecto de agrandado al pasar el mouse */
+        }
+
+    .tooltip-text {
+        visibility: hidden; /* Ocultar el mensaje por defecto */
+        position: absolute;
+        top: -30px; /* Ajusta la posición vertical del mensaje */
+        left: 50%;
+        transform: translateX(-50%); /* Centra el mensaje horizontalmente */
+        background-color: rgba(0, 0, 0, 0.7); /* Fondo del mensaje */
+        color: white; /* Color del texto */
+        padding: 5px 10px;
+        border-radius: 5px; /* Bordes redondeados */
+        font-size: 12px; /* Tamaño del texto */
+        white-space: nowrap; /* Evita el salto de línea */
+        opacity: 0;
+        transition: opacity 0.3s; /* Transición suave */
+    }
+
+    .btn:hover .tooltip-text {
+        visibility: visible;
+        opacity: 1; /* Muestra el mensaje al hacer hover */
+    }
+
+    /* Estilo para el Dropdown */
+    .custom-dropdown {
+        width: 130px; /* Ancho fijo */
+        height: auto; /* Alto fijo */
+        border-radius: 8px; /* Bordes redondeados */
+        background-color: white; /* Fondo suave */
+        border: 2px solid #FF0060;
+        padding: 10px; /* Relleno interno */
+        font-size: 16px; /* Tamaño de la fuente */
+        color: black;
+        transition: background-color 0.3s ease, border-color 0.3s ease; /* Transiciones suaves */
+    }
+
+        /* Estilo al pasar el mouse por encima del dropdown */
+        .custom-dropdown:hover, .custom-dropdown:focus {
+            background-color: #e9ecef; /* Fondo ligeramente más oscuro al pasar el mouse */
+            border-color: red; /* Color de borde más visible */
+            outline: none; /* Elimina el borde azul predeterminado */
+            transform: scale(1.02); /* Agranda el icono ligeramente */
+        }
+
+        /* Estilo de los elementos dentro del Dropdown */
+        .custom-dropdown option {
+            padding: 8px 12px; /* Relleno interno */
+            font-size: 14px; /* Tamaño de fuente para las opciones */
+        }
+
+            /* Efecto de hover sobre las opciones */
+            .custom-dropdown option:hover {
+                background-color: #ff9191; /* Fondo azul para la opción */
+                color: white; /* Color de texto blanco */
+            }
+
+
+    .export-btn {
+        transition: background-color 0.3s, transform 0.2s; /* Efecto de transición para el hover */
+    }
+
+        .export-btn:hover {
+            transform: scale(1.02); /* Efecto de agrandado al pasar el mouse */
+        }
+
+    select {
+        width: 150px;
+        display: block;
+        float: right;
+    }
+    /* Estilo del loader (spinner) */
+    .overlay {
+        background-color: rgba(0, 0, 0, 0.8);
+        color: white;
+        padding: 20px;
+        position: fixed;
+        border-radius: 80px;
+        top: 50%;
+        left: 55%;
+        transform: translate(-50%, -50%);
+        font-size: 20px;
+        z-index: 9999;
+        display: none; /* Inicialmente oculto */
+    }
+
+    /* Estilo común para todas las tablas */
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 0px;
+        font-family: Arial, sans-serif;
+    }
+
+    table, th, td {
+        border: 1px solid #b81c34;
+    }
+
+    th {
+        background-color: #b81c34;
+        color: white;
+        text-align: center;
+        padding: 10px;
+        align-content: center;
+        position: sticky;
+        top: 0;
+        z-index: 1; /* Asegura que los encabezados se mantengan sobre el contenido */
+    }
+
+    td {
+        text-align: center;
+        align-content: center;
+        padding: 0px;
+        font-size: 12px;
+        color: black;
+        border: 2px solid #b81c34;
+        background-color: white;
+    }
+
+    tr {
+        background-color: white;
+    }
+
+        tr:nth-child(even) {
+            background-color: #fff0f0;
+        }
+
+        tr:hover {
+            background-color: #ffd3d3;
+        }
+</style>
