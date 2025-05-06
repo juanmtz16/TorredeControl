@@ -1323,6 +1323,7 @@
     <Content Include="Views\Home\ReporteMasivo.cshtml" />
     <Content Include="Views\Home\InventarioGrupal.cshtml" />
     <Content Include="Views\Home\InventarioDisponible.cshtml" />
+    <Content Include="Views\Home\NoReply.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

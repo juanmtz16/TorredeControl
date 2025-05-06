@@ -4261,6 +4261,9 @@ namespace TorreControl.Controllers
 				            ) E on e.SKU = s.style_code
                         WHERE 
                             1=1
+                            and l.location_type in (4,2)
+	                        and l.active_flag = 1
+	                        and l.location_code not in (9101,9102,9103,9104,9105,9106,9109,9110,9111,9112,9113,9114)
                         ";
 
                         // Funciones para construir condiciones
@@ -4430,6 +4433,9 @@ namespace TorreControl.Controllers
 				            ) E on e.SKU = s.style_code
                         WHERE 
                             allow_customer_shipment_flag = 1
+                            and l.location_type in (4,2)
+	                        and l.active_flag = 1
+	                        and l.location_code not in (9101,9102,9103,9104,9105,9106,9109,9110,9111,9112,9113,9114)
                         ";
 
                         // Funciones para construir condiciones
@@ -4501,6 +4507,112 @@ namespace TorreControl.Controllers
                         artRiesgo
 
                     }
+                }, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, mensaje = "Error: " + ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        public ActionResult NoReply()
+        {
+            List<Tienda> tiendas = new List<Tienda>();
+            List<CarrierSLA> carriers = new List<CarrierSLA>();
+
+            try
+            {
+                using (var db = new iRouteEntities())
+                {
+                    tiendas = db.Tienda.ToList();
+                }
+
+                using (var dbc = new iPickEntities())
+                {
+                    carriers = dbc.CarrierSLA.ToList();
+                }
+
+                ViewBag.Tiendas = tiendas;
+                ViewBag.Carriers = carriers;
+
+            }
+            catch (Exception ex)
+            {
+                throw new Exception(ex.Message);
+            }
+
+            return View();
+        }
+        [HttpGet]
+        public async Task<JsonResult> OrdenesNoAsignadas()
+        {
+            try
+            {
+                // Declaramos los resultados que vamos a retornar
+                List<InventarioProducto> inventario = null;
+                dynamic productoInfo = null;
+
+                // Ejecutamos ambas tareas en paralelo
+                var tareaInventario = Task.Run(() =>
+                {
+                    using (var db = new iRouteEntities())
+                    {
+                        string query = @"
+
+                        
+                        ";
+
+                        return db.Database.SqlQuery<InventarioProducto>(query).ToList();
+                    }
+                });
+
+
+                var tareaProducto = Task.Run(() =>
+                {
+                    using (var db = new iRouteEntities())
+                    {
+                        var sku = "12";
+                        var producto = db.Producto.FirstOrDefault(p => p.sku == sku);
+                        if (producto == null)
+                        {
+                            return null;
+                        }
+
+                        return new
+                        {
+                            codigo = producto.sku,
+                            nombre = producto.description,
+                            estatus = producto.status,
+                            imagen = producto.image_url,
+                            ancho = producto.width,
+                            alto = producto.height,
+                            profundidad = producto.depth,
+                            peso = producto.weight,
+                            clasificacion = producto.clasification_product,
+                            categoria = producto.category_id,
+                            subcategoria = producto.subcategory_id,
+                            servicio = producto.service_no,
+                            vida = producto.recommended_intake
+                        };
+                    }
+                });
+
+                // Esperamos tareas
+                await Task.WhenAll(tareaInventario, tareaProducto);
+
+                inventario = tareaInventario.Result;
+                productoInfo = tareaProducto.Result;
+
+                if (productoInfo == null)
+                {
+                    return Json(new { success = false, mensaje = "Producto no encontrado" }, JsonRequestBehavior.AllowGet);
+                }
+
+                return Json(new
+                {
+                    success = true,
+                    producto = productoInfo,
+                    inventario = inventario
                 }, JsonRequestBehavior.AllowGet);
             }
             catch (Exception ex)

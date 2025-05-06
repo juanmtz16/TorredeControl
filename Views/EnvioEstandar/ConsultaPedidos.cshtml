@@ -8,7 +8,7 @@
 <div class="cont">
     <div class="container">
         <!-- Título centrado -->
-        <h1 class="text-center mb-4" style="margin: 40px 0px 30px 0px">Consulta de pedidos Omnicanalidad</h1>
+        <h1 class="text-center mb-4" style="margin: 40px 0px 30px 0px; font-size: 50px;">Consulta de ordenes Omnicanalidad</h1>
         <div class="row" style="height: 55px; margin: 0px; text-align: center;">
             <!-- Contenedor para mensajes de error -->
             <div id="errorMessage" class="alert alert-danger" style="display: none;">
@@ -21,9 +21,8 @@
 
             </div>
             <div class="col-md-6">
-                <h4 class="text-center">Numero de pedido</h4>
                 <div class="mb-3">
-                    <input type="text" class="form-control" id="inputPedidos" placeholder="Ingresa un numero de pedido" oninput="this.value=this.value.replace(/[^0-9]/g,'');" />
+                    <input type="text" class="form-control" id="inputPedidos" placeholder="Ingresa un numero de orden" oninput="this.value=this.value.replace(/[^0-9]/g,'');" />
                 </div>
                 <button class="btn btn-primary btn-block btn-lg custom-btn" id="btnPedidos">Consultar</button>
             </div>
@@ -64,7 +63,7 @@
                         window.location.href = url; // Redirigir a la nueva vista
                     } else {
                         // Si la respuesta es negativa, mostramos el mensaje de error
-                        document.getElementById('errorMessage').textContent = 'El numero de pedido no es valido.';
+                        document.getElementById('errorMessage').textContent = 'El numero de orden no es valido.';
                         document.getElementById('errorMessage').style.display = 'block';
                     }
                 },
@@ -72,13 +71,13 @@
                     // Ocultar el overlay
                     document.getElementById('overlay').style.display = 'none';
                     // Mostrar el mensaje de error
-                    document.getElementById('errorMessage').textContent = 'Hubo un error al validar el pedido. Intentalo de nuevo.';
+                    document.getElementById('errorMessage').textContent = 'Hubo un error al validar el orden. Intentalo de nuevo.';
                     document.getElementById('errorMessage').style.display = 'block';
                 }
             });
         } else {
             // Si no se ingresa un número de pedido, mostrar el mensaje de error
-            document.getElementById('errorMessage').textContent = 'Por favor, ingresa un numero de pedido.';
+            document.getElementById('errorMessage').textContent = 'Por favor, ingresa un numero de orden.';
             document.getElementById('errorMessage').style.display = 'block';
         }
     });
@@ -120,13 +119,15 @@
         height: auto;
         margin: 80px 30px 30px 30px;
         padding: 30px;
-        background-color: ghostwhite;
+        background-color: transparent;
+        color: white;
         border-radius: 8px;
         /*box-shadow: 0px 0px 30px rgba(0, 0, 0, 0.5);*/ /* Sombra más grande para el efecto flotante */
-        box-shadow: 0px 0px 30px 10px rgba(255, 255, 255, 0.5); /* Sombra tipo luz suave */
+        /*box-shadow: 0px 0px 30px 10px rgba(255, 255, 255, 0.5);*/ /* Sombra tipo luz suave */
     }
 
     h1 {
+        color: white;
         margin: 15px 0;
     }
     /* Estilos personalizados para los inputs */
@@ -148,6 +149,7 @@
         background-color: #b81c34;
         border-radius: 25px; /* Bordes redondeados */
         color: white;
+        border-color: #b81c34;
         font-family: 'Gotham Rounded Book', Arial, sans-serif;
         transition: background-color 0.3s, transform 0.2s; /* Efecto de transición para el hover */
     }

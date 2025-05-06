@@ -16,10 +16,11 @@
         <div class="dropdown">
             <button class="ddTienda" style="background-color: white;" onclick="toggleDropdown('myDropdown4', 'arrow4')">Region: <i id="arrow4" class="arrow fas fa-chevron-down"></i></button>
             <div id="myDropdown4" class="dropdown-content">
+                <label><input type="checkbox" id="selectAll4" onclick="selectAllOptions('myDropdown4')"> Seleccionar Todo</label>
                 @foreach (var region in ViewBag.Regiones as List<ATARI_LOCATION_REGION_ZONE_V>)
                 {
                     <label>
-                        <input type="checkbox" class="option" id="option_@region.Region" onclick="onlyOneChecked(this)" />
+                        <input type="checkbox" class="option" id="option_@region.Region" value="@region.Region" />
                         @region.Region
                     </label>
                 }
@@ -28,10 +29,11 @@
         <div class="dropdown">
             <button class="ddTienda" style="background-color: white;" onclick="toggleDropdown('myDropdown3', 'arrow3')">Zona: <i id="arrow3" class="arrow fas fa-chevron-down"></i></button>
             <div id="myDropdown3" class="dropdown-content">
+                <label><input type="checkbox" id="selectAll3" onclick="selectAllOptions('myDropdown3')"> Seleccionar Todo</label>
                 @foreach (var zona in ViewBag.Zonas as List<ATARI_LOCATION_REGION_ZONE_V>)
                 {
                     <label data-region="@zona.Region">
-                        <input type="checkbox" class="option" id="option_@zona.Zona" onclick="onlyOneChecked(this)" />
+                        <input type="checkbox" class="option" id="option_@zona.Zona" value="@zona.Zona" />
                         @zona.Zona
                     </label>
                 }
@@ -40,10 +42,11 @@
         <div class="dropdown">
             <button class="ddTienda" style="background-color: white;" onclick="toggleDropdown('myDropdown', 'arrow')">Tienda: <i id="arrow" class="arrow fas fa-chevron-down"></i></button>
             <div id="myDropdown" class="dropdown-content">
+                <label><input type="checkbox" id="selectAll" onclick="selectAllOptions('myDropdown')"> Seleccionar Todo</label>
                 @foreach (var tienda in ViewBag.Tiendas as List<ATARI_LOCATION_REGION_ZONE_V>)
                 {
                     <label data-zona="@tienda.Zona">
-                        <input type="checkbox" class="option" id="option_@tienda.location_code" onclick="onlyOneChecked(this)" />
+                        <input type="checkbox" class="option" id="option_@tienda.location_code" value="@tienda.location_code" />
                         @tienda.location_code - @tienda.location_name
                     </label>
                 }
@@ -56,20 +59,8 @@
                 @foreach (var categoria in ViewBag.Categorias)
                 {
                     <label>
-                        <input type="checkbox" class="option" id="option_@categoria.category_id" />
+                        <input type="checkbox" class="option" id="option_@categoria.category_id" value="@categoria.category_id" />
                          @categoria.category_id
-                    </label>
-                }
-            </div>
-        </div>
-        <div class="dropdown">
-            <button class="ddTienda" style="background-color: white;" onclick="toggleDropdown('myDropdown5', 'arrow5')">Tipo: <i id="arrow5" class="arrow fas fa-chevron-down"></i></button>
-            <div id="myDropdown5" class="dropdown-content">
-                @foreach (var tipo in ViewBag.Tipos)
-                {
-                    <label>
-                        <input type="checkbox" class="option" id="option_@tipo.Tipo" onclick="onlyOneChecked(this)" />
-                        @tipo.Tipo
                     </label>
                 }
             </div>
@@ -161,45 +152,59 @@
 </html>
 
 <script>
-    // SELECCION DE REGION
-    // Escuchar cuando se selecciona una región
+// SELECCION DE REGION
     document.querySelectorAll('#myDropdown4 input[type=checkbox].option').forEach(cb => {
         cb.addEventListener('change', function () {
-            // Obtener la región seleccionada
-            const selectedRegion = this.checked ? this.id.replace('option_', '') : null;
+            const selectedRegions = Array.from(document.querySelectorAll('#myDropdown4 input[type=checkbox].option:checked'))
+                .map(cb => cb.id.replace('option_', ''));
 
-            // Mostrar/ocultar zonas según la región seleccionada
+            let zonasVisibles = 0;
+
             document.querySelectorAll('#myDropdown3 label').forEach(label => {
                 const regionAttr = label.getAttribute('data-region');
-                label.style.display = (regionAttr === selectedRegion) ? 'block' : 'none';
+                const show = selectedRegions.includes(regionAttr);
+                label.style.display = show ? 'block' : 'none';
 
-                // Desmarcar zonas ocultas
-                if (regionAttr !== selectedRegion) {
-                    const checkbox = label.querySelector('input[type=checkbox]');
-                    if (checkbox) checkbox.checked = false;
-                }
+                if (show) zonasVisibles++;
+
+                const checkbox = label.querySelector('input[type=checkbox]');
+                if (!show && checkbox) checkbox.checked = false;
             });
+
+            // Mostrar/ocultar el botón de "Seleccionar todo" solo si hay zonas visibles
+            const selectAllZonas = document.querySelector('#selectAll3').parentElement;
+            if (selectAllZonas) {
+                selectAllZonas.style.display = zonasVisibles > 0 ? 'block' : 'none';
+            }
         });
     });
     document.querySelectorAll('#myDropdown3 label').forEach(label => label.style.display = 'none');
+    document.querySelectorAll('#myDropdown label[data-zona]').forEach(label => label.style.display = 'none');
+    document.querySelector('#selectAll').parentElement.style.display = 'none';
+
     // SELECCION DE ZONAS
-    // Escuchar cuando se selecciona una zona
     document.querySelectorAll('#myDropdown3 input[type=checkbox].option').forEach(cb => {
         cb.addEventListener('change', function () {
-            // Obtener la zona seleccionada
-            const selectedZona = this.checked ? this.id.replace('option_', '') : null;
+            // Obtener todas las zonas seleccionadas
+            const selectedZonas = Array.from(document.querySelectorAll('#myDropdown3 input[type=checkbox].option:checked'))
+                .map(cb => cb.id.replace('option_', ''));
 
-            // Mostrar/ocultar tiendas según la zona seleccionada
+            // Mostrar/ocultar tiendas según las zonas seleccionadas
             document.querySelectorAll('#myDropdown label[data-zona]').forEach(label => {
                 const zonaAttr = label.getAttribute('data-zona');
-                label.style.display = (zonaAttr === selectedZona) ? 'block' : 'none';
+                const show = selectedZonas.includes(zonaAttr);
+                label.style.display = show ? 'block' : 'none';
 
-                // Desmarcar las tiendas que no se ven
-                if (zonaAttr !== selectedZona) {
+                if (!show) {
                     const checkbox = label.querySelector('input[type=checkbox]');
                     if (checkbox) checkbox.checked = false;
                 }
             });
+            // Mostrar/ocultar el botón "Seleccionar Todo" en tiendas solo si hay alguna visible
+            const tiendasVisibles = Array.from(document.querySelectorAll('#myDropdown label[data-zona]'))
+                .filter(label => label.style.display !== 'none');
+
+            document.querySelector('#selectAll').parentElement.style.display = tiendasVisibles.length > 0 ? 'block' : 'none';
         });
     });
     document.querySelectorAll('#myDropdown label[data-zona]').forEach(label => label.style.display = 'none');
@@ -211,23 +216,19 @@
 
         var tiendas = [];
         $('#myDropdown input[type=checkbox].option:checked').each(function () {
-            tiendas.push(parseInt($(this).attr('id').replace('option_', '')));
+            tiendas.push(parseInt($(this).val()));
         });
         var categorias = [];
         $('#myDropdown2 input[type=checkbox].option:checked').each(function () {
-            categorias.push($(this).attr('id').replace('option_', ''));
+            categorias.push($(this).val()); 
         });
         var zonas = [];
         $('#myDropdown3 input[type=checkbox].option:checked').each(function () {
-            zonas.push($(this).attr('id').replace('option_', ''));
+            zonas.push($(this).val());
         });
         var regiones = [];
         $('#myDropdown4 input[type=checkbox].option:checked').each(function () {
-            regiones.push($(this).attr('id').replace('option_', ''));
-        });
-        var tipos = [];
-        $('#myDropdown5 input[type=checkbox].option:checked').each(function () {
-            tipos.push($(this).attr('id').replace('option_', ''));
+            regiones.push($(this).val()); 
         });
 
         const mensajeDiv = document.getElementById('mensaje');
@@ -260,8 +261,6 @@
         const params = new URLSearchParams();
         // Agregar tiendas
         tiendas.forEach(tienda => params.append("tiendas", tienda));
-        // Agregar tipos
-        tipos.forEach(tipo => params.append("tipos", tipo));
         // Agregar zonas
         zonas.forEach(zona => params.append("zonas", zona));
         // Agregar regiones
@@ -609,25 +608,58 @@
 
     // Función para casillas de seleccionar todo
     function selectAllOptions(dropdownId) {
-        var isSelected;
+        let isSelected;
 
-        if (dropdownId === 'myDropdown') {
-            isSelected = document.getElementById('selectAll').checked;
-        } else if (dropdownId === 'myDropdown2') {
-            isSelected = document.getElementById('selectAll2').checked;
-        } else if (dropdownId === 'myDropdown3') {
-            isSelected = document.getElementById('selectAll3').checked;
-        } else if (dropdownId === 'myDropdown4') {
-            isSelected = document.getElementById('selectAll4').checked;
+        const selectAllMap = {
+            'myDropdown': 'selectAll',
+            'myDropdown2': 'selectAll2',
+            'myDropdown3': 'selectAll3',
+            'myDropdown4': 'selectAll4'
+        };
+
+        isSelected = document.getElementById(selectAllMap[dropdownId]).checked;
+
+        if (dropdownId === 'myDropdown3') {
+            // Selección de zonas
+            const zonaLabels = document.querySelectorAll(`#${dropdownId} label[data-region]`);
+            zonaLabels.forEach(label => {
+                if (label.style.display !== 'none') {
+                    const checkbox = label.querySelector('input[type=checkbox]');
+                    checkbox.checked = isSelected;
+                    checkbox.dispatchEvent(new Event('change'));
+                }
+            });
+
+        } else if (dropdownId === 'myDropdown') {
+            // Selección de tiendas
+            const zonasSeleccionadas = Array.from(document.querySelectorAll('#myDropdown3 input[type=checkbox].option:checked'))
+                .map(cb => cb.value);
+
+            document.querySelectorAll('#myDropdown label[data-zona]').forEach(label => {
+                const zona = label.getAttribute('data-zona');
+                const checkbox = label.querySelector('input[type=checkbox]');
+                const visible = zonasSeleccionadas.includes(zona);
+
+                label.style.display = visible ? 'block' : 'none';
+
+                if (visible) {
+                    checkbox.checked = isSelected;
+                    checkbox.dispatchEvent(new Event('change'));
+                } else {
+                    checkbox.checked = false;
+                }
+            });
+
+        } else {
+            // Regiones y categorías
+            const checkboxes = document.querySelectorAll(`#${dropdownId} .option`);
+            checkboxes.forEach(cb => {
+                cb.checked = isSelected;
+                cb.dispatchEvent(new Event('change'));
+            });
         }
-
-        // Encuentra todos los checkboxes dentro del dropdown correspondiente
-        var checkboxes = document.querySelectorAll(`#${dropdownId} .option`);
-
-        checkboxes.forEach(function (checkbox) {
-            checkbox.checked = isSelected;
-        });
     }
+
     // FUNCION PARA SELECCIONAR SOLO 1 CHECKBOX
     function onlyOneChecked(clickedCheckbox) {
         const parent = clickedCheckbox.closest('.dropdown');
