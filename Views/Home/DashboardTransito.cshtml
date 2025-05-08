@@ -109,14 +109,15 @@
                                     Todas
                                 </button>
                                 <div style="display: flex; justify-content: flex-end; align-items: center; margin: 10px 0 0 0;">
-                                    <div id="exportDropdownContainer">
+
+                                    <input type="text" id="buscador" class="form-control" placeholder="Buscar en resultados..." style="max-width: 300px; display: inline-block;" onkeyup="filtrarTabla()" />
+                                    <div id="exportDropdownContainer" style="position: relative;">
                                         <button id="btnExportarDropdown" class="btn-exportar" onclick="toggleExportDropdown()"><i class="fas fa-download"></i></button>
                                         <div id="exportDropdownMenu" class="dropdown-menu-exportar" style="display: none;">
                                             <div onclick="exportarTabla('csv')">Exportar como CSV</div>
                                             <div onclick="exportarTabla('xlsx')">Exportar como Excel</div>
                                         </div>
                                     </div>
-                                    <input type="text" id="buscador" class="form-control" placeholder="Buscar en resultados..." style="max-width: 300px; display: inline-block;" onkeyup="filtrarTabla()" />
                                 </div>
                             </div>
                         </div>
@@ -970,23 +971,24 @@
     /* ESTILO PARA LOS DROPDOWN */
     .dropdown {
         width: 250px;
+        position: relative;
     }
 
     /* Estilo para el contenido del dropdown */
     .dropdown-content {
         display: none;
+        z-index: 10000 !important;
         position: absolute;
         background-color: #f9f9f9;
         height: 200px;
         width: 200px;
         min-width: 250px;
         box-shadow: 0px 8px 16px rgba(0, 0, 0, 0.2);
-        z-index: 1;
         border: 1px solid #ccc;
         max-height: 400px;
         overflow-y: auto;
-        resize: both; /* Permite cambiar el tamaño */
-        overflow: auto; /* Asegura que el contenido se ajuste al tamaño */
+        resize: both;
+        overflow: auto;
     }
 
 
@@ -1019,13 +1021,13 @@
     /* Estilo para el contenido del dropdown */
     .dropdown-carrier {
         display: none;
-        position: absolute;
+        position: relative;
         background-color: #f9f9f9;
         height: 200px;
         width: 200px;
         min-width: 250px;
         box-shadow: 0px 8px 16px rgba(0, 0, 0, 0.2);
-        z-index: 1;
+        z-index: 9999;
         border: 1px solid #ccc;
         max-height: 400px;
         overflow-y: auto;
@@ -1175,12 +1177,11 @@
     .dropdown-menu-exportar {
         position: absolute;
         top: 100%;
-        left: 0;
+        right: 0;
         background-color: white;
         border: 1px solid #ccc;
         border-radius: 4px;
         width: 180px;
-        z-index: 10;
         box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
     }
 

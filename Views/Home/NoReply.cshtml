@@ -8,87 +8,440 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
     <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
-    <link rel="stylesheet" type="text/css" href="~/Content/loader.css">
+    @*<link rel="stylesheet" type="text/css" href="~/Content/loader.css">*@
 </head>
 <body>
+    <nav>
+        <div id="titleNoreply"></div>
+    </nav>
     <!-- Loader (spinner) -->
     <div id="overlay" class="overlay">
-        <i class="fas fa-spinner fa-spin" style="margin:4px;"></i> Cargando...
+        <i class="fas fa-spinner fa-spin" style="margin:4px;"></i> Cargando ordenes, por favor espere...
     </div>
+    <div id="windowForAssign3">
 
-    <div id="resultadoDashboard" style="margin: 0 20px 40px 0; padding: 0;">
     </div>
+    <div style="margin: 30px 30px 30px 60px;">
+        <div id="titleNoreply"></div>
 
+        <div id="busExp" style="display: flex; justify-content: flex-end; margin: 0 30px 0 0;">
+            <div style="display: flex; justify-content: flex-end; align-items: center; margin: 10px 0 15px 0;">
+                <button class="btn-exportar" onclick="refrescarPantalla()"><i class="fas fa-refresh"></i></button>
+                <div id="exportDropdownContainer" style="position: relative;">
+                    <button id="btnExportarDropdown" class="btn-exportar" onclick="toggleExportDropdown()"><i class="fas fa-download"></i></button>
+                    <div id="exportDropdownMenu" class="dropdown-menu-exportar" style="display: none;">
+                        <div onclick="exportarTabla('csv')">Exportar como CSV</div>
+                        <div onclick="exportarTabla('xlsx')">Exportar como Excel</div>
+                    </div>
+                </div>
+                <input type="text" id="buscadorTabla" class="form-control" placeholder="Buscar en resultados..." onkeyup="filtrarTabla()" style="width: 250px; max-width: 500px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2); " />
+            </div>
+        </div>
+        <div id="resultadoDashboard" class="tabla-scroll" style="margin: 0 20px 40px 0; padding: 0;"></div>
+    </div>
 </body>
 </html>
 
 <script>
-     function CambioIndicadores(filtroEstatus = null) {
-    
-     $.ajax({
-         url: '@Url.Action("GetDashboardTransitoData", "Home")',
-         type: 'POST',
-         traditional: true,
-         beforeSend: function () {
-             $("#overlay").show();  // Mostrar el loader
-         },
-         success: function (result) {
+    var vlRefresh = true;
 
-             if (result && result.data && result.data.length > 0) {
-                 $("#overlay").hide();  // Ocultar el loader
-              
-                 var html = '<table>';
-                 html += '<thead><tr>';
-                 html += '<th>Orden</th>';
-                 html += '<th>Carrier</th>';
-                 html += '<th>Fecha Creacion</th>';
-                 //html += '<th>Estatus</th>';
-                 html += '<th>Tienda vende</th>';
-                 html += '<th>Tienda Surte</th>';
-                 //html += '<th>Guía</th>';
-                 html += '<th>Tiempo en transito</th>';
-                 //html += '<th>Fecha Surtido</th>';
-                 //html += '<th>Fecha Guía</th>';
-                 //html += '<th>Tipo de Servicio</th>';
-                 //html += '<th>Fecha Recolección</th>';
-                 //html += '<th>Fecha Creación Evento</th>';
-                 html += '<th>Estatus Carrier</th>';
-                 //html += '<th>Event Code IPick</th>';
-                 html += '</tr></thead><tbody>';
+    // Función para refrescar la página
+    function refrescarPantalla() {
+        if (vlRefresh) {
+            location.reload();
+        }
+    }
 
-                 dataFiltrada.forEach(function (item) {
-                     var horas = getHoursDifference(item.FechaRecoleccion, item.FechaFinal);
-                     var limiteHoras = limitesPorCarrier[item.Carrier] || limitesPorCarrier['default'];
+    // Crear un temporizador que refresque la página cada 30 segundos
+    setInterval(refrescarPantalla, 30000);
 
-                     html += `<tr>`;
-                     html += `<td class="link"><a onclick="btnDetalleRecuperadasDetail('${item.NumeroOrden}')">${item.NumeroOrden}</a></td>`;
-                     html += '<td>' + item.Carrier + '</td>';
-                     html += '<td>' + parseDotNetDate(item.FechaCreacion) + '</td>';
-                     //html += '<td>' + item.SupplyOrderStatusCatalog_Status + '</td>';
-                     html += '<td>' + item.TiendaVende + '</td>';
-                     html += '<td>' + item.TiendaSurte + '</td>';
-                     //html += '<td>' + item.Guia + '</td>';
-                     //html += '<td>' + parseDotNetDate(item.SupplyOrder_FechaSurtido) + '</td>';
-                     //html += '<td>' + parseDotNetDate(item.ShipmentTracking_FechaGuia) + '</td>';
-                     //html += '<td>' + item.CarrierRates_TipoServicio + '</td>';
-                     //html += '<td>' + parseDotNetDate(item.TrackShipment_FechaEvento) + '</td>';
-                     //html += '<td>' + parseDotNetDate(item.TrackShipment_CreatedDate) + '</td>';
-                     //html += '<td>' + item.EstatusCarrier + '</td>';
-                     html += '</tr>';
-                 });
+    document.getElementById('overlay').style.display = 'block';
+    document.getElementById('busExp').style.display = 'none';
 
-                 html += '</tbody></table>';
-                 $('#resultadoDashboard').html(html);
-             } else {
-                 $("#overlay").hide();  // Ocultar el loader
-                 $('#resultadoDashboard').html('<div class="alert alert-warning">No se encontraron resultados.</div>');
-             }
-         },
-         error: function (err) {
-             console.error(err);
-             $("#overlay").hide();  // Ocultar el loader
-         }
-     });
- }
+    // BUSCADOR EN TABLA
+    function filtrarTabla() {
+        var input = document.getElementById("buscadorTabla");
+        var filtro = input.value.toLowerCase();
+        var tabla = document.querySelector("#resultadoDashboard table");
+        if (!tabla) return;
 
+        var filas = tabla.getElementsByTagName("tr");
+
+        for (var i = 1; i < filas.length; i++) {
+            var fila = filas[i];
+            var celdas = fila.getElementsByTagName("td");
+            var coincide = false;
+
+            for (var j = 0; j < celdas.length; j++) {
+                var textoCelda = celdas[j].textContent || celdas[j].innerText;
+                if (textoCelda.toLowerCase().indexOf(filtro) > -1) {
+                    coincide = true;
+                    break;
+                }
+            }
+
+            fila.style.display = coincide ? "" : "none";
+        }
+    }
+
+    // FUNCION PARA FORMATO DE FECHAS
+    function parseDotNetDate(dotNetDateStr) {
+        let date;
+
+        if (typeof dotNetDateStr === 'string' && dotNetDateStr.startsWith('/Date(')) {
+            // Formato .NET clásico: /Date(1234567890)/
+            var timestamp = parseInt(dotNetDateStr.replace(/\/Date\((\d+)\)\//, '$1'));
+            date = new Date(timestamp);
+        } else {
+            // Formato ISO: "2025-05-06T14:00:30.877"
+            date = new Date(dotNetDateStr);
+        }
+
+        if (isNaN(date)) return 'Fecha inválida';
+
+        return date.getFullYear() + '-' +
+            ('0' + (date.getMonth() + 1)).slice(-2) + '-' +
+            ('0' + date.getDate()).slice(-2) + ' ' +
+            ('0' + date.getHours()).slice(-2) + ':' +
+            ('0' + date.getMinutes()).slice(-2) + ':' +
+            ('0' + date.getSeconds()).slice(-2);
+    }
+
+    function CargarOrdenes() {
+        $.get('@Url.Action("OrdenesNoAsignadas", "Home")', function (response) {
+            console.log("Respuesta OrdenesNoAsignadas", response);
+            if (response.success && response.ord.length > 0) {
+                var ordenes = response.ord.map(function (o) {
+                    return o.cust_order_no;
+                });
+
+                document.getElementById('overlay').style.display = 'block';
+
+                // Enviar cada orden a ValidarOrden
+                var peticiones = ordenes.map(function (orden) {
+                    return $.get('@Url.Action("ValidarOrden", "Home")', { no_pedido: orden });
+                });
+
+                Promise.all(peticiones).then(function (resultados) {
+                    $("#overlay").hide();
+                    console.log("Resultados ValidarOrden", resultados);
+
+                    var ordenesValidas = resultados
+                        .filter(r => {
+                            if (!r.success || r.order == null) return false;
+
+                            let fechaCreacion = new Date(r.order.OrderDate);
+                            let ahora = new Date();
+                            let diferenciaEnMs = ahora - fechaCreacion;
+                            let diferenciaEnHoras = diferenciaEnMs / (1000 * 60 * 60);
+
+                            return diferenciaEnHoras > 1;
+                        })
+                        .map(r => ({
+                            FechaCreacion: r.order.OrderDate,
+                            NumeroOrden: r.order.OrderExternalOrderID,
+                            MetodoCompra: r.order.OrderPaymentType,
+                            TipoOrden: r.order.OrderType,
+                            Nombre: r.order.OrderContact,
+                            CodigoPostal: r.order.OrderShippingZip,
+                            Direccion1: r.order.OrderShippingAddress1,
+                            Direccion2: r.order.OrderShippingAddress2,
+                            Colonia: r.order.OrderShippingCity,
+                            Pais: r.order.OrderShippingCountry,
+                            PaisCode: r.order.OrderShippingCountryCode,
+                            PaisCode2: r.order.OrderShippingStateProvince
+                        }));
+
+                    $('#titleNoreply').html('<h1>Órdenes no asignadas a ningún carrier</h1>');
+
+                    if (ordenesValidas.length > 0) {
+                        document.getElementById('busExp').style.display = 'block';
+
+                        var html = '<table>';
+                        html += '<thead><tr>';
+                        html += '<th>Fecha Creación</th>';
+                        html += '<th>Orden</th>';
+                        html += '<th>Metodo de compra</th>';
+                        html += '<th>Tipo</th>';
+                        html += '<th>Nombre</th>';
+                        html += '<th>Codigo Postal</th>';
+                        html += '<th>Direccion</th>';
+                        //html += '<th>Direccion 2</th>';
+                        //html += '<th>Colonia</th>';
+                        //html += '<th>Pais</th>';
+                        //html += '<th>Pais 2</th>';
+                        //html += '<th>Pais 3</th>';
+                        html += '</tr></thead><tbody>';
+
+                        ordenesValidas.forEach(function (item) {
+                            html += '<tr>';
+                            html += '<td>' + parseDotNetDate(item.FechaCreacion) + '</td>';
+                            html += `<td class="link"><a onclick="btnDetalleRecuperadasDetail('${item.NumeroOrden}')">${item.NumeroOrden}</a></td>`;
+                            html += '<td>' + item.MetodoCompra + '</td>';
+                            html += '<td>' + item.TipoOrden + '</td>';
+                            html += '<td>' + item.Nombre + '</td>';
+                            html += '<td>' + item.CodigoPostal + '</td>';
+                            html += '<td>' + item.Direccion1 + ' ' + item.Direccion2 + ' ' + item.Colonia + ' ' + item.PaisCode2 + ' '  + ' ' + item.Pais + '</td>';
+                            //html += '<td>' + item.Direccion2 + '</td>';
+                            //html += '<td>' + item.Colonia + '</td>';
+                            //html += '<td>' + item.Pais + '</td>';
+                            //html += '<td>' + item.PaisCode + '</td>';
+                            //html += '<td>' + item.PaisCode2 + '</td>';
+                            html += '</tr>';
+                        });
+
+                        html += '</tbody></table>';
+                        $('#resultadoDashboard').html(html);
+                    } else {
+                        $('#resultadoDashboard').html('<div class="alert alert-warning">No se encontraron resultados.</div>');
+                    }
+                }).catch(function (error) {
+                    console.error("Error en alguna petición a ValidarOrden", error);
+                    $("#overlay").hide();
+                });
+            } else {
+                $('#resultadoDashboard').html('<div class="alert alert-warning">Por el momento, no se encontraron órdenes no asignadas.</div>');
+                document.getElementById('overlay').style.display = 'none';
+            }
+        });
+    }
+    // DATOS DE CADA ORDEN
+
+    function btnDetalleRecuperadasDetail(orden) {
+    $("#windowForAssign3").empty();
+    //var vlorden = Orden;
+
+    $.ajax({
+        url: '@Url.Action("DetalleRecuperadasOrden", "Home")',
+        cache: false,
+        type: 'GET',
+        dataType: 'html',
+        data: { No_pedido: orden },
+        contentType: "application/x-www-form-urlencoded",
+        success: function (response) {
+            $("#windowForAssign3").html(response);
+        }
+    })
+
+    createAndShowPopup3();
+    }
+
+    function createAndShowPopup3() {
+        $("#windowForAssign3").kendoWindow({
+            width: "70%",
+            height: "40%",
+            modal: true,
+            iframe: true,
+            resizable: false,
+            title: "Detalle Ordenes",
+            visible: false
+        });
+
+        var popup = $("#windowForAssign3").data('kendoWindow');
+        popup.open();
+        popup.center();
+    }
+
+    // ********* FUNCIONES PARA EXPORTAR TABLA *********************
+    function toggleExportDropdown() {
+        const menu = document.getElementById("exportDropdownMenu");
+        menu.style.display = (menu.style.display === "block") ? "none" : "block";
+    }
+
+    // Cerrar boton si se hace clic fuera de él
+    document.addEventListener("click", function (event) {
+        const dropdown = document.getElementById("exportDropdownContainer");
+        if (!dropdown.contains(event.target)) {
+            document.getElementById("exportDropdownMenu").style.display = "none";
+        }
+    });
+    function exportarTabla(formato) {
+        if (formato === "csv") {
+            exportarCSV();
+        } else if (formato === "xlsx") {
+            exportarExcel();
+        }
+    }
+    function exportarCSV() {
+        const tabla = document.querySelector("#resultadoDashboard table");
+        if (!tabla) return;
+
+        let csv = [];
+        const filas = tabla.querySelectorAll("tr");
+        filas.forEach(fila => {
+            const cols = fila.querySelectorAll("td, th");
+            const filaCSV = Array.from(cols).map(col => `"${col.innerText.replace(/"/g, '""')}"`).join(",");
+            csv.push(filaCSV);
+        });
+
+        const csvContent = "data:text/csv;charset=utf-8," + csv.join("\n");
+        const link = document.createElement("a");
+        link.setAttribute("href", encodeURI(csvContent));
+        link.setAttribute("download", "NoReply.csv");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+    function exportarExcel() {
+        const tabla = document.querySelector("#resultadoDashboard table");
+        if (!tabla) return;
+
+        const wb = XLSX.utils.book_new();
+        const ws = XLSX.utils.table_to_sheet(tabla);
+        XLSX.utils.book_append_sheet(wb, ws, "NoReply");
+
+        XLSX.writeFile(wb, "NoReply.xlsx");
+    }
+    CargarOrdenes();
 </script>
+
+<style>
+    /***************NAV******************/
+
+    nav {
+        background-color: #2c3e50;
+        padding: 10px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        color: white;
+        margin-top: 20px;
+        max-width: 100%;
+    }
+
+    nav h1 {
+        margin:0;
+        margin-right: 20px;
+        font-size: 24px;
+    }
+
+/* Estilo del loader (spinner) */
+.overlay {
+    /*background-color: rgba(0, 0, 0, 0.8);*/
+    color: black;
+    padding: 20px;
+    position: fixed;
+    border-radius: 80px;
+    top: 50%;
+    left: 55%;
+    transform: translate(-50%, -50%);
+    font-size: 20px;
+    z-index: 9999;
+    display: none; /* Inicialmente oculto */
+    animation: pulse 1s ease-in-out infinite; /* Aplicar animación */
+}
+
+    /*Tabla*/
+    table {
+        background-color: white;
+    }
+
+        table th {
+            background-color: #b81c34;
+            color: white;
+            text-align: center;
+        }
+    .tabla-scroll {
+        overflow-x: auto;
+        width: 100%;
+    }
+
+        
+        .tabla-scroll table {
+            min-width: 1000px; 
+        }
+    #resultadoDashboard table {
+        border-collapse: collapse;
+        width: 100%;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        font-size: 14px;
+        background-color: #fff;
+        box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+        border: none;
+        border-radius: 8px;
+        overflow: hidden;
+        margin: 0;
+    }
+
+    #resultadoDashboard thead {
+        background-color: #f0f4f8;
+        border: none;
+    }
+
+    #resultadoDashboard th {
+        text-align: center;
+        padding: 12px 16px;
+        color: #333;
+        font-weight: 600;
+        border: none;
+        /*border-bottom: 2px solid #ddd;*/
+        white-space: nowrap;
+        /*position: sticky;*/
+        top: 0;
+        background-color: #f0f4f8; /* Para sticky header */
+        z-index: 2;
+    }
+
+    #resultadoDashboard td {
+        padding: 10px 5px;
+        /*border-bottom: 1px solid #eee;*/
+        border: none;
+        color: #444;
+        vertical-align: middle;
+        text-align: center;
+        white-space: nowrap;
+    }
+
+    #resultadoDashboard tr:hover {
+        background-color: #f9fafc;
+        border: none;
+    }
+
+    #resultadoDashboard tbody tr:last-child td {
+        border-bottom: none;
+        border: none;
+    }
+
+    /* BOTON EXPORTAR*/
+    .btn-exportar {
+        background-color: #6c7679;
+        color: white;
+        padding: 8px 16px;
+        border: none;
+        cursor: pointer;
+        border-radius: 4px;
+        font-weight: bold;
+        margin-right: 10px;
+    }
+
+        .btn-exportar:hover {
+            background-color: #05788c;
+        }
+
+    .dropdown-menu-exportar {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        background-color: white;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        width: 180px;
+        z-index: 10;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    }
+
+        .dropdown-menu-exportar div {
+            padding: 10px;
+            cursor: pointer;
+            border-bottom: 1px solid #eee;
+        }
+
+            .dropdown-menu-exportar div:hover {
+                background-color: #f1f1f1;
+            }
+
+            .dropdown-menu-exportar div:last-child {
+                border-bottom: none;
+            }
+
+</style>

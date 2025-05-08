@@ -167,6 +167,10 @@
                             {
                                 <li class="sidebar-items"><a class="sidebar-link" href="@Url.Action("DashboardTransito", "Home")">En transito</a></li>
                             }
+                            @if (HttpContext.Current.Session["Usuario_ID"] != null && Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 1)
+                            {
+                                <li class="sidebar-items"><a class="sidebar-link" href="@Url.Action("NoReply", "Home")">No asignadas</a></li>
+                            }
                         </ul>
                     </li>
                 }

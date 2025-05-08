@@ -454,6 +454,7 @@
     <Compile Include="Models\VMapi.cs" />
     <Compile Include="Models\VMDetalleOmni.cs" />
     <Compile Include="Models\VMdetprod.cs" />
+    <Compile Include="Models\VMordermerch.cs" />
     <Compile Include="Models\VMOrdRec.cs" />
     <Compile Include="Models\VMReporteUTF.cs" />
     <Compile Include="MotivosRechazos.cs">
@@ -1324,6 +1325,7 @@
     <Content Include="Views\Home\InventarioGrupal.cshtml" />
     <Content Include="Views\Home\InventarioDisponible.cshtml" />
     <Content Include="Views\Home\NoReply.cshtml" />
+    <Content Include="Views\Home\FlujoOTD.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

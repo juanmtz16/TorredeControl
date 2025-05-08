@@ -28,6 +28,11 @@ using System.Web.Mvc;
 using System.Web.UI.WebControls;
 using TorreControl.Models;
 using TorreControl.Services;
+using System.IO;
+using System.Web.Services.Protocols;
+using System.Xml.Serialization;
+using TorreControl.OrderServiceWS;
+using OrderServ = TorreControl.Services;
 
 namespace TorreControl.Controllers
 {
@@ -4517,6 +4522,170 @@ namespace TorreControl.Controllers
 
         public ActionResult NoReply()
         {
+            return View();
+        }
+        [HttpGet]
+        public async Task<JsonResult> OrdenesNoAsignadas()
+        {
+            try
+            {
+                using (var db = new iPickEntities())
+                {
+                    // 1. Obtener órdenes base (de eom_reserve_transaction)
+                    string queryOrdenes = @"
+                    SELECT DISTINCT cust_order_no
+                    FROM BDPROEPSQL16.me_xpr_01.dbo.eom_reserve_transaction ERT
+                    WHERE CONVERT(DATE, ERT.transaction_date) >= CONVERT(DATE, DATEADD(WEEK, -1, GETDATE()))
+                    AND NOT EXISTS (
+                        SELECT *
+                        FROM SupplyOrder SO
+                        WHERE SO.OrderTypeId = 1
+                        AND CONVERT(DATE, SO.CreatedDate) >= CONVERT(DATE, DATEADD(WEEK, -1, GETDATE()))
+                        AND SUBSTRING(SO.ExternalOrderId, CHARINDEX('|', SO.ExternalOrderId) + 1, 100) = ERT.cust_order_no
+                    )
+                    AND ERT.transaction_cancelled = 0";
+
+                    var ordenesMerch = await db.Database.SqlQuery<VMordermerch>(queryOrdenes).ToListAsync();
+
+                    if (!ordenesMerch.Any())
+                        return Json(new { success = false, mensaje = "No se encontraron órdenes." }, JsonRequestBehavior.AllowGet);
+
+                    // 2. Obtener ordenes eom (HeaderPickUp)
+                    string queryHeaderPickUp = @"
+                    SELECT DISTINCT OrderNumber 
+                    FROM [BDPROSCSQL01\MSSQLINTERNA].EOMNotify.dbo.EOMNotification_HeaderPickUp
+                    WHERE OrderDate >= CONVERT(DATE, DATEADD(WEEK, -1, GETDATE()))";
+
+                    var ordenesEOMP = await db.Database.SqlQuery<string>(queryHeaderPickUp).ToListAsync();
+
+                    // 3. Obtener ordenes eom (Header)
+                    string queryHeader = @"
+                    SELECT DISTINCT orden_number 
+                    FROM [BDPROSCSQL01\MSSQLINTERNA].EOMNotify.dbo.EOMNotification_Header
+                    WHERE fecha_creacion >= CONVERT(DATE, DATEADD(WEEK, -1, GETDATE()))
+                    AND order_type = 'pickup'";
+                    var ordenesEOMH = await db.Database.SqlQuery<string>(queryHeader).ToListAsync();
+
+                    // 4. Unir todas las eom
+                    var ordenesEOM = ordenesEOMP
+                        .Concat(ordenesEOMH)
+                        .Distinct()
+                        .ToHashSet();
+
+                    // 5. Filtrar en memoria (simulando NOT IN)
+                    var ordenes = ordenesMerch
+                        .Where(o => !ordenesEOM.Contains(o.cust_order_no))
+                        .ToList();
+
+                    if (!ordenes.Any())
+                        return Json(new { success = false, mensaje = "Todas las órdenes ya han sido notificadas." }, JsonRequestBehavior.AllowGet);
+
+                    return Json(new { success = true, ord = ordenes }, JsonRequestBehavior.AllowGet);
+                }
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, mensaje = "Error: " + ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        public JsonResult ValidarOrden(string no_pedido)
+        {
+            try
+            {
+                OrderServ.GetConfiguration conf = new OrderServ.GetConfiguration();
+                var client_name = conf.GetClientName_EOM();
+                var guid_soap = conf.GetGUID_EOM();
+
+                OrderServ.Orders result = null;
+                OrderServiceSoapClient client = new OrderServiceSoapClient();
+
+                if (client.InnerChannel.State != System.ServiceModel.CommunicationState.Faulted)
+                {
+                    var exist = client.GetOrderByOrderNumber(client_name, guid_soap, no_pedido, "");
+                    string xml = exist.OuterXml;
+
+                    var serializer = new XmlSerializer(typeof(OrderServ.Orders));
+
+                    using (TextReader reader = new StringReader(xml))
+                    {
+                        result = (OrderServ.Orders)serializer.Deserialize(reader);
+                    }
+                }
+                else
+                {
+                    // Reintentar en caso de fallo
+                    client = new OrderServiceSoapClient();
+                    var exist = client.GetOrderByOrderNumber(client_name, guid_soap, no_pedido, "");
+                    string xml = exist.OuterXml;
+
+                    var serializer = new XmlSerializer(typeof(OrderServ.Orders));
+
+                    using (TextReader reader = new StringReader(xml))
+                    {
+                        result = (OrderServ.Orders)serializer.Deserialize(reader);
+                    }
+                }
+
+                if (result != null && result.order != null)
+                {
+                    return Json(new { success = true, order = result.order }, JsonRequestBehavior.AllowGet);
+                }
+                else
+                {
+                    return Json(new { success = false, message = "Orden no encontrada." }, JsonRequestBehavior.AllowGet);
+                }
+            }
+            catch (SoapException se)
+            {
+                return Json(new { success = false, message = "Error SOAP: " + se.Message }, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = "Error general: " + ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpPost]
+        public async Task<JsonResult> NoReply(List<string> ordenes)
+        {
+            try
+            {
+                using (var db = new EOMNotifyEntities())
+                {
+                    var detalles = await db.EOMNotification_Header
+                        .Where(o => ordenes.Contains(o.orden_number))
+                        .Select(o => new
+                        {
+                            FechaCreacion = o.fecha_creacion,
+                            NumeroOrden = o.orden_number,
+                            TipoOrden = o.order_type,
+                            Estatus = o.OrderStatus,
+                            Nombre = o.customer_firstname + " " + o.customer_lastname, 
+                            TiendaSurte = o.affiliate_externalid, 
+                            Email = o.customer_email
+                        })
+                        .ToListAsync();
+
+                    return Json(new { success = true, data = detalles });
+                }
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, mensaje = "Error: " + ex.Message });
+            }
+        }
+        public ActionResult FlujoOTD(DateTime? fechaIni, DateTime? fechaFin)
+        {
+            if (HttpContext.Session["Usuario_ID"] == null)
+                return RedirectToAction("LogIn");
+
+            fechaFin = fechaFin ?? DateTime.Today.AddDays(1);
+            fechaIni = fechaIni ?? fechaFin.Value.AddDays(-1);
+
+            ViewBag.FechaActual = DateTime.Now.Date;
+            ViewBag.Usuario_ID = HttpContext.Session["Usuario_ID"];
+
             List<Tienda> tiendas = new List<Tienda>();
             List<CarrierSLA> carriers = new List<CarrierSLA>();
 
@@ -4532,6 +4701,7 @@ namespace TorreControl.Controllers
                     carriers = dbc.CarrierSLA.ToList();
                 }
 
+                ViewBag.FechaHoy = fechaFin?.ToString("yyyy-MM-dd");
                 ViewBag.Tiendas = tiendas;
                 ViewBag.Carriers = carriers;
 
@@ -4543,82 +4713,6 @@ namespace TorreControl.Controllers
 
             return View();
         }
-        [HttpGet]
-        public async Task<JsonResult> OrdenesNoAsignadas()
-        {
-            try
-            {
-                // Declaramos los resultados que vamos a retornar
-                List<InventarioProducto> inventario = null;
-                dynamic productoInfo = null;
 
-                // Ejecutamos ambas tareas en paralelo
-                var tareaInventario = Task.Run(() =>
-                {
-                    using (var db = new iRouteEntities())
-                    {
-                        string query = @"
-
-                        
-                        ";
-
-                        return db.Database.SqlQuery<InventarioProducto>(query).ToList();
-                    }
-                });
-
-
-                var tareaProducto = Task.Run(() =>
-                {
-                    using (var db = new iRouteEntities())
-                    {
-                        var sku = "12";
-                        var producto = db.Producto.FirstOrDefault(p => p.sku == sku);
-                        if (producto == null)
-                        {
-                            return null;
-                        }
-
-                        return new
-                        {
-                            codigo = producto.sku,
-                            nombre = producto.description,
-                            estatus = producto.status,
-                            imagen = producto.image_url,
-                            ancho = producto.width,
-                            alto = producto.height,
-                            profundidad = producto.depth,
-                            peso = producto.weight,
-                            clasificacion = producto.clasification_product,
-                            categoria = producto.category_id,
-                            subcategoria = producto.subcategory_id,
-                            servicio = producto.service_no,
-                            vida = producto.recommended_intake
-                        };
-                    }
-                });
-
-                // Esperamos tareas
-                await Task.WhenAll(tareaInventario, tareaProducto);
-
-                inventario = tareaInventario.Result;
-                productoInfo = tareaProducto.Result;
-
-                if (productoInfo == null)
-                {
-                    return Json(new { success = false, mensaje = "Producto no encontrado" }, JsonRequestBehavior.AllowGet);
-                }
-
-                return Json(new
-                {
-                    success = true,
-                    producto = productoInfo,
-                    inventario = inventario
-                }, JsonRequestBehavior.AllowGet);
-            }
-            catch (Exception ex)
-            {
-                return Json(new { success = false, mensaje = "Error: " + ex.Message }, JsonRequestBehavior.AllowGet);
-            }
-        }
     }
 }
