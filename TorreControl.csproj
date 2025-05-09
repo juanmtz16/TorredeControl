@@ -1326,6 +1326,7 @@
     <Content Include="Views\Home\InventarioDisponible.cshtml" />
     <Content Include="Views\Home\NoReply.cshtml" />
     <Content Include="Views\Home\FlujoOTD.cshtml" />
+    <Content Include="Views\Home\PickPack.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

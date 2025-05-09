@@ -1361,7 +1361,7 @@ namespace TorreControl.Controllers
                         }
                         else
                         {
-                            header.Region = "Desconocido";  
+                            header.Region = "Desconocido";
                             header.Zona = "Desconocido";
                         }
                     }
@@ -1530,9 +1530,9 @@ namespace TorreControl.Controllers
             {
                 //log = db.LogEstatusTienda.Where(w => (w.fecha >= fechaIni && w.fecha <= fechaFin)).DistinctBy(d => d.no_pedido).OrderByDescending(o => o.no_pedido).ToList();
 
-                var pedidos_buscar = db.PedidoHeader.Where(w => (w.last_update >= fechaIni && w.last_update <= fechaFin) && w.status_id==8).Select(s=>s.no_pedido).ToList();
+                var pedidos_buscar = db.PedidoHeader.Where(w => (w.last_update >= fechaIni && w.last_update <= fechaFin) && w.status_id == 8).Select(s => s.no_pedido).ToList();
 
-                log= db.LogEstatusTienda.Where(w => pedidos_buscar.Contains(w.no_pedido)).DistinctBy(d => d.no_pedido).OrderByDescending(o => o.no_pedido).ToList();
+                log = db.LogEstatusTienda.Where(w => pedidos_buscar.Contains(w.no_pedido)).DistinctBy(d => d.no_pedido).OrderByDescending(o => o.no_pedido).ToList();
 
                 //var logsec = db.LogEstatusTienda.Where(w => (w.fecha >= fechaIni && w.fecha <= fechaFin)).OrderBy(o => o.no_pedido).ToList();
 
@@ -2012,8 +2012,8 @@ namespace TorreControl.Controllers
 
             }
 
-           // List<SP_GetTopTiendasSinInventario_Result> result = new List<SP_GetTopTiendasSinInventario_Result>();
-           // List<SP_ReporteDesgloseReasignadasSinInventario_Result> model = new List<SP_ReporteDesgloseReasignadasSinInventario_Result>();
+            // List<SP_GetTopTiendasSinInventario_Result> result = new List<SP_GetTopTiendasSinInventario_Result>();
+            // List<SP_ReporteDesgloseReasignadasSinInventario_Result> model = new List<SP_ReporteDesgloseReasignadasSinInventario_Result>();
 
             try
             {
@@ -2092,7 +2092,7 @@ namespace TorreControl.Controllers
                 throw new Exception(ex.Message);
             }
 
-          
+
         }
 
         public ActionResult DetalleTienda(string no_pedido)
@@ -2476,33 +2476,33 @@ namespace TorreControl.Controllers
                     HistoricoEstatusRappi historico = new HistoricoEstatusRappi();
                     historico = db.HistoricoEstatusRappi.Where(w => w.no_pedido == reg.no_pedido && w.estatus_rappi == "9").FirstOrDefault();
 
-                        if (historico == null)
-                        {
-                            ViewModelOrdenesDistancia header = new ViewModelOrdenesDistancia();
-                            ExternalDestination external = new ExternalDestination();
-                            external = db.ExternalDestination.Where(w => w.no_pedido == reg.no_pedido).FirstOrDefault();
-                            header.Orden = reg.no_pedido;
-                            header.Tienda_ID = reg.id_tienda_origen;
-                            if (reg.id_tienda_origen != 0 || reg.id_tienda_origen != null)
-                                header.TiendaAsignada = header.Tienda_ID + " - " + db.Tienda.Where(w => w.store_code == reg.id_tienda_origen).Select(s => s.description).FirstOrDefault();
-                            else
-                                header.TiendaAsignada = "No tiene Tienda asignada";
-                            header.Piezas = reg.cantidad_articulos;
-                            DateTime vlFechaComprada = (DateTime)external.fecha_creacion;
-                            header.FechaComprada = vlFechaComprada;
-                            header.FechaAceptado = reg.acepted_date;
-                            header.FechaRecolectada = db.HistoricoEstatusRappi.Where(w => w.no_pedido == header.Orden && w.estatus_rappi == "9").Select(s => s.create_date).FirstOrDefault();
-                            DateTime vltiempo = new DateTime();
-                            vltiempo = Convert.ToDateTime(db.HistoricoEstatusRappi.Where(w => w.no_pedido == header.Orden && (w.estatus_rappi == "14" || w.estatus_rappi == "17")).Select(s => s.create_date).FirstOrDefault());
-                            TimeSpan spam = Convert.ToDateTime(header.FechaEntrega).Subtract(vltiempo);
-                            header.Tiempo = Convert.ToInt32(spam.TotalMinutes);
-                            header.FechaEntrega = reg.last_update;
-                            header.Distancia = Math.Round(decimal.Parse(reg.distancia, CultureInfo.InvariantCulture), 2);
-                            header.Motivo = db.LogCancelacion.Where(w => w.no_pedido == header.Orden).Select(s => s.motivo).ToList().LastOrDefault();
-                            ViewBag.Status_ID = reg.status_id;
+                    if (historico == null)
+                    {
+                        ViewModelOrdenesDistancia header = new ViewModelOrdenesDistancia();
+                        ExternalDestination external = new ExternalDestination();
+                        external = db.ExternalDestination.Where(w => w.no_pedido == reg.no_pedido).FirstOrDefault();
+                        header.Orden = reg.no_pedido;
+                        header.Tienda_ID = reg.id_tienda_origen;
+                        if (reg.id_tienda_origen != 0 || reg.id_tienda_origen != null)
+                            header.TiendaAsignada = header.Tienda_ID + " - " + db.Tienda.Where(w => w.store_code == reg.id_tienda_origen).Select(s => s.description).FirstOrDefault();
+                        else
+                            header.TiendaAsignada = "No tiene Tienda asignada";
+                        header.Piezas = reg.cantidad_articulos;
+                        DateTime vlFechaComprada = (DateTime)external.fecha_creacion;
+                        header.FechaComprada = vlFechaComprada;
+                        header.FechaAceptado = reg.acepted_date;
+                        header.FechaRecolectada = db.HistoricoEstatusRappi.Where(w => w.no_pedido == header.Orden && w.estatus_rappi == "9").Select(s => s.create_date).FirstOrDefault();
+                        DateTime vltiempo = new DateTime();
+                        vltiempo = Convert.ToDateTime(db.HistoricoEstatusRappi.Where(w => w.no_pedido == header.Orden && (w.estatus_rappi == "14" || w.estatus_rappi == "17")).Select(s => s.create_date).FirstOrDefault());
+                        TimeSpan spam = Convert.ToDateTime(header.FechaEntrega).Subtract(vltiempo);
+                        header.Tiempo = Convert.ToInt32(spam.TotalMinutes);
+                        header.FechaEntrega = reg.last_update;
+                        header.Distancia = Math.Round(decimal.Parse(reg.distancia, CultureInfo.InvariantCulture), 2);
+                        header.Motivo = db.LogCancelacion.Where(w => w.no_pedido == header.Orden).Select(s => s.motivo).ToList().LastOrDefault();
+                        ViewBag.Status_ID = reg.status_id;
 
-                            headers.Add(header);
-                        }
+                        headers.Add(header);
+                    }
                 }
             }
 
@@ -2587,7 +2587,7 @@ namespace TorreControl.Controllers
                             headers.Add(header);
                         }
                     }
-                    
+
                 }
             }
 
@@ -2624,25 +2624,25 @@ namespace TorreControl.Controllers
             {
                 //pedidosPost = db.PedidoHeader.Where(w => w.status_id == 9 && (w.last_update >= fechaIni && w.last_update <= fechaFin) || w.status_id == 10 && w.last_update >= fechaIni && w.last_update <= fechaFin).ToList();
 
-                var estatusId = new string[] { "9","12","7","10"};
-                headers = (from t1 in db.PedidoHeader.Where( w => estatusId.Contains(w.status_id.ToString()) && (w.create_date >= fechaIni && w.create_date <= fechaFin))
-                              from t2 in db.HistoricoEstatusRappi.Where(w=> t1.no_pedido == w.no_pedido && w.estatus_rappi == "9").DefaultIfEmpty()
-                              from t3 in db.LogCancelacion.Where(o => t1.no_pedido == o.no_pedido && o.motivo != "Cancelacion total por tienda").OrderByDescending(o=>o.fecha).Take(1).DefaultIfEmpty()
-                              from t4 in db.EstatusPedido.Where( o => o.id == t1.status_id)
+                var estatusId = new string[] { "9", "12", "7", "10" };
+                headers = (from t1 in db.PedidoHeader.Where(w => estatusId.Contains(w.status_id.ToString()) && (w.create_date >= fechaIni && w.create_date <= fechaFin))
+                           from t2 in db.HistoricoEstatusRappi.Where(w => t1.no_pedido == w.no_pedido && w.estatus_rappi == "9").DefaultIfEmpty()
+                           from t3 in db.LogCancelacion.Where(o => t1.no_pedido == o.no_pedido && o.motivo != "Cancelacion total por tienda").OrderByDescending(o => o.fecha).Take(1).DefaultIfEmpty()
+                           from t4 in db.EstatusPedido.Where(o => o.id == t1.status_id)
                            select new ViewModelOrdenesCanceladas {
-                                  Orden = t1.no_pedido,
-                                  FechaCreacion = t1.create_date,
-                                  Tipo = (
+                               Orden = t1.no_pedido,
+                               FechaCreacion = t1.create_date,
+                               Tipo = (
                                    t2.estatus_rappi == null ? "PRE-PICKUP" :
                                    t2.estatus_rappi != null ? "POST-PICKUP" : ""
                                   ),
-                                  FechaCancelacion=t3.fecha, 
-                                  Motivo=t3.motivo,
-                                  Estatus=t4.descripcion,
-                                  EstatusId=t1.status_id,
-                                  FechaAceptado=t1.acepted_date,
-                                  FechaRecolectada=t2.create_date
-                              }).ToList();
+                               FechaCancelacion = t3.fecha,
+                               Motivo = t3.motivo,
+                               Estatus = t4.descripcion,
+                               EstatusId = t1.status_id,
+                               FechaAceptado = t1.acepted_date,
+                               FechaRecolectada = t2.create_date
+                           }).ToList();
 
                 foreach (var item in headers)
                 {
@@ -2684,11 +2684,11 @@ namespace TorreControl.Controllers
                 fechaFin = DateTime.Today.Date.AddHours(23).AddMinutes(59); ;
                 fechaIni = fechaFin;
             }
-           
+
 
             // Relacionar tipo 
             sel_tipo = String.IsNullOrEmpty(sel_tipo) ? "all" : sel_tipo;
-            var sel_tipo_array= sel_tipo.Split(',');
+            var sel_tipo_array = sel_tipo.Split(',');
             var temp = new List<string>();
             var estatus = string.Empty;
 
@@ -2713,24 +2713,24 @@ namespace TorreControl.Controllers
 
                 var estatusId = new string[] { "9", "12", "7", "10" };
                 headers_sf = (from t1 in db.PedidoHeader.Where(w => estatusId.Contains(w.status_id.ToString()) && (w.create_date >= fechaIni && w.create_date <= fechaFin))
-                           from t2 in db.HistoricoEstatusRappi.Where(w => t1.no_pedido == w.no_pedido && w.estatus_rappi == "9").DefaultIfEmpty()
-                           from t3 in db.LogCancelacion.Where(o => t1.no_pedido == o.no_pedido && o.motivo != "Cancelacion total por tienda").OrderByDescending(o => o.fecha).Take(1).DefaultIfEmpty()
-                           from t4 in db.EstatusPedido.Where(o => o.id == t1.status_id)
-                           select new ViewModelOrdenesCanceladas
-                           {
-                               Orden = t1.no_pedido,
-                               FechaCreacion = t1.create_date,
-                               Tipo = (
-                                    t2.estatus_rappi == null ? "PRE-PICKUP" :
-                                    t2.estatus_rappi != null ? "POST-PICKUP" : ""
-                               ),
-                               FechaCancelacion = t3.fecha,
-                               Motivo = t3.motivo,
-                               Estatus = t4.descripcion,
-                               EstatusId = t1.status_id,
-                               FechaAceptado = t1.acepted_date,
-                               FechaRecolectada = t2.create_date
-                           }).ToList();
+                              from t2 in db.HistoricoEstatusRappi.Where(w => t1.no_pedido == w.no_pedido && w.estatus_rappi == "9").DefaultIfEmpty()
+                              from t3 in db.LogCancelacion.Where(o => t1.no_pedido == o.no_pedido && o.motivo != "Cancelacion total por tienda").OrderByDescending(o => o.fecha).Take(1).DefaultIfEmpty()
+                              from t4 in db.EstatusPedido.Where(o => o.id == t1.status_id)
+                              select new ViewModelOrdenesCanceladas
+                              {
+                                  Orden = t1.no_pedido,
+                                  FechaCreacion = t1.create_date,
+                                  Tipo = (
+                                       t2.estatus_rappi == null ? "PRE-PICKUP" :
+                                       t2.estatus_rappi != null ? "POST-PICKUP" : ""
+                                  ),
+                                  FechaCancelacion = t3.fecha,
+                                  Motivo = t3.motivo,
+                                  Estatus = t4.descripcion,
+                                  EstatusId = t1.status_id,
+                                  FechaAceptado = t1.acepted_date,
+                                  FechaRecolectada = t2.create_date
+                              }).ToList();
 
                 // Filtrar por tipo de cancelacion: pre o post pickup.
                 headers = headers_sf.Where(w => temp.Contains(w.Tipo)).ToList();
@@ -2740,7 +2740,7 @@ namespace TorreControl.Controllers
                 {
                     if (String.IsNullOrEmpty(item.Motivo) == true)
                     {
-                        var log= db.LogCancelacion.Where(o => item.Orden == o.no_pedido).OrderByDescending(o => o.fecha).FirstOrDefault();
+                        var log = db.LogCancelacion.Where(o => item.Orden == o.no_pedido).OrderByDescending(o => o.fecha).FirstOrDefault();
                         item.FechaCancelacion = log.fecha;
                         item.Motivo = log.motivo;
                     }
@@ -3025,7 +3025,7 @@ namespace TorreControl.Controllers
                         model.Add(reg);
                     }
                 }
-               
+
                 // Retornamos la vista con el modelo que contiene los productos
                 return View(model);
             }
@@ -3494,15 +3494,15 @@ namespace TorreControl.Controllers
             {
                 EOMNotification_Header pedido = new EOMNotification_Header();
                 //EOMNotification_Detail productos = new EOMNotification_Detail();
-                
+
 
                 pedido = db.EOMNotification_Header.Where(W => W.orden_number == No_pedido).FirstOrDefault();
                 //productos = db.EOMNotification_Detail.Where(W => W.order_number == No_pedido).FirstOrDefault();
 
                 if (pedido != null)
                 {
-                    detalle.No_pedido = No_pedido; 
-                    detalle.OrderStatus = pedido.OrderStatus; 
+                    detalle.No_pedido = No_pedido;
+                    detalle.OrderStatus = pedido.OrderStatus;
                     detalle.Order_date = pedido.order_date;
                     detalle.Order_type = pedido.order_type;
                     detalle.Email = pedido.customer_email;
@@ -3534,7 +3534,7 @@ namespace TorreControl.Controllers
                             detalle.Productos.Add(Productos);
                         }
                     }
-                     
+
                 }
                 else
                 {
@@ -4107,7 +4107,7 @@ namespace TorreControl.Controllers
                 });
 
                 // Esperamos tareas
-                await Task.WhenAll(tareaInventario,tareaInventarioShipping, tareaProducto);
+                await Task.WhenAll(tareaInventario, tareaInventarioShipping, tareaProducto);
 
                 inventario = tareaInventario.Result;
                 var inventarioShipping = tareaInventarioShipping.Result;
@@ -4200,7 +4200,7 @@ namespace TorreControl.Controllers
         }
 
         [HttpGet]
-        public async Task<JsonResult> BuscarInventarioAsync(List<int> tiendas,List<string> tipos, List<string> zonas, List<string> regiones, List<string> categorias)
+        public async Task<JsonResult> BuscarInventarioAsync(List<int> tiendas, List<string> tipos, List<string> zonas, List<string> regiones, List<string> categorias)
         {
             try
             {
@@ -4489,7 +4489,7 @@ namespace TorreControl.Controllers
                 var totalDiscrepancia = inventario.Sum(x => x.discrepancia);
                 var totalEnTransito = inventario.Sum(x => x.en_transito);
                 var artDisp = inventario.Count(x => x.disponible > 0);
-                var artRes = inventario.Count(x => x.reservado > 0); 
+                var artRes = inventario.Count(x => x.reservado > 0);
                 var artTran = inventario.Count(x => x.en_transito > 0);
                 var artAgo = inventario.Count(x => x.disponible <= 0);
                 var artRiesgo = inventario.Count(x => x.disponible > 0 && x.disponible < 5);
@@ -4661,8 +4661,8 @@ namespace TorreControl.Controllers
                             NumeroOrden = o.orden_number,
                             TipoOrden = o.order_type,
                             Estatus = o.OrderStatus,
-                            Nombre = o.customer_firstname + " " + o.customer_lastname, 
-                            TiendaSurte = o.affiliate_externalid, 
+                            Nombre = o.customer_firstname + " " + o.customer_lastname,
+                            TiendaSurte = o.affiliate_externalid,
                             Email = o.customer_email
                         })
                         .ToListAsync();
@@ -4677,14 +4677,10 @@ namespace TorreControl.Controllers
         }
         public ActionResult FlujoOTD(DateTime? fechaIni, DateTime? fechaFin)
         {
-            if (HttpContext.Session["Usuario_ID"] == null)
-                return RedirectToAction("LogIn");
-
             fechaFin = fechaFin ?? DateTime.Today.AddDays(1);
             fechaIni = fechaIni ?? fechaFin.Value.AddDays(-1);
 
             ViewBag.FechaActual = DateTime.Now.Date;
-            ViewBag.Usuario_ID = HttpContext.Session["Usuario_ID"];
 
             List<Tienda> tiendas = new List<Tienda>();
             List<CarrierSLA> carriers = new List<CarrierSLA>();
@@ -4714,5 +4710,217 @@ namespace TorreControl.Controllers
             return View();
         }
 
+        public ActionResult PickPack(DateTime? fechaIni, DateTime? fechaFin)
+        {
+            fechaFin = fechaFin ?? DateTime.Today.AddDays(1);
+            fechaIni = fechaIni ?? fechaFin.Value.AddDays(-1);
+
+            ViewBag.FechaActual = DateTime.Now.Date;
+
+            List<Tienda> tiendas = new List<Tienda>();
+            List<CarrierSLA> carriers = new List<CarrierSLA>();
+
+            try
+            {
+                using (var db = new iRouteEntities())
+                {
+                    tiendas = db.Tienda.ToList();
+                }
+
+                using (var dbc = new iPickEntities())
+                {
+                    carriers = dbc.CarrierSLA.ToList();
+                }
+
+                ViewBag.FechaHoy = fechaFin?.ToString("yyyy-MM-dd");
+                ViewBag.Tiendas = tiendas;
+                ViewBag.Carriers = carriers;
+
+            }
+            catch (Exception ex)
+            {
+                throw new Exception(ex.Message);
+            }
+
+            return View();
+        }
+
+        [HttpPost]
+        public async Task<JsonResult> OrdenesIPick(DateTime? fechaIni, DateTime? fechaFin, List<int> tiendas, List<string> carriers)
+        {
+            try
+            {
+                fechaFin = fechaFin ?? DateTime.Today.AddDays(1);
+                fechaIni = fechaIni ?? fechaFin.Value.AddDays(-1);
+
+                var db = new iPickEntities();
+                var db2 = new iRouteEntities();
+
+                var baseQuery = @"
+                   SELECT 
+	                    so.ExternalOrderId as ExternalOrderId,
+	                    SUBSTRING(SO.ExternalOrderId, CHARINDEX('|', SO.ExternalOrderId) + 1, 100) AS NumeroOrden,
+	                    so.CreatedDate as FechaCreacion,
+	                    so.StartDateSupply as FechaInicio,
+	                    so.EndDateSupplied as FechaFinal,
+	                    sosc.ShortName as Estatus,
+	                    req.SourceId as TiendaSurte,
+	                    req.OrderSourceId as TiendaVende,
+	                    egnc.estatus_gnc as EstatusGNC,
+	                    REPLACE(req.Description, 'PEDIDO ', '') AS Correo,
+	                    ss.PayMethod AS MetodoPago,
+	                    ss.Subtotal as Subtotal,
+	                    ss.Discount as Descuento,
+	                    ss.ShippingCosts as Envio,
+	                    ss.IVA as Iva,
+	                    ss.Total as Total
+                    FROM SupplyOrder SO
+	                    JOIN Request req ON req.Id = so.RequestId
+	                    JOIN EstatusGNC egnc ON egnc.Id = req.StatusId
+	                    JOIN SupplyOrderStatusCatalog sosc ON so.StatusId = sosc.Id
+	                    JOIN SuppliedSheet ss ON ss.RequestId = so.RequestId
+                    WHERE 
+	                    OrderTypeId = 1 and CAST(SO.CreatedDate AS DATE) 
+                    BETWEEN @FechaIni AND @FechaFin
+                ";
+
+                var baseQueryRappi = @"
+                    WITH UltimoTrackRappi AS (
+                        SELECT 
+                            her.*,
+                            ROW_NUMBER() OVER (PARTITION BY her.no_pedido ORDER BY her.create_date DESC) AS rn
+                        FROM HistoricoEstatusRappi her
+                    ),
+                    PrimerTrackRappi AS (
+                        SELECT 
+                            her.*,
+                            ROW_NUMBER() OVER (PARTITION BY her.no_pedido ORDER BY her.create_date ASC) AS rn
+                        FROM HistoricoEstatusRappi her
+                    )
+                    select 
+                    ph.no_pedido AS NumeroOrden,
+                    ph.rappi_order_id AS RappiOrder_Id,
+                    lm.description AS Carrier,
+                    ep.descripcion AS EstatusOrden,
+                    '1198' AS Tienda_Vende,
+                    ph.id_tienda_origen AS Tienda_Surte,
+                    ph.handshake_code AS No_Guia,
+                    'Pedido Express' AS Tipo_Servicio,
+                    ph.create_date AS FechaCreacion,
+                    pt.create_date AS FechaCreacionGuia,
+                    ot.create_date AS FechaSurtidoRappi,
+                    ut.create_date AS FechaEntrega,
+                    epr.status_rappi AS EstatusRappi
+                    FROM PedidoHeader ph
+                    JOIN (SELECT * FROM UltimoTrackRappi WHERE rn = 1) ut ON ph.no_pedido = ut.no_pedido
+                    JOIN (SELECT * FROM UltimoTrackRappi WHERE estatus_rappi = 9) ot ON ph.no_pedido = ot.no_pedido
+                    JOIN (SELECT * FROM PrimerTrackRappi WHERE rn = 1) pt ON ph.no_pedido = pt.no_pedido
+                    --JOIN HistoricoEstatusRappi her ON ph.no_pedido = her.no_pedido
+                    JOIN EstatusPedidoRappi epr ON ut.estatus_rappi = epr.id
+                    JOIN EstatusPedido ep ON ep.id = ph.status_id
+                    JOIN LastMiller lm ON lm.id = 1
+                    WHERE ot.create_date BETWEEN @FechaIni AND @FechaFin
+                     ";
+
+                // Funciones para construir condiciones
+                Func<string, string> construirCondiciones = (extraCondition) =>
+                {
+                    var condiciones = "";
+                    if (tiendas?.Any() == true)
+                        condiciones += $" AND Request_TiendaVende IN ({string.Join(",", tiendas)})";
+
+                    if (carriers?.Any() == true)
+                        condiciones += $" AND CarrierSLA_carrier_name IN ({string.Join(",", carriers.Select(c => $"'{c.Replace("'", "''")}'"))})";
+
+                    if (!string.IsNullOrEmpty(extraCondition))
+                        condiciones += $" AND {extraCondition}";
+
+                    return condiciones;
+                };
+
+                Func<string, string> construirCondicionesRappi = (extraConditionRappi) =>
+                {
+                    var condiciones = "";
+                    if (tiendas?.Any() == true)
+                        condiciones += $" AND ph.id_tienda_origen IN ({string.Join(",", tiendas)})";
+
+                    if (carriers?.Any() == true)
+                        condiciones += $" AND lm.description IN ({string.Join(",", carriers.Select(c => $"'{c.Replace("'", "''")}'"))})";
+
+                    if (!string.IsNullOrEmpty(extraConditionRappi))
+                        condiciones += $" AND {extraConditionRappi}";
+
+                    return condiciones;
+                };
+
+                var queryPrincipal = baseQuery + construirCondiciones(null) + " ORDER BY NumeroOrden DESC";
+                var queryPrincipalRappi = baseQueryRappi + construirCondicionesRappi(null) + " ORDER BY FechaCreacion desc";
+
+                // ⚡ Consultas en paralelo
+                var ipickTask = db.Database.SqlQuery<DashboardTransitoViewModel>(
+                    queryPrincipal,
+                    new SqlParameter("@FechaIni", fechaIni),
+                    new SqlParameter("@FechaFin", fechaFin)
+                ).ToListAsync();
+
+                var rappiTask = db2.Database.SqlQuery<DashboardTransitoRappiViewModel>(
+                    queryPrincipalRappi,
+                    new SqlParameter("@FechaIni", fechaIni),
+                    new SqlParameter("@FechaFin", fechaFin)
+                ).ToListAsync();
+
+                await Task.WhenAll(ipickTask, rappiTask);
+
+                var result = ipickTask.Result;
+                var resultRappi = rappiTask.Result;
+
+                // Unificación de resultados
+                var unifiedList = result.Select(x => new DashboardTransitoUnionViewModel
+                {
+                    NumeroOrden = x.NumeroOrden,
+                    Carrier = x.CarrierSLA_carrier_name,
+                    FechaCreacion = x.SupplyOrder_FechaCreacion,
+                    TiendaVende = x.Request_TiendaVende?.ToString(),
+                    TiendaSurte = x.Request_TiendaSurte?.ToString(),
+                    EstatusCarrier = x.TrackShipment_EventCode,
+                    EventCodeIPick = x.RelEventCode_EventCodeIPick,
+                    Guia = x.ShipmentTracking_ShipmentIdentificationNumber,
+                    FechaRecoleccion = x.TrackShipment_FechaEvento,
+                    FechaFinal = x.TrackShipment_CreatedDate,
+                    TipoServicio = x.CarrierRates_TipoServicio,
+                    FechaCreacionGuia = x.ShipmentTracking_FechaGuia
+                }).ToList();
+
+                unifiedList.AddRange(resultRappi.Select(x => new DashboardTransitoUnionViewModel
+                {
+                    NumeroOrden = x.NumeroOrden,
+                    Carrier = x.Carrier,
+                    FechaCreacion = x.FechaCreacion,
+                    TiendaVende = x.Tienda_Vende,
+                    TiendaSurte = x.Tienda_Surte.ToString(),
+                    EstatusCarrier = x.EstatusOrden,
+                    EventCodeIPick = x.EstatusOrden,
+                    Guia = x.No_Guia,
+                    FechaRecoleccion = x.FechaSurtidoRappi,
+                    FechaFinal = x.FechaEntrega,
+                    TipoServicio = x.Tipo_Servicio,
+                    FechaCreacionGuia = x.FechaCreacionGuia
+                }));
+
+                int totalCompletadasCarrier = result.Count(x => x.RelEventCode_EventCodeIPick == "Entregado a cliente") +
+                                               resultRappi.Count(x => x.EstatusOrden == "Terminado");
+
+                return Json(new
+                {
+                    total = unifiedList.Count,
+                    totalCompletadas = totalCompletadasCarrier,
+                    data = unifiedList
+                }, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
     }
 }
