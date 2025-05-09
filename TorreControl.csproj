@@ -286,6 +286,7 @@
     <Compile Include="Controllers\RecogerTiendaController.cs" />
     <Compile Include="Controllers\Serializer.cs" />
     <Compile Include="Controllers\SLAController.cs" />
+    <Compile Include="Controllers\VentasController.cs" />
     <Compile Include="EOM.Context.cs">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
@@ -422,6 +423,7 @@
       <DependentUpon>iPick.edmx</DependentUpon>
     </Compile>
     <Compile Include="Models\ClickAndCollectOrderResult.cs" />
+    <Compile Include="Models\DTO\responseTotalForHeaderDTO.cs" />
     <Compile Include="Models\EmailModel.cs" />
     <Compile Include="Models\EstadoPedido.cs" />
     <Compile Include="Models\InventarioProducto.cs" />
@@ -500,6 +502,7 @@
     <Compile Include="Services\RappiCargoLM.cs" />
     <Compile Include="Services\SaveData.cs" />
     <Compile Include="Services\ShippingOrderModel.cs" />
+    <Compile Include="Services\VentasService.cs" />
     <Compile Include="SpInventarioPedidoEstandar_Result.cs">
       <DependentUpon>iPick.tt</DependentUpon>
     </Compile>
@@ -1326,6 +1329,7 @@
     <Content Include="Views\Home\InventarioDisponible.cshtml" />
     <Content Include="Views\Home\NoReply.cshtml" />
     <Content Include="Views\Home\FlujoOTD.cshtml" />
+    <Content Include="Views\Ventas\Index.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

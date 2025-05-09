@@ -1,0 +1,130 @@
+﻿@{
+    ViewBag.Title = "Ventas";
+}
+
+<div>
+    <div class="paddingTitle flex-justify-space-between">
+        <h3 class="display-4 leftTitle">Consulta de Ventas</h3>
+        <div class="flex-row gap-15">
+            <div class="dropdown">
+                <button class="button-dropdown" id="dropdownDateFrom" type="button">
+                    Fecha desde <i class="arrow fas fa-chevron-down"></i>
+                </button>
+                <input type="date" id="fechaDesdeInput" class="hidden-date-input" />
+            </div>
+
+            <div class="dropdown">
+                <button class="button-dropdown" id="dropdownDateEnd" type="button">
+                    Fecha hasta <i class="arrow fas fa-chevron-down"></i>
+                </button>
+                <input type="date" id="fechaHastaInput" class="hidden-date-input" />
+            </div>
+
+            <button class="btn btn-danger-red" type="button" id="btnConsultar">
+                Consultar
+            </button>
+        </div>
+    </div>
+    <div class="flex-row">
+        <div class="col-12 col-md-4 col-sm-12">
+            <div class="subtitle-center">gnc.com.mx</div>
+            <div class="flex-justify-space-between">
+                <div>
+                    <div class="card-container score-card-width score-card-info">
+                        <div class="text-center">
+                            Ordenes
+                        </div>
+                        <div class="score-card" id="gnc_ordenes">0</div>
+                    </div>
+                </div>
+                <div>
+                    <div class="card-container score-card-width score-card-success">
+                        <div class="text-center">
+                            Ventas
+                        </div>
+                        <div class="score-card" id="gnc_ventas">0</div>
+                    </div>
+                </div>
+                <div>
+                    <div class="card-container score-card-width score-card-danger">
+                        <div class="text-center">
+                            Canceladas
+                        </div>
+                        <div class="score-card" id="gnc_canceladas">0</div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-container">
+                <canvas id="myBarChart1" width="400" height="350"></canvas>
+            </div>
+        </div>
+        <div class="col-12 col-md-4 col-sm-12">
+            <div class="subtitle-center">Whatsapp</div>
+            <div class="flex-justify-space-between">
+                <div>
+                    <div class="card-container score-card-width">
+                        <div class="text-center">
+                            Ordenes
+                        </div>
+                        <div class="score-card">0</div>
+                    </div>
+                </div>
+                <div>
+                    <div class="card-container score-card-width">
+                        <div class="text-center">
+                            Ventas
+                        </div>
+                        <div class="score-card">0</div>
+                    </div>
+                </div>
+                <div>
+                    <div class="card-container score-card-width">
+                        <div class="text-center">
+                            Canceladas
+                        </div>
+                        <div class="score-card">0</div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-container">
+                <canvas id="myBarChart2" width="400" height="350"></canvas>
+            </div>
+        </div>
+        <div class="col-12 col-md-4 col-sm-12">
+            <div class="subtitle-center">Wellness Hub</div>
+            <div class="flex-justify-space-between">
+                <div>
+                    <div class="card-container score-card-width">
+                        <div class="text-center">
+                            Ordenes
+                        </div>
+                        <div class="score-card">0</div>
+                    </div>
+                </div>
+                <div>
+                    <div class="card-container score-card-width">
+                        <div class="text-center">
+                            Ventas
+                        </div>
+                        <div class="score-card">0</div>
+                    </div>
+                </div>
+                <div>
+                    <div class="card-container score-card-width">
+                        <div class="text-center">
+                            Total
+                        </div>
+                        <div class="score-card">0</div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-container">
+                <canvas id="myBarChart3" width="400" height="350"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/Scripts/ventas/index.js"></script>
+}

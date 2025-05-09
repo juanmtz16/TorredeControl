@@ -379,7 +379,7 @@ a.sidebar-link {
 
 .sidebar-link .imagen_ico {
     width: 13%; /* Establece el ancho de la imagen al 15% del ancho del div */
-    height: auto; /* Mantiene la proporción de la imagen */
+    height: auto; /* Mantiene la proporciï¿½n de la imagen */
     margin: 0px; 
     border-radius: 15px; /* Agrega un borde redondeado a la imagen */
 }
@@ -412,7 +412,7 @@ a.sidebar-link:hover {
     opacity: 1;
 }
 
-/* Añadir un pequeño retraso para que las opciones dentro del submenú aparezcan una por una */
+/* Aï¿½adir un pequeï¿½o retraso para que las opciones dentro del submenï¿½ aparezcan una por una */
 .sidebar-items {
     opacity: 0;
     transform: translateY(10px);
@@ -503,4 +503,190 @@ a.sidebar-link:hover {
 
 .rotate {
     transform: rotate(90deg);
+}
+
+.leftTitle {
+    font-weight: 600;
+}
+
+.paddingTitle {
+    padding: 1.5rem 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.padding-main {
+    padding: 1.5rem 1rem;
+}
+
+.flex-row {
+    --bs-gutter-x: 1.5rem;
+    --bs-gutter-y: 0;
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.flex-justify-space-between {
+    --bs-gutter-x: 1.5rem;
+    --bs-gutter-y: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+}
+
+.gap-15 {
+    gap: 15px;
+}
+
+.btn-danger-red {
+    color: #ffffff;
+    background-color: #ea3732;
+    border-color: #ea3732;
+    min-width: 12rem;
+}
+
+.btn-danger-red:hover {
+    color: #ffffff;
+    background-color: #c72d28;
+    border-color: #c72d28;
+}
+
+.btn-danger-red:disabled {
+    background-color: #e06965;
+    border-color: #e06965;
+    cursor: not-allowed;
+}
+
+.dropdown {
+    width: 220px;
+    margin: 0px 10px 0px 10px;
+}
+
+.button-dropdown {
+    border-radius: 6px;
+    border: 1px solid #adadad;
+    background-color: white;
+}
+
+    .button-dropdown:hover {
+        background-color: #ebebeb;
+    }
+
+/* Estilo para el contenido del dropdown */
+.dropdown-content {
+    display: none;
+    position: absolute;
+    border-radius: 10px;
+    color: #333;
+    background-color: #f9f9f9;
+    max-height: 400px;
+    width: 200px;
+    min-width: 250px;
+    box-shadow: 0px 8px 16px rgba(0, 0, 0, 0.2);
+    z-index: 1;
+    /*border: 1px solid #ccc;*/
+    overflow-y: auto;
+    resize: both; /* Permite cambiar el tamaï¿½o */
+    overflow: auto; /* Asegura que el contenido se ajuste al tamaï¿½o */
+}
+
+
+.dropdown-content label {
+    display: block;
+    padding: 8px;
+    cursor: pointer;
+}
+
+.dropdown-content label:hover {
+    background-color: #f1f1f1;
+}
+
+.dropdown button {
+    width: 100%;
+    padding: 7px;
+    text-align: left;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.show {
+    display: block;
+}
+/* Estilo para el ï¿½cono de flecha */
+.arrow {
+    font-size: 16px;
+}
+
+/* Estilo para el ï¿½cono de flecha */
+.arrow2, .arrow3, .arrow4 {
+    font-size: 16px;
+}
+
+.hidden-date-input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+    position: absolute;
+    pointer-events: none;
+}
+
+.subtitle-center {
+    text-align: center;
+    font-weight: 600;
+    font-size: 20px;
+    padding: 3rem 0rem;
+}
+
+.card-container {
+    background-color: #fff;
+    border: 0px solid #eaeaea;
+    border-radius: 7px;
+    min-height: 50px;
+    padding: 15px;
+    margin-bottom: 10px;
+    margin-top: 10px;
+    transition: box-shadow 0.3s ease;
+}
+
+.card-container:hover {
+    box-shadow: 3px 3px 2rem rgba(142, 145, 172, 0.28);
+}
+
+.score-card-width {
+    width: 140px;
+}
+
+@media only screen and (max-width: 1600px) {
+    .score-card-width {
+        width: 120px;
+    }
+}
+
+@media only screen and (max-width: 1320px) {
+    .score-card-width {
+        width: 120px;
+    }
+}
+
+.score-card {
+    text-align: center;
+    font-weight: 800;
+    font-size: 30px;
+}
+
+.score-card-info {
+    background-color: #2b97ff;
+    color: #fff;
+}
+
+.score-card-success {
+    background-color: #2bbf32;
+    color: #fff;
+}
+
+.score-card-danger {
+    background-color: #e7594f;
+    color: #fff;
 }
