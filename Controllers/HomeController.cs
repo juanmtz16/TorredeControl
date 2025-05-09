@@ -4757,80 +4757,115 @@ namespace TorreControl.Controllers
                 var db2 = new iRouteEntities();
 
                 var baseQuery = @"
-                   SELECT 
+                   WITH UltimoTSC AS (
+	                    SELECT *
+	                    FROM (
+		                    SELECT *, ROW_NUMBER() OVER (PARTITION BY RequestId ORDER BY CreatedDate DESC) AS rn
+		                    FROM TrackShipmentCarrier
+	                    ) t
+	                    WHERE rn = 1
+                    ),
+                    UltimoTSDHL AS (
+	                    SELECT *
+	                    FROM (
+		                    SELECT *, ROW_NUMBER() OVER (PARTITION BY RequestId ORDER BY CretedDate DESC) AS rn
+		                    FROM TrackShipmentDHL
+	                    ) d
+	                    WHERE rn = 1
+                    )
+                    select 
 	                    so.ExternalOrderId as ExternalOrderId,
 	                    SUBSTRING(SO.ExternalOrderId, CHARINDEX('|', SO.ExternalOrderId) + 1, 100) AS NumeroOrden,
 	                    so.CreatedDate as FechaCreacion,
 	                    so.StartDateSupply as FechaInicio,
 	                    so.EndDateSupplied as FechaFinal,
-	                    sosc.ShortName as Estatus,
-	                    req.SourceId as TiendaSurte,
-	                    req.OrderSourceId as TiendaVende,
-	                    egnc.estatus_gnc as EstatusGNC,
+	                    sosc.ShortName as EstatusSupplyOrder,
+	                    req.SourceId as TiendaVende,
+	                    req.OrderSourceId as TiendaSurte,
+	                    reqec.ShortName as EstatusSurtido,
+	                    (
+		                    SELECT TOP 1 g.estatus_gnc
+		                    FROM RelServicioEstatusGNC rsg
+		                    JOIN EstatusGNC g ON g.Id = rsg.id_estatus_gnc
+		                    WHERE rsg.id_servicio = 1 AND (
+			                    rsg.id_estatus_servicio = rec2.EventCodeIPick
+			                    OR (rec2.EventCodeIPick IS NULL AND rsg.id_estatus_servicio = rec.EventCodeIPick)
+			                    OR (
+				                    rec2.EventCodeIPick IS NULL AND rec.EventCodeIPick IS NULL 
+				                    AND st.ShipmentIdentificationNumber IS NOT NULL 
+				                    AND rsg.id_estatus_servicio = 'Guia generada'
+			                    )
+			                    OR (
+				                    rec2.EventCodeIPick IS NULL AND rec.EventCodeIPick IS NULL 
+				                    AND st.ShipmentIdentificationNumber IS NULL
+				                    AND TRY_CAST(rsg.id_estatus_servicio AS INT) = so.StatusId
+			                    )
+		                    )
+		                    ORDER BY 
+			                    CASE 
+				                    WHEN rsg.id_estatus_servicio = rec2.EventCodeIPick THEN 1
+				                    WHEN rsg.id_estatus_servicio = rec.EventCodeIPick THEN 2
+				                    WHEN rsg.id_estatus_servicio = 'Guia generada' THEN 3
+				                    ELSE 4
+			                    END
+	                    ) AS EstatusGNC,
 	                    REPLACE(req.Description, 'PEDIDO ', '') AS Correo,
 	                    ss.PayMethod AS MetodoPago,
 	                    ss.Subtotal as Subtotal,
 	                    ss.Discount as Descuento,
 	                    ss.ShippingCosts as Envio,
 	                    ss.IVA as Iva,
-	                    ss.Total as Total
-                    FROM SupplyOrder SO
-	                    JOIN Request req ON req.Id = so.RequestId
-	                    JOIN EstatusGNC egnc ON egnc.Id = req.StatusId
-	                    JOIN SupplyOrderStatusCatalog sosc ON so.StatusId = sosc.Id
-	                    JOIN SuppliedSheet ss ON ss.RequestId = so.RequestId
+	                    ss.Total as Total,
+	                    st.ShipmentIdentificationNumber as Guia,
+	                    csla.carrier_name as Carrier,
+	                    rec.EventCodeIPick as EventCodeIPick,
+	                    rec2.EventCodeIPick as EventCodeIPickDHL
+                    from SupplyOrder SO
+	                    LEFT JOIN Request req ON req.Id = so.RequestId
+	                    LEFT JOIN RequestStatusCatalog reqec ON reqec.Id = req.StatusId
+	                    LEFT JOIN EstatusGNC egnc ON egnc.Id = so.StatusId
+	                    LEFT JOIN RelServicioEstatusGNC rsegnc ON rsegnc.id = egnc.Id and id_servicio = 1
+	                    LEFT JOIN SupplyOrderStatusCatalog sosc ON so.StatusId = sosc.Id
+	                    LEFT JOIN SuppliedSheet ss ON ss.RequestId = so.RequestId
+	                    LEFT JOIN ShipmentTracking st ON st.RequestId = so.RequestId
+	                    LEFT JOIN CarrierSLA csla ON csla.carrier_id = st.CarrierId and service_id = 1
+	                    LEFT JOIN UltimoTSC tsc ON tsc.RequestId = so.RequestId
+	                    LEFT JOIN UltimoTSDHL tsdhl ON tsdhl.RequestId = so.RequestId
+	                    LEFT JOIN RelEventCode rec ON rec.EventCode = tsc.EventCode
+	                    LEFT JOIN RelEventCode rec2 ON rec2.EventCode = tsdhl.EventCode
                     WHERE 
-	                    OrderTypeId = 1 and CAST(SO.CreatedDate AS DATE) 
+	                    so.OrderTypeId = 1 and CAST(SO.CreatedDate AS DATE) 
                     BETWEEN @FechaIni AND @FechaFin
                 ";
-
-                var baseQueryRappi = @"
-                    WITH UltimoTrackRappi AS (
-                        SELECT 
-                            her.*,
-                            ROW_NUMBER() OVER (PARTITION BY her.no_pedido ORDER BY her.create_date DESC) AS rn
-                        FROM HistoricoEstatusRappi her
-                    ),
-                    PrimerTrackRappi AS (
-                        SELECT 
-                            her.*,
-                            ROW_NUMBER() OVER (PARTITION BY her.no_pedido ORDER BY her.create_date ASC) AS rn
-                        FROM HistoricoEstatusRappi her
-                    )
-                    select 
-                    ph.no_pedido AS NumeroOrden,
-                    ph.rappi_order_id AS RappiOrder_Id,
-                    lm.description AS Carrier,
-                    ep.descripcion AS EstatusOrden,
-                    '1198' AS Tienda_Vende,
-                    ph.id_tienda_origen AS Tienda_Surte,
-                    ph.handshake_code AS No_Guia,
-                    'Pedido Express' AS Tipo_Servicio,
-                    ph.create_date AS FechaCreacion,
-                    pt.create_date AS FechaCreacionGuia,
-                    ot.create_date AS FechaSurtidoRappi,
-                    ut.create_date AS FechaEntrega,
-                    epr.status_rappi AS EstatusRappi
-                    FROM PedidoHeader ph
-                    JOIN (SELECT * FROM UltimoTrackRappi WHERE rn = 1) ut ON ph.no_pedido = ut.no_pedido
-                    JOIN (SELECT * FROM UltimoTrackRappi WHERE estatus_rappi = 9) ot ON ph.no_pedido = ot.no_pedido
-                    JOIN (SELECT * FROM PrimerTrackRappi WHERE rn = 1) pt ON ph.no_pedido = pt.no_pedido
-                    --JOIN HistoricoEstatusRappi her ON ph.no_pedido = her.no_pedido
-                    JOIN EstatusPedidoRappi epr ON ut.estatus_rappi = epr.id
-                    JOIN EstatusPedido ep ON ep.id = ph.status_id
-                    JOIN LastMiller lm ON lm.id = 1
-                    WHERE ot.create_date BETWEEN @FechaIni AND @FechaFin
-                     ";
 
                 // Funciones para construir condiciones
                 Func<string, string> construirCondiciones = (extraCondition) =>
                 {
                     var condiciones = "";
                     if (tiendas?.Any() == true)
-                        condiciones += $" AND Request_TiendaVende IN ({string.Join(",", tiendas)})";
+                        condiciones += $" AND req.SourceId IN ({string.Join(",", tiendas)})";
 
                     if (carriers?.Any() == true)
-                        condiciones += $" AND CarrierSLA_carrier_name IN ({string.Join(",", carriers.Select(c => $"'{c.Replace("'", "''")}'"))})";
+                    {
+                        var includeNulls = carriers.Contains("__SIN_CARRIER__");
+                        var carrierValues = carriers
+                            .Where(c => c != "__SIN_CARRIER__")
+                            .Select(c => $"'{c.Replace("'", "''")}'")
+                            .ToList();
+
+                        if (carrierValues.Any() && includeNulls)
+                        {
+                            condiciones += $" AND (csla.carrier_name IN ({string.Join(",", carrierValues)}) OR csla.carrier_name IS NULL)";
+                        }
+                        else if (carrierValues.Any())
+                        {
+                            condiciones += $" AND csla.carrier_name IN ({string.Join(",", carrierValues)})";
+                        }
+                        else if (includeNulls)
+                        {
+                            condiciones += $" AND csla.carrier_name IS NULL";
+                        }
+                    }
 
                     if (!string.IsNullOrEmpty(extraCondition))
                         condiciones += $" AND {extraCondition}";
@@ -4838,83 +4873,29 @@ namespace TorreControl.Controllers
                     return condiciones;
                 };
 
-                Func<string, string> construirCondicionesRappi = (extraConditionRappi) =>
-                {
-                    var condiciones = "";
-                    if (tiendas?.Any() == true)
-                        condiciones += $" AND ph.id_tienda_origen IN ({string.Join(",", tiendas)})";
+                var queryPrincipal = baseQuery + construirCondiciones(null) + " ORDER BY FechaCreacion DESC";
 
-                    if (carriers?.Any() == true)
-                        condiciones += $" AND lm.description IN ({string.Join(",", carriers.Select(c => $"'{c.Replace("'", "''")}'"))})";
-
-                    if (!string.IsNullOrEmpty(extraConditionRappi))
-                        condiciones += $" AND {extraConditionRappi}";
-
-                    return condiciones;
-                };
-
-                var queryPrincipal = baseQuery + construirCondiciones(null) + " ORDER BY NumeroOrden DESC";
-                var queryPrincipalRappi = baseQueryRappi + construirCondicionesRappi(null) + " ORDER BY FechaCreacion desc";
-
-                // ⚡ Consultas en paralelo
-                var ipickTask = db.Database.SqlQuery<DashboardTransitoViewModel>(
+                var ipickTask = db.Database.SqlQuery<VMPickPack>(
                     queryPrincipal,
                     new SqlParameter("@FechaIni", fechaIni),
                     new SqlParameter("@FechaFin", fechaFin)
                 ).ToListAsync();
 
-                var rappiTask = db2.Database.SqlQuery<DashboardTransitoRappiViewModel>(
-                    queryPrincipalRappi,
-                    new SqlParameter("@FechaIni", fechaIni),
-                    new SqlParameter("@FechaFin", fechaFin)
-                ).ToListAsync();
-
-                await Task.WhenAll(ipickTask, rappiTask);
+                await Task.WhenAll(ipickTask);
 
                 var result = ipickTask.Result;
-                var resultRappi = rappiTask.Result;
 
-                // Unificación de resultados
-                var unifiedList = result.Select(x => new DashboardTransitoUnionViewModel
-                {
-                    NumeroOrden = x.NumeroOrden,
-                    Carrier = x.CarrierSLA_carrier_name,
-                    FechaCreacion = x.SupplyOrder_FechaCreacion,
-                    TiendaVende = x.Request_TiendaVende?.ToString(),
-                    TiendaSurte = x.Request_TiendaSurte?.ToString(),
-                    EstatusCarrier = x.TrackShipment_EventCode,
-                    EventCodeIPick = x.RelEventCode_EventCodeIPick,
-                    Guia = x.ShipmentTracking_ShipmentIdentificationNumber,
-                    FechaRecoleccion = x.TrackShipment_FechaEvento,
-                    FechaFinal = x.TrackShipment_CreatedDate,
-                    TipoServicio = x.CarrierRates_TipoServicio,
-                    FechaCreacionGuia = x.ShipmentTracking_FechaGuia
-                }).ToList();
-
-                unifiedList.AddRange(resultRappi.Select(x => new DashboardTransitoUnionViewModel
-                {
-                    NumeroOrden = x.NumeroOrden,
-                    Carrier = x.Carrier,
-                    FechaCreacion = x.FechaCreacion,
-                    TiendaVende = x.Tienda_Vende,
-                    TiendaSurte = x.Tienda_Surte.ToString(),
-                    EstatusCarrier = x.EstatusOrden,
-                    EventCodeIPick = x.EstatusOrden,
-                    Guia = x.No_Guia,
-                    FechaRecoleccion = x.FechaSurtidoRappi,
-                    FechaFinal = x.FechaEntrega,
-                    TipoServicio = x.Tipo_Servicio,
-                    FechaCreacionGuia = x.FechaCreacionGuia
-                }));
-
-                int totalCompletadasCarrier = result.Count(x => x.RelEventCode_EventCodeIPick == "Entregado a cliente") +
-                                               resultRappi.Count(x => x.EstatusOrden == "Terminado");
+                
+                int EnSurtido = result.Count(x => x.EstatusGNC == "Pendiente");
+                int AsignadasCarrier = result.Count(x => x.EstatusGNC != "Pendiente");
+                int EnTransito = result.Count(x => x.EstatusGNC == "Recolectada");
+                int Entregadas = result.Count(x => x.EstatusGNC == "Entregada");
 
                 return Json(new
                 {
-                    total = unifiedList.Count,
-                    totalCompletadas = totalCompletadasCarrier,
-                    data = unifiedList
+                    total = result.Count,
+                    totCom = Entregadas,
+                    data = result
                 }, JsonRequestBehavior.AllowGet);
             }
             catch (Exception ex)

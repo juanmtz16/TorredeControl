@@ -303,13 +303,18 @@
                         <button class="calendario" style="background-color: white;" onclick="toggleDropdown('myDropdown2', 'arrow2')">Carrier: <i id="arrow2" class="arrow fas fa-chevron-down"></i></button>
                         <div id="myDropdown2" class="dropdown-content">
                             <label><input type="checkbox" id="selectAll2" onclick="selectAllOptions('myDropdown2')"> Seleccionar Todo</label>
+
                             @foreach (var carrier in ViewBag.Carriers as List<CarrierSLA>)
                             {
                                 <label>
-                                    <input type="checkbox" class="option" id="option_@carrier.carrier_name">
+                                    <input type="checkbox" class="option" value="@carrier.carrier_name" id="option_@carrier.carrier_name">
                                     @carrier.carrier_name
                                 </label>
                             }
+
+                            <label>
+                                <input type="checkbox" class="option" value="__SIN_CARRIER__" id="option___SIN_CARRIER__"> Sin Carrier
+                            </label>
                         </div>
                     </div>
                 </div>
@@ -319,54 +324,7 @@
             </div>
         </div>
     </main>
-    <div class="carrusel-container">
-        <button class="carrusel-btn left" onclick="moverCarrusel(-1)">&#8249;</button>
-        <div class="carrusel" id="carruselPedidos">
-            @foreach (var pedido in pedidos)
-            {
-                <div class="pedido-card">
-                    <div class="pedido-header">
-                        <div>
-                            <div class="label">Pedido</div>
-                            <div class="value">@pedido.NumeroOrden</div>
-                        </div>
-                        <div>
-                            <div class="label">Estatus</div>
-                            <div class="value">@pedido.EstatusGNC</div>
-                        </div>
-                    </div>
-                    <div class="fechas-destacadas">
-                        <div class="label">📅 Fechas del pedido</div>
-                        <div class="fechas-grid">
-                            <div><strong>Creación:</strong> @pedido.FechaCreacion</div>
-                            <div><strong>Inicio:</strong> @pedido.FechaInicio</div>
-                            <div><strong>Final:</strong> @pedido.FechaFinal</div>
-                        </div>
-                    </div>
-                    <div class="pedido-section">
-                        <span class="label">Correo:</span><span class="value">@pedido.Correo</span>
-                    </div>
-                    <div class="pedido-section">
-                        <span class="label">Método:</span><span class="value">@pedido.MetodoPago</span>
-                    </div>
-                    <div class="pedido-section">
-                        <span class="label">Tiendas:</span>
-                        <span class="value">Surte: @pedido.TiendaSurte</span> |
-                        <span class="value">Vende: @pedido.TiendaVende</span>
-                    </div>
 
-                    <div class="pedido-section totales-box">
-                        <div class="totales-item"><span>Subtotal:</span><span>$@pedido.Subtotal.ToString("N2")</span></div>
-                        <div class="totales-item"><span>Descuento:</span><span>$@pedido.Descuento.ToString("N2")</span></div>
-                        <div class="totales-item"><span>Envío:</span><span>$@pedido.Envio.ToString("N2")</span></div>
-                        <div class="totales-item"><span>IVA:</span><span>$@pedido.Iva.ToString("N2")</span></div>
-                        <div class="totales-item total-destacado"><span>Total:</span><span>$@pedido.Total.ToString("N2")</span></div>
-                    </div>
-                </div>
-            }
-        </div>
-        <button class="carrusel-btn right" onclick="moverCarrusel(1)">&#8250;</button>
-    </div>
     @*<div class="pedido-container">
             <div class="pedido-card">
                 <div class="pedido-header">
@@ -516,6 +474,54 @@
 
         <div id="tooltip" class="tooltip-custom"></div>
     </div>
+    <div class="carrusel-container">
+        <button class="carrusel-btn left" onclick="moverCarrusel(-1)">&#8249;</button>
+        <div class="carrusel" id="carruselPedidos">
+            @foreach (var pedido in pedidos)
+            {
+                <div class="pedido-card">
+                    <div class="pedido-header">
+                        <div>
+                            <div class="label">Pedido</div>
+                            <div class="value">@pedido.NumeroOrden</div>
+                        </div>
+                        <div>
+                            <div class="label">Estatus</div>
+                            <div class="value">@pedido.EstatusGNC</div>
+                        </div>
+                    </div>
+                    <div class="fechas-destacadas">
+                        <div class="label">📅 Fechas del pedido</div>
+                        <div class="fechas-grid">
+                            <div><strong>Creación:</strong> @pedido.FechaCreacion</div>
+                            <div><strong>Inicio:</strong> @pedido.FechaInicio</div>
+                            <div><strong>Final:</strong> @pedido.FechaFinal</div>
+                        </div>
+                    </div>
+                    <div class="pedido-section">
+                        <span class="label">Correo:</span><span class="value">@pedido.Correo</span>
+                    </div>
+                    <div class="pedido-section">
+                        <span class="label">Método:</span><span class="value">@pedido.MetodoPago</span>
+                    </div>
+                    <div class="pedido-section">
+                        <span class="label">Tiendas:</span>
+                        <span class="value">Surte: @pedido.TiendaSurte</span> |
+                        <span class="value">Vende: @pedido.TiendaVende</span>
+                    </div>
+
+                    <div class="pedido-section totales-box">
+                        <div class="totales-item"><span>Subtotal:</span><span>$@pedido.Subtotal.ToString("N2")</span></div>
+                        <div class="totales-item"><span>Descuento:</span><span>$@pedido.Descuento.ToString("N2")</span></div>
+                        <div class="totales-item"><span>Envío:</span><span>$@pedido.Envio.ToString("N2")</span></div>
+                        <div class="totales-item"><span>IVA:</span><span>$@pedido.Iva.ToString("N2")</span></div>
+                        <div class="totales-item total-destacado"><span>Total:</span><span>$@pedido.Total.ToString("N2")</span></div>
+                    </div>
+                </div>
+            }
+        </div>
+        <button class="carrusel-btn right" onclick="moverCarrusel(1)">&#8250;</button>
+    </div>
 </body>
 
 <script>
@@ -581,15 +587,10 @@
 
     // Función para casillas de seleccionar todo
     function selectAllOptions(dropdownId) {
-        // Obtén el estado del checkbox "Seleccionar Todo"
-        var selectAllCheckbox = document.getElementById('selectAll');
-        var selectAllCheckbox2 = document.getElementById('selectAll2');
-        var isSelected = dropdownId === 'myDropdown' ? selectAllCheckbox.checked : selectAllCheckbox2.checked;
+        const selectAllId = dropdownId === 'myDropdown' ? 'selectAll' : 'selectAll2';
+        const isSelected = document.getElementById(selectAllId).checked;
 
-        // Encuentra todos los checkboxes dentro del dropdown
-        var checkboxes = document.querySelectorAll(`#${dropdownId} .option`);
-
-        // Marca o desmarca todos los checkboxes
+        const checkboxes = document.querySelectorAll(`#${dropdownId} .option`);
         checkboxes.forEach(function (checkbox) {
             checkbox.checked = isSelected;
         });
@@ -661,6 +662,11 @@
             carriers.push($(this).attr('id').replace('option_', ''));
         });
 
+        var carriers = [];
+        $('#myDropdown2 input[type=checkbox].option:checked').each(function () {
+            carriers.push($(this).val());  // usar value en vez de id
+        });
+
 
         if (new Date(fechaIni) > new Date(fechaFin)) {
             alert("La fecha de inicio no puede ser posterior a la fecha final.");
@@ -680,7 +686,7 @@
         }
 
         $.ajax({
-            url: '@Url.Action("GetDashboardTransitoData", "Home")',
+            url: '@Url.Action("OrdenesIPick", "Home")',
             type: 'POST',
             data: {
                 fechaIni: fechaIni,
@@ -698,39 +704,25 @@
                     $("#overlay").hide();  // Ocultar el loader
                     // Mostrar total de órdenes
                     $('#totalOrdenes').html('<h1 style="color: blue; text-align: center; font-size: 30px; margin: 0; padding: 0;">' + result.total + '</h1>');
-                    $('#totalCompletadas').html('<h1 style="color: green; text-align: center; font-size: 30px; margin: 0; padding: 0;">' + result.totalCompletadas + '</h1>');
-
-                    //let totalEnTransito = result.data.filter(x => x.EventCodeIPick === 'En transito').length;
-                    //$('#totalEntransito').html('<h1 style="color: purple; text-align: center; font-size: 30px; margin: 0; padding: 0;">' + totalEnTransito + '</h1>');
+                    $('#totalCompletadas').html('<h1 style="color: green; text-align: center; font-size: 30px; margin: 0; padding: 0;">' + result.totCom + '</h1>');
 
                     let totalPendientes = result.data.filter(x =>
-                        x.EventCodeIPick !== 'Terminado' && x.EventCodeIPick !== 'Entregado a cliente'
+                        x.EstatusGNC === 'Pendiente'
                     ).length;
 
                     $('#totalPendientes').html('<h1 style="color: orange; text-align: center; font-size: 30px; margin: 0; padding: 0;">' + totalPendientes + '</h1>');
-
-                    let limitesPorCarrier = {
-                        'Rappi Cargo': 2,      // Límite para Rappi
-                        'default': 144    // Límite para todos los demás
-                    };
 
                     // Filtra por estatus si se especifica
                     let dataFiltrada = filtroEstatus
                         ? result.data.filter(x => {
                             if (filtroEstatus === 'Entregado a cliente') {
-                                return x.EventCodeIPick === 'Entregado a cliente' || x.EventCodeIPick === 'Terminado';
+                                return x.EstatusGNC === 'Entregada';
                             } else if (filtroEstatus === 'Pendientes') {
-                                return x.EventCodeIPick !== 'Entregado a cliente' && x.EventCodeIPick !== 'Terminado';
+                                return x.EstatusGNC === 'Pendiente';
                             } else if (filtroEstatus === 'Retrasadas') {
-                                if (!x.FechaRecoleccion || !x.FechaFinal) return false;
-                                // Omitir si la recolección y la entrega son iguales Y es 'Entregado a cliente'
-                                if (x.FechaRecoleccion === x.FechaFinal && x.EventCodeIPick === 'Entregado a cliente') return false;
-
-                                let horas = getHoursDifference(x.FechaRecoleccion, x.FechaFinal);
-                                let limite = limitesPorCarrier[x.Carrier] || limitesPorCarrier['default'];
-                                return horas > limite;
+                                return x.EstatusGNC === 'Recolectada';
                             } else {
-                                return x.EventCodeIPick === filtroEstatus;
+                                return x.EstatusGNC === filtroEstatus;
                             }
                         })
                         : result.data;
@@ -740,149 +732,76 @@
                         return;
                     }
 
-                    // Agrupar por carrier y estatus
-                    function contarPorCarrierPorEstatus(data, estatus) {
-                        let conteo = {};
-                        data.filter(x => x.EventCodeIPick === estatus).forEach(item => {
-                            const carrier = item.Carrier || 'Sin Carrier';
-                            if (!conteo[carrier]) conteo[carrier] = 0;
-                            conteo[carrier]++;
-                        });
-                        return conteo;
-                    }
-                    // Conteo Pendientes
-                    function contarPendientesPorCarrier(data) {
-                        let conteo = {};
-                        data
-                            .filter(x => x.EventCodeIPick !== 'Terminado' && x.EventCodeIPick !== 'Entregado a cliente')
-                            .forEach(item => {
-                                const carrier = item.Carrier || 'Sin Carrier';
-                                if (!conteo[carrier]) conteo[carrier] = 0;
-                                conteo[carrier]++;
-                            });
-                        return conteo;
-                    }
-
-                    function generarTextoTooltip(conteo) {
-                        let texto = '';
-                        for (let carrier in conteo) {
-                            texto += `<span class="carrier-name">${carrier}:</span> <span class="carrier-count">${conteo[carrier]}</span><br>`;
-                        }
-                        return texto;
-                    }
-
-                    // Recolectados = TODOS
-                    let conteoRecolectados = {};
-                    result.data.forEach(item => {
-                        const carrier = item.Carrier || 'Sin Carrier';
-                        if (!conteoRecolectados[carrier]) conteoRecolectados[carrier] = 0;
-                        conteoRecolectados[carrier]++;
-                    });
-                    document.getElementById('recolectadosBox').setAttribute('data-tooltip', generarTextoTooltip(conteoRecolectados));
-
-                    // Entregados
-                    let conteoEntregado = contarPorCarrierPorEstatus(result.data, 'Entregado a cliente');
-                    let conteoTerminado = contarPorCarrierPorEstatus(result.data, 'Terminado');
-                    let conteoEntregados = {};
-
-                    for (let carrier in conteoEntregado) {
-                        conteoEntregados[carrier] = (conteoEntregados[carrier] || 0) + conteoEntregado[carrier];
-                    }
-                    for (let carrier in conteoTerminado) {
-                        conteoEntregados[carrier] = (conteoEntregados[carrier] || 0) + conteoTerminado[carrier];
-                    }
-                    document.getElementById('entregadosBox').setAttribute('data-tooltip', generarTextoTooltip(conteoEntregados));
-
-                    // Pendientes
-                    let conteoPendientes = contarPendientesPorCarrier(result.data);
-                    document.getElementById('pendientesBox').setAttribute('data-tooltip', generarTextoTooltip(conteoPendientes));
-
-                    // En tránsito
-                    //let conteoTransito = contarPorCarrierPorEstatus(result.data, 'En transito');
-                    //document.getElementById('entransitoBox').setAttribute('data-tooltip', generarTextoTooltip(conteoTransito));
-
                     // Retrasadas
                     let totalRetrasadas = result.data.filter(item => {
-                        if (!item.FechaRecoleccion || !item.FechaFinal) return false;
+                        if (!item.FechaInicio || !item.FechaFinal) return false;
 
                         // Omitir si FechaRecoleccion y FechaFinal son iguales Y EventCodeIPick es 'Entregado a cliente'
-                        if (item.FechaRecoleccion === item.FechaFinal && item.EventCodeIPick === 'Entregado a cliente') return false;
+                        /*if (item.FechaRecoleccion === item.FechaFinal && item.EventCodeIPick === 'Entregado a cliente') return false;*/
 
-                        let horas = getHoursDifference(item.FechaRecoleccion, item.FechaFinal);
-                        let limite = limitesPorCarrier[item.Carrier] || limitesPorCarrier['default'];
+                        let horas = getHoursDifference(item.FechaInicio, item.FechaFinal);
+                        let limite = 2;
                         return horas > limite;
                     }).length;
 
                     $('#totalRetrasadas').html('<h1 style="color: red; text-align: center; font-size: 30px; margin: 0; padding: 0;">' + totalRetrasadas + '</h1>');
 
-                    // Tooltip por carrier retrasadas
-                    let conteoRetrasadas = {};
-                    result.data.forEach(item => {
-                        if (item.FechaRecoleccion && item.FechaFinal) {
-                            // Omitir si FechaRecoleccion y FechaFinal son iguales Y EventCodeIPick es 'Entregado a cliente'
-                            if (item.FechaRecoleccion === item.FechaFinal && item.EventCodeIPick === 'Entregado a cliente') return;
-
-                            let horas = getHoursDifference(item.FechaRecoleccion, item.FechaFinal);
-                            let limite = limitesPorCarrier[item.Carrier] || limitesPorCarrier['default'];
-                            if (horas > limite) {
-                                const carrier = item.Carrier || 'Sin Carrier';
-                                conteoRetrasadas[carrier] = (conteoRetrasadas[carrier] || 0) + 1;
-                            }
-                        }
-                    });
-                    document.getElementById('retrasadasBox').setAttribute('data-tooltip', generarTextoTooltip(conteoRetrasadas));
-
                     var html = '<table>';
                     html += '<thead><tr>';
+                    html += '<th>ExternalOrderId</th>';
                     html += '<th>Orden</th>';
-                    html += '<th>Carrier</th>';
                     html += '<th>Fecha Creacion</th>';
-                    //html += '<th>Estatus</th>';
-                    html += '<th>Tienda vende</th>';
-                    html += '<th>Tienda Surte</th>';
-                    //html += '<th>Guía</th>';
-                    html += '<th>Tiempo en transito</th>';
-                    //html += '<th>Fecha Surtido</th>';
-                    //html += '<th>Fecha Guía</th>';
-                    //html += '<th>Tipo de Servicio</th>';
-                    //html += '<th>Fecha Recolección</th>';
-                    //html += '<th>Fecha Creación Evento</th>';
-                    html += '<th>Estatus Carrier</th>';
-                    //html += '<th>Event Code IPick</th>';
+                    html += '<th>Fecha Inicio</th>';
+                    html += '<th>Fecha Final</th>';
+                    html += '<th>EstatusSupplyOrder</th>';
+                    html += '<th>TiendaVende</th>';
+                    html += '<th>TiendaSurte</th>';
+                    html += '<th>EstatusSurtido</th>';
+                    html += '<th>EstatusGNC</th>';
+                    html += '<th>Correo</th>';
+                    html += '<th>Metodo de pago</th>';
+                    html += '<th>Subtotal</th>';
+                    html += '<th>Descuento</th>';
+                    html += '<th>Envio</th>';
+                    html += '<th>Iva</th>';
+                    html += '<th>Total</th>';
+                    html += '<th>Guia</th>';
+                    html += '<th>Carrier</th>';
+                    html += '<th>EventCodeIPick</th>';
+                    html += '<th>EventCodeIPickDHL</th>';
+                    html += '<th>Tiempo PickPack</th>';
                     html += '</tr></thead><tbody>';
 
                     dataFiltrada.forEach(function (item) {
-                        var horas = getHoursDifference(item.FechaRecoleccion, item.FechaFinal);
-                        var limiteHoras = limitesPorCarrier[item.Carrier] || limitesPorCarrier['default'];
+                        var horas = getHoursDifference(item.FechaInicio, item.FechaFinal);
+                        var limiteHoras = 2;
 
-                        html += `<tr
-                        data-tiendavende="${item.TiendaVende || ''}"
-                        data-tiendasurte="${item.TiendaSurte || ''}"
-                        data-fecharecoleccion="${item.FechaRecoleccion ? parseDotNetDate(item.FechaRecoleccion) : ''}"
-                        data-fechaguia="${item.FechaCreacionGuia ? parseDotNetDate(item.FechaCreacionGuia) : ''}"
-                        data-tiposervicio="${item.TipoServicio || ''}"
-                        data-fechaentrega="${item.FechaFinal ? parseDotNetDate(item.FechaFinal) : ''}"
-                        data-fechacreacionevento="${item.FechaCreacion ? parseDotNetDate(item.FechaCreacion) : ''}"
-                        data-guia="${item.Guia || ''}"
-                        >`;
+                        html += `<tr>`;
+                        html += '<td>' + item.ExternalOrderId + '</td>';
                         html += `<td class="link"><a onclick="btnDetalleRecuperadasDetail('${item.NumeroOrden}')">${item.NumeroOrden}</a></td>`;
-                        html += '<td>' + item.Carrier + '</td>';
                         html += '<td>' + parseDotNetDate(item.FechaCreacion) + '</td>';
-                        //html += '<td>' + item.SupplyOrderStatusCatalog_Status + '</td>';
+                        html += '<td>' + parseDotNetDate(item.FechaInicio) + '</td>';
+                        html += '<td>' + parseDotNetDate(item.FechaFinal) + '</td>';
+                        html += '<td>' + item.EstatusSupplyOrder + '</td>';
                         html += '<td>' + item.TiendaVende + '</td>';
                         html += '<td>' + item.TiendaSurte + '</td>';
-                        //html += '<td>' + item.Guia + '</td>';
+                        html += '<td>' + item.EstatusSurtido + '</td>';
+                        html += '<td>' + item.EstatusGNC + '</td>';
+                        html += '<td>' + item.Correo + '</td>';
+                        html += '<td>' + item.MetodoPago + '</td>';
+                        html += '<td>' + item.Subtotal + '</td>';
+                        html += '<td>' + item.Descuento + '</td>';
+                        html += '<td>' + item.Envio + '</td>';
+                        html += '<td>' + item.Iva + '</td>';
+                        html += '<td>' + item.Total + '</td>';
+                        html += '<td>' + item.Guia + '</td>';
+                        html += '<td>' + item.Carrier + '</td>';
+                        html += '<td>' + item.EventCodeIPick + '</td>';
+                        html += '<td>' + item.EventCodeIPickDHL + '</td>';
                         let colorClass = horas > limiteHoras ? 'rojo-tiempo' : '';
                         let tiempoFormateado = formatearHorasDecimal(horas);
                         html += `<td class="${colorClass}">${tiempoFormateado}</td>`;
-                        //html += '<td>' + parseDotNetDate(item.SupplyOrder_FechaSurtido) + '</td>';
-                        //html += '<td>' + parseDotNetDate(item.ShipmentTracking_FechaGuia) + '</td>';
-                        //html += '<td>' + item.CarrierRates_TipoServicio + '</td>';
-                        //html += '<td>' + parseDotNetDate(item.TrackShipment_FechaEvento) + '</td>';
-                        //html += '<td>' + parseDotNetDate(item.TrackShipment_CreatedDate) + '</td>';
-                        //html += '<td>' + item.EstatusCarrier + '</td>';
-                        let estatusMostrado = item.EventCodeIPick === 'Entregado' ? 'Entregado a Carrier' : item.EventCodeIPick;
-                        html += '<td>' + estatusMostrado + '</td>';
+                        //let estatusMostrado = item.EventCodeIPick === 'Entregado' ? 'Entregado a Carrier' : item.EventCodeIPick;
                         html += '</tr>';
                     });
 
@@ -903,80 +822,6 @@
             }
         });
     }
-
-
-    document.addEventListener('DOMContentLoaded', () => {
-        const tooltip = document.getElementById('tooltip');
-
-        document.addEventListener('mouseover', function (e) {
-            if (e.target.closest('#resultadoDashboard tbody tr')) {
-                const row = e.target.closest('tr');
-                const cells = row.querySelectorAll('td');
-                if (cells.length > 0) {
-                    const tiendaVende = row.dataset.tiendavende;
-                    const tiendaSurte = row.dataset.tiendasurte;
-                    const fechaentrega = row.dataset.fechaentrega;
-                    const tipoServicio = row.dataset.tiposervicio;
-                    const fecharecoleccion = row.dataset.fecharecoleccion;
-                    const guia = row.dataset.guia;
-                    const fechaguia = row.dataset.fechaguia;
-
-                    tooltip.innerHTML = `
-
-                    <strong>Guía:</strong> ${guia}<br>
-                    <strong>Tipo Servicio:</strong> ${tipoServicio}<br>
-                    <hr style="margin: 8px 0;" />
-                    <strong>Fecha Guia:</strong> ${fechaguia}<br>
-                    <strong>Fecha Recolección:</strong> ${fecharecoleccion}<br>
-                    <strong>Fecha Ultimo Estatus:</strong> ${fechaentrega}<br>
-                `;
-
-                    tooltip.style.display = 'block';
-                }
-            }
-        });
-
-        document.addEventListener('mousemove', function (e) {
-            const offsetX = 15;
-            const offsetY = 15;
-            const tooltipWidth = tooltip.offsetWidth;
-            const tooltipHeight = tooltip.offsetHeight;
-            const pageWidth = window.innerWidth;
-            const pageHeight = window.innerHeight;
-
-            let x = e.pageX + offsetX;
-            let y;
-
-            const isTopHalf = e.clientY < (pageHeight / 2);
-
-            // Mostrar hacia abajo si está en la mitad superior
-            if (isTopHalf) {
-                y = e.pageY + offsetY;
-            } else {
-                // Mostrar hacia arriba si está en la mitad inferior
-                y = e.pageY - tooltipHeight - offsetY;
-            }
-
-            // Evitar que se salga por la derecha
-            if ((x + tooltipWidth) > pageWidth) {
-                x = e.pageX - tooltipWidth - offsetX;
-            }
-
-            // Evitar que se salga por la parte superior
-            if (y < 0) {
-                y = offsetY;
-            }
-
-            tooltip.style.left = x + 'px';
-            tooltip.style.top = y + 'px';
-        });
-
-        document.addEventListener('mouseout', function (e) {
-            if (e.target.closest('#resultadoDashboard tbody tr')) {
-                tooltip.style.display = 'none';
-            }
-        });
-    });
 
     // BUSCADOR EN TABLA
     function filtrarTabla() {
@@ -1003,30 +848,6 @@
             fila.style.display = coincide ? "" : "none";
         }
     }
-
-    //TOOLTIP DE CARRIERS
-    ['recolectadosBox', 'entregadosBox', 'pendientesBox', 'retrasadasBox'].forEach(id => {
-        const el = document.getElementById(id);
-
-        el.addEventListener('mouseover', function () {
-            const texto = this.getAttribute('data-tooltip');
-            if (texto && texto.trim() !== '') {
-                tooltip.innerHTML = texto.replace(/\n/g, '<br>');
-                tooltip.style.display = 'block';
-            }
-        });
-
-        el.addEventListener('mousemove', function (e) {
-            const offsetX = 15;
-            const offsetY = 15;
-            tooltip.style.left = e.pageX + offsetX + 'px';
-            tooltip.style.top = e.pageY + offsetY + 'px';
-        });
-
-        el.addEventListener('mouseout', function () {
-            tooltip.style.display = 'none';
-        });
-    });
 
     // FORMATEAR HORAS DECIMAL
     function formatearHorasDecimal(decimalHoras) {
@@ -1063,7 +884,7 @@
         const filas = document.querySelectorAll('#resultadoDashboard table tbody tr');
 
         filas.forEach(fila => {
-            const celdaTiempo = fila.querySelector('td:nth-child(6)'); // 6ta columna: Tiempo en tránsito
+            const celdaTiempo = fila.querySelector('td:nth-child(6)');
             if (celdaTiempo && celdaTiempo.classList.contains('rojo-tiempo')) {
                 fila.style.display = '';
             } else {
@@ -1178,7 +999,7 @@
     }
     // DATOS DE INICIO DE PAGINA
     const fechainicio = new Date();
-    fechainicio.setDate(fechainicio.getDate() - 2); 
+    fechainicio.setDate(fechainicio.getDate() - 1); 
 
     const fechafin = new Date();
     fechafin.setDate(fechafin.getDate() + 1); // Mañana

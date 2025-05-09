@@ -456,6 +456,7 @@
     <Compile Include="Models\VMdetprod.cs" />
     <Compile Include="Models\VMordermerch.cs" />
     <Compile Include="Models\VMOrdRec.cs" />
+    <Compile Include="Models\VMPickPack.cs" />
     <Compile Include="Models\VMReporteUTF.cs" />
     <Compile Include="MotivosRechazos.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
