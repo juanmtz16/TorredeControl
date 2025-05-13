@@ -1,264 +1,10 @@
-﻿@model List<TorreControl.Models.DashboardTransitoViewModel>
+﻿@model List<TorreControl.Models.VMPickPack>
 
 @{
     ViewBag.Title = "Ordenes Pick Pack";
 }
 @{
-    var pedidos = new[]
-    {
-        new {
-            ExternalOrderId = "1202917|001619725",
-            NumeroOrden = "001619725",
-            FechaCreacion = "2025-05-08 02:14:59.880",
-            FechaInicio = "2025-05-08 02:14:59.880",
-            FechaFinal = "2025-05-08 11:01:10.853",
-            Estatus = "SURTIDO",
-            TiendaSurte = "0145",
-            TiendaVende = "1198",
-            EstatusGNC = "Recolectada",
-            Correo = "jbazanez@hotmail.com",
-            MetodoPago = "Método no identificado",
-            Subtotal = 1799.00,
-            Descuento = 0.00,
-            Envio = 0.00,
-            Iva = 248.14,
-            Total = 2047.14
-        },
-        new {
-            ExternalOrderId = "1202918|001619726",
-            NumeroOrden = "001619726",
-            FechaCreacion = "2025-05-08 03:00:00",
-            FechaInicio = "2025-05-08 03:30:00",
-            FechaFinal = "2025-05-08 12:00:00",
-            Estatus = "SURTIDO",
-            TiendaSurte = "0146",
-            TiendaVende = "1199",
-            EstatusGNC = "Entregada",
-            Correo = "cliente@example.com",
-            MetodoPago = "Tarjeta",
-            Subtotal = 2500.00,
-            Descuento = 200.00,
-            Envio = 100.00,
-            Iva = 368.00,
-            Total = 2768.00
-        },
-        new {
-            ExternalOrderId = "1202918|001619726",
-            NumeroOrden = "001619726",
-            FechaCreacion = "2025-05-08 03:00:00",
-            FechaInicio = "2025-05-08 03:30:00",
-            FechaFinal = "2025-05-08 12:00:00",
-            Estatus = "SURTIDO",
-            TiendaSurte = "0146",
-            TiendaVende = "1199",
-            EstatusGNC = "Entregada",
-            Correo = "cliente@example.com",
-            MetodoPago = "Tarjeta",
-            Subtotal = 2500.00,
-            Descuento = 200.00,
-            Envio = 100.00,
-            Iva = 368.00,
-            Total = 2768.00
-        },
-        new {
-            ExternalOrderId = "1202918|001619726",
-            NumeroOrden = "001619726",
-            FechaCreacion = "2025-05-08 03:00:00",
-            FechaInicio = "2025-05-08 03:30:00",
-            FechaFinal = "2025-05-08 12:00:00",
-            Estatus = "SURTIDO",
-            TiendaSurte = "0146",
-            TiendaVende = "1199",
-            EstatusGNC = "Entregada",
-            Correo = "cliente@example.com",
-            MetodoPago = "Tarjeta",
-            Subtotal = 2500.00,
-            Descuento = 200.00,
-            Envio = 100.00,
-            Iva = 368.00,
-            Total = 2768.00
-        },
-        new {
-            ExternalOrderId = "1202918|001619726",
-            NumeroOrden = "001619726",
-            FechaCreacion = "2025-05-08 03:00:00",
-            FechaInicio = "2025-05-08 03:30:00",
-            FechaFinal = "2025-05-08 12:00:00",
-            Estatus = "SURTIDO",
-            TiendaSurte = "0146",
-            TiendaVende = "1199",
-            EstatusGNC = "Entregada",
-            Correo = "cliente@example.com",
-            MetodoPago = "Tarjeta",
-            Subtotal = 2500.00,
-            Descuento = 200.00,
-            Envio = 100.00,
-            Iva = 368.00,
-            Total = 2768.00
-        },
-        new {
-            ExternalOrderId = "1202918|001619726",
-            NumeroOrden = "001619726",
-            FechaCreacion = "2025-05-08 03:00:00",
-            FechaInicio = "2025-05-08 03:30:00",
-            FechaFinal = "2025-05-08 12:00:00",
-            Estatus = "SURTIDO",
-            TiendaSurte = "0146",
-            TiendaVende = "1199",
-            EstatusGNC = "Entregada",
-            Correo = "cliente@example.com",
-            MetodoPago = "Tarjeta",
-            Subtotal = 2500.00,
-            Descuento = 200.00,
-            Envio = 100.00,
-            Iva = 368.00,
-            Total = 2768.00
-        },
-        new {
-            ExternalOrderId = "1202918|001619726",
-            NumeroOrden = "001619726",
-            FechaCreacion = "2025-05-08 03:00:00",
-            FechaInicio = "2025-05-08 03:30:00",
-            FechaFinal = "2025-05-08 12:00:00",
-            Estatus = "SURTIDO",
-            TiendaSurte = "0146",
-            TiendaVende = "1199",
-            EstatusGNC = "Entregada",
-            Correo = "cliente@example.com",
-            MetodoPago = "Tarjeta",
-            Subtotal = 2500.00,
-            Descuento = 200.00,
-            Envio = 100.00,
-            Iva = 368.00,
-            Total = 2768.00
-        },
-        new {
-            ExternalOrderId = "1202918|001619726",
-            NumeroOrden = "001619726",
-            FechaCreacion = "2025-05-08 03:00:00",
-            FechaInicio = "2025-05-08 03:30:00",
-            FechaFinal = "2025-05-08 12:00:00",
-            Estatus = "SURTIDO",
-            TiendaSurte = "0146",
-            TiendaVende = "1199",
-            EstatusGNC = "Entregada",
-            Correo = "cliente@example.com",
-            MetodoPago = "Tarjeta",
-            Subtotal = 2500.00,
-            Descuento = 200.00,
-            Envio = 100.00,
-            Iva = 368.00,
-            Total = 2768.00
-        },
-        new {
-            ExternalOrderId = "1202918|001619726",
-            NumeroOrden = "001619726",
-            FechaCreacion = "2025-05-08 03:00:00",
-            FechaInicio = "2025-05-08 03:30:00",
-            FechaFinal = "2025-05-08 12:00:00",
-            Estatus = "SURTIDO",
-            TiendaSurte = "0146",
-            TiendaVende = "1199",
-            EstatusGNC = "Entregada",
-            Correo = "cliente@example.com",
-            MetodoPago = "Tarjeta",
-            Subtotal = 2500.00,
-            Descuento = 200.00,
-            Envio = 100.00,
-            Iva = 368.00,
-            Total = 2768.00
-        },
-        new {
-            ExternalOrderId = "1202918|001619726",
-            NumeroOrden = "001619726",
-            FechaCreacion = "2025-05-08 03:00:00",
-            FechaInicio = "2025-05-08 03:30:00",
-            FechaFinal = "2025-05-08 12:00:00",
-            Estatus = "SURTIDO",
-            TiendaSurte = "0146",
-            TiendaVende = "1199",
-            EstatusGNC = "Entregada",
-            Correo = "cliente@example.com",
-            MetodoPago = "Tarjeta",
-            Subtotal = 2500.00,
-            Descuento = 200.00,
-            Envio = 100.00,
-            Iva = 368.00,
-            Total = 2768.00
-        },
-        new {
-            ExternalOrderId = "1202918|001619726",
-            NumeroOrden = "001619726",
-            FechaCreacion = "2025-05-08 03:00:00",
-            FechaInicio = "2025-05-08 03:30:00",
-            FechaFinal = "2025-05-08 12:00:00",
-            Estatus = "SURTIDO",
-            TiendaSurte = "0146",
-            TiendaVende = "1199",
-            EstatusGNC = "Entregada",
-            Correo = "cliente@example.com",
-            MetodoPago = "Tarjeta",
-            Subtotal = 2500.00,
-            Descuento = 200.00,
-            Envio = 100.00,
-            Iva = 368.00,
-            Total = 2768.00
-        },
-        new {
-            ExternalOrderId = "1202918|001619726",
-            NumeroOrden = "001619726",
-            FechaCreacion = "2025-05-08 03:00:00",
-            FechaInicio = "2025-05-08 03:30:00",
-            FechaFinal = "2025-05-08 12:00:00",
-            Estatus = "SURTIDO",
-            TiendaSurte = "0146",
-            TiendaVende = "1199",
-            EstatusGNC = "Entregada",
-            Correo = "cliente@example.com",
-            MetodoPago = "Tarjeta",
-            Subtotal = 2500.00,
-            Descuento = 200.00,
-            Envio = 100.00,
-            Iva = 368.00,
-            Total = 2768.00
-        },
-        new {
-            ExternalOrderId = "1202918|001619726",
-            NumeroOrden = "001619726",
-            FechaCreacion = "2025-05-08 03:00:00",
-            FechaInicio = "2025-05-08 03:30:00",
-            FechaFinal = "2025-05-08 12:00:00",
-            Estatus = "SURTIDO",
-            TiendaSurte = "0146",
-            TiendaVende = "1199",
-            EstatusGNC = "Entregada",
-            Correo = "cliente@example.com",
-            MetodoPago = "Tarjeta",
-            Subtotal = 2500.00,
-            Descuento = 200.00,
-            Envio = 100.00,
-            Iva = 368.00,
-            Total = 2768.00
-        },
-        new {
-            ExternalOrderId = "1202918|001619726",
-            NumeroOrden = "001619726",
-            FechaCreacion = "2025-05-08 03:00:00",
-            FechaInicio = "2025-05-08 03:30:00",
-            FechaFinal = "2025-05-08 12:00:00",
-            Estatus = "SURTIDO",
-            TiendaSurte = "0146",
-            TiendaVende = "1199",
-            EstatusGNC = "Entregada",
-            Correo = "cliente@example.com",
-            MetodoPago = "Tarjeta",
-            Subtotal = 2500.00,
-            Descuento = 200.00,
-            Envio = 100.00,
-            Iva = 368.00,
-            Total = 2768.00
-        }
-    };
+    var pedidos = Model ?? new List<TorreControl.Models.VMPickPack>();
 }
 <head>
     <meta charset="UTF-8">
@@ -267,63 +13,58 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
     <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link rel="stylesheet" type="text/css" href="~/Content/loader.css">
 </head>
 <br />
 <body>
-    <main style="margin-left: 30px;">
-        <div class="encabezado">
-            <div class="row custom-row">
-                <div class="col-md-3">
-                    <label class="col-form-label" style="background-color: white; border-radius: 10px; padding: 5px;">Fecha Inicio:</label>
-                    <input id="FechaIni" type="date" value="@ViewBag.FechaHoy" class="calendario" />
-                </div>
-                <div class="col-md-3">
-                    <label class="col-form-label" style="background-color: white; border-radius: 10px; padding: 5px;">Fecha Final:</label>
-                    <input id="FechaFin" type="date" value="@ViewBag.FechaHoy" class="calendario" />
-                </div>
-                <div class="col-md-2">
-                    <div class="dropdown">
-                        <button class="calendario" style="background-color: white;" onclick="toggleDropdown('myDropdown', 'arrow')">Tienda Surtido: <i id="arrow" class="arrow fas fa-chevron-down"></i></button>
-                        <div id="myDropdown" class="dropdown-content">
-                            <label><input type="checkbox" id="selectAll" onclick="selectAllOptions('myDropdown')"> Seleccionar Todo</label>
-                            @foreach (var tienda in ViewBag.Tiendas as List<Tienda>)
-                            {
-                                <label>
-                                    <input type="checkbox" class="option" id="option_@tienda.store_code">
-                                    @tienda.store_code - @tienda.description
-                                </label>
-                            }
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-md-2">
-                    <div class="dropdown">
-                        <button class="calendario" style="background-color: white;" onclick="toggleDropdown('myDropdown2', 'arrow2')">Carrier: <i id="arrow2" class="arrow fas fa-chevron-down"></i></button>
-                        <div id="myDropdown2" class="dropdown-content">
-                            <label><input type="checkbox" id="selectAll2" onclick="selectAllOptions('myDropdown2')"> Seleccionar Todo</label>
-
-                            @foreach (var carrier in ViewBag.Carriers as List<CarrierSLA>)
-                            {
-                                <label>
-                                    <input type="checkbox" class="option" value="@carrier.carrier_name" id="option_@carrier.carrier_name">
-                                    @carrier.carrier_name
-                                </label>
-                            }
-
-                            <label>
-                                <input type="checkbox" class="option" value="__SIN_CARRIER__" id="option___SIN_CARRIER__"> Sin Carrier
-                            </label>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-2">
-                    <button class="btn btn-lg btn-block custom-btn" type="button" onclick="CambioIndicadores(false)">Buscar</button>
-                </div>
+    <nav>
+        <h1 style="margin:0px 30px 0px 0px;">Pick & Pack</h1>
+        <div style="display: inline-block;">
+            <label class="col-form-label" style="font-size: 14px; margin-right: 5px;">Fecha Inicio:</label>
+            <input id="FechaIni" type="date" value="@ViewBag.FechaHoy" class="calendario" />
+        </div>
+        <div style="display: inline-block;">
+            <label class="col-form-label" style="font-size: 14px; margin-right: 5px;">Fecha Final:</label>
+            <input id="FechaFin" type="date" value="@ViewBag.FechaHoy" class="calendario" />
+        </div>
+       
+        <div class="dropdown">
+            <button class="calendario" style="background-color: white;" onclick="toggleDropdown('myDropdown', 'arrow')">Tienda Surtido: <i id="arrow" class="arrow fas fa-chevron-down"></i></button>
+            <div id="myDropdown" class="dropdown-content">
+                <label><input type="checkbox" id="selectAll" onclick="selectAllOptions('myDropdown')"> Seleccionar Todo</label>
+                @foreach (var tienda in ViewBag.Tiendas as List<Tienda>)
+                {
+                    <label>
+                        <input type="checkbox" class="option" id="option_@tienda.store_code">
+                        @tienda.store_code - @tienda.description
+                    </label>
+                }
             </div>
         </div>
-    </main>
+        <div class="dropdown">
+            <button class="calendario" style="background-color: white;" onclick="toggleDropdown('myDropdown2', 'arrow2')">Carrier: <i id="arrow2" class="arrow fas fa-chevron-down"></i></button>
+            <div id="myDropdown2" class="dropdown-content">
+                <label><input type="checkbox" id="selectAll2" onclick="selectAllOptions('myDropdown2')"> Seleccionar Todo</label>
+
+                @foreach (var carrier in ViewBag.Carriers as List<CarrierSLA>)
+                {
+                    <label>
+                        <input type="checkbox" class="option" value="@carrier.carrier_name" id="option_@carrier.carrier_name">
+                        @carrier.carrier_name
+                    </label>
+                }
+
+                <label>
+                    <input type="checkbox" class="option" value="__SIN_CARRIER__" id="option___SIN_CARRIER__"> Sin Carrier
+                </label>
+            </div>
+        </div>
+        <div class="buscador-container">
+            <button class="buscar" type="button" onclick="CambioIndicadores(false)">Buscar</button>
+        </div>
+
+    </nav>
 
     @*<div class="pedido-container">
             <div class="pedido-card">
@@ -368,112 +109,73 @@
             </div>
         </div>*@
 
-    <div id="Pantalla" style="margin-left: 30px;">
-        <div class="container">
-
-            <div class="content" id="Refresh">
-                <div class="row">
-                    <div class="pedidos">
-                        <div class="recolectados" id="recolectadosBox" onclick="CambioIndicadores(false)">
-                            <div class="info">
-                                <h2 style="text-align: center;">Ordenes</h2>
-                                <div id="totalOrdenes"></div>
-                            </div>
-                        </div>
-                        <div class="pendientes" id="pendientesBox" onclick="CambioIndicadores('Pendientes')">
-                            <div class="info">
-                                <h2 style="text-align: center;">Recolectados</h2>
-                                <div id="totalPendientes"></div>
-                            </div>
-                        </div>
-                        <div class="entregados" id="entregadosBox" onclick="CambioIndicadores('Entregado a cliente')">
-                            <div class="info">
-                                <h2 style="text-align: center;">Entregados</h2>
-                                <div id="totalCompletadas"></div>
-                            </div>
-                        </div>
-                        <div class="retrasadas" id="retrasadasBox" onclick="CambioIndicadores('Retrasadas')">
-                            <div class="info">
-                                <h2 style="text-align: center;">Retrasadas</h2>
-                                <div id="totalRetrasadas"></div>
-                            </div>
-                        </div>
-                        <div class="buscador" style="background-color: transparent; --box-shadow: none; text-align: center;">
-                            <div>
-                                <button class="btn" style="width: 45%; background-color: white; color: black;" onclick="mostrarSoloRetrasadas()">
-                                    Retrasadas
-                                </button>
-                                <button class="btn" style="width: 45%; background-color: white; color: black;" onclick="mostrarTodasLasOrdenes()">
-                                    Todas
-                                </button>
-                                <div style="display: flex; justify-content: flex-end; align-items: center; margin: 10px 0 0 0;">
-
-                                    <input type="text" id="buscador" class="form-control" placeholder="Buscar en resultados..." style="max-width: 300px; display: inline-block;" onkeyup="filtrarTabla()" />
-                                    <div id="exportDropdownContainer" style="position: relative;">
-                                        <button id="btnExportarDropdown" class="btn-exportar" onclick="toggleExportDropdown()"><i class="fas fa-download"></i></button>
-                                        <div id="exportDropdownMenu" class="dropdown-menu-exportar" style="display: none;">
-                                            <div onclick="exportarTabla('csv')">Exportar como CSV</div>
-                                            <div onclick="exportarTabla('xlsx')">Exportar como Excel</div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <br />
-                <div class="row">
-                    <div class="pedidos">
-                        <div class="recolectados" id="recolectadosBox" onclick="CambioIndicadores(false)">
-                            <div class="info">
-                                <h2 style="text-align: center;">Confirmadas</h2>
-                                <div id="totalOrdenes"></div>
-                            </div>
-                        </div>
-                        <div class="pendientes" id="pendientesBox" onclick="CambioIndicadores('Pendientes')">
-                            <div class="info">
-                                <h2 style="text-align: center;">En surtido</h2>
-                                <div id="totalPendientes"></div>
-                            </div>
-                        </div>
-                        <div class="entregados" id="entregadosBox" onclick="CambioIndicadores('Entregado a cliente')">
-                            <div class="info">
-                                <h2 style="text-align: center;">Asignadas a carrier</h2>
-                                <div id="totalCompletadas"></div>
-                            </div>
-                        </div>
-                        <div class="retrasadas" id="retrasadasBox" onclick="CambioIndicadores('Retrasadas')">
-                            <div class="info">
-                                <h2 style="text-align: center;">En transito</h2>
-                                <div id="totalRetrasadas"></div>
-                            </div>
-                        </div>
-                        <div class="retrasadas" id="retrasadasBox" onclick="CambioIndicadores('Retrasadas')">
-                            <div class="info">
-                                <h2 style="text-align: center;">Entregadas</h2>
-                                <div id="totalRetrasadas"></div>
-                            </div>
-                        </div>
-                    </div>
-                    <br />
-                </div>
+<div id="Pantalla" style="margin-left: 30px;">
+    <div class="container">
+        <div class="dashboard-indicadores">
+            <div class="stats-section">
+                <div class="card-metric gray"><span class="title">📦 Total órdenes</span><span class="value" id="totalOrdenes">--</span></div>
+                <div class="card-metric orange"><span class="title">🛠️ En surtido</span><span class="value" id="enSurtido">--</span></div>
+                <div class="card-metric blue"><span class="title">🚚 En tránsito</span><span class="value" id="enTransito">--</span></div>
+                <div class="card-metric green"><span class="title">✅ Entregadas</span><span class="value" id="entregadas">--</span></div>
+                <div class="card-metric red"><span class="title">❌ Canceladas</span><span class="value" id="canceladas">--</span></div>
             </div>
-            <!-- Loader (spinner) -->
-            <div id="overlay" class="overlay">
-                <i class="fas fa-spinner fa-spin" style="margin:4px;"></i> Cargando...
+            <div class="stats-section">
+                <div class="card-metric gray"><span class="title">⏱️ Promedio Pick & Pack</span><span class="value" id="promedio">--</span></div>
+                <div class="card-metric gray"><span class="title"><i class="fas fa-chart-line"></i> Desviacion</span><span class="value" id="desviacion">--</span></div>
+                <div class="card-metric gray"><span class="title"><i class="fas fa-arrow-down" style="color:green;"></i>  Mínimo</span><span class="value" id="minimo">--</span></div>
+                <div class="card-metric gray"><span class="title"><i class="fas fa-arrow-up" style="color:red;"></i> Máximo</span><span class="value" id="maximo">--</span></div>
+                <div class="card-metric gray"><span class="title">⚠️ Porcentaje SLA</span><span class="value" id="sla30">--</span></div>
+            </div>
+            <div class="alert-umbral" id="alertaUmbral" style="display:none;">
+                ⚠️ El tiempo promedio de Pick & Pack supera los 120 minutos. Revisa los procesos.
             </div>
         </div>
-
-        <div id="windowForAssign3">
-
+        <!-- Loader (spinner) -->
+        <div id="overlay" class="overlay">
+            <i class="fas fa-spinner fa-spin" style="margin:4px;"></i> Cargando...
         </div>
-
-        <div id="resultadoDashboard" style="margin: 0 20px 40px 0; padding: 0;">
-        </div>
-
-
-        <div id="tooltip" class="tooltip-custom"></div>
     </div>
+
+    <div id="windowForAssign3">
+    </div>
+
+    <div class="graficas-container" style="margin:0 0px 0 0px;">
+        <h3 style="text-align:center;">📊 Visualización de datos</h3>
+        <div style="display: flex; gap: 30px; flex-wrap: wrap;">
+            <div style="flex: 1; min-width: 300px; height: 300px;">
+                <canvas id="graficoDistribucionTiempos" width="400" height="250"></canvas>
+            </div>
+            <div style="flex: 1; min-width: 300px; height: 300px;">
+                <canvas id="graficoEstatus" width="400" height="250"></canvas>
+            </div>
+        </div>
+        <div style="display: flex; gap: 30px; flex-wrap: wrap; margin-top: 30px;">
+            <div style="flex: 1; min-width: 300px; height: 300px;">
+                <canvas id="graficoTopLentas" width="300" height="250"></canvas>
+            </div>
+            <div style="flex: 1; min-width: 300px; height: 300px;">
+                <canvas id="graficoTotalesVenta" width="300" height="250"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div style="display: flex; justify-content: flex-end; align-items: center; margin: 40px 20px 10px 0;">
+        <input type="text" id="buscador" class="form-control" placeholder="Buscar en resultados..." style="max-width: 300px; display: inline-block;" onkeyup="filtrarTabla()" />
+        <div id="exportDropdownContainer" style="position: relative; margin-left: 15px">
+            <button id="btnExportarDropdown" class="btn-exportar" onclick="toggleExportDropdown()"><i class="fas fa-download"></i></button>
+            <div id="exportDropdownMenu" class="dropdown-menu-exportar" style="display: none;">
+                <div onclick="exportarTabla('csv')">Exportar como CSV</div>
+                <div onclick="exportarTabla('xlsx')">Exportar como Excel</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="resultadoDashboard" style="margin: 0 20px 40px 0; padding: 0;">
+    </div>
+
+
+    <div id="tooltip" class="tooltip-custom"></div>
+</div>
     <div class="carrusel-container">
         <button class="carrusel-btn left" onclick="moverCarrusel(-1)">&#8249;</button>
         <div class="carrusel" id="carruselPedidos">
@@ -511,11 +213,11 @@
                     </div>
 
                     <div class="pedido-section totales-box">
-                        <div class="totales-item"><span>Subtotal:</span><span>$@pedido.Subtotal.ToString("N2")</span></div>
-                        <div class="totales-item"><span>Descuento:</span><span>$@pedido.Descuento.ToString("N2")</span></div>
-                        <div class="totales-item"><span>Envío:</span><span>$@pedido.Envio.ToString("N2")</span></div>
-                        <div class="totales-item"><span>IVA:</span><span>$@pedido.Iva.ToString("N2")</span></div>
-                        <div class="totales-item total-destacado"><span>Total:</span><span>$@pedido.Total.ToString("N2")</span></div>
+                        <div class="totales-item"><span>Subtotal:</span><span>$@(pedido.Subtotal.HasValue ? pedido.Subtotal.Value.ToString("N2") : "0.00")</span></div>
+                        <div class="totales-item"><span>Descuento:</span><span>$@(pedido.Descuento.HasValue ? pedido.Descuento.Value.ToString("N2") : "0.00")</span></div>
+                        <div class="totales-item"><span>Envío:</span><span>$@(pedido.Envio.HasValue ? pedido.Envio.Value.ToString("N2") : "0.00")</span></div>
+                        <div class="totales-item"><span>IVA:</span><span>$@(pedido.Iva.HasValue ? pedido.Iva.Value.ToString("N2") : "0.00")</span></div>
+                        <div class="totales-item total-destacado"><span>Total:</span><span>$@(pedido.Total.HasValue ? pedido.Total.Value.ToString("N2") : "0.00")</span></div>
                     </div>
                 </div>
             }
@@ -648,7 +350,12 @@
         return diferenciaHoras.toFixed(2); // Para que salgan con decimales bonitos
     }
 
-    function CambioIndicadores(filtroEstatus = null) {
+    let chartDistribucion = null;
+    let chartEstatus = null;
+    let chartTotalesVenta = null; 
+    let chartTopLentas = null;
+
+    function CambioIndicadores() {
         var fechaIni = document.getElementById("FechaIni").value;
         var fechaFin = document.getElementById("FechaFin").value;
 
@@ -659,12 +366,7 @@
 
         var carriers = [];
         $('#myDropdown2 input[type=checkbox].option:checked').each(function () {
-            carriers.push($(this).attr('id').replace('option_', ''));
-        });
-
-        var carriers = [];
-        $('#myDropdown2 input[type=checkbox].option:checked').each(function () {
-            carriers.push($(this).val());  // usar value en vez de id
+            carriers.push($(this).val());
         });
 
 
@@ -702,118 +404,265 @@
 
                 if (result && result.data && result.data.length > 0) {
                     $("#overlay").hide();  // Ocultar el loader
-                    // Mostrar total de órdenes
-                    $('#totalOrdenes').html('<h1 style="color: blue; text-align: center; font-size: 30px; margin: 0; padding: 0;">' + result.total + '</h1>');
-                    $('#totalCompletadas').html('<h1 style="color: green; text-align: center; font-size: 30px; margin: 0; padding: 0;">' + result.totCom + '</h1>');
 
-                    let totalPendientes = result.data.filter(x =>
-                        x.EstatusGNC === 'Pendiente'
-                    ).length;
+                    document.getElementById('totalOrdenes').textContent = result.total;
+                    document.getElementById('entregadas').textContent = result.totCom;
+                    document.getElementById('enTransito').textContent = result.enTransito;
+                    document.getElementById('enSurtido').textContent = result.enSurtido;
+                    document.getElementById('canceladas').textContent = result.cancel;
+                    document.getElementById('desviacion').textContent = result.desviacion;
+                    document.getElementById('promedio').textContent = result.promedio + " min";
+                    document.getElementById('minimo').textContent = result.minimo + " min";
+                    document.getElementById('maximo').textContent = result.maximo + " min";
+                    document.getElementById('sla30').textContent = result.sla30 + " %";
 
-                    $('#totalPendientes').html('<h1 style="color: orange; text-align: center; font-size: 30px; margin: 0; padding: 0;">' + totalPendientes + '</h1>');
-
-                    // Filtra por estatus si se especifica
-                    let dataFiltrada = filtroEstatus
-                        ? result.data.filter(x => {
-                            if (filtroEstatus === 'Entregado a cliente') {
-                                return x.EstatusGNC === 'Entregada';
-                            } else if (filtroEstatus === 'Pendientes') {
-                                return x.EstatusGNC === 'Pendiente';
-                            } else if (filtroEstatus === 'Retrasadas') {
-                                return x.EstatusGNC === 'Recolectada';
-                            } else {
-                                return x.EstatusGNC === filtroEstatus;
-                            }
-                        })
-                        : result.data;
-
-                    if (dataFiltrada.length === 0) {
-                        $('#resultadoDashboard').html('<div class="alert alert-info">No hay registros para este estatus.</div>');
-                        return;
+                    if (result.superaUmbral) {
+                        document.getElementById('alertaUmbral').style.display = 'block';
+                    } else {
+                        document.getElementById('alertaUmbral').style.display = 'none';
                     }
-
-                    // Retrasadas
-                    let totalRetrasadas = result.data.filter(item => {
-                        if (!item.FechaInicio || !item.FechaFinal) return false;
-
-                        // Omitir si FechaRecoleccion y FechaFinal son iguales Y EventCodeIPick es 'Entregado a cliente'
-                        /*if (item.FechaRecoleccion === item.FechaFinal && item.EventCodeIPick === 'Entregado a cliente') return false;*/
-
-                        let horas = getHoursDifference(item.FechaInicio, item.FechaFinal);
-                        let limite = 2;
-                        return horas > limite;
-                    }).length;
-
-                    $('#totalRetrasadas').html('<h1 style="color: red; text-align: center; font-size: 30px; margin: 0; padding: 0;">' + totalRetrasadas + '</h1>');
 
                     var html = '<table>';
                     html += '<thead><tr>';
                     html += '<th>ExternalOrderId</th>';
                     html += '<th>Orden</th>';
-                    html += '<th>Fecha Creacion</th>';
+/*                    html += '<th>Fecha Creacion</th>';*/
                     html += '<th>Fecha Inicio</th>';
                     html += '<th>Fecha Final</th>';
-                    html += '<th>EstatusSupplyOrder</th>';
-                    html += '<th>TiendaVende</th>';
-                    html += '<th>TiendaSurte</th>';
-                    html += '<th>EstatusSurtido</th>';
-                    html += '<th>EstatusGNC</th>';
-                    html += '<th>Correo</th>';
-                    html += '<th>Metodo de pago</th>';
-                    html += '<th>Subtotal</th>';
-                    html += '<th>Descuento</th>';
-                    html += '<th>Envio</th>';
-                    html += '<th>Iva</th>';
-                    html += '<th>Total</th>';
-                    html += '<th>Guia</th>';
-                    html += '<th>Carrier</th>';
-                    html += '<th>EventCodeIPick</th>';
-                    html += '<th>EventCodeIPickDHL</th>';
                     html += '<th>Tiempo PickPack</th>';
+                    //html += '<th>EstatusSupplyOrder</th>';
+                    //html += '<th>TiendaVende</th>';
+                    //html += '<th>TiendaSurte</th>';
+                    //html += '<th>EstatusSurtido</th>';
+                    //html += '<th>Correo</th>';
+                    //html += '<th>Metodo de pago</th>';
+                    //html += '<th>Subtotal</th>';
+                    //html += '<th>Descuento</th>';
+                    //html += '<th>Envio</th>';
+                    //html += '<th>Iva</th>';
+                    //html += '<th>Total</th>';
+                   /* html += '<th>Guia</th>';*/
+                    html += '<th>Carrier</th>';
+                    html += '<th>EstatusCarrier</th>';
+                    html += '<th>EstatusGNC</th>';
                     html += '</tr></thead><tbody>';
 
-                    dataFiltrada.forEach(function (item) {
+                    result.data.forEach(function (item) {
                         var horas = getHoursDifference(item.FechaInicio, item.FechaFinal);
                         var limiteHoras = 2;
 
                         html += `<tr>`;
                         html += '<td>' + item.ExternalOrderId + '</td>';
                         html += `<td class="link"><a onclick="btnDetalleRecuperadasDetail('${item.NumeroOrden}')">${item.NumeroOrden}</a></td>`;
-                        html += '<td>' + parseDotNetDate(item.FechaCreacion) + '</td>';
+                        /*html += '<td>' + parseDotNetDate(item.FechaCreacion) + '</td>';*/
                         html += '<td>' + parseDotNetDate(item.FechaInicio) + '</td>';
                         html += '<td>' + parseDotNetDate(item.FechaFinal) + '</td>';
-                        html += '<td>' + item.EstatusSupplyOrder + '</td>';
-                        html += '<td>' + item.TiendaVende + '</td>';
-                        html += '<td>' + item.TiendaSurte + '</td>';
-                        html += '<td>' + item.EstatusSurtido + '</td>';
-                        html += '<td>' + item.EstatusGNC + '</td>';
-                        html += '<td>' + item.Correo + '</td>';
-                        html += '<td>' + item.MetodoPago + '</td>';
-                        html += '<td>' + item.Subtotal + '</td>';
-                        html += '<td>' + item.Descuento + '</td>';
-                        html += '<td>' + item.Envio + '</td>';
-                        html += '<td>' + item.Iva + '</td>';
-                        html += '<td>' + item.Total + '</td>';
-                        html += '<td>' + item.Guia + '</td>';
-                        html += '<td>' + item.Carrier + '</td>';
-                        html += '<td>' + item.EventCodeIPick + '</td>';
-                        html += '<td>' + item.EventCodeIPickDHL + '</td>';
                         let colorClass = horas > limiteHoras ? 'rojo-tiempo' : '';
                         let tiempoFormateado = formatearHorasDecimal(horas);
                         html += `<td class="${colorClass}">${tiempoFormateado}</td>`;
+                        //html += '<td>' + item.EstatusSupplyOrder + '</td>';
+                        //html += '<td>' + item.TiendaVende + '</td>';
+                        //html += '<td>' + item.TiendaSurte + '</td>';
+                        //html += '<td>' + item.EstatusSurtido + '</td>';
+                       
+                        //html += '<td>' + item.Correo + '</td>';
+                        //html += '<td>' + item.MetodoPago + '</td>';
+                        //html += '<td>' + item.Subtotal + '</td>';
+                        //html += '<td>' + item.Descuento + '</td>';
+                        //html += '<td>' + item.Envio + '</td>';
+                        //html += '<td>' + item.Iva + '</td>';
+                        //html += '<td>' + item.Total + '</td>';
+                        //html += '<td>' + item.Guia + '</td>';
+                        html += '<td>' + (item.Carrier ? item.Carrier : 'Sin Carrier') + '</td>';
+                        if (item.EventCodeIPick) {
+                            let evento = item.EventCodeIPick === 'Entregado' ? 'Entregado a carrier' : item.EventCodeIPick;
+                            html += '<td>' + evento + '</td>';
+                        } else if (item.EventCodeIPickDHL) {
+                            let evento = item.EventCodeIPickDHL === 'Entregado' ? 'Entregado a carrier' : item.EventCodeIPickDHL;
+                            html += '<td>' + evento + '</td>';
+                        } else {
+                            html += '<td>Sin evento</td>';
+                        }
+                        html += '<td>' + item.EstatusGNC + '</td>';
                         //let estatusMostrado = item.EventCodeIPick === 'Entregado' ? 'Entregado a Carrier' : item.EventCodeIPick;
                         html += '</tr>';
                     });
 
                     html += '</tbody></table>';
                     $('#resultadoDashboard').html(html);
+
+                    // DISTRIBUCIÓN DE TIEMPOS
+                    const labelsTiempo = Object.keys(result.distribucion);
+                    const valoresTiempo = Object.values(result.distribucion);
+
+                    if (chartDistribucion) {
+                        chartDistribucion.destroy();
+                    }
+                    chartDistribucion = new Chart(document.getElementById('graficoDistribucionTiempos'), {
+                        type: 'bar',
+                        data: {
+                            labels: labelsTiempo,
+                            datasets: [{
+                                label: 'Órdenes por duracion',
+                                data: valoresTiempo,
+                                backgroundColor: 'rgba(255, 99, 71, 0.6)'
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                title: {
+                                    display: true,
+                                    text: 'Distribución de tiempos Pick & Pack'
+                                }
+                            }
+                        }
+                    });
+
+                    // Estatus Ordenes
+                    const estatusOrdenes = {};
+                    result.data.forEach(item => {
+                        if (item.EstatusGNC) {
+                            estatusOrdenes[item.EstatusGNC] = (estatusOrdenes[item.EstatusGNC] || 0) + 1;
+                        }
+                    });
+
+                    if (chartEstatus) {
+                        chartEstatus.destroy();
+                    }
+                    chartEstatus = new Chart(document.getElementById('graficoEstatus'), {
+                        type: 'pie',
+                        data: {
+                            labels: Object.keys(estatusOrdenes),
+                            datasets: [{
+                                data: Object.values(estatusOrdenes),
+                                backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56', '#7FDBFF', '#2ECC40']
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                title: {
+                                    display: true,
+                                    text: 'Estatus de ordenes'
+                                }
+                            }
+                        }
+                    });
+
+                    // TOTALES ECONÓMICOS (Gráfico de Columnas Apiladas)
+                    let totalSubtotal = result.data.reduce((acc, x) => acc + (x.Subtotal || 0), 0);
+                    let totalEnvio = result.data.reduce((acc, x) => acc + (x.Envio || 0), 0);
+                    let totalIVA = result.data.reduce((acc, x) => acc + (x.IVA || 0), 0);
+                    let totalDescuento = result.data.reduce((acc, x) => acc + (x.Descuento || 0), 0);
+                    let totalTotal = result.data.reduce((acc, x) => acc + (x.Total || 0), 0);
+
+                    if (chartTotalesVenta) {
+                        chartTotalesVenta.destroy();
+                    }
+
+                    chartTotalesVenta = new Chart(document.getElementById('graficoTotalesVenta'), {
+                        type: 'bar',  // Tipo de gráfico de barras
+                        data: {
+                            labels: ['Totales'],  // Única etiqueta para las barras
+                            datasets: [
+                                {
+                                    label: 'Subtotal',
+                                    data: [totalSubtotal],
+                                    backgroundColor: 'rgba(75, 192, 192, 0.6)',
+                                },
+                                {
+                                    label: 'Envío',
+                                    data: [totalEnvio],
+                                    backgroundColor: 'rgba(255, 99, 132, 0.6)',
+                                },
+                                {
+                                    label: 'IVA',
+                                    data: [totalIVA],
+                                    backgroundColor: 'rgba(153, 102, 255, 0.6)',
+                                },
+                                {
+                                    label: 'Descuento',
+                                    data: [totalDescuento],
+                                    backgroundColor: 'rgba(255, 159, 64, 0.6)',
+                                },
+                                {
+                                    label: 'Total',
+                                    data: [totalTotal],
+                                    backgroundColor: 'rgba(54, 162, 235, 0.6)',
+                                }
+                            ]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                title: {
+                                    display: true,
+                                    text: 'Resumen de Montos Económicos'
+                                },
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    title: {
+                                        display: true,
+                                        text: 'Monto en MXN'
+                                    }
+                                }
+                            }
+                        }
+                    });
+
+                    // TOP 5 ÓRDENES MÁS LENTAS (Gráfico de Área Apilada)
+                    var topLentas = result.topLentas; // Esta variable viene del resultado del servidor
+                    var topLentasOrdenes = topLentas.map(item => item.NumeroOrden);
+                    var topLentasTiempos = topLentas.map(item => item.TiempoMinutos);
+
+                    if (chartTopLentas) {
+                        chartTopLentas.destroy();
+                    }
+
+                    chartTopLentas = new Chart(document.getElementById('graficoTopLentas'), {
+                        type: 'line',  // Usando un gráfico de líneas, pero con un área apilada
+                        data: {
+                            labels: topLentasOrdenes,  // Números de orden
+                            datasets: [{
+                                label: 'Ordenes con mayor tiempo',
+                                data: topLentasTiempos, // Tiempos en minutos
+                                backgroundColor: 'rgba(255, 99, 132, 0.2)',  // Fondo del área
+                                borderColor: 'rgba(255, 99, 132, 1)',  // Color de la línea
+                                borderWidth: 2,  // Ancho de la línea
+                                fill: true  // Habilitar el área rellena
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                title: {
+                                    display: true,
+                                    text: 'Ordenes mas lentas'
+                                },
+                                legend: {
+                                    display: false  // No mostrar leyenda
+                                }
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    title: {
+                                        display: true,
+                                        text: 'Tiempo en Minutos'
+                                    }
+                                }
+                            }
+                        }
+                    });
                 } else {
                     $("#overlay").hide();  // Ocultar el loader
-                    $('#totalOrdenes').html(''); // Limpia el total si no hay datos
-                    $('#totalCompletadas').html(''); // Limpia el total si no hay datos
-                    $('#totalRetrasadas').html(''); // Limpia el total si no hay datos
-                    $('#totalPendientes').html(''); // Limpia el total si no hay datos
-                    $('#resultadoDashboard').html('<div class="alert alert-warning">No se encontraron resultados.</div>');
                 }
             },
             error: function (err) {
@@ -878,29 +727,7 @@
         return resultado.trim();
     }
 
-
-    // FILTRO PARA ORDENES RETRASADAS
-    function mostrarSoloRetrasadas() {
-        const filas = document.querySelectorAll('#resultadoDashboard table tbody tr');
-
-        filas.forEach(fila => {
-            const celdaTiempo = fila.querySelector('td:nth-child(6)');
-            if (celdaTiempo && celdaTiempo.classList.contains('rojo-tiempo')) {
-                fila.style.display = '';
-            } else {
-                fila.style.display = 'none';
-            }
-        });
-    }
-    function mostrarTodasLasOrdenes() {
-        const filas = document.querySelectorAll('#resultadoDashboard table tbody tr');
-        filas.forEach(fila => {
-            fila.style.display = '';
-        });
-    }
-
     // DATOS DE CADA ORDEN
-
     function btnDetalleRecuperadasDetail(orden) {
     $("#windowForAssign3").empty();
     //var vlorden = Orden;
@@ -1028,79 +855,6 @@
 
 <style>
 
-    :root {
-        --color-primary: #6C9BCF;
-        --color-danger: #FF0060;
-        --color-success: #1B9C85;
-        --color-warning: #F7D060;
-        --color-white: #fff;
-        --color-info-dark: #7d8da1;
-        --color-dark: #363949;
-        --color-light: rgba(132, 139, 200, 0.18);
-        --color-dark-variant: #677483;
-        --color-background: #f6f6f9;
-        --card-border-radius: 2rem;
-        --border-radius-1: 0.4rem;
-        --border-radius-2: 1.2rem;
-        --card-padding: 1.0rem;
-        --padding-1: 1.0rem;
-        --box-shadow: 0 2rem 3rem var(--color-light);
-    }
-
-    a {
-        color: var(--color-dark);
-    }
-
-    main {
-        margin-top: 1.0rem;
-    }
-
-    .content .pedidos {
-        display: grid;
-        grid-template-columns: repeat(5, 1fr);
-        gap: 1.0rem;
-    }
-
-        .content .pedidos > div {
-            background-color: white;
-            padding: 0px 0px 10px 0px;
-            border-radius: var(--card-border-radius);
-            margin: 0px;
-            box-shadow: var(--box-shadow);
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-
-            .content .pedidos > div:hover {
-                box-shadow: none;
-            }
-
-            .content .pedidos > div .status {
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-            }
-
-        .content .pedidos h2 {
-            /*margin-left: 0.6rem;*/
-            font-size: 14px;
-        }
-
-    .contenedor-imagen {
-        text-align: center; /* Centra el contenido del div */
-    }
-
-    .imagen {
-        width: 50%; /* Establece el ancho de la imagen al 50% del ancho del div */
-        height: auto; /* Mantiene la proporción de la imagen */
-        margin: 20px; /* Agrega un margen a la imagen */
-        border-radius: 10px; /* Agrega un borde redondeado a la imagen */
-    }
-
-    .content {
-        margin: 70px 0px 0px 0px;
-    }
-
     .encabezado {
         position: fixed;
         background-color: transparent;
@@ -1165,35 +919,37 @@
 
     .calendario {
         border-radius: 10px;
-        border: 2px solid #FF0060;
-        padding: 10px;
+        /*border: 2px solid #FF0060;*/
+        padding: 4px;
     }
 
         .calendario:hover {
             transform: scale(1.02); /* Agranda el icono ligeramente */
         }
 
+    /***************NAV******************/
     /* ESTILO PARA LOS DROPDOWN */
     .dropdown {
-        width: 250px;
-        position: relative;
+        width: 150px;
+        margin: 0px 0px 0px 0px;
     }
 
     /* Estilo para el contenido del dropdown */
     .dropdown-content {
         display: none;
-        z-index: 10000 !important;
         position: absolute;
+        color: #333;
         background-color: #f9f9f9;
-        height: 200px;
+        height: auto;
+        max-height: 400px;
         width: 200px;
         min-width: 250px;
         box-shadow: 0px 8px 16px rgba(0, 0, 0, 0.2);
-        border: 1px solid #ccc;
-        max-height: 400px;
+        z-index: 1;
+        /*border: 1px solid #ccc;*/
         overflow-y: auto;
-        resize: both;
-        overflow: auto;
+        resize: both; /* Permite cambiar el tamaño */
+        overflow: auto; /* Asegura que el contenido se ajuste al tamaño */
     }
 
 
@@ -1209,7 +965,7 @@
 
     .dropdown button {
         width: 100%;
-        padding: 10px;
+        padding: 5px;
         text-align: left;
         display: flex;
         justify-content: space-between;
@@ -1223,49 +979,61 @@
         font-size: 16px;
     }
 
-    /* Estilo para el contenido del dropdown */
-    .dropdown-carrier {
-        display: none;
-        position: relative;
-        background-color: #f9f9f9;
-        height: 200px;
-        width: 200px;
-        min-width: 250px;
-        box-shadow: 0px 8px 16px rgba(0, 0, 0, 0.2);
-        z-index: 9999;
-        border: 1px solid #ccc;
-        max-height: 400px;
-        overflow-y: auto;
-        resize: both; /* Permite cambiar el tamaño */
-        overflow: auto; /* Asegura que el contenido se ajuste al tamaño */
-    }
-
-
-        .dropdown-carrier label {
-            display: block;
-            padding: 8px;
-            cursor: pointer;
-        }
-
-            .dropdown-carrier label:hover {
-                background-color: #f1f1f1;
-            }
-
-    .dropdown button {
-        width: 100%;
-        padding: 10px;
-        text-align: left;
-        display: flex;
-        justify-content: space-between;
-    }
-
-    .showCarrier {
-        display: block;
-    }
     /* Estilo para el ícono de flecha */
-    .arrowCarrier {
+    .arrow2, .arrow3, .arrow4 {
         font-size: 16px;
     }
+    /***************NAV******************/
+
+    .contenido {
+        margin-left: 30px;
+    }
+
+    nav {
+        background-color: #2c3e50;
+        padding: 10px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        color: white;
+        margin-top: 0px;
+        max-width: 100%;
+    }
+
+        nav h1 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+    .buscador-container {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+    }
+
+    .form-control {
+        padding: 8px;
+        width: 300px;
+        border-radius: 4px;
+        border: none;
+        outline: none;
+        font-size: 14px;
+    }
+
+    .buscar {
+        padding: 8px 16px;
+        background-color: #3498db;
+        border: none;
+        border-radius: 4px;
+        color: white;
+        cursor: pointer;
+        font-size: 14px;
+        transition: background-color 0.3s ease;
+    }
+
+        .buscar:hover {
+            background-color: #2980b9;
+        }
 
     /*Tabla*/
     table {
@@ -1403,243 +1171,88 @@
             .dropdown-menu-exportar div:last-child {
                 border-bottom: none;
             }
-    /* ******************** CARDS INFO ***************************/
-    /* ==== CONTENEDOR DEL CARRUSEL ==== */
-    .carrusel-container {
-        position: relative;
-        width: 100%;
-        overflow: hidden;
-        padding: 10px 40px;
-        box-sizing: border-box;
-        margin-top: 80px;
-    }
-
-    /* ==== CARRUSEL INTERNO ==== */
-    .carrusel {
-        display: flex;
-        transition: transform 0.3s ease-in-out;
-        gap: 12px;
-    }
-
-    /* ==== TARJETA DE PEDIDO ==== */
-    .pedido-card {
-        flex: 0 0 260px;
-        scroll-snap-align: start;
-        background: #f9f9f9;
-        border-radius: 8px;
-        padding: 12px;
-        box-shadow: 0 1px 6px rgba(0, 0, 0, 0.08);
+    
+        /* **************** Estilo dashboard ******************/
+    .dashboard-indicadores {
         font-family: 'Segoe UI', sans-serif;
-        font-size: 13px;
-        display: flex;
-        flex-direction: column;
+        margin-top: 10px;
+        margin-bottom: 30px;
     }
 
-    /* ==== CABECERA DEL PEDIDO ==== */
-    .pedido-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        border-bottom: 1px solid #ddd;
-        padding-bottom: 6px;
-        margin-bottom: 10px;
-    }
-
-    /* ==== SECCIONES GENERALES ==== */
-    .pedido-section {
-        margin-bottom: 8px;
-    }
-
-    /* ==== ESTILOS GENERALES ==== */
-    .label {
-        font-weight: 600;
-        color: #555;
-    }
-
-    .value {
-        color: #333;
-        margin-left: 4px;
-    }
-
-    .precio {
-        color: #2a9d8f;
-        font-weight: bold;
-    }
-
-    /* ==== FECHAS DESTACADAS ==== */
-    .fechas-destacadas {
-        background-color: #eef6ff;
-        padding: 8px;
-        border-radius: 6px;
-        margin: 8px 0;
-        border-left: 3px solid #007acc;
-    }
-
-        .fechas-destacadas .label {
-            font-weight: bold;
-            color: #007acc;
-            margin-bottom: 4px;
-            font-size: 13px;
-        }
-
-    .fechas-grid {
-        display: flex;
-        flex-direction: column;
-        gap: 3px;
-        font-size: 12px;
-        color: #333;
-    }
-
-    /* ==== TOTALES ==== */
-    .totales-box {
-        background-color: #f5f5f5;
-        border-radius: 6px;
-        padding: 8px;
-        margin-top: 8px;
-        border-top: 1px solid #ccc;
-        font-size: 12px;
-    }
-
-    .totales-item {
-        display: flex;
-        justify-content: space-between;
-        margin-bottom: 4px;
-        color: #444;
-    }
-
-    .total-destacado {
-        font-weight: bold;
-        color: #2a9d8f;
-        border-top: 1px solid #ccc;
-        padding-top: 4px;
-        font-size: 13px;
-    }
-
-    /* ==== BOTONES DE NAVEGACIÓN DEL CARRUSEL ==== */
-    .carrusel-btn {
-        position: absolute;
-        top: 50%;
-        transform: translateY(-50%);
-        background-color: rgba(0, 0, 0, 0.5);
-        color: white;
-        border: none;
-        font-size: 24px;
-        width: 32px;
-        height: 32px;
-        cursor: pointer;
-        z-index: 10;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        transition: background-color 0.2s;
-    }
-
-        .carrusel-btn:hover {
-            background-color: rgba(0, 0, 0, 0.7);
-        }
-
-        .carrusel-btn.left {
-            left: 5px;
-        }
-
-        .carrusel-btn.right {
-            right: 5px;
-        }
-/*    .pedido-container {
+    .stats-section {
         display: flex;
         flex-wrap: wrap;
-        gap: 16px;
-        justify-content: center;
-        padding: 10px;
-        margin-top: 60px;
+        gap: 15px;
+        margin-bottom: 20px;
     }
 
-    .pedido-card {
-        background: #f9f9f9;
-        border-radius: 8px;
-        padding: 12px;
-        width: 260px;
-        box-shadow: 0 1px 6px rgba(0,0,0,0.08);
-        font-family: 'Segoe UI', sans-serif;
-        font-size: 13px;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
+    .card-metric {
+        flex: 0 0 calc((100% - 4 * 15px) / 5);
+        max-width: calc((100% - 4 * 15px) / 5);
+        background: #fff;
+        padding: 5px 0 5px 0;
+        border-radius: 12px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+        text-align: center;
+        transition: transform 0.2s;
     }
 
-    .pedido-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        border-bottom: 1px solid #ddd;
-        padding-bottom: 6px;
-        margin-bottom: 10px;
-    }
-
-    .pedido-section {
-        margin-bottom: 8px;
-    }
-
-    .label {
-        font-weight: 600;
-        color: #555;
-    }
-
-    .value {
-        color: #333;
-        margin-left: 4px;
-    }
-
-    .precio {
-        color: #2a9d8f;
-        font-weight: bold;
-    }
-
-    .fechas-destacadas {
-        background-color: #eef6ff;
-        padding: 8px;
-        border-radius: 6px;
-        margin: 8px 0;
-        border-left: 3px solid #007acc;
-    }
-
-        .fechas-destacadas .label {
-            font-weight: bold;
-            color: #007acc;
-            margin-bottom: 4px;
-            font-size: 13px;
+        .card-metric:hover {
+            transform: scale(1.02);
         }
 
-    .fechas-grid {
-        display: flex;
-        flex-direction: column;
-        gap: 3px;
-        font-size: 12px;
-        color: #333;
-    }
+        .card-metric .title {
+            display: block;
+            font-weight: 250;
+            color: #666;
+            margin-bottom: 8px;
+        }
 
-    .totales-box {
-        background-color: #f5f5f5;
-        border-radius: 6px;
-        padding: 8px;
-        margin-top: 8px;
-        border-top: 1px solid #ccc;
-        font-size: 12px;
-    }
+        .card-metric .value {
+            font-size: 20px;
+            color: #222;
+        }
 
-    .totales-item {
-        display: flex;
-        justify-content: space-between;
-        margin-bottom: 4px;
-        color: #444;
-    }
+        .card-metric.green {
+            border-left: 6px solid #3bc36b;
+        }
+        .card-metric.red {
+            border-left: 6px solid #ea1d2d;
+        }
+        .card-metric.blue {
+            border-left: 6px solid #3498db;
+        }
 
-    .total-destacado {
+        .card-metric.orange {
+            border-left: 6px solid #f39c12;
+        }
+        .card-metric.gray {
+            border-left: 6px solid #8cb1ae;
+        }
+
+    .alert-umbral {
+        background-color: #ffe1e1;
+        border: 1px solid #ff4d4d;
+        color: #c70000;
+        padding: 15px 20px;
+        margin-bottom: 0px;
+        border-radius: 8px;
         font-weight: bold;
-        color: #2a9d8f;
-        border-top: 1px solid #ccc;
-        padding-top: 4px;
-        font-size: 13px;
-    }*/
+        text-align: center;
+        box-shadow: 0 0 5px rgba(255, 0, 0, 0.1);
+    }
+    /* GRAFICAS */
+    .graficas-container {
+        width: 98%;
+        background-color: white;
+        padding:20px;
+        border-radius: 30px;
+    }
+
+    canvas {
+        max-width: 100%;
+        height: auto !important;
+        display: block;
+        margin: 0 20px 0 20px;
+    }
 </style>
