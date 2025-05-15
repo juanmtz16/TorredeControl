@@ -329,14 +329,14 @@
 
     function getHoursDifference(fechaCreacionStr, fechaRecoleccionStr) {
         if (!fechaCreacionStr || !fechaRecoleccionStr) {
-            return 'Sin fecha de recoleccion'; // Si alguna no existe, devolvemos 0
+            return 'Sin fechas'; // Si alguna no existe, devolvemos 0
         }
 
         var timestampCreacion = parseInt(fechaCreacionStr.replace(/\/Date\((\d+)\)\//, '$1'));
         var timestampRecoleccion = parseInt(fechaRecoleccionStr.replace(/\/Date\((\d+)\)\//, '$1'));
 
         if (isNaN(timestampCreacion) || isNaN(timestampRecoleccion)) {
-            return 'Sin fecha de recoleccion'; // Si algún timestamp no es válido, también devolvemos 0
+            return 'Sin fechas'; // Si algún timestamp no es válido, también devolvemos 0
         }
 
         if (timestampCreacion === timestampRecoleccion) {
