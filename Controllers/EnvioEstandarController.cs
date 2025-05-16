@@ -38,6 +38,7 @@ using System.Net.NetworkInformation;
 using DocumentFormat.OpenXml.Drawing.Charts;
 using DataTable = System.Data.DataTable;
 using System.Data.Entity;
+using Renci.SshNet.Common;
 
 namespace TorreControl.Controllers
 {
@@ -83,10 +84,166 @@ namespace TorreControl.Controllers
 
         public async Task<ActionResult> ConsultaPedidosUrl(string pedido)
         {
+            VMapi orderData = new VMapi();
             var detalle = new VMDetalleOmni
             {
                 Productos = new List<VMdetprod>()
             };
+
+            // Validar si la orden se encuentra en proceso de Dia Siguiente (estatus = 9 "En conversion")
+            using (var db = new iRouteEntities()) {
+
+                try
+                {
+
+                    var pedidodet = await db.PedidoHeader_Alterno
+                        .Where(w => w.no_pedido == pedido && w.status_id == 9)
+                        .FirstOrDefaultAsync();
+
+                    if (pedidodet != null) { 
+                        var serializer = new XmlSerializer(typeof(Orders));
+                        Orders result = new Orders();
+                        
+                        double order_amount, order_ship, order_tax, order_total;
+
+                        using (TextReader reader = new StringReader(pedidodet.file_xml))
+                        {
+                            result = (Orders)serializer.Deserialize(reader);
+                        }
+
+                        if (result.order.OrderExternalOrderID != null)
+                        {
+                            orderData.OrderDetails = new OrderDetails();
+                            orderData.OrderDetails.OrderExternalOrderID = result.order.OrderExternalOrderID.ToString();
+                            DateTime orderDate = DateTime.Parse(result.order.OrderDate);
+                            orderData.OrderDetails.OrderDate = orderDate;
+                            orderData.OrderDetails.OrderType = result.order.OrderType;
+                            orderData.OrderDetails.OrderSalesPerson = result.order.ExternalAffId == "1198" ? "Compra En Linea" : "Compra En Tienda";
+                            orderData.OrderDetails.OrderStatus = result.order.OrderStatusId == "4" ? "Ordered" : string.Empty;
+
+                            orderData.OrderShipping = new OrderShipping();
+                            orderData.OrderShipping.OrderContact = result.order.OrderContact;
+                            orderData.OrderShipping.OrderShippingAddress1 = result.order.OrderShippingAddress1;
+                            orderData.OrderShipping.OrderShippingAddress2 = result.order.OrderShippingAddress2;
+                            orderData.OrderShipping.OrderShippingCity = result.order.OrderShippingCity;
+                            orderData.OrderShipping.OrderShippingStateProvince = result.order.OrderShippingStateProvince;
+                            orderData.OrderShipping.OrderShippingZip = result.order.OrderShippingZip.ToString();
+                            orderData.OrderShipping.OrderShippingPhone = result.order.OrderShippingPhone;
+
+                            orderData.OrderCustomer = new OrderCustomer2();
+                            orderData.OrderCustomer.CustomerFirstName = result.order.OrderCustomer.CustomerFirstName;
+                            orderData.OrderCustomer.CustomerLastName = result.order.OrderCustomer.CustomerLastName;
+                            orderData.OrderCustomer.CustomerEmail =result.order.OrderCustomer.CustomerEmail;
+
+                            orderData.OrderSupplierEvents = new List<OrderSupplierEvent>
+                            {
+                                new OrderSupplierEvent()
+                                {
+                                    EventDesc1 = "Orden Creada",
+                                    EventDate = DateTime.Parse(result.order.OrderDate)
+                                },
+                                new OrderSupplierEvent()
+                                {
+                                    EventDesc1 = "En espera de Dia Siguiente - Express",
+                                    EventDate = DateTime.Parse(result.order.OrderDate)
+                                }
+                            };
+
+                            orderData.OrderItems = new List<OrderItem>();
+                            decimal item_total,item_price;
+                            foreach (var prod in result.order.orderItems.item)
+                            {
+                                var item_total_try = Decimal.TryParse(prod.ItemTotal, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out item_total);
+                                var item_price_try = Decimal.TryParse(prod.ItemPrice, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out item_price);
+                                
+                                orderData.OrderItems.Add(new OrderItem()
+                                {
+                                    ProductPartNo = prod.ItemProduct.ProductPartNo.ToString(),
+                                    ProductCode = prod.ItemProduct.ProductPartNo.ToString(),
+                                    ItemStatus = prod.ItemStatusId  == "4" ? "Ordered" : string.Empty,
+                                    ItemQuantity = Int32.Parse(prod.ItemQuantity),
+                                    ItemPrice = item_price,
+                                    ItemTotal = item_total
+                                });
+                            }
+
+                            orderData.OrderTotals = new OrderTotals();
+                            var order_amount_try = Double.TryParse(result.order.OrderAmount, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out order_amount);
+                            var order_tax_try = Double.TryParse(result.order.OrderAmountTax, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out order_tax);
+                            var order_amount_ship_try = Double.TryParse(result.order.OrderAmountShipping, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out order_ship);
+                            var order_total_try = Double.TryParse(result.order.OrderAmountTotal, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out order_total);
+
+                            orderData.OrderTotals.OrderAmountSubTotal = (decimal)(order_amount + order_tax);
+                            orderData.OrderTotals.OrderAmountTax = (decimal)(order_tax);
+                            orderData.OrderTotals.OrderAmountShipping = (decimal)(order_ship);
+                            orderData.OrderTotals.OrderDiscountDetailsTotal = result.order.orderItems.item.Sum(S =>
+                            {
+                                decimal discount;
+                                Decimal.TryParse(S.ItemDiscountDetailsTotal, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out discount);
+                                return discount;
+                            });
+                            orderData.OrderTotals.OrderAmountTotal = (decimal)(order_total);
+                            
+                        }
+
+                        if (orderData != null)
+                        {
+                            return View(orderData);
+                        }
+
+
+                    }
+
+                    //var orderData = from pha in db.PedidoHeader_Alterno
+                    //            join ext in db.ExternalDestination_Alterno on pha.no_pedido equals ext.no_pedido
+                    //            where pha.no_pedido == pedido && pha.status_id == 9
+                    //            select new VMapi
+                    //            {
+                    //                OrderDetails = new OrderDetails
+                    //                {
+                    //                    OrderExternalOrderID = pedido,
+                    //                    OrderDate = (DateTime)ext.fecha_creacion,
+                    //                    OrderType = "Entrega Dia Siguiente",
+                    //                    OrderSalesPerson = "Compra En Linea",
+                    //                    OrderStatus = "Ordered"
+                    //                },
+                    //                OrderShipping = new OrderShipping
+                    //                {
+                    //                    OrderContact = ext.nombre,
+                    //                    OrderShippingAddress1 = ext.address1,
+                    //                    OrderShippingAddress2 = ext.address2,
+                    //                    OrderShippingCity = ext.ciudad,
+                    //                    OrderShippingStateProvince = ext.estado,
+                    //                    OrderShippingZip = ext.codigo_postal,
+                    //                    OrderShippingPhone = ext.telefono
+                    //                },
+                    //                OrderCustomer = new OrderCustomer2
+                    //                {
+                    //                    CustomerFirstName = ext.nombre,
+                    //                    CustomerLastName = ext.apellido
+                    //                },
+                    //                OrderSupplierEvents = new List<OrderSupplierEvent> {
+
+                    //                new OrderSupplierEvent{
+                    //                    EventDesc1="Orden Creada",
+                    //                    EventDate = (DateTime)ext.fecha_creacion
+                    //                },
+                    //                new OrderSupplierEvent{
+                    //                    EventDesc1="En Espera Dia Siguiente",
+                    //                    EventDate = (DateTime)ext.fecha_creacion
+                    //                }
+                    //            }
+                    //            };
+
+
+                }
+                catch (Exception)
+                {
+                    return View(orderData);
+                    //throw;
+                }
+              
+            }
 
             using (var db = new EOMNotifyEntities())
             {
@@ -122,7 +279,7 @@ namespace TorreControl.Controllers
                     }
 
                     var jsonResponse = await response.Content.ReadAsStringAsync();
-                    var orderData = JsonConvert.DeserializeObject<VMapi>(jsonResponse);
+                    orderData = JsonConvert.DeserializeObject<VMapi>(jsonResponse);
 
                     return View(orderData);
                 }
@@ -133,7 +290,6 @@ namespace TorreControl.Controllers
                 }
             }
         }
-
 
         public ActionResult ConsultaPedidosDetalles(string url)
         {
@@ -164,6 +320,22 @@ namespace TorreControl.Controllers
             bool existe = false;
             try
             {
+
+                // Validar si la orden se encuentra en proceso de Dia Siguiente (estatus = 9 "En conversion")
+                using (var db = new iRouteEntities())
+                {
+                    var pedidodet = db.PedidoHeader_Alterno
+                        .Where(w => w.no_pedido == no_pedido && w.status_id == 9)
+                        .FirstOrDefault();
+
+                    if (pedidodet != null)
+                    {
+                        existe = true;  // Orden válida - Dia Siguiente
+                        return Json(new { result = existe }, JsonRequestBehavior.AllowGet);
+                    }
+                }
+
+
                 OrderServ.GetConfiguration conf = new OrderServ.GetConfiguration();
                 var client_name = conf.GetClientName_EOM();
                 var guid_soap = conf.GetGUID_EOM();
@@ -927,10 +1099,15 @@ namespace TorreControl.Controllers
         public ActionResult ConsultaOrdenDetalle(ViewModelOrdenes modelo)
         {
             if (HttpContext.Session["Usuario_ID"] == null)
-                return RedirectToAction("LogIn");
+            {
+                Session.Clear();   // Elimina todos los valores de la sesión
+                Session.Abandon(); // Finaliza la sesión actual
 
-			// Call UpdateModel and let it do it's magic.
-			if (modelo != null) {
+                Response.Redirect(Url.Action("LogIn", "Home"));
+            }
+
+            // Call UpdateModel and let it do it's magic.
+            if (modelo != null) {
 				UpdateModel(modelo);
 				if (modelo.metodo_entrega == "express")
 				{
