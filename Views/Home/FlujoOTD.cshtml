@@ -67,121 +67,164 @@
     </nav>
 
     <div id="Pantalla" style="margin-left: 10px;">
-        <div class="container">
-            <div class="dashboard-indicadores">
-                <div class="stats-section">
-                    <div class="card-metric gray"><span class="title">Metodo Entrega</span></div>
-                    <div class="card-metric gray"><span class="title">Recibidas</span></div>
-                    <div class="card-metric gray"><span class="title">En Surtido</span></div>
-                    <div class="card-metric gray"><span class="title">Surtidas</span></div>
-                    <div class="card-metric gray"><span class="title">En transito</span></div>
-                    <div class="card-metric gray"><span class="title">Entregadas</span></div>
-                    <div class="card-metric gray"><span class="title">Canceladas</span></div>
+        <div id="dashboard">
+            <div class="container">
+                <div class="dashboard-indicadores">
+                    <div class="stats-section">
+                        <div class="card-metric gray"><span class="title">Metodo Entrega</span></div>
+                        <div class="card-metric gray"><span class="title">Recibidas</span></div>
+                        <div class="card-metric gray"><span class="title">En Surtido</span></div>
+                        <div class="card-metric gray"><span class="title">Surtidas</span></div>
+                        <div class="card-metric gray"><span class="title">En transito</span></div>
+                        <div class="card-metric gray"><span class="title">Entregadas</span></div>
+                        <div class="card-metric gray"><span class="title">Canceladas</span></div>
+                    </div>
+                    <div class="stats-section">
+                        <div class="card-metric blue"><span class="title">Entrega Estandar</span><i class="fas fa-truck-moving value"></i></div>
+                        <div class="card-metric blue"><span class="value" id="totalOrdenes">--</span><span class="title" id="porcentajefijo">--</span></div>
+                        <div class="card-metric blue"><span class="value" id="enSurtido">--</span><span class="title" id="porcentajeEnSurtido">--</span></div>
+                        <div class="card-metric blue"><span class="value" id="conguia">--</span><span class="title" id="porcentajeConguia">--</span></div>
+                        <div class="card-metric blue"><span class="value" id="enTransito">--</span><span class="title" id="porcentajeEnTransito">--</span></div>
+                        <div class="card-metric blue"><span class="value" id="entregadas">--</span><span class="title" id="porcentajeEntregadas">--</span></div>
+                        <div class="card-metric blue"><span class="value" id="canceladas">--</span><span class="title" id="porcentajeCanceladas">--</span></div>
+                    </div>
+                    <div class="stats-section">
+                        <div class="card-metric eemd"><span class="title">Entrega Express (Mismo Dia)</span><i class="fas fa-motorcycle value"></i></div>
+                        <div class="card-metric eemd"><span class="value" id="totalOrdenesRappi">--</span><span class="title" id="porcentajefijoRappi">--</span></div>
+                        <div class="card-metric eemd"><span class="value" id="enSurtidoRappi">--</span><span class="title" id="porcentajeEnSurtidoRappi">--</span></div>
+                        <div class="card-metric eemd"><span class="value" id="conguiaRappi">--</span><span class="title" id="porcentajeConguiaRappi">--</span></div>
+                        <div class="card-metric eemd"><span class="value" id="enTransitoRappi">--</span><span class="title" id="porcentajeEnTransitoRappi">--</span></div>
+                        <div class="card-metric eemd"><span class="value" id="entregadasRappi">--</span><span class="title" id="porcentajeEntregadasRappi">--</span></div>
+                        <div class="card-metric eemd"><span class="value" id="canceladasRappi">--</span><span class="title" id="porcentajeCanceladasRappi">--</span></div>
+                    </div>
+                    <div class="stats-section">
+                        <div class="card-metric green"><span class="title">Entrega Express (Dia siguiente)</span><i class="fas fa-truck-fast value"></i></div>
+                        <div class="card-metric green"><span class="value green" id="totalOrdenesRappids">--</span><span class="title" id="porcentajefijoRappids">--</span></div>
+                        <div class="card-metric green"><span class="value green" id="enSurtidoRappids">--</span><span class="title" id="porcentajeEnSurtidoRappids">--</span></div>
+                        <div class="card-metric green"><span class="value green" id="conguiaRappids">--</span><span class="title" id="porcentajeConguiaRappids">--</span></div>
+                        <div class="card-metric green"><span class="value green" id="enTransitoRappids">--</span><span class="title" id="porcentajeEnTransitoRappids">--</span></div>
+                        <div class="card-metric green"><span class="value green" id="entregadasRappids">--</span><span class="title" id="porcentajeEntregadasRappids">--</span></div>
+                        <div class="card-metric green"><span class="value green" id="canceladasRappids">--</span><span class="title" id="porcentajeCanceladasRappids">--</span></div>
+                    </div>
+                    <div class="stats-section">
+                        <div class="card-metric red"><span class="title">Recoger en Tienda</span><i class="fas fa-store value"></i></div>
+                        <div class="card-metric red"><span class="value" id="totalOrdenesEOM">--</span><span class="title" id="porcentajefijoEOM">--</span></div>
+                        <div class="card-metric red"><span class="value" id="enSurtidoEOM">--</span><span class="title" id="porcentajeEnSurtidoEOM">--</span></div>
+                        <div class="card-metric red"><span class="value" id="conguiaEOM">--</span><span class="title" id="porcentajeConguiaEOM">--</span></div>
+                        <div class="card-metric red"><span class="value" id="enTransitoEOM">--</span><span class="title" id="porcentajeEnTransitoEOM">--</span></div>
+                        <div class="card-metric red"><span class="value" id="entregadasEOM">--</span><span class="title" id="porcentajeEntregadasEOM">--</span></div>
+                        <div class="card-metric red"><span class="value" id="canceladasEOM">--</span><span class="title" id="porcentajeCanceladasEOM">--</span></div>
+                    </div>
+                    <div class="stats-section">
+                        <div class="card-metric gold"><span class="title">Total General</span><i class="fas fa-box-open value"></i></div>
+                        <div class="card-metric gold"><span class="value" id="totalgral">--</span><span class="title" id="porcentajefijogral">--</span></div>
+                        <div class="card-metric gold"><span class="value" id="enSurtidogral">--</span><span class="title" id="porcentajeEnSurtidogral">--</span></div>
+                        <div class="card-metric gold"><span class="value" id="conguiagral">--</span><span class="title" id="porcentajeConguiagral">--</span></div>
+                        <div class="card-metric gold"><span class="value" id="enTransitogral">--</span><span class="title" id="porcentajeEnTransitogral">--</span></div>
+                        <div class="card-metric gold"><span class="value" id="entregadasgral">--</span><span class="title" id="porcentajeEntregadasgral">--</span></div>
+                        <div class="card-metric gold"><span class="value" id="canceladasgral">--</span><span class="title" id="porcentajeCanceladasgral">--</span></div>
+                    </div>
+                    @*<div class="alert-umbral" id="alertaUmbral" style="display:none;">
+                            ⚠️ El tiempo promedio de Pick & Pack supera los 120 minutos. Revisa los procesos.
+                        </div>*@
                 </div>
-                <div class="stats-section">
-                    <div class="card-metric blue"><span class="title">Entrega Estandar</span></div>
-                    <div class="card-metric blue"><span class="value" id="totalOrdenes">--</span><span class="title" id="porcentajefijo">--</span></div>
-                    <div class="card-metric blue"><span class="value" id="enSurtido">--</span><span class="title" id="porcentajeEnSurtido">--</span></div>
-                    <div class="card-metric blue"><span class="value" id="conguia">--</span><span class="title" id="porcentajeConguia">--</span></div>
-                    <div class="card-metric blue"><span class="value" id="enTransito">--</span><span class="title" id="porcentajeEnTransito">--</span></div>
-                    <div class="card-metric blue"><span class="value" id="entregadas">--</span><span class="title" id="porcentajeEntregadas">--</span></div>
-                    <div class="card-metric blue"><span class="value" id="canceladas">--</span><span class="title" id="porcentajeCanceladas">--</span></div>
+                <!-- Loader (spinner) -->
+                <div id="overlay" class="overlay">
+                    <i class="fas fa-spinner fa-spin" style="margin:4px;"></i> Cargando...
                 </div>
-                <div class="stats-section">
-                    <div class="card-metric orange"><span class="title">Entrega Express <br /> (Mismo Dia)</span></div>
-                    <div class="card-metric orange"><span class="value" id="totalOrdenesRappi">--</span><span class="title" id="porcentajefijoRappi">--</span></div>
-                    <div class="card-metric orange"><span class="value" id="enSurtidoRappi">--</span><span class="title" id="porcentajeEnSurtidoRappi">--</span></div>
-                    <div class="card-metric orange"><span class="value" id="conguiaRappi">--</span><span class="title" id="porcentajeConguiaRappi">--</span></div>
-                    <div class="card-metric orange"><span class="value" id="enTransitoRappi">--</span><span class="title" id="porcentajeEnTransitoRappi">--</span></div>
-                    <div class="card-metric orange"><span class="value" id="entregadasRappi">--</span><span class="title" id="porcentajeEntregadasRappi">--</span></div>
-                    <div class="card-metric orange"><span class="value" id="canceladasRappi">--</span><span class="title" id="porcentajeCanceladasRappi">--</span></div>
-                </div>
-                <div class="stats-section">
-                    <div class="card-metric green"><span class="title">Entrega Express <br /> (Dia siguiente)</span></div>
-                    <div class="card-metric green"><span class="value green" id="totalOrdenesRappids">--</span><span class="title" id="porcentajefijoRappids">--</span></div>
-                    <div class="card-metric green"><span class="value green" id="enSurtidoRappids">--</span><span class="title" id="porcentajeEnSurtidoRappids">--</span></div>
-                    <div class="card-metric green"><span class="value green" id="conguiaRappids">--</span><span class="title" id="porcentajeConguiaRappids">--</span></div>
-                    <div class="card-metric green"><span class="value green" id="enTransitoRappids">--</span><span class="title" id="porcentajeEnTransitoRappids">--</span></div>
-                    <div class="card-metric green"><span class="value green" id="entregadasRappids">--</span><span class="title" id="porcentajeEntregadasRappids">--</span></div>
-                    <div class="card-metric green"><span class="value green" id="canceladasRappids">--</span><span class="title" id="porcentajeCanceladasRappids">--</span></div>
-                </div>
-                <div class="stats-section">
-                    <div class="card-metric red"><span class="title">Recoger en Tienda</span></div>
-                    <div class="card-metric red"><span class="value" id="totalOrdenesEOM">--</span><span class="title" id="porcentajefijoEOM">--</span></div>
-                    <div class="card-metric red"><span class="value" id="enSurtidoEOM">--</span><span class="title" id="porcentajeEnSurtidoEOM">--</span></div>
-                    <div class="card-metric red"><span class="value" id="conguiaEOM">--</span><span class="title" id="porcentajeConguiaEOM">--</span></div>
-                    <div class="card-metric red"><span class="value" id="enTransitoEOM">--</span><span class="title" id="porcentajeEnTransitoEOM">--</span></div>
-                    <div class="card-metric red"><span class="value" id="entregadasEOM">--</span><span class="title" id="porcentajeEntregadasEOM">--</span></div>
-                    <div class="card-metric red"><span class="value" id="canceladasEOM">--</span><span class="title" id="porcentajeCanceladasEOM">--</span></div>
-                </div>
-                <div class="stats-section">
-                    <div class="card-metric gold"><span class="title">Total General</span></div>
-                    <div class="card-metric gold"><span class="value" id="totalgral">--</span><span class="title" id="porcentajefijogral">--</span></div>
-                    <div class="card-metric gold"><span class="value" id="enSurtidogral">--</span><span class="title" id="porcentajeEnSurtidogral">--</span></div>
-                    <div class="card-metric gold"><span class="value" id="conguiagral">--</span><span class="title" id="porcentajeConguiagral">--</span></div>
-                    <div class="card-metric gold"><span class="value" id="enTransitogral">--</span><span class="title" id="porcentajeEnTransitogral">--</span></div>
-                    <div class="card-metric gold"><span class="value" id="entregadasgral">--</span><span class="title" id="porcentajeEntregadasgral">--</span></div>
-                    <div class="card-metric gold"><span class="value" id="canceladasgral">--</span><span class="title" id="porcentajeCanceladasgral">--</span></div>
-                </div>
-                @*<div class="alert-umbral" id="alertaUmbral" style="display:none;">
-                    ⚠️ El tiempo promedio de Pick & Pack supera los 120 minutos. Revisa los procesos.
-                </div>*@
             </div>
-            <!-- Loader (spinner) -->
-            <div id="overlay" class="overlay">
-                <i class="fas fa-spinner fa-spin" style="margin:4px;"></i> Cargando...
-            </div>
+
         </div>
 
-        <div id="windowForAssign3">
-        </div>
-
-        <div class="graficas-container" style="margin:0 0px 0 10px;">
-            <h3 style="text-align:center;">📊 Visualización de datos</h3>
-
-            <div style="display: flex; gap: 30px; flex-wrap: wrap; margin-top: 30px;">
-                <div style="flex: 1; min-width: 300px; height: 300px;">
-                    <canvas id="graficoEE" width="300" height="250"></canvas>
+        <div id="graficas">
+            <div class="graficas-container" style="margin:0 0px 40px 10px;">
+                <div class="fancy-divider">
+                    <span><i class="fas fa-chart-bar"></i>  Visualización de datos <i class="fas fa-chart-bar"></i></span>
                 </div>
-                <div style="flex: 1; min-width: 300px; height: 300px;">
-                    <canvas id="graficoRET" width="400" height="250"></canvas>
+                <div style="display: flex; gap: 30px; flex-wrap: wrap; margin-top: 30px;">
+                    <div style="flex: 1; min-width: 300px; height: 300px;">
+                        <canvas id="graficoEE" width="300" height="250"></canvas>
+                    </div>
+                    <div style="flex: 1; min-width: 300px; height: 300px;">
+                        <canvas id="graficoRET" width="400" height="250"></canvas>
+                    </div>
                 </div>
-            </div>
-            <div style="display: flex; gap: 30px; flex-wrap: wrap; margin-top: 30px;">
-                <div style="flex: 1; min-width: 300px; height: 300px;">
-                    <canvas id="graficoEEMD" width="400" height="250"></canvas>
+                <div style="display: flex; gap: 30px; flex-wrap: wrap; margin-top: 30px;">
+                    <div style="flex: 1; min-width: 300px; height: 300px;">
+                        <canvas id="graficoEEMD" width="400" height="250"></canvas>
+                    </div>
+                    <div style="flex: 1; min-width: 300px; height: 300px;">
+                        <canvas id="graficoEEDS" width="300" height="250"></canvas>
+                    </div>
                 </div>
-                <div style="flex: 1; min-width: 300px; height: 300px;">
-                    <canvas id="graficoEEDS" width="300" height="250"></canvas>
-                </div>
-            </div>
-            <div style="display: flex; gap: 30px; flex-wrap: wrap;">
-                <div style="flex: 1; min-width: 300px; height: 300px;">
-                    <canvas id="graficoTotales" width="300" height="250"></canvas>
-                </div>
-                <div style="flex: 1; min-width: 300px; height: 300px;">
-                    <canvas id="graficoMetodos" width="400" height="250"></canvas>
-                </div>
-            </div>
-        </div>
-
-        <div style="display: flex; justify-content: flex-end; align-items: center; margin: 40px 20px 10px 0;">
-            <input type="text" id="buscador" class="form-control" placeholder="Buscar en resultados..." style="max-width: 300px; display: inline-block;" onkeyup="filtrarTabla()" />
-            <div id="exportDropdownContainer" style="position: relative; margin-left: 15px">
-                <button id="btnExportarDropdown" class="btn-exportar" onclick="toggleExportDropdown()"><i class="fas fa-download"></i></button>
-                <div id="exportDropdownMenu" class="dropdown-menu-exportar" style="display: none;">
-                    <div onclick="exportarTabla('csv')">Exportar como CSV</div>
-                    <div onclick="exportarTabla('xlsx')">Exportar como Excel</div>
+                <div style="display: flex; gap: 30px; flex-wrap: wrap;">
+                    <div style="flex: 1; min-width: 300px; height: 300px;">
+                        <canvas id="graficoTotales" width="300" height="250"></canvas>
+                    </div>
+                    <div style="flex: 1; min-width: 300px; height: 300px;">
+                        <canvas id="graficoMetodos" width="400" height="250"></canvas>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <div id="resultadoDashboard" class="tabla-container">
+        <div id="tablas" style="background-color: white;">
+            <div class="fancy-divider" style="padding-top: 20px;">
+                <span><i class="fas fa-truck-fast"></i> Ordenes Shipping <i class="fas fa-truck-fast"></i></span>
+            </div>
+            <div style="display: flex; justify-content: flex-end; align-items: center; margin: 0px 20px 10px 0;">
+                <input type="text" id="buscador" class="form-control" placeholder="Buscar en resultados..." style="max-width: 300px; display: inline-block;" onkeyup="filtrarTabla()" />
+                <div id="exportDropdownContainer" style="position: relative; margin-left: 15px">
+                    <button id="btnExportarDropdown" class="btn-exportar" onclick="toggleExportDropdown()"><i class="fas fa-download"></i></button>
+                    <div id="exportDropdownMenu" class="dropdown-menu-exportar" style="display: none;">
+                        <div onclick="exportarTabla('csv')">Exportar como CSV</div>
+                        <div onclick="exportarTabla('xlsx')">Exportar como Excel</div>
+                    </div>
+                </div>
+            </div>
+            <div id="resultadoDashboard" class="tabla-container">
+            </div>
+
+            <div class="fancy-divider">
+                <span><i class="fas fa-store"></i> Ordenes PickUp <i class="fas fa-store"></i></span>
+            </div>
+            <div style="display: flex; justify-content: flex-end; align-items: center; margin: 0px 20px 10px 0;">
+                <input type="text" id="buscadorpickup" class="form-control" placeholder="Buscar en resultados..." style="max-width: 300px; display: inline-block;" onkeyup="filtrarTablaPickUp()" />
+                <div id="exportDropdownContainerPickUp" style="position: relative; margin-left: 15px">
+                    <button id="btnExportarDropdown" class="btn-exportar" onclick="toggleExportDropdownPickUp()"><i class="fas fa-download"></i></button>
+                    <div id="exportDropdownMenuPickUp" class="dropdown-menu-exportar" style="display: none;">
+                        <div onclick="exportarTablaPickUp('csv')">Exportar como CSV</div>
+                        <div onclick="exportarTablaPickUp('xlsx')">Exportar como Excel</div>
+                    </div>
+                </div>
+            </div>
+            <div id="resultadoPickUp" class="tabla-container">
+            </div>
         </div>
-        <div id="resultadoPickUp" class="tabla-container">
-        </div>
-        
-        <div id="tooltip" class="tooltip-custom"></div>
+    </div>
+    <div id="windowForAssign3">
+    </div>
+    <div id="tooltip" class="tooltip-custom"></div>
+    <!-- Íconos flotantes -->
+    <div id="floating-icons" class="floating-icons">
+        <a href="javascript:void(0)" onclick="mostrarSeccion('dashboard')" title="Dashboard">
+            <div class="icon-container">
+                <i class="fas fa-grip"></i>
+                <span class="icon-title">Dashboard</span>
+            </div>
+        </a>
+        <a href="javascript:void(0)" onclick="mostrarSeccion('graficas')" title="Gráficas">
+            <div class="icon-container">
+                <i class="fas fa-chart-column"></i>
+                <span class="icon-title">Gráficas</span>
+            </div>
+        </a>
+        <a href="javascript:void(0)" onclick="mostrarSeccion('tablas')" title="Tablas">
+            <div class="icon-container">
+                <i class="fas fa-table"></i>
+                <span class="icon-title">Tablas</span>
+            </div>
+        </a>
     </div>
 </body>
 
@@ -319,6 +362,21 @@
 
         var diferenciaHoras = diferenciaMs / (1000 * 60 * 60);
         return diferenciaHoras.toFixed(2); // Para que salgan con decimales bonitos
+    }
+
+    // OCULTAR SECCIONES 
+    document.addEventListener("DOMContentLoaded", function () {
+        document.getElementById("dashboard").style.display = "block";
+        document.getElementById("graficas").style.display = "none";
+        document.getElementById("tablas").style.display = "none";
+    });
+
+    function mostrarSeccion(seccion) {
+        const secciones = ["dashboard", "graficas", "tablas"];
+        secciones.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.style.display = (id === seccion) ? "block" : "none";
+        });
     }
 
     let chartEEMD = null;
@@ -675,7 +733,7 @@
                     });
 
                     // Datos de órdenes Envío Estándar
-                    const categoriasOrdenes = ['En surtido', 'Surtidas', 'En tránsito',  'Entregadas', 'Canceladas'];
+                    const categoriasOrdenes = ['En surtido', 'Surtidas', 'En tránsito', 'Entregadas', 'Canceladas'];
                     const valoresOrdenes = [
                         result.enSurtido,
                         result.conguia,
@@ -735,7 +793,7 @@
                     });
 
                     // Datos de órdenes Envío Express Mismo Día
-                    const categoriasRappi = ['En surtido', 'Surtidas', 'En tránsito',   'Entregadas', 'Canceladas'];
+                    const categoriasRappi = ['En surtido', 'Surtidas', 'En tránsito', 'Entregadas', 'Canceladas'];
                     const valoresRappi = [
                         result.rappiPendientes,
                         result.rappiConGuia,
@@ -855,7 +913,7 @@
                     });
 
                     // Datos de órdenes Pick Up EOM
-                    const categoriasEOM = ['En surtido','Surtidas','En tránsito','Entregadas','Canceladas'];
+                    const categoriasEOM = ['En surtido', 'Surtidas', 'En tránsito', 'Entregadas', 'Canceladas'];
                     const valoresEOM = [
                         result.EnSurtidoEOM,
                         result.surtidasEOM,
@@ -877,7 +935,7 @@
                             datasets: [{
                                 label: 'Órdenes (Pick Up)',
                                 data: valoresEOM,
-                                backgroundColor: '#ea1d2d', 
+                                backgroundColor: '#ea1d2d',
                                 borderColor: '#ea1d2d',
                                 borderWidth: 1
                             }]
@@ -932,6 +990,31 @@
         var input = document.getElementById("buscador");
         var filtro = input.value.toLowerCase();
         var tabla = document.querySelector("#resultadoDashboard table");
+        if (!tabla) return;
+
+        var filas = tabla.getElementsByTagName("tr");
+
+        for (var i = 1; i < filas.length; i++) {
+            var fila = filas[i];
+            var celdas = fila.getElementsByTagName("td");
+            var coincide = false;
+
+            for (var j = 0; j < celdas.length; j++) {
+                var textoCelda = celdas[j].textContent || celdas[j].innerText;
+                if (textoCelda.toLowerCase().indexOf(filtro) > -1) {
+                    coincide = true;
+                    break;
+                }
+            }
+
+            fila.style.display = coincide ? "" : "none";
+        }
+    }
+    // BUSCADOR EN TABLA
+    function filtrarTablaPickUp() {
+        var input = document.getElementById("buscadorpickup");
+        var filtro = input.value.toLowerCase();
+        var tabla = document.querySelector("#resultadoPickUp table");
         if (!tabla) return;
 
         var filas = tabla.getElementsByTagName("tr");
@@ -1088,7 +1171,7 @@
         const csvContent = "data:text/csv;charset=utf-8," + csv.join("\n");
         const link = document.createElement("a");
         link.setAttribute("href", encodeURI(csvContent));
-        link.setAttribute("download", "EnTransito.csv");
+        link.setAttribute("download", "Shipping.csv");
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
@@ -1099,10 +1182,67 @@
 
         const wb = XLSX.utils.book_new();
         const ws = XLSX.utils.table_to_sheet(tabla);
-        XLSX.utils.book_append_sheet(wb, ws, "EnTransito");
+        XLSX.utils.book_append_sheet(wb, ws, "Shipping");
 
-        XLSX.writeFile(wb, "EnTransito.xlsx");
+        XLSX.writeFile(wb, "Shipping.xlsx");
     }
+    // ********* FUNCIONES PARA EXPORTAR TABLA PICKUP *********************
+    function toggleExportDropdownPickUp() {
+        const menu = document.getElementById("exportDropdownMenuPickUp");
+        menu.style.display = (menu.style.display === "block") ? "none" : "block";
+    }
+
+    // Cerrar boton si se hace clic fuera de él
+    document.addEventListener("click", function (event) {
+        const dropdown = document.getElementById("exportDropdownContainerPickUp");
+        if (!dropdown.contains(event.target)) {
+            document.getElementById("exportDropdownMenuPickUp").style.display = "none";
+        }
+    });
+    function exportarTablaPickUp(formato) {
+        if (formato === "csv") {
+            exportarCSVPickUp();
+        } else if (formato === "xlsx") {
+            exportarExcelPickUp();
+        }
+    }
+    function exportarCSVPickUp() {
+        const tabla = document.querySelector("#resultadoPickUp table");
+        if (!tabla) return;
+
+        let csv = [];
+        const filas = tabla.querySelectorAll("tr");
+        filas.forEach(fila => {
+            const cols = fila.querySelectorAll("td, th");
+            const filaCSV = Array.from(cols).map(col => `"${col.innerText.replace(/"/g, '""')}"`).join(",");
+            csv.push(filaCSV);
+        });
+
+        const csvContent = "data:text/csv;charset=utf-8," + csv.join("\n");
+        const link = document.createElement("a");
+        link.setAttribute("href", encodeURI(csvContent));
+        link.setAttribute("download", "PickUp.csv");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+    function exportarExcelPickUp() {
+        const tabla = document.querySelector("#resultadoPickUp table");
+        if (!tabla) return;
+
+        const wb = XLSX.utils.book_new();
+        const ws = XLSX.utils.table_to_sheet(tabla);
+        XLSX.utils.book_append_sheet(wb, ws, "PickUp");
+
+        XLSX.writeFile(wb, "PickUp.xlsx");
+    }
+    // ICONOS FLOTANTES
+    window.addEventListener('DOMContentLoaded', () => {
+        const icons = document.getElementById('floating-icons');
+        setTimeout(() => {
+            icons.classList.add('visible');
+        }, 500);
+    });
     // DATOS DE INICIO DE PAGINA
     const fechainicio = new Date();
     fechainicio.setDate(fechainicio.getDate());
@@ -1134,242 +1274,197 @@
 
 <style>
 
-    .encabezado {
-        position: fixed;
-        background-color: transparent;
-        padding: 0px 5px 0px 5px;
-        border-radius: 10px;
-    }
+        .encabezado {
+            position: fixed;
+            background-color: transparent;
+            padding: 0px 5px 0px 5px;
+            border-radius: 10px;
+        }
 
-    .custom-row {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-    }
-
-        .custom-row .col-md-2 {
+        .custom-row {
             display: flex;
             justify-content: center;
             align-items: center;
         }
 
-    .custom-btn {
-        background-color: #b81c34;
-        color: white;
-        font-family: 'Gotham Rounded Book', Arial, sans-serif;
-        transition: background-color 0.3s, transform 0.2s; /* Efecto de transición para el hover */
-    }
-
-        .custom-btn:hover {
-            background-color: #ea1d2d; /* Cambio de color de fondo al pasar el mouse */
-            color: white;
-            transform: scale(1.02); /* Efecto de agrandado al pasar el mouse */
-        }
-
-    .icon-btn {
-        background-color: white;
-        color: black;
-        border: 2px solid #FF0060;
-        /*font-size: 30px;*/ /* Tamaño inicial del icono */
-        /*padding: 3px 6px 3px 6px;*/
-        transition: transform 0.3s, font-size 0.3s; /* Transiciones suaves */
-    }
-
-        .icon-btn:hover {
-            background-color: #b81c34;
-            color: white;
-            /*font-size: 32px;*/ /* Tamaño del icono cuando pasa el ratón */
-            transform: scale(1.02); /* Agranda el icono ligeramente */
-        }
-
-    .icon-size {
-        font-size: 18px;
-        /*color: #b81c34;*/
-        /*font-size: 30px;  Tamaño inicial del icono*/
-        /*transition: transform 0.3s, font-size 0.3s;  Transiciones suaves*/
-    }
-
-        .icon-size:hover {
-            /*font-size: 32px;*/
-            /*color: #ea1d2d;
-        font-size: 32px;  Tamaño del icono cuando pasa el ratón
-        transform: scale(1.02);  Agranda el icono ligeramente */
-        }
-
-    .calendario {
-        border-radius: 10px;
-        /*border: 2px solid #FF0060;*/
-        padding: 4px;
-    }
-
-        .calendario:hover {
-            transform: scale(1.02); /* Agranda el icono ligeramente */
-        }
-
-    /***************NAV******************/
-    /* ESTILO PARA LOS DROPDOWN */
-    .dropdown {
-        width: 150px;
-        margin: 0px 0px 0px 0px;
-    }
-
-    /* Estilo para el contenido del dropdown */
-    .dropdown-content {
-        display: none;
-        position: absolute;
-        color: #333;
-        background-color: #f9f9f9;
-        height: auto;
-        max-height: 400px;
-        width: 200px;
-        min-width: 250px;
-        box-shadow: 0px 8px 16px rgba(0, 0, 0, 0.2);
-        z-index: 1;
-        /*border: 1px solid #ccc;*/
-        overflow-y: auto;
-        resize: both; /* Permite cambiar el tamaño */
-        overflow: auto; /* Asegura que el contenido se ajuste al tamaño */
-    }
-
-
-        .dropdown-content label {
-            display: block;
-            padding: 8px;
-            cursor: pointer;
-        }
-
-            .dropdown-content label:hover {
-                background-color: #f1f1f1;
+            .custom-row .col-md-2 {
+                display: flex;
+                justify-content: center;
+                align-items: center;
             }
 
-    .dropdown button {
-        width: 100%;
-        padding: 5px;
-        text-align: left;
-        display: flex;
-        justify-content: space-between;
-    }
-
-    .show {
-        display: block;
-    }
-    /* Estilo para el ícono de flecha */
-    .arrow {
-        font-size: 16px;
-    }
-
-    /* Estilo para el ícono de flecha */
-    .arrow2, .arrow3, .arrow4 {
-        font-size: 16px;
-    }
-    /***************NAV******************/
-
-    .contenido {
-        margin-left: 30px;
-    }
-
-    nav {
-        background-color: #2c3e50;
-        padding: 10px 20px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        color: white;
-        margin-top: 0px;
-        max-width: 100%;
-    }
-
-        nav h1 {
-            margin: 0;
-            font-size: 20px;
-        }
-
-    .buscador-container {
-        display: flex;
-        align-items: center;
-        gap: 20px;
-    }
-
-    .form-control {
-        padding: 8px;
-        width: 300px;
-        border-radius: 4px;
-        border: none;
-        outline: none;
-        font-size: 14px;
-    }
-
-    .buscar {
-        padding: 8px 16px;
-        background-color: #3498db;
-        border: none;
-        border-radius: 4px;
-        color: white;
-        cursor: pointer;
-        font-size: 14px;
-        transition: background-color 0.3s ease;
-    }
-
-        .buscar:hover {
-            background-color: #2980b9;
-        }
-
-    /**************************************Tablas*********************************************/
-    .tabla-container {
-        width: 98%;
-        max-height: 400px;
-        overflow-y: auto;
-        border: none;
-        margin: 0 auto;
-        margin-bottom: 20px;
-        border-radius: 15px;
-    }
-
-    table {
-        border-collapse: collapse;
-        width: 100%;
-        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        font-size: 14px;
-        background-color: #fff;
-        box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
-        border: none;
-    }
-
-    thead th {
-        position: sticky;
-        top: 0;
-        background-color: #f0f4f8;
-        z-index: 1;
-        border-bottom: 2px solid #999;
-    }
-
-    th, td {
-        padding: 8px 12px;
-        border: 1px solid #ddd;
-        text-align: center;
-    }
-
-    tbody tr:nth-child(even) {
-        background-color: #f9f9f9;
-    }
-
-    /*table {
-        background-color: white;
-    }
-
-        table th {
+        .custom-btn {
             background-color: #b81c34;
             color: white;
-            text-align: center;
+            font-family: 'Gotham Rounded Book', Arial, sans-serif;
+            transition: background-color 0.3s, transform 0.2s; /* Efecto de transición para el hover */
         }
 
-    #resultadoDashboard, #resultadoPickUp {
-        max-height: 300px;*/ /* ajusta a lo que necesites */
-        /*overflow-y: auto;
-        display: block;
-    }
+            .custom-btn:hover {
+                background-color: #ea1d2d; /* Cambio de color de fondo al pasar el mouse */
+                color: white;
+                transform: scale(1.02); /* Efecto de agrandado al pasar el mouse */
+            }
 
-        #resultadoDashboard table, #resultadoPickUp table {
+        .icon-btn {
+            background-color: white;
+            color: black;
+            border: 2px solid #FF0060;
+            /*font-size: 30px;*/ /* Tamaño inicial del icono */
+            /*padding: 3px 6px 3px 6px;*/
+            transition: transform 0.3s, font-size 0.3s; /* Transiciones suaves */
+        }
+
+            .icon-btn:hover {
+                background-color: #b81c34;
+                color: white;
+                /*font-size: 32px;*/ /* Tamaño del icono cuando pasa el ratón */
+                transform: scale(1.02); /* Agranda el icono ligeramente */
+            }
+
+        .icon-size {
+            font-size: 18px;
+            /*color: #b81c34;*/
+            /*font-size: 30px;  Tamaño inicial del icono*/
+            /*transition: transform 0.3s, font-size 0.3s;  Transiciones suaves*/
+        }
+
+            .icon-size:hover {
+                /*font-size: 32px;*/
+                /*color: #ea1d2d;
+            font-size: 32px;  Tamaño del icono cuando pasa el ratón
+            transform: scale(1.02);  Agranda el icono ligeramente */
+            }
+
+        .calendario {
+            border-radius: 10px;
+            /*border: 2px solid #FF0060;*/
+            padding: 4px;
+        }
+
+            .calendario:hover {
+                transform: scale(1.02); /* Agranda el icono ligeramente */
+            }
+
+        /***************NAV******************/
+        /* ESTILO PARA LOS DROPDOWN */
+        .dropdown {
+            width: 150px;
+            margin: 0px 0px 0px 0px;
+        }
+
+        /* Estilo para el contenido del dropdown */
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            color: #333;
+            background-color: #f9f9f9;
+            height: auto;
+            max-height: 400px;
+            width: 200px;
+            min-width: 250px;
+            box-shadow: 0px 8px 16px rgba(0, 0, 0, 0.2);
+            z-index: 1001;
+            /*border: 1px solid #ccc;*/
+            overflow-y: auto;
+            resize: both; 
+            overflow: auto; 
+        }
+
+
+            .dropdown-content label {
+                display: block;
+                padding: 8px;
+                cursor: pointer;
+            }
+
+                .dropdown-content label:hover {
+                    background-color: #f1f1f1;
+                }
+
+        .dropdown button {
+            width: 100%;
+            padding: 5px;
+            text-align: left;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .show {
+            display: block;
+        }
+        /* Estilo para el ícono de flecha */
+        .arrow {
+            font-size: 16px;
+        }
+
+        /* Estilo para el ícono de flecha */
+        .arrow2, .arrow3, .arrow4 {
+            font-size: 16px;
+        }
+        /***************NAV******************/
+
+        .contenido {
+            margin-left: 30px;
+        }
+
+        nav {
+            background-color: #2c3e50;
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: white;
+            max-width: 100%;
+        }
+
+            nav h1 {
+                margin: 0;
+                font-size: 20px;
+            }
+
+        .buscador-container {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .form-control {
+            padding: 8px;
+            width: 300px;
+            border-radius: 4px;
+            border: none;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .buscar {
+            padding: 8px 16px;
+            background-color: #3498db;
+            border: none;
+            border-radius: 4px;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s ease;
+        }
+
+            .buscar:hover {
+                background-color: #2980b9;
+            }
+
+        /**************************************Tablas*********************************************/
+        .tabla-container {
+            width: 98%;
+            max-height: 400px;
+            overflow-y: auto;
+            border: none;
+            margin: 0 auto;
+            margin-bottom: 60px;
+            border-radius: 15px;
+        }
+
+        table {
             border-collapse: collapse;
             width: 100%;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -1377,134 +1472,135 @@
             background-color: #fff;
             box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
             border: none;
-            border-radius: 8px;
-            overflow: hidden;
-            margin-left: 10px;
-            table-layout: fixed;
         }
 
-        #resultadoDashboard thead, #resultadoPickUp thead {
+        thead th {
+            position: sticky;
+            top: 0;
             background-color: #f0f4f8;
-            border: none;
-            position: sticky;
-            top: 0;
-            background-color: #f0f4f8;*/ /* mismo color del header */
-            /*z-index: 2;
+            z-index: 1;
+            border-bottom: 2px solid #999;
         }
 
-        #resultadoDashboard th, #resultadoPickUp th {
+        th, td {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
             text-align: center;
-            padding: 12px 16px;
+        }
+
+        tbody tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        /* VENTANA FLOTANTE DE ORDENES*/
+        .tooltip-custom {
+            position: absolute;
+            background-color: #ffffff;
             color: #333;
-            font-weight: 600;
-            border: none;*/
-            /*border-bottom: 2px solid #ddd;*/
-            /*white-space: nowrap;
-            position: sticky;
-            top: 0;
-            background-color: #f0f4f8;*/ /* mismo color del header */
-            /*z-index: 2;
+            padding: 10px 15px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            font-size: 13px;
+            max-width: 300px;
+            z-index: 1000;
+            pointer-events: none;
+            display: none;
+            transition: opacity 0.2s ease;
         }
 
-    #resultadoDashboard td, #resultadoPickUp td {
-        padding: 10px 5px;*/
-        /*border-bottom: 1px solid #eee;*/
-        /*border: none;
-        color: #444;
-        vertical-align: middle;
-        text-align: center;
-        white-space: nowrap;
-    }
 
-    #resultadoDashboard tr:hover, #resultadoPickUp tr:hover {
-        background-color: #f9fafc;
-        border: none;
-    }
+            .tooltip-custom .carrier-name {
+                font-weight: bold;
+                color: #b81c34;
+            }
 
-    #resultadoDashboard tbody tr:last-child td, #resultadoPickUp tbody tr:last-child td {
-        border-bottom: none;
-        border: none;
-    }*/
+            .tooltip-custom .carrier-count {
+                /*font-weight: bold;*/
+                color: black;
+            }
 
-    /* VENTANA FLOTANTE DE ORDENES*/
-    .tooltip-custom {
-        position: absolute;
-        background-color: #ffffff;
-        color: #333;
-        padding: 10px 15px;
-        border-radius: 8px;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-        font-size: 13px;
-        max-width: 300px;
-        z-index: 1000;
-        pointer-events: none;
-        display: none;
-        transition: opacity 0.2s ease;
-    }
-
-
-        .tooltip-custom .carrier-name {
+        .rojo-tiempo {
+            background-color: #ffcccc !important;
+            color: #a10000;
             font-weight: bold;
-            color: #b81c34;
         }
 
-        .tooltip-custom .carrier-count {
-            /*font-weight: bold;*/
-            color: black;
-        }
-
-    .rojo-tiempo {
-        background-color: #ffcccc !important;
-        color: #a10000;
-        font-weight: bold;
-    }
-
-    /* BOTON EXPORTAR*/
-    .btn-exportar {
-        background-color: #6c7679;
-        color: white;
-        padding: 8px 16px;
-        border: none;
-        cursor: pointer;
-        border-radius: 4px;
-        font-weight: bold;
-        margin-right: 10px;
-    }
-
-        .btn-exportar:hover {
-            background-color: #05788c;
-        }
-
-    .dropdown-menu-exportar {
-        position: absolute;
-        top: 100%;
-        right: 0;
-        background-color: white;
-        border: 1px solid #ccc;
-        border-radius: 4px;
-        width: 180px;
-        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
-    }
-
-        .dropdown-menu-exportar div {
-            padding: 10px;
+        /* BOTON EXPORTAR*/
+        .btn-exportar {
+            background-color: #6c7679;
+            color: white;
+            padding: 8px 16px;
+            border: none;
             cursor: pointer;
-            border-bottom: 1px solid #eee;
+            border-radius: 4px;
+            font-weight: bold;
+            margin-right: 10px;
         }
 
-            .dropdown-menu-exportar div:hover {
-                background-color: #f1f1f1;
+            .btn-exportar:hover {
+                background-color: #05788c;
             }
 
-            .dropdown-menu-exportar div:last-child {
-                border-bottom: none;
+        .dropdown-menu-exportar {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background-color: white;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            width: 180px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+        }
+
+            .dropdown-menu-exportar div {
+                padding: 10px;
+                cursor: pointer;
+                border-bottom: 1px solid #eee;
             }
 
-    /* **************** Estilo dashboard ******************/
+                .dropdown-menu-exportar div:hover {
+                    background-color: #f1f1f1;
+                }
+
+                .dropdown-menu-exportar div:last-child {
+                    border-bottom: none;
+                }
+
+        /* **************** Estilo dashboard ******************/
+    #dashboard {
+        flex: 1;
+        width: 100%;
+        max-width: 100%;
+        height: 80vh;
+        max-height: 100%;
+        box-sizing: border-box;
+        padding: 10px 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .container {
+        flex: 1;
+        width: 100%;
+        max-width: 100%;
+        height: 100%;
+        max-height: 100%;
+        padding: 10px 20px;
+        box-sizing: border-box;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
     .dashboard-indicadores {
+        flex: 1;
+        /*display: flex;*/
+        width: 100%;
+        max-width: 100%;
+        height: 100%;
+        max-height: 100%;
         font-family: 'Segoe UI', sans-serif;
-        margin-top: 10px;
-        margin-bottom: 30px;
     }
 
     .stats-section {
@@ -1518,7 +1614,7 @@
         flex: 0 0 calc((100% - 6 * 15px) / 7);
         max-width: calc((100% - 6 * 15px) / 7);
         background: #fff;
-        padding: 5px 0 5px 0;
+        padding: 3px 0 3px 0;
         border-radius: 12px;
         box-shadow: 0 4px 10px rgba(0,0,0,0.08);
         text-align: center;
@@ -1527,68 +1623,189 @@
         transition: transform 0.2s;
     }
 
-        .card-metric:hover {
-            transform: scale(1.02);
+            .card-metric:hover {
+                transform: scale(1.02);
+            }
+
+            .card-metric .title {
+                display: block;
+                font-size: 16px;
+                color: #666;
+            }
+
+            .card-metric .value {
+                font-size: 20px;
+                color: #000;
+            }
+
+            .card-metric.green {
+                border-left: 6px solid #3bc36b;
+            }
+
+            .card-metric.red {
+                border-left: 6px solid #ea1d2d;
+            }
+
+            .card-metric.blue {
+                border-left: 6px solid #3498db;
+            }
+
+            .card-metric.eemd {
+                border-left: 6px solid #f1ac0e;
+            }
+
+            .card-metric.gray {
+                border-left: 6px solid #8cb1ae;
+            }
+            .card-metric.gold {
+                border-left: 6px groove #8cb1ae;
+            }
+
+        /* GRAFICAS */
+        .graficas-container {
+            width: 98%;
+            background-color: white;
+            padding: 20px;
+            border-radius: 30px;
         }
 
-        .card-metric .title {
+        canvas {
+            max-width: 100%;
+            height: auto !important;
             display: block;
-            font-size: 15px;
-            color: #666;
-            margin-bottom: 6px;
+            margin: 0 20px 0 20px;
+        }
+        /* SECCION DE DIVISION */
+         .fancy-divider {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          margin: 0 0 10px 0;
+          position: relative;
+          opacity: 0;
+          transform: translateY(20px);
+          animation: fadeInUp 1s ease-out forwards;
         }
 
-        .card-metric .value {
-            font-size: 20px;
-            color: #000;
+            .fancy-divider::before,
+            .fancy-divider::after {
+                content: '';
+                flex: 1;
+                height: 4px;
+                background: linear-gradient(to right, #05788c, #3498db);
+                border-radius: 5px;
+                /*box-shadow: 0 0 5px rgb(0, 0, 0);*/
+            }
+
+        .fancy-divider:not(:empty)::before {
+          margin-right: 1.5rem;
         }
 
-        .card-metric.green {
-            border-left: 6px solid #3bc36b;
+        .fancy-divider:not(:empty)::after {
+          margin-left: 1.5rem;
         }
 
-        .card-metric.red {
-            border-left: 6px solid #ea1d2d;
+            .fancy-divider span {
+                font-size: 2rem;
+                font-weight: 700;
+                background: linear-gradient(to right, #343434, #343434);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                text-transform: uppercase;
+                letter-spacing: 2px;
+                position: relative;
+                padding: 0 0.5em;
+            }
+
+        .fancy-divider span::before {
+          content: "📊";
+          position: absolute;
+          left: -1.8em;
+          font-size: 1.5rem;
         }
 
-        .card-metric.blue {
-            border-left: 6px solid #3498db;
-        }
-
-        .card-metric.orange {
-            border-left: 6px solid #f39c12;
-        }
-
-        .card-metric.gray {
-            border-left: 6px solid #8cb1ae;
-        }
-        .card-metric.gold {
-            border-left: 6px groove #8cb1ae;
-        }
-
-    .alert-umbral {
-        background-color: #ffe1e1;
-        border: 1px solid #ff4d4d;
-        color: #c70000;
-        padding: 15px 20px;
-        margin-bottom: 0px;
-        border-radius: 8px;
-        font-weight: bold;
-        text-align: center;
-        box-shadow: 0 0 5px rgba(255, 0, 0, 0.1);
+       @@keyframes fadeInUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
-    /* GRAFICAS */
-    .graficas-container {
-        width: 98%;
-        background-color: white;
-        padding: 20px;
-        border-radius: 30px;
+    /* Íconos flotantes estilo */
+    .floating-icons {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        display: flex;
+        margin-bottom: 20px;
+        flex-direction: column;
+        gap: 10px;
+        z-index: 1000;
+        opacity: 0;
+        transform: translateX(30px);
+        transition: opacity 0.6s ease-out, transform 0.6s ease-out;
     }
 
-    canvas {
-        max-width: 100%;
-        height: auto !important;
+        .floating-icons a {
+            background-color: #00a1b7;
+            color: white;
+            padding: 12px;
+            border-radius: 50%;
+            text-align: center;
+            text-decoration: none;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15);
+            font-size: 22px;
+            position: relative;
+            transition: background-color 0.3s ease;
+        }
+
+            .floating-icons a:hover {
+                background-color: #0056b3;
+            }
+
+        .floating-icons.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+    /* Contenedor del ícono y texto */
+    .icon-container {
+        display: flex;
+        align-items: center;
+    }
+
+    /* Título que aparece a la izquierda */
+    .icon-title {
+        display: none;
+        position: absolute;
+        width: 100px;
+        left: -120px;
+        background-color: #00a1b7;
+        color: white;
+        padding: 6px;
+        border-radius: 4px;
+        font-size: 16px;
+        white-space: nowrap;
+    }
+        /* Flecha del tooltip */
+        .icon-title::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            right: -7px; /* Cambié right por left */
+            width: 0;
+            height: 0;
+            border-top: 8px solid transparent; /* Cambié border-top por border-top */
+            border-bottom: 8px solid transparent; /* Cambié border-bottom */
+            border-left: 8px solid #00a1b7; /* Cambié border-left */
+            transform: translateY(-50%);
+        }
+    /* Mostrar el título al hacer hover */
+    .floating-icons a:hover .icon-title {
         display: block;
-        margin: 0 20px 0 20px;
     }
+
+    .floating-icons a:hover i {
+        margin-right: 0px;
+    }
+
 </style>

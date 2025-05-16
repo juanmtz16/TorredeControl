@@ -65,50 +65,6 @@
         </div>
 
     </nav>
-
-    @*<div class="pedido-container">
-            <div class="pedido-card">
-                <div class="pedido-header">
-                    <div>
-                        <div class="label">Pedido</div>
-                        <div class="value">@pedido.NumeroOrden</div>
-                    </div>
-                    <div>
-                        <div class="label">Estatus</div>
-                        <div class="value">@pedido.EstatusGNC</div>
-                    </div>
-                </div>
-
-                <div class="pedido-section">
-                    <span class="label">Correo:</span><span class="value">@pedido.Correo</span>
-                </div>
-                <div class="pedido-section">
-                    <span class="label">Método de Pago:</span><span class="value">@pedido.MetodoPago</span>
-                </div>
-                <div class="pedido-section fechas-destacadas">
-                    <div class="label">📅 Fechas del pedido</div>
-                    <div class="fechas-grid">
-                        <div><strong>Creación:</strong> @pedido.FechaCreacion</div>
-                        <div><strong>Inicio:</strong> @pedido.FechaInicio</div>
-                        <div><strong>Final:</strong> @pedido.FechaFinal</div>
-                    </div>
-                </div>
-                <div class="pedido-section">
-                    <span class="label">Tiendas:</span>
-                    <span class="value">Surte: @pedido.TiendaSurte</span> |
-                    <span class="value">Vende: @pedido.TiendaVende</span>
-                </div>
-
-                <div class="pedido-section totales-box">
-                    <div class="totales-item"><span>Subtotal:</span><span>$@pedido.Subtotal.ToString("N2")</span></div>
-                    <div class="totales-item"><span>Descuento:</span><span>$@pedido.Descuento.ToString("N2")</span></div>
-                    <div class="totales-item"><span>Envío:</span><span>$@pedido.Envio.ToString("N2")</span></div>
-                    <div class="totales-item"><span>IVA:</span><span>$@pedido.Iva.ToString("N2")</span></div>
-                    <div class="totales-item total-destacado"><span>Total:</span><span>$@pedido.Total.ToString("N2")</span></div>
-                </div>
-            </div>
-        </div>*@
-
 <div id="Pantalla" style="margin-left: 30px;">
     <div class="container">
         <div class="dashboard-indicadores">
@@ -120,11 +76,11 @@
                 <div class="card-metric red"><span class="title">❌ Canceladas</span><span class="value" id="canceladas">--</span></div>
             </div>
             <div class="stats-section">
-                <div class="card-metric gray"><span class="title">⏱️ Promedio Pick & Pack</span><span class="value" id="promedio">--</span></div>
-                <div class="card-metric gray"><span class="title"><i class="fas fa-chart-line"></i> Desviacion</span><span class="value" id="desviacion">--</span></div>
-                <div class="card-metric gray"><span class="title"><i class="fas fa-arrow-down" style="color:green;"></i>  Mínimo</span><span class="value" id="minimo">--</span></div>
-                <div class="card-metric gray"><span class="title"><i class="fas fa-arrow-up" style="color:red;"></i> Máximo</span><span class="value" id="maximo">--</span></div>
-                <div class="card-metric gray"><span class="title">⚠️ Porcentaje SLA</span><span class="value" id="sla30">--</span></div>
+                <div class="card-metric otro"><span class="title">⏱️ Promedio Pick & Pack</span><span class="value" id="promedio">--</span></div>
+                <div class="card-metric otro"><span class="title"><i class="fas fa-chart-line"></i> Desviacion</span><span class="value" id="desviacion">--</span></div>
+                <div class="card-metric otro"><span class="title"><i class="fas fa-arrow-down" style="color:green;"></i>  Mínimo</span><span class="value" id="minimo">--</span></div>
+                <div class="card-metric otro"><span class="title"><i class="fas fa-arrow-up" style="color:red;"></i> Máximo</span><span class="value" id="maximo">--</span></div>
+                <div class="card-metric otro"><span class="title">⚠️ Porcentaje SLA</span><span class="value" id="sla30">--</span></div>
             </div>
             <div class="alert-umbral" id="alertaUmbral" style="display:none;">
                 ⚠️ El tiempo promedio de Pick & Pack supera los 120 minutos. Revisa los procesos.
@@ -176,54 +132,6 @@
 
     <div id="tooltip" class="tooltip-custom"></div>
 </div>
-    <div class="carrusel-container">
-        <button class="carrusel-btn left" onclick="moverCarrusel(-1)">&#8249;</button>
-        <div class="carrusel" id="carruselPedidos">
-            @foreach (var pedido in pedidos)
-            {
-                <div class="pedido-card">
-                    <div class="pedido-header">
-                        <div>
-                            <div class="label">Pedido</div>
-                            <div class="value">@pedido.NumeroOrden</div>
-                        </div>
-                        <div>
-                            <div class="label">Estatus</div>
-                            <div class="value">@pedido.EstatusGNC</div>
-                        </div>
-                    </div>
-                    <div class="fechas-destacadas">
-                        <div class="label">📅 Fechas del pedido</div>
-                        <div class="fechas-grid">
-                            <div><strong>Creación:</strong> @pedido.FechaCreacion</div>
-                            <div><strong>Inicio:</strong> @pedido.FechaInicio</div>
-                            <div><strong>Final:</strong> @pedido.FechaFinal</div>
-                        </div>
-                    </div>
-                    <div class="pedido-section">
-                        <span class="label">Correo:</span><span class="value">@pedido.Correo</span>
-                    </div>
-                    <div class="pedido-section">
-                        <span class="label">Método:</span><span class="value">@pedido.MetodoPago</span>
-                    </div>
-                    <div class="pedido-section">
-                        <span class="label">Tiendas:</span>
-                        <span class="value">Surte: @pedido.TiendaSurte</span> |
-                        <span class="value">Vende: @pedido.TiendaVende</span>
-                    </div>
-
-                    <div class="pedido-section totales-box">
-                        <div class="totales-item"><span>Subtotal:</span><span>$@(pedido.Subtotal.HasValue ? pedido.Subtotal.Value.ToString("N2") : "0.00")</span></div>
-                        <div class="totales-item"><span>Descuento:</span><span>$@(pedido.Descuento.HasValue ? pedido.Descuento.Value.ToString("N2") : "0.00")</span></div>
-                        <div class="totales-item"><span>Envío:</span><span>$@(pedido.Envio.HasValue ? pedido.Envio.Value.ToString("N2") : "0.00")</span></div>
-                        <div class="totales-item"><span>IVA:</span><span>$@(pedido.Iva.HasValue ? pedido.Iva.Value.ToString("N2") : "0.00")</span></div>
-                        <div class="totales-item total-destacado"><span>Total:</span><span>$@(pedido.Total.HasValue ? pedido.Total.Value.ToString("N2") : "0.00")</span></div>
-                    </div>
-                </div>
-            }
-        </div>
-        <button class="carrusel-btn right" onclick="moverCarrusel(1)">&#8250;</button>
-    </div>
 </body>
 
 <script>
@@ -826,7 +734,7 @@
     }
     // DATOS DE INICIO DE PAGINA
     const fechainicio = new Date();
-    fechainicio.setDate(fechainicio.getDate() - 1); 
+    fechainicio.setDate(fechainicio.getDate()); 
 
     const fechafin = new Date();
     fechafin.setDate(fechafin.getDate() + 1); // Mañana
@@ -1228,6 +1136,9 @@
         }
         .card-metric.gray {
             border-left: 6px solid #8cb1ae;
+        }
+        .card-metric.otro {
+            border-left: 6px groove #07c1a3;
         }
 
     .alert-umbral {

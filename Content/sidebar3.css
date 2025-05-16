@@ -445,6 +445,21 @@ a.sidebar-link:hover {
 .sidebar-items:nth-child(8) {
     animation-delay: 0.8s;
 }
+.sidebar-items:nth-child(9) {
+    animation-delay: 0.9s;
+}
+.sidebar-items:nth-child(10) {
+    animation-delay: 0.10s;
+}
+.sidebar-items:nth-child(11) {
+    animation-delay: 0.11s;
+}
+.sidebar-items:nth-child(12) {
+    animation-delay: 0.12s;
+}
+.sidebar-items:nth-child(13) {
+    animation-delay: 0.13s;
+}
 
 @keyframes slideOption {
     0% {

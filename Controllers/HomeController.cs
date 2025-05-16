@@ -112,7 +112,7 @@ namespace TorreControl.Controllers
                 this.Session["userName"] = (object)one.Properties["displayname"][0].ToString();
                 return true;
             }
-            catch (Exception ex)
+            catch (Exception)
             {
 
                 //ex.ToString();
@@ -3089,7 +3089,7 @@ namespace TorreControl.Controllers
 
         public int GuardarXML_OUT_PickUp(string xml, string filename)
         {
-            string pathLocal = @"C://GNCMexico/EOM OUT PickUp/";
+            //string pathLocal = @"C://GNCMexico/EOM OUT PickUp/";
             int minutosSession = 10;
 
             DateTime date = new DateTime();
@@ -4932,28 +4932,38 @@ namespace TorreControl.Controllers
                 var queryRappiCompleta = queryRappi + construirCondiciones("ph.id_tienda_origen", "lm.description") + " ORDER BY ph.create_date DESC";
                 var queryEOMcompleto = queryEOM + construirCondicionesSoloTienda("affiliate_externalid") + " ORDER BY fecha_creacion DESC";
 
-                var ipickTask = db.Database.SqlQuery<VMPickPack>(
-                    queryPrincipal,
-                    new SqlParameter("@FechaIni", fechaIni),
-                    new SqlParameter("@FechaFin", fechaFin)
-                ).ToListAsync();
+                // Ejecución de tareas SQL de manera paralela
+                var ipickTask = db.Database.SqlQuery<VMPickPack>(queryPrincipal, new SqlParameter("@FechaIni", fechaIni), new SqlParameter("@FechaFin", fechaFin)).ToListAsync();
+                var rappiTask = db2.Database.SqlQuery<VMRappi>(queryRappiCompleta, new SqlParameter("@FechaIni", fechaIni), new SqlParameter("@FechaFin", fechaFin)).ToListAsync();
+                var eomTask = db3.Database.SqlQuery<EOMNotification_Header>(queryEOMcompleto, new SqlParameter("@FechaIni", fechaIni), new SqlParameter("@FechaFin", fechaFin)).ToListAsync();
 
-                var rappiTask = db2.Database.SqlQuery<VMRappi>(
-                    queryRappiCompleta,
-                    new SqlParameter("@FechaIni", fechaIni),
-                    new SqlParameter("@FechaFin", fechaFin)
-                ).ToListAsync();
+                // Manejo de errores individuales
+                var tasks = new List<Task>
+                {
+                    ipickTask.ContinueWith(t =>
+                    {
+                        if (t.IsFaulted) return new List<VMPickPack>();
+                        return t.Result;
+                    }),
+                    rappiTask.ContinueWith(t =>
+                    {
+                        if (t.IsFaulted) return new List<VMRappi>();
+                        return t.Result;
+                    }),
+                    eomTask.ContinueWith(t =>
+                    {
+                        if (t.IsFaulted) return new List<EOMNotification_Header>();
+                        return t.Result;
+                    })
+                };
 
-                var eomTask = db3.Database.SqlQuery<EOMNotification_Header>(
-                    queryEOMcompleto,
-                    new SqlParameter("@FechaIni", fechaIni),
-                    new SqlParameter("@FechaFin", fechaFin)
-                ).ToListAsync();
+                await Task.WhenAll(tasks); // Esperar todas las tareas
 
-                await Task.WhenAll(ipickTask, rappiTask, eomTask);
+                var result = ipickTask.Result;
+                var rappiResult = rappiTask.Result;
+                var eomResult = eomTask.Result;
 
                 // ******************************** VARIABLES PARA ORDENES EN IPICK *********************************** 
-                var result = ipickTask.Result;
 
                 int EnSurtido = result.Count(x => x.EstatusGNC == "Pendiente");
                 int EnTransito = result.Count(x => x.EstatusGNC == "Recolectada");
@@ -5006,7 +5016,6 @@ namespace TorreControl.Controllers
                     .ToList();
 
                 // ***************************************************** VARIABLES PARA ORDENES EN IROUTE ( RAPPI ) ***************************************
-                var rappiResult = rappiTask.Result;
 
                 // ENTREGA EXPRESS MISMO DIA
                 var rappiMismoDia = rappiResult.Where(x => x.DiaSiguiente != true).ToList();
@@ -5029,7 +5038,6 @@ namespace TorreControl.Controllers
                 int rappiCanceladasDS = rappiDiaSiguiente.Count(x => x.Estatus == "Cancelado" || x.Estatus == "Recuperado");
 
                 // ********************************* VARIABLES PARA ORDENES EN EOM ( PICKUP ) *****************************************************
-                var eomResult = eomTask.Result;
                 int eomTotal = eomResult.Count;
 
                 int EnSurtidoEOM = eomResult.Count(x => x.OrderStatus == "Ordered");
