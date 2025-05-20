@@ -33,6 +33,7 @@ using System.Web.Services.Protocols;
 using System.Xml.Serialization;
 using TorreControl.OrderServiceWS;
 using OrderServ = TorreControl.Services;
+using Microsoft.AspNetCore.Mvc;
 
 namespace TorreControl.Controllers
 {
@@ -2801,14 +2802,6 @@ namespace TorreControl.Controllers
 
         public ActionResult ReporteUTF()
         {
-            if (HttpContext.Session["Usuario_ID"] == null)
-            {
-                Session.Clear();   // Elimina todos los valores de la sesión
-                Session.Abandon(); // Finaliza la sesión actual
-
-                Response.Redirect(Url.Action("LogIn", "Home"));
-            }
-
             DateTime fechaIni = new DateTime();
             DateTime fechaFin = new DateTime();
 
@@ -2847,13 +2840,6 @@ namespace TorreControl.Controllers
 
         public ActionResult ReporteUTFRefresh(DateTime prmFechaIni, DateTime prmFechaFin)
         {
-            if (HttpContext.Session["Usuario_ID"] == null)
-            {
-                Session.Clear();   // Elimina todos los valores de la sesión
-                Session.Abandon(); // Finaliza la sesión actual
-
-                Response.Redirect(Url.Action("LogIn", "Home"));
-            }
             DateTime fechaIni = new DateTime();
             DateTime fechaFin = new DateTime();
             if (prmFechaIni != null && prmFechaFin != null)
@@ -2885,13 +2871,6 @@ namespace TorreControl.Controllers
 
         public ActionResult OrdenesUTF(DateTime prmFechaIni, DateTime prmFechaFin)
         {
-            if (HttpContext.Session["Usuario_ID"] == null)
-            {
-                Session.Clear();   // Elimina todos los valores de la sesión
-                Session.Abandon(); // Finaliza la sesión actual
-
-                Response.Redirect(Url.Action("LogIn", "Home"));
-            }
             DateTime fechaIni = new DateTime();
             DateTime fechaFin = new DateTime();
             if (prmFechaIni != null && prmFechaFin != null)
@@ -2947,13 +2926,6 @@ namespace TorreControl.Controllers
 
         public ActionResult ProductosUTF(DateTime prmFechaIni, DateTime prmFechaFin)
         {
-            if (HttpContext.Session["Usuario_ID"] == null)
-            {
-                Session.Clear();   // Elimina todos los valores de la sesión
-                Session.Abandon(); // Finaliza la sesión actual
-
-                Response.Redirect(Url.Action("LogIn", "Home"));
-            }
             DateTime fechaIni = new DateTime();
             DateTime fechaFin = new DateTime();
             if (prmFechaIni != null && prmFechaFin != null)
@@ -3351,13 +3323,6 @@ namespace TorreControl.Controllers
 
         public ActionResult DetalleOrdenesRecuperadas(DateTime prmFechaIni, DateTime prmFechaFin)
         {
-            if (HttpContext.Session["Usuario_ID"] == null)
-            {
-                Session.Clear();   // Elimina todos los valores de la sesión
-                Session.Abandon(); // Finaliza la sesión actual
-
-                return RedirectToAction("LogIn", "Home");
-            }
             DateTime fechaIni = new DateTime();
             DateTime fechaFin = new DateTime();
 
@@ -3418,13 +3383,6 @@ namespace TorreControl.Controllers
 
         public ActionResult DetalleOrdenesCanceladas(DateTime prmFechaIni, DateTime prmFechaFin)
         {
-            if (HttpContext.Session["Usuario_ID"] == null)
-            {
-                Session.Clear();   // Elimina todos los valores de la sesión
-                Session.Abandon(); // Finaliza la sesión actual
-
-                return RedirectToAction("LogIn", "Home");
-            }
             DateTime fechaIni = new DateTime();
             DateTime fechaFin = new DateTime();
 
@@ -4754,7 +4712,7 @@ namespace TorreControl.Controllers
         }
 
         [HttpPost]
-        public async Task<JsonResult> OrdenesIPick(DateTime? fechaIni, DateTime? fechaFin, List<int> tiendas, List<string> carriers)
+        public async Task<JsonResult> OrdenesIPick(DateTime? fechaIni, DateTime? fechaFin, List<int> tiendas, List<string> carriers, bool primeraCarga = false)
         {
             try
             {
@@ -4891,6 +4849,7 @@ namespace TorreControl.Controllers
                 // Funciones para construir condiciones
                 Func<string, string, string> construirCondiciones = (string tiendaCol, string carrierCol) =>
                 {
+                    if (primeraCarga) return ""; // No aplicar filtros si es la primera carga
                     var condiciones = "";
                     if (tiendas?.Any() == true)
                         condiciones += $" AND {tiendaCol} IN ({string.Join(",", tiendas)})";
@@ -4922,6 +4881,7 @@ namespace TorreControl.Controllers
                 // Versión para PickUp
                 Func<string, string> construirCondicionesSoloTienda = (tiendaCol) =>
                 {
+                    if (primeraCarga) return "";
                     var condiciones = "";
                     if (tiendas?.Any() == true)
                         condiciones += $" AND {tiendaCol} IN ({string.Join(",", tiendas)})";
@@ -5021,7 +4981,7 @@ namespace TorreControl.Controllers
                 var rappiMismoDia = rappiResult.Where(x => x.DiaSiguiente != true).ToList();
                 int rappiTotalmd = rappiMismoDia.Count;
 
-                int rappiPendientes = rappiMismoDia.Count(x => x.Estatus == "Ordenado" || x.Estatus == "Valido" || x.Estatus == "En validacion de asignacion");
+                int rappiPendientes = rappiMismoDia.Count(x => x.Estatus == "Ordenado" || x.Estatus == "Aceptado" || x.Estatus == "Valido" || x.Estatus == "En validacion de asignacion");
                 int rappiConGuia = rappiMismoDia.Count(x => x.Estatus == "CreadoRappi_EOM");
                 int rappiEnTransito = rappiMismoDia.Count(x => x.Estatus == "En transito");
                 int rappiEntregadas = rappiMismoDia.Count(x => x.Estatus == "Terminado");
@@ -5031,7 +4991,7 @@ namespace TorreControl.Controllers
                 var rappiDiaSiguiente = rappiResult.Where(x => x.DiaSiguiente == true).ToList();
                 int rappiTotalds = rappiDiaSiguiente.Count;
 
-                int rappiPendientesDS = rappiDiaSiguiente.Count(x => x.Estatus == "Ordenado" || x.Estatus == "Valido" || x.Estatus == "En validacion de asignacion");
+                int rappiPendientesDS = rappiDiaSiguiente.Count(x => x.Estatus == "Ordenado" || x.Estatus == "Aceptado" || x.Estatus == "Valido" || x.Estatus == "En validacion de asignacion");
                 int rappiConGuiaDS = rappiDiaSiguiente.Count(x => x.Estatus == "CreadoRappi_EOM");
                 int rappiEnTransitoDS = rappiDiaSiguiente.Count(x => x.Estatus == "En transito");
                 int rappiEntregadasDS = rappiDiaSiguiente.Count(x => x.Estatus == "Terminado");
@@ -5097,5 +5057,6 @@ namespace TorreControl.Controllers
                 return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
             }
         }
+
     }
 }

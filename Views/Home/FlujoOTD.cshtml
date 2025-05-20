@@ -14,6 +14,7 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
     <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="~/Scripts/flujoOTD.js"></script>
     <link rel="stylesheet" type="text/css" href="~/Content/loader.css">
 </head>
 <br />
@@ -65,7 +66,6 @@
         </div>
 
     </nav>
-
     <div id="Pantalla" style="margin-left: 10px;">
         <div id="dashboard">
             <div class="container">
@@ -80,7 +80,10 @@
                         <div class="card-metric gray"><span class="title">Canceladas</span></div>
                     </div>
                     <div class="stats-section">
-                        <div class="card-metric blue"><span class="title">Entrega Estandar</span><i class="fas fa-truck-moving value"></i></div>
+                        <div class="card-metric blue">
+                            <span class="title">Entrega Estandar</span>
+                            <i class="fas fa-truck-moving value"></i>
+                        </div>
                         <div class="card-metric blue"><span class="value" id="totalOrdenes">--</span><span class="title" id="porcentajefijo">--</span></div>
                         <div class="card-metric blue"><span class="value" id="enSurtido">--</span><span class="title" id="porcentajeEnSurtido">--</span></div>
                         <div class="card-metric blue"><span class="value" id="conguia">--</span><span class="title" id="porcentajeConguia">--</span></div>
@@ -89,7 +92,10 @@
                         <div class="card-metric blue"><span class="value" id="canceladas">--</span><span class="title" id="porcentajeCanceladas">--</span></div>
                     </div>
                     <div class="stats-section">
-                        <div class="card-metric eemd"><span class="title">Entrega Express (Mismo Dia)</span><i class="fas fa-motorcycle value"></i></div>
+                        <div class="card-metric eemd">
+                            <span class="title">Entrega Express (Mismo Dia)</span>
+                            <i class="fas fa-motorcycle value"></i>
+                        </div>
                         <div class="card-metric eemd"><span class="value" id="totalOrdenesRappi">--</span><span class="title" id="porcentajefijoRappi">--</span></div>
                         <div class="card-metric eemd"><span class="value" id="enSurtidoRappi">--</span><span class="title" id="porcentajeEnSurtidoRappi">--</span></div>
                         <div class="card-metric eemd"><span class="value" id="conguiaRappi">--</span><span class="title" id="porcentajeConguiaRappi">--</span></div>
@@ -124,16 +130,8 @@
                         <div class="card-metric gold"><span class="value" id="entregadasgral">--</span><span class="title" id="porcentajeEntregadasgral">--</span></div>
                         <div class="card-metric gold"><span class="value" id="canceladasgral">--</span><span class="title" id="porcentajeCanceladasgral">--</span></div>
                     </div>
-                    @*<div class="alert-umbral" id="alertaUmbral" style="display:none;">
-                            ⚠️ El tiempo promedio de Pick & Pack supera los 120 minutos. Revisa los procesos.
-                        </div>*@
-                </div>
-                <!-- Loader (spinner) -->
-                <div id="overlay" class="overlay">
-                    <i class="fas fa-spinner fa-spin" style="margin:4px;"></i> Cargando...
                 </div>
             </div>
-
         </div>
 
         <div id="graficas">
@@ -201,6 +199,24 @@
             <div id="resultadoPickUp" class="tabla-container">
             </div>
         </div>
+        <!-- Loader (spinner) -->
+        <div id="overlay" class="overlay">
+            <i class="fas fa-spinner fa-spin" style="margin:4px;"></i> Cargando...
+        </div>
+
+        <!-- Modal Personalizado -->
+        <div id="miModal" class="modal-custom">
+            <div class="modal-contenido">
+                <span class="cerrar-modal" onclick="cerrarModal()">&times;</span>
+                <h2 id="modalTitulo">Título del Indicador</h2>
+                <div id="modalCuerpo">
+                    <div id="graficoContainer" style="width: 100%; height: 300px;">
+                        <canvas id="graficoModal"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
     </div>
     <div id="windowForAssign3">
     </div>
@@ -227,7 +243,6 @@
         </a>
     </div>
 </body>
-
 <script>
     var vlRefresh = true;
 
@@ -241,8 +256,7 @@
     //// Crear un temporizador que refresque la página cada 30 segundos
     //setInterval(refrescarPantalla, 30000);
 
-    //// DROPDOWN TIENDAS Y CARRIER
-
+    // DROPDOWN TIENDAS Y CARRIER
     // Función para alternar la visibilidad del dropdown
     function toggleDropdown(dropdownId, arrowId) {
         const allDropdowns = document.querySelectorAll('.dropdown-content');
@@ -364,7 +378,7 @@
         return diferenciaHoras.toFixed(2); // Para que salgan con decimales bonitos
     }
 
-    // OCULTAR SECCIONES 
+    // OCULTAR SECCIONES
     document.addEventListener("DOMContentLoaded", function () {
         document.getElementById("dashboard").style.display = "block";
         document.getElementById("graficas").style.display = "none";
@@ -386,7 +400,7 @@
     let chartEEDS = null;
     let chartRET = null;
 
-    function CambioIndicadores() {
+    function CambioIndicadores(primeraCarga = false) {
         var fechaIni = document.getElementById("FechaIni").value;
         var fechaFin = document.getElementById("FechaFin").value;
 
@@ -406,16 +420,16 @@
             return;
         }
 
-        // Validación: Al menos una tienda seleccionada
-        if (tiendas.length === 0) {
-            alert("Debe seleccionar al menos una tienda.");
-            return;
-        }
+        if (!primeraCarga) {
+            if (tiendas.length === 0) {
+                alert("Debe seleccionar al menos una tienda.");
+                return;
+            }
 
-        // Validación: Al menos un carrier seleccionado
-        if (carriers.length === 0) {
-            alert("Debe seleccionar al menos un carrier.");
-            return;
+            if (carriers.length === 0) {
+                alert("Debe seleccionar al menos un carrier.");
+                return;
+            }
         }
 
         $.ajax({
@@ -425,7 +439,8 @@
                 fechaIni: fechaIni,
                 fechaFin: fechaFin,
                 tiendas: tiendas,
-                carriers: carriers
+                carriers: carriers,
+                primeraCarga: primeraCarga
             },
             traditional: true,
             beforeSend: function () {
@@ -435,6 +450,25 @@
                 const data = result.data;
                 const dataRappi = result.dataRappi;
                 const dataEOM = result.dataEOM;
+
+                window.datosEstandar = data;
+                window.datosRappi = result.rappiMismoDia
+                window.datosRappiDS = result.rappiDiaSiguiente;
+                window.datosEOM = result.dataEOM;
+
+                document.querySelector('.card-metric.blue')?.addEventListener('click', function () {
+                    mostrarDetalleModal('Entrega Estándar', 'estandar', window.datosEstandar);
+                });
+
+                document.querySelector('.card-metric.eemd')?.addEventListener('click', function () {
+                    mostrarDetalleModal('Entrega Express - Mismo Día', 'mismodia', window.datosRappi);
+                });
+                document.querySelector('.card-metric.green')?.addEventListener('click', function () {
+                    mostrarDetalleModal('Entrega Express - Dia Siguiente', 'diasig', window.datosRappiDS);
+                });
+                document.querySelector('.card-metric.red')?.addEventListener('click', function () {
+                    mostrarDetalleModal('Recoger en Tienda', 'pickup', window.datosEOM);
+                });
 
                 if (data?.length > 0 || dataRappi?.length > 0 || dataEOM?.length > 0) {
                     $("#overlay").hide();  // Ocultar el loader
@@ -546,6 +580,7 @@
                     html += '<th>Fecha Inicio</th>';
                     html += '<th>Fecha Final</th>';
                     html += '<th>Tiempo PickPack</th>';
+                    html += '<th>Tienda Surte</th>';
                     html += '<th>Carrier</th>';
                     html += '<th>EstatusCarrier</th>';
                     html += '<th>EstatusGNC</th>';
@@ -563,6 +598,7 @@
                         let colorClass = horas > limiteHoras ? 'rojo-tiempo' : '';
                         let tiempoFormateado = formatearHorasDecimal(horas);
                         html += `<td class="${colorClass}">${tiempoFormateado}</td>`;
+                        html += '<td>' + (item.TiendaSurte ? item.TiendaSurte : 'Sin tienda') + '</td>';
                         html += '<td>' + (item.Carrier ? item.Carrier : 'Sin Carrier') + '</td>';
                         if (item.EventCodeIPick) {
                             let evento = item.EventCodeIPick === 'Entregado' ? 'Entregado a carrier' : item.EventCodeIPick;
@@ -590,8 +626,13 @@
                         let colorClass = horas > limiteHoras ? 'rojo-tiempo' : '';
                         let tiempoFormateado = formatearHorasDecimal(horas);
                         html += `<td class="${colorClass}">${tiempoFormateado}</td>`;
+                        html += '<td>' + (item.TiendaSurte ? item.TiendaSurte : 'Sin tienda') + '</td>';
                         html += '<td>' + (item.Carrier ? item.Carrier : 'Sin Carrier') + '</td>';
-                        html += '<td>' + item.EstatusRappi + '</td>';
+                        if (item.EstatusRappi) {
+                            html += '<td>' + item.EstatusRappi + '</td>';
+                        } else {
+                            html += '<td>Sin evento</td>';
+                        }
                         html += '<td>' + item.Estatus + '</td>';
                         //let estatusMostrado = item.EventCodeIPick === 'Entregado' ? 'Entregado a Carrier' : item.EventCodeIPick;
                         html += '</tr>';
@@ -616,7 +657,21 @@
                         htmlEOM += '<td>' + parseDotNetDate(item.fecha_creacion) + '</td>';
                         htmlEOM += '<td>' + item.order_type + '</td>';
                         htmlEOM += '<td>' + item.affiliate_externalid + '</td>';
-                        htmlEOM += '<td>' + item.OrderStatus + '</td>';
+                        let estatusEOM = '';
+                        switch (item.OrderStatus) {
+                            case 'Ordered':
+                                estatusEOM = 'Ordenado';
+                                break;
+                            case 'Order Cancelled':
+                                estatusEOM = 'Orden Cancelada';
+                                break;
+                            case 'Order Complete':
+                                estatusEOM = 'Orden Completa';
+                                break;
+                            default:
+                                estatusEOM = item.OrderStatus;
+                        }
+                        htmlEOM += '<td>' + estatusEOM + '</td>';
                         htmlEOM += '</tr>';
                     });
                     htmlEOM += '</tbody></table>';
@@ -985,6 +1040,184 @@
         });
     }
 
+    // FUNCION PARA MOSTRAR MODAL
+    let chartEEMODAL = null;
+
+    function mostrarDetalleModal(titulo, tipo, datos) {
+        document.getElementById("modalTitulo").innerText = titulo;
+
+        if (tipo === 'estandar' || tipo === 'mismodia' || tipo === 'diasig') {
+            let htmlTabla = `
+             <div style="margin-top: 20px;">
+                 <table style="width: 100%; border-collapse: collapse;">
+                     <thead>
+                         <tr style="background-color: #f2f2f2;">
+                             <th style="padding: 8px; border: 1px solid #ccc;">Orden</th>
+                             <th style="padding: 8px; border: 1px solid #ccc;">Inicio</th>
+                             <th style="padding: 8px; border: 1px solid #ccc;">Fin</th>
+                             <th style="padding: 8px; border: 1px solid #ccc;">Tiempo</th>
+                             <th style="padding: 8px; border: 1px solid #ccc;">Estatus</th>
+                         </tr>
+                     </thead>
+            <tbody>`;
+            datos.forEach(item => {
+                let inicio = parseDotNetDate(item.FechaInicio);
+                let fin = parseDotNetDate(item.FechaFinal);
+                let tiempo = getHoursDifference(item.FechaInicio, item.FechaFinal);
+                // Selección dinámica del estatus
+                let estatus = '';
+                if (tipo === 'estandar') {
+                    estatus = item.EstatusGNC || 'Sin estatus';
+                } else if (tipo === 'mismodia' || tipo === 'diasig') {
+                    estatus = item.Estatus || 'Pendiente';
+                } else {
+                    estatus = 'Desconocido';
+                }
+                htmlTabla += `
+            <tr>
+                <td style="padding: 8px; border: 1px solid #ccc;">${item.NumeroOrden}</td>
+                <td style="padding: 8px; border: 1px solid #ccc;">${inicio}</td>
+                <td style="padding: 8px; border: 1px solid #ccc;">${fin}</td>
+                <td style="padding: 8px; border: 1px solid #ccc;">${formatearHorasDecimal(tiempo)}</td>
+                <td style="padding: 8px; border: 1px solid #ccc;">${estatus}</td>
+            </tr>`;
+            });
+
+            htmlTabla += `</tbody></table></div>`;
+            // Cargar contenido en el modal
+            document.getElementById("modalCuerpo").innerHTML = `
+        <div id="graficoContainer" style="width: 100%; height: 300px; margin-bottom: 20px;">
+            <canvas id="graficoModal"></canvas>
+        </div>
+        ${htmlTabla}
+        `;
+        } else if (tipo === 'pickup') {
+            let htmlTabla = `
+              <div style="margin-top: 20px;">
+                  <table style="width: 100%; border-collapse: collapse;">
+                      <thead>
+                          <tr style="background-color: #f2f2f2;">
+                              <th style="padding: 8px; border: 1px solid #ccc;">Orden</th>
+                              <th style="padding: 8px; border: 1px solid #ccc;">Fecha</th>
+                              <th style="padding: 8px; border: 1px solid #ccc;">Tienda</th>
+                              <th style="padding: 8px; border: 1px solid #ccc;">Estatus</th>
+                          </tr>
+                      </thead>
+             <tbody>`;
+            datos.forEach(item => {
+                let fechaCreacion = parseDotNetDate(item.fecha_creacion);
+
+                htmlTabla += `
+            <tr>
+                <td style="padding: 8px; border: 1px solid #ccc;">${item.orden_number}</td>
+                <td style="padding: 8px; border: 1px solid #ccc;">${fechaCreacion}</td>
+                <td style="padding: 8px; border: 1px solid #ccc;">${item.affiliate_externalid}</td>
+                <td style="padding: 8px; border: 1px solid #ccc;">${item.OrderStatus}</td>
+            </tr>`;
+            });
+
+            htmlTabla += `</tbody></table></div>`;
+            // Cargar contenido en el modal
+            document.getElementById("modalCuerpo").innerHTML = `
+        <div id="graficoContainer" style="width: 100%; height: 300px; margin-bottom: 20px;">
+            <canvas id="graficoModal"></canvas>
+        </div>
+        ${htmlTabla}
+        `;
+        } else {
+            let htmlTabla = `<div><h4>Sin datos para mostrar</h4></div>`;
+            // Cargar contenido en el modal
+            document.getElementById("modalCuerpo").innerHTML = `
+        <div id="graficoContainer" style="width: 100%; height: 300px; margin-bottom: 20px;">
+            <canvas id="graficoModal"></canvas>
+        </div>
+        ${htmlTabla}
+        `;
+        }
+
+        // Destruir gráfico anterior si existe
+        if (chartEEMODAL) {
+            chartEEMODAL.destroy();
+        }
+
+        // Determinar campo del estatus según el tipo
+        let campoEstatus = '';
+        if (tipo === 'estandar') {
+            campoEstatus = 'EstatusGNC';
+        } else if (tipo === 'mismodia' || tipo === 'diasig') {
+            campoEstatus = 'Estatus';
+        } else if (tipo === 'pickup') {
+            campoEstatus = 'OrderStatus';
+        } else {
+            campoEstatus = 'Desconocido';
+        };
+
+        // Contar ocurrencias por estatus
+        const conteoPorEstatus = {};
+        datos.forEach(item => {
+            const estado = (item[campoEstatus] || 'Pendiente').trim();
+            conteoPorEstatus[estado] = (conteoPorEstatus[estado] || 0) + 1;
+        });
+
+        const estados = Object.keys(conteoPorEstatus);
+        const conteos = Object.values(conteoPorEstatus);
+
+        const totalConteos = conteos.reduce((a, b) => a + b, 0);
+
+        // Mostrar mensaje si no hay datos
+        if (totalConteos === 0) {
+            document.getElementById("graficoContainer").innerHTML = `
+        <div style="text-align: center; padding: 50px; color: #999;">
+            No hay datos disponibles para graficar.
+        </div>`;
+        } else {
+            chartEEMODAL = new Chart(document.getElementById('graficoModal'), {
+                type: 'bar',
+                data: {
+                    labels: estados,
+                    datasets: [{
+                        label: 'Órdenes',
+                        data: conteos,
+                        backgroundColor: '#3498db',
+                        borderColor: '#2980b9',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: 'y',
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: titulo,
+                            font: { size: 14 },
+                            padding: { top: 10, bottom: 20 }
+                        },
+                        legend: { display: false }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Cantidad de Órdenes'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+
+        // Mostrar el modal
+        document.getElementById("miModal").style.display = "block";
+    }
+
+    function cerrarModal() {
+        document.getElementById("miModal").style.display = "none";
+    }
+
     // BUSCADOR EN TABLA
     function filtrarTabla() {
         var input = document.getElementById("buscador");
@@ -1269,305 +1502,344 @@
     document.querySelectorAll('#myDropdown2 .option').forEach(cb => cb.checked = true);
 
     // Ejecutar búsqueda inicial automáticamente
-    CambioIndicadores(false);
+    CambioIndicadores(true);
 </script>
 
 <style>
+    /* modal */
+    .modal-custom {
+        display: none; /* Oculto por defecto */
+        position: fixed;
+        z-index: 9999;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0,0,0,0.6);
+    }
 
-        .encabezado {
-            position: fixed;
-            background-color: transparent;
-            padding: 0px 5px 0px 5px;
-            border-radius: 10px;
+    /* centrar el contenido del modal */
+    .modal-contenido {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background-color: #fefefe;
+        padding: 20px;
+        border-radius: 8px;
+        width: 100%;
+        max-width: 800px;
+        max-height: 500px;
+        overflow-y: auto;
+        box-shadow: 0px 0px 20px rgba(0,0,0,0.3);
+    }
+
+    .cerrar-modal {
+        color: #aaa;
+        float: right;
+        font-size: 28px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+        .cerrar-modal:hover {
+            color: red;
         }
+    /*mas cosas*/
+    .encabezado {
+        position: fixed;
+        background-color: transparent;
+        padding: 0px 5px 0px 5px;
+        border-radius: 10px;
+    }
 
-        .custom-row {
+    .custom-row {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+        .custom-row .col-md-2 {
             display: flex;
             justify-content: center;
             align-items: center;
         }
 
-            .custom-row .col-md-2 {
-                display: flex;
-                justify-content: center;
-                align-items: center;
-            }
+    .custom-btn {
+        background-color: #b81c34;
+        color: white;
+        font-family: 'Gotham Rounded Book', Arial, sans-serif;
+        transition: background-color 0.3s, transform 0.2s; /* Efecto de transición para el hover */
+    }
 
-        .custom-btn {
+        .custom-btn:hover {
+            background-color: #ea1d2d; /* Cambio de color de fondo al pasar el mouse */
+            color: white;
+            transform: scale(1.02); /* Efecto de agrandado al pasar el mouse */
+        }
+
+    .icon-btn {
+        background-color: white;
+        color: black;
+        border: 2px solid #FF0060;
+        /*font-size: 30px;*/ /* Tamaño inicial del icono */
+        /*padding: 3px 6px 3px 6px;*/
+        transition: transform 0.3s, font-size 0.3s; /* Transiciones suaves */
+    }
+
+        .icon-btn:hover {
             background-color: #b81c34;
             color: white;
-            font-family: 'Gotham Rounded Book', Arial, sans-serif;
-            transition: background-color 0.3s, transform 0.2s; /* Efecto de transición para el hover */
+            /*font-size: 32px;*/ /* Tamaño del icono cuando pasa el ratón */
+            transform: scale(1.02); /* Agranda el icono ligeramente */
         }
 
-            .custom-btn:hover {
-                background-color: #ea1d2d; /* Cambio de color de fondo al pasar el mouse */
-                color: white;
-                transform: scale(1.02); /* Efecto de agrandado al pasar el mouse */
-            }
+    .icon-size {
+        font-size: 18px;
+        /*color: #b81c34;*/
+        /*font-size: 30px;  Tamaño inicial del icono*/
+        /*transition: transform 0.3s, font-size 0.3s;  Transiciones suaves*/
+    }
 
-        .icon-btn {
-            background-color: white;
-            color: black;
-            border: 2px solid #FF0060;
-            /*font-size: 30px;*/ /* Tamaño inicial del icono */
-            /*padding: 3px 6px 3px 6px;*/
-            transition: transform 0.3s, font-size 0.3s; /* Transiciones suaves */
-        }
-
-            .icon-btn:hover {
-                background-color: #b81c34;
-                color: white;
-                /*font-size: 32px;*/ /* Tamaño del icono cuando pasa el ratón */
-                transform: scale(1.02); /* Agranda el icono ligeramente */
-            }
-
-        .icon-size {
-            font-size: 18px;
-            /*color: #b81c34;*/
-            /*font-size: 30px;  Tamaño inicial del icono*/
-            /*transition: transform 0.3s, font-size 0.3s;  Transiciones suaves*/
-        }
-
-            .icon-size:hover {
-                /*font-size: 32px;*/
-                /*color: #ea1d2d;
+        .icon-size:hover {
+            /*font-size: 32px;*/
+            /*color: #ea1d2d;
             font-size: 32px;  Tamaño del icono cuando pasa el ratón
             transform: scale(1.02);  Agranda el icono ligeramente */
-            }
-
-        .calendario {
-            border-radius: 10px;
-            /*border: 2px solid #FF0060;*/
-            padding: 4px;
         }
 
-            .calendario:hover {
-                transform: scale(1.02); /* Agranda el icono ligeramente */
-            }
+    .calendario {
+        border-radius: 10px;
+        /*border: 2px solid #FF0060;*/
+        padding: 4px;
+    }
 
-        /***************NAV******************/
-        /* ESTILO PARA LOS DROPDOWN */
-        .dropdown {
-            width: 150px;
-            margin: 0px 0px 0px 0px;
+        .calendario:hover {
+            transform: scale(1.02); /* Agranda el icono ligeramente */
         }
 
-        /* Estilo para el contenido del dropdown */
-        .dropdown-content {
-            display: none;
-            position: absolute;
-            color: #333;
-            background-color: #f9f9f9;
-            height: auto;
-            max-height: 400px;
-            width: 200px;
-            min-width: 250px;
-            box-shadow: 0px 8px 16px rgba(0, 0, 0, 0.2);
-            z-index: 1001;
-            /*border: 1px solid #ccc;*/
-            overflow-y: auto;
-            resize: both; 
-            overflow: auto; 
-        }
+    /***************NAV******************/
+    /* ESTILO PARA LOS DROPDOWN */
+    .dropdown {
+        width: 150px;
+        margin: 0px 0px 0px 0px;
+    }
+
+    /* Estilo para el contenido del dropdown */
+    .dropdown-content {
+        display: none;
+        position: absolute;
+        color: #333;
+        background-color: #f9f9f9;
+        height: auto;
+        max-height: 400px;
+        width: 200px;
+        min-width: 250px;
+        box-shadow: 0px 8px 16px rgba(0, 0, 0, 0.2);
+        z-index: 1001;
+        /*border: 1px solid #ccc;*/
+        overflow-y: auto;
+        resize: both;
+        overflow: auto;
+    }
 
 
-            .dropdown-content label {
-                display: block;
-                padding: 8px;
-                cursor: pointer;
-            }
-
-                .dropdown-content label:hover {
-                    background-color: #f1f1f1;
-                }
-
-        .dropdown button {
-            width: 100%;
-            padding: 5px;
-            text-align: left;
-            display: flex;
-            justify-content: space-between;
-        }
-
-        .show {
+        .dropdown-content label {
             display: block;
-        }
-        /* Estilo para el ícono de flecha */
-        .arrow {
-            font-size: 16px;
-        }
-
-        /* Estilo para el ícono de flecha */
-        .arrow2, .arrow3, .arrow4 {
-            font-size: 16px;
-        }
-        /***************NAV******************/
-
-        .contenido {
-            margin-left: 30px;
-        }
-
-        nav {
-            background-color: #2c3e50;
-            padding: 10px 20px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            color: white;
-            max-width: 100%;
-        }
-
-            nav h1 {
-                margin: 0;
-                font-size: 20px;
-            }
-
-        .buscador-container {
-            display: flex;
-            align-items: center;
-            gap: 20px;
-        }
-
-        .form-control {
             padding: 8px;
-            width: 300px;
-            border-radius: 4px;
-            border: none;
-            outline: none;
-            font-size: 14px;
-        }
-
-        .buscar {
-            padding: 8px 16px;
-            background-color: #3498db;
-            border: none;
-            border-radius: 4px;
-            color: white;
             cursor: pointer;
-            font-size: 14px;
-            transition: background-color 0.3s ease;
         }
 
-            .buscar:hover {
-                background-color: #2980b9;
+            .dropdown-content label:hover {
+                background-color: #f1f1f1;
             }
 
-        /**************************************Tablas*********************************************/
-        .tabla-container {
-            width: 98%;
-            max-height: 400px;
-            overflow-y: auto;
-            border: none;
-            margin: 0 auto;
-            margin-bottom: 60px;
-            border-radius: 15px;
+    .dropdown button {
+        width: 100%;
+        padding: 5px;
+        text-align: left;
+        display: flex;
+        justify-content: space-between;
+    }
+
+    .show {
+        display: block;
+    }
+    /* Estilo para el ícono de flecha */
+    .arrow {
+        font-size: 16px;
+    }
+
+    /* Estilo para el ícono de flecha */
+    .arrow2, .arrow3, .arrow4 {
+        font-size: 16px;
+    }
+    /***************NAV******************/
+
+    .contenido {
+        margin-left: 30px;
+    }
+
+    nav {
+        background-color: #2c3e50;
+        padding: 10px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        color: white;
+        max-width: 100%;
+    }
+
+        nav h1 {
+            margin: 0;
+            font-size: 20px;
         }
 
-        table {
-            border-collapse: collapse;
-            width: 100%;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            font-size: 14px;
-            background-color: #fff;
-            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
-            border: none;
+    .buscador-container {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+    }
+
+    .form-control {
+        padding: 8px;
+        width: 300px;
+        border-radius: 4px;
+        border: none;
+        outline: none;
+        font-size: 14px;
+    }
+
+    .buscar {
+        padding: 8px 16px;
+        background-color: #3498db;
+        border: none;
+        border-radius: 4px;
+        color: white;
+        cursor: pointer;
+        font-size: 14px;
+        transition: background-color 0.3s ease;
+    }
+
+        .buscar:hover {
+            background-color: #2980b9;
         }
 
-        thead th {
-            position: sticky;
-            top: 0;
-            background-color: #f0f4f8;
-            z-index: 1;
-            border-bottom: 2px solid #999;
-        }
+    /**************************************Tablas*********************************************/
+    .tabla-container {
+        width: 98%;
+        max-height: 400px;
+        overflow-y: auto;
+        border: none;
+        margin: 0 auto;
+        margin-bottom: 60px;
+        border-radius: 15px;
+    }
 
-        th, td {
-            padding: 8px 12px;
-            border: 1px solid #ddd;
-            text-align: center;
-        }
+    table {
+        border-collapse: collapse;
+        width: 100%;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        font-size: 14px;
+        background-color: #fff;
+        box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+        border: none;
+    }
 
-        tbody tr:nth-child(even) {
-            background-color: #f9f9f9;
-        }
+    thead th {
+        position: sticky;
+        top: 0;
+        background-color: #f0f4f8;
+        z-index: 1;
+        border-bottom: 2px solid #999;
+    }
 
-        /* VENTANA FLOTANTE DE ORDENES*/
-        .tooltip-custom {
-            position: absolute;
-            background-color: #ffffff;
-            color: #333;
-            padding: 10px 15px;
-            border-radius: 8px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-            font-size: 13px;
-            max-width: 300px;
-            z-index: 1000;
-            pointer-events: none;
-            display: none;
-            transition: opacity 0.2s ease;
-        }
+    th, td {
+        padding: 8px 12px;
+        border: 1px solid #ddd;
+        text-align: center;
+    }
+
+    tbody tr:nth-child(even) {
+        background-color: #f9f9f9;
+    }
+
+    /* VENTANA FLOTANTE DE ORDENES*/
+    .tooltip-custom {
+        position: absolute;
+        background-color: #ffffff;
+        color: #333;
+        padding: 10px 15px;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        font-size: 13px;
+        max-width: 300px;
+        z-index: 1000;
+        pointer-events: none;
+        display: none;
+        transition: opacity 0.2s ease;
+    }
 
 
-            .tooltip-custom .carrier-name {
-                font-weight: bold;
-                color: #b81c34;
-            }
-
-            .tooltip-custom .carrier-count {
-                /*font-weight: bold;*/
-                color: black;
-            }
-
-        .rojo-tiempo {
-            background-color: #ffcccc !important;
-            color: #a10000;
+        .tooltip-custom .carrier-name {
             font-weight: bold;
+            color: #b81c34;
         }
 
-        /* BOTON EXPORTAR*/
-        .btn-exportar {
-            background-color: #6c7679;
-            color: white;
-            padding: 8px 16px;
-            border: none;
+        .tooltip-custom .carrier-count {
+            /*font-weight: bold;*/
+            color: black;
+        }
+
+    .rojo-tiempo {
+        background-color: #ffcccc !important;
+        color: #a10000;
+        font-weight: bold;
+    }
+
+    /* BOTON EXPORTAR*/
+    .btn-exportar {
+        background-color: #6c7679;
+        color: white;
+        padding: 8px 16px;
+        border: none;
+        cursor: pointer;
+        border-radius: 4px;
+        font-weight: bold;
+        margin-right: 10px;
+    }
+
+        .btn-exportar:hover {
+            background-color: #05788c;
+        }
+
+    .dropdown-menu-exportar {
+        position: absolute;
+        top: 100%;
+        right: 0;
+        background-color: white;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        width: 180px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        z-index: 1000;
+    }
+
+        .dropdown-menu-exportar div {
+            padding: 10px;
             cursor: pointer;
-            border-radius: 4px;
-            font-weight: bold;
-            margin-right: 10px;
+            border-bottom: 1px solid #eee;
         }
 
-            .btn-exportar:hover {
-                background-color: #05788c;
+            .dropdown-menu-exportar div:hover {
+                background-color: #f1f1f1;
             }
 
-        .dropdown-menu-exportar {
-            position: absolute;
-            top: 100%;
-            right: 0;
-            background-color: white;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            width: 180px;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
-            z-index: 1000;
-        }
-
-            .dropdown-menu-exportar div {
-                padding: 10px;
-                cursor: pointer;
-                border-bottom: 1px solid #eee;
+            .dropdown-menu-exportar div:last-child {
+                border-bottom: none;
             }
 
-                .dropdown-menu-exportar div:hover {
-                    background-color: #f1f1f1;
-                }
-
-                .dropdown-menu-exportar div:last-child {
-                    border-bottom: none;
-                }
-
-        /* **************** Estilo dashboard ******************/
+    /* **************** Estilo dashboard ******************/
     #dashboard {
         flex: 1;
         width: 100%;
@@ -1593,6 +1865,7 @@
         justify-content: center;
         align-items: center;
     }
+
     .dashboard-indicadores {
         flex: 1;
         /*display: flex;*/
@@ -1621,114 +1894,128 @@
         align-content: center;
         justify-content: center;
         transition: transform 0.2s;
+        cursor: pointer;
     }
 
-            .card-metric:hover {
-                transform: scale(1.02);
-            }
-
-            .card-metric .title {
-                display: block;
-                font-size: 16px;
-                color: #666;
-            }
-
-            .card-metric .value {
-                font-size: 20px;
-                color: #000;
-            }
-
-            .card-metric.green {
-                border-left: 6px solid #3bc36b;
-            }
-
-            .card-metric.red {
-                border-left: 6px solid #ea1d2d;
-            }
-
-            .card-metric.blue {
-                border-left: 6px solid #3498db;
-            }
-
-            .card-metric.eemd {
-                border-left: 6px solid #f1ac0e;
-            }
-
-            .card-metric.gray {
-                border-left: 6px solid #8cb1ae;
-            }
-            .card-metric.gold {
-                border-left: 6px groove #8cb1ae;
-            }
-
-        /* GRAFICAS */
-        .graficas-container {
-            width: 98%;
-            background-color: white;
-            padding: 20px;
-            border-radius: 30px;
+        .card-metric:hover {
+            transform: scale(1.02);
         }
 
-        canvas {
-            max-width: 100%;
-            height: auto !important;
+        .card-metric .title {
             display: block;
-            margin: 0 20px 0 20px;
-        }
-        /* SECCION DE DIVISION */
-         .fancy-divider {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          margin: 0 0 10px 0;
-          position: relative;
-          opacity: 0;
-          transform: translateY(20px);
-          animation: fadeInUp 1s ease-out forwards;
+            font-size: 16px;
+            color: #666;
         }
 
-            .fancy-divider::before,
-            .fancy-divider::after {
-                content: '';
-                flex: 1;
-                height: 4px;
-                background: linear-gradient(to right, #05788c, #3498db);
-                border-radius: 5px;
-                /*box-shadow: 0 0 5px rgb(0, 0, 0);*/
-            }
+        .card-metric .value {
+            font-size: 20px;
+            color: #000;
+        }
+
+        .card-metric.green {
+            border-left: 6px solid #3bc36b;
+        }
+        .card-metric.green:hover {
+            background-color: #c9ffdc;
+        }
+
+        .card-metric.red {
+            border-left: 6px solid #ea1d2d;
+        }
+        .card-metric.red:hover {
+            background-color: #ffb6bb;
+        }
+
+        .card-metric.blue {
+            border-left: 6px solid #3498db;
+        }
+        .card-metric.blue:hover {
+            background-color: #a8dcff;
+        }
+
+        .card-metric.eemd {
+            border-left: 6px solid #f1ac0e;
+        }
+        .card-metric.eemd:hover {
+            background-color: #ffe29f;
+        }
+
+        .card-metric.gray {
+            border-left: 6px solid #8cb1ae;
+        }
+
+        .card-metric.gold {
+            border-left: 6px groove #8cb1ae;
+        }
+
+    /* GRAFICAS */
+    .graficas-container {
+        width: 98%;
+        background-color: white;
+        padding: 20px;
+        border-radius: 30px;
+    }
+
+    canvas {
+        max-width: 100%;
+        height: auto !important;
+        display: block;
+        margin: 0 20px 0 20px;
+    }
+    /* SECCION DE DIVISION */
+    .fancy-divider {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 0 10px 0;
+        position: relative;
+        opacity: 0;
+        transform: translateY(20px);
+        animation: fadeInUp 1s ease-out forwards;
+    }
+
+        .fancy-divider::before,
+        .fancy-divider::after {
+            content: '';
+            flex: 1;
+            height: 4px;
+            background: linear-gradient(to right, #05788c, #3498db);
+            border-radius: 5px;
+            /*box-shadow: 0 0 5px rgb(0, 0, 0);*/
+        }
 
         .fancy-divider:not(:empty)::before {
-          margin-right: 1.5rem;
+            margin-right: 1.5rem;
         }
 
         .fancy-divider:not(:empty)::after {
-          margin-left: 1.5rem;
+            margin-left: 1.5rem;
         }
 
-            .fancy-divider span {
-                font-size: 2rem;
-                font-weight: 700;
-                background: linear-gradient(to right, #343434, #343434);
-                -webkit-background-clip: text;
-                -webkit-text-fill-color: transparent;
-                text-transform: uppercase;
-                letter-spacing: 2px;
-                position: relative;
-                padding: 0 0.5em;
+        .fancy-divider span {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(to right, #343434, #343434);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            position: relative;
+            padding: 0 0.5em;
+        }
+
+            .fancy-divider span::before {
+                content: "📊";
+                position: absolute;
+                left: -1.8em;
+                font-size: 1.5rem;
             }
 
-        .fancy-divider span::before {
-          content: "📊";
-          position: absolute;
-          left: -1.8em;
-          font-size: 1.5rem;
+    @@keyframes fadeInUp {
+        to {
+            opacity: 1;
+            transform: translateY(0);
         }
-
-       @@keyframes fadeInUp {
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
     }
     /* Íconos flotantes estilo */
     .floating-icons {
@@ -1807,5 +2094,4 @@
     .floating-icons a:hover i {
         margin-right: 0px;
     }
-
 </style>
