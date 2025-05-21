@@ -15,9 +15,9 @@ namespace TorreControl.Services
     {
         private readonly EOMNotifyEntities _context;
 
-        public VentasService()
+        public VentasService(EOMNotifyEntities eOMNotifyEntities)
         {
-            _context = new EOMNotifyEntities();
+            _context = eOMNotifyEntities;
         }
 
         public async Task<responseTotalForHeaderDTO> TotalForHeaderWeb(string dateFrom, string dateEnd)
@@ -30,22 +30,37 @@ namespace TorreControl.Services
 
 
                 var queryTotalOrders = @"
-                    SELECT COUNT(DISTINCT orden_number) AS total
+                    SELECT COUNT(DISTINCT order_number) AS total
+                    FROM [dbo].[EOMNotification_Detail]
+                    WHERE order_number in (
+                    SELECT DISTINCT orden_number AS total
                     FROM [dbo].[EOMNotification_Header]
                     WHERE OrderStatus = 'Ordered'
-                    AND transaction_date BETWEEN @dateFrom AND @dateEnd";
+                    AND transaction_date BETWEEN @dateFrom AND @dateEnd
+                    )
+                    AND item_status_description = 'Ordered'";
 
                 string queryCompleteOrders = @"
-                    SELECT COUNT(DISTINCT orden_number) AS total
+                    SELECT COUNT(DISTINCT order_number) AS total
+                    FROM [dbo].[EOMNotification_Detail]
+                    where order_number in (
+                    SELECT DISTINCT orden_number AS total
                     FROM [dbo].[EOMNotification_Header]
-                    WHERE OrderStatus = 'Order Complete'
-                    AND transaction_date BETWEEN @dateFrom AND @dateEnd";
+                    WHERE OrderStatus = 'Ordered'
+                    AND transaction_date BETWEEN @dateFrom AND @dateEnd
+                    )
+                    AND item_status_description = 'Fulfilled'";
 
                 string queryCanceledOrders = @"
-                    SELECT COUNT(DISTINCT orden_number) AS total
+                    SELECT COUNT(DISTINCT order_number) Canceladas
+                    FROM [dbo].[EOMNotification_Detail]
+                    WHERE order_number in (
+                    SELECT DISTINCT orden_number AS total
                     FROM [dbo].[EOMNotification_Header]
-                    WHERE OrderStatus = 'Order Cancelled'
-                    AND transaction_date BETWEEN @dateFrom AND @dateEnd";
+                    WHERE OrderStatus = 'Ordered'
+                    AND transaction_date BETWEEN @dateFrom AND @dateEnd
+                    )
+                    AND item_status_description in ('Cancelled')";
 
                 totalOrders = (await _context.Database.SqlQuery<int>(
                     queryTotalOrders,

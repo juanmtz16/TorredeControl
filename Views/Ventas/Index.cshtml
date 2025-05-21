@@ -2,7 +2,7 @@
     ViewBag.Title = "Ventas";
 }
 
-<div>
+<div class="container-xxl-fluid">
     <div class="paddingTitle flex-justify-space-between">
         <h3 class="display-4 leftTitle">Consulta de Ventas</h3>
         <div class="flex-row gap-15">
@@ -25,40 +25,76 @@
             </button>
         </div>
     </div>
+
     <div class="flex-row">
-        <div class="col-12 col-md-4 col-sm-12">
-            <div class="subtitle-center">gnc.com.mx</div>
+        <div class="col-12 col-xl-6 col-lg-6 col-md-8 col-sm-12">
             <div class="flex-justify-space-between">
-                <div>
+                <div class="col-12 col-lg-4 col-md-4 col-sm-4">
                     <div class="card-container score-card-width score-card-info">
-                        <div class="text-center">
-                            Ordenes
+                        <div class="flex-justify-space-between">
+                            <div class="subtitle-bold">
+                                Ordenes
+                            </div>
+                            <div class="font-icon-white">
+                                <i class='bx bxs-package'></i>
+                            </div>
                         </div>
                         <div class="score-card" id="gnc_ordenes">0</div>
                     </div>
                 </div>
-                <div>
+                <div class="col-12 col-lg-4 col-md-4 col-sm-4">
                     <div class="card-container score-card-width score-card-success">
-                        <div class="text-center">
-                            Ventas
+                        <div class="flex-justify-space-between">
+                            <div class="subtitle-bold">
+                                Ventas
+                            </div>
+                            <div class="font-icon-white">
+                                <i class='bx bx-check-double'></i>
+                            </div>
                         </div>
                         <div class="score-card" id="gnc_ventas">0</div>
                     </div>
                 </div>
-                <div>
+                <div class="col-12 col-lg-4 col-md-4 col-sm-4">
                     <div class="card-container score-card-width score-card-danger">
-                        <div class="text-center">
-                            Canceladas
+                        <div class="flex-justify-space-between">
+                            <div class="subtitle-bold">
+                                Canceladas
+                            </div>
+                            <div class="font-icon-white">
+                                <i class='bx bxs-x-circle'></i>
+                            </div>
                         </div>
                         <div class="score-card" id="gnc_canceladas">0</div>
                     </div>
                 </div>
             </div>
+        </div>
+        <div class="col-12 col-xl-12 col-lg-12 col-md-12 col-sm-12">
             <div class="card-container">
-                <canvas id="myBarChart1" width="400" height="350"></canvas>
+                <div class="subtitle-center">gnc.com.mx</div>
+                <div class="flex-row">
+                    <div class="col-12 col-xl-12 col-lg-12 col-md-12 col-sm-12">
+                        <canvas id="myBarChart1" width="800" height="280"></canvas>
+                    </div>
+                </div>
+                <div class="d-flex-right" style="padding-top: 20px;">
+                    <a class="btn btn-danger-default" href="@Url.Action("VentasPorCanal", "Ventas")">
+                        Ver Detalle <i class='bx bx-right-arrow-alt'></i>
+                    </a>
+                </div>
             </div>
         </div>
-        <div class="col-12 col-md-4 col-sm-12">
+
+        @* <div class="col-12 col-xl-4 col-lg-4 col-md-4 col-sm-12">
+            <div class="card-container">
+                <div class="flex-row">
+                    <canvas id="myDonutChart1" width="280" height="280"></canvas>
+                </div>
+            </div>
+        </div> *@
+
+        <div class="col-12 col-xl-4 col-lg-6 col-md-6 col-sm-12">
             <div class="subtitle-center">Whatsapp</div>
             <div class="flex-justify-space-between">
                 <div>
@@ -90,7 +126,7 @@
                 <canvas id="myBarChart2" width="400" height="350"></canvas>
             </div>
         </div>
-        <div class="col-12 col-md-4 col-sm-12">
+        <div class="col-12 col-xl-4 col-lg-6 col-md-6 col-sm-12">
             <div class="subtitle-center">Wellness Hub</div>
             <div class="flex-justify-space-between">
                 <div>

@@ -13,8 +13,6 @@ namespace TorreControl.Controllers
     {
         private readonly VentasService _ventasService;
 
-        public VentasController() : this(new VentasService()) { }
-
         public VentasController(VentasService ventasService)
         {
             _ventasService = ventasService;
@@ -45,6 +43,11 @@ namespace TorreControl.Controllers
                 return Json(new { error = "Error ObtenerDatosDeVentas" }, JsonRequestBehavior.AllowGet);
             }
 
+        }
+
+        public ActionResult VentasPorCanal()
+        {
+            return View();
         }
     }
 }
