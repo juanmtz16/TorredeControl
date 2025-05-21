@@ -89,7 +89,7 @@
                     <input type="text" id="buscadorTabla" class="form-control" placeholder="Buscar en resultados..." onkeyup="filtrarTabla()" style="max-width: 300px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2); display:none;" />
                 </div>
 
-                <div id="tablaInventario"></div>
+                <div id="tablaInventario" class="scroll-tabla"></div>
             </div>
             <div class="tab-content" id="tab-detalles">
                 <div class="detalle-producto">
@@ -130,6 +130,13 @@
                 <div id="resumen" style="margin: 10px 0; font-weight: bold; display: flex; justify-content: center;"></div>
 
                 <div style="display: flex; justify-content: flex-end; margin: 10px 0 15px 0;">
+                    <div id="exportDropdownContainer2" style="position: relative;">
+                        <button id="btnExportarDropdown2" class="btn-exportar" style="display: none;" onclick="toggleExportDropdown2()"><i class="fas fa-download"></i></button>
+                        <div id="exportDropdownMenu2" class="dropdown-menu-exportar">
+                            <div onclick="exportarTabla2('csv')">Exportar como CSV</div>
+                            <div onclick="exportarTabla2('xlsx')">Exportar como Excel</div>
+                        </div>
+                    </div>
                     <input type="text" id="buscadorTabla2" class="form-control" placeholder="Buscar en resultados..." onkeyup="filtrarTabla2()" style="max-width: 300px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2); display:none;" />
                 </div>
 
@@ -138,10 +145,11 @@
         </div>
         <div class="producto-info" id="productoInfo">
             <h2 id="prodSele" style="display:none;">Selecciona un producto</h2>
-            <img id="productoImg" src="" alt="Imagen del producto" style="display:none;">
+
             <h2 id="productoSku"></h2>
             <p id="productoNombre"></p>
-            <p id="productoEstatus2"></p>
+            <p id="productoEstatus2"></p><br />
+            <img id="productoImg" src="" alt="Imagen del producto" style="display:none;">
         </div>
     </div>
     <!-- Loader (spinner) -->
@@ -327,7 +335,7 @@
                     document.querySelectorAll('.fila-producto').forEach(fila => {
                         fila.addEventListener('click', function () {
                             const sku = this.getAttribute('data-sku');
-                            mostrarDetallesProducto(sku); // Esta función la explico abajo
+                            mostrarDetallesProducto(sku); 
                         });
                     });
 
@@ -471,6 +479,8 @@
                     document.getElementById('tablaInventario2').style.display = 'none';
                     document.getElementById('productoInfo').style.display = 'block';
                     document.getElementById('tabsProducto').style.display = 'block';
+                    document.getElementById('exportDropdownContainer2').style.display = 'none'; 
+                    document.getElementById('btnExportarDropdown2').style.display = 'none';
                     document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
                     document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
 
@@ -595,17 +605,6 @@
         }
     }
 
-    // Función para marcar/desmarcar todos los checkboxes
-    function toggleSelectAll(selectAllId, optionPrefix) {
-        const selectAll = document.getElementById(selectAllId);
-        const allOptions = document.querySelectorAll(`.${optionPrefix}`);
-
-        // Iterar sobre todos los checkboxes y marcar o desmarcar según el estado de "Seleccionar Todo"
-        allOptions.forEach(option => {
-            option.checked = selectAll.checked;
-        });
-    }
-
     // Función para casillas de seleccionar todo
     function selectAllOptions(dropdownId) {
         let isSelected;
@@ -691,6 +690,8 @@
         const tablaContainer = document.getElementById('tablaInventario2');
         document.getElementById('tablaInventario2').style.display = 'block';
         document.getElementById('buscadorTabla2').style.display = 'block';
+        document.getElementById('exportDropdownContainer2').style.display = 'block';
+        document.getElementById('btnExportarDropdown2').style.display = 'block';
 
         let tablaHTML = `
     <table class="table table-striped">
@@ -814,6 +815,57 @@
     }
     function exportarExcel() {
         const tabla = document.querySelector("#tablaInventario table");
+        if (!tabla) return;
+
+        const wb = XLSX.utils.book_new();
+        const ws = XLSX.utils.table_to_sheet(tabla);
+        XLSX.utils.book_append_sheet(wb, ws, "Inventario");
+
+        XLSX.writeFile(wb, "inventario.xlsx");
+    }
+
+    // FUNCIONES PARA EXPORTAR TABLA
+    function toggleExportDropdown2() {
+        const menu = document.getElementById("exportDropdownMenu2");
+        menu.style.display = (menu.style.display === "block") ? "none" : "block";
+    }
+
+    // Cerrar boton si se hace clic fuera de él
+    document.addEventListener("click", function (event) {
+        const dropdown = document.getElementById("exportDropdownContainer2");
+        if (!dropdown.contains(event.target)) {
+            document.getElementById("exportDropdownMenu2").style.display = "none";
+        }
+    });
+    function exportarTabla2(formato) {
+        if (formato === "csv") {
+            exportarCSV2();
+        } else if (formato === "xlsx") {
+            exportarExcel2();
+        }
+    }
+    function exportarCSV2() {
+        const tabla = document.querySelector("#tablaInventario2 table");
+        if (!tabla) return;
+
+        let csv = [];
+        const filas = tabla.querySelectorAll("tr");
+        filas.forEach(fila => {
+            const cols = fila.querySelectorAll("td, th");
+            const filaCSV = Array.from(cols).map(col => `"${col.innerText.replace(/"/g, '""')}"`).join(",");
+            csv.push(filaCSV);
+        });
+
+        const csvContent = "data:text/csv;charset=utf-8," + csv.join("\n");
+        const link = document.createElement("a");
+        link.setAttribute("href", encodeURI(csvContent));
+        link.setAttribute("download", "inventario.csv");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+    function exportarExcel2() {
+        const tabla = document.querySelector("#tablaInventario2 table");
         if (!tabla) return;
 
         const wb = XLSX.utils.book_new();
@@ -951,24 +1003,26 @@
 
     .contenido-principal {
         display: flex;
+        width: 100%;
+        min-height: 0;
+        height: calc(90vh - 40px);
         gap: 20px;
-        padding: 30px;
-        align-items: flex-start;
+        padding: 20px;
+        align-items: stretch;
+        box-sizing: border-box;
     }
 
     /*****************PRODUCTO************/
 
     .producto-info {
-        width: 30%;
-        height: 500px;
+        flex: 0 0 30%;
+        height: 100%;
         background-color: white;
         border-radius: 8px;
         box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-        padding: 30px;
+        padding: 20px;
         text-align: center;
         box-sizing: border-box;
-        position: static;
-        /*overflow-y: auto;*/
     }
 
         .producto-info img {
@@ -1000,15 +1054,22 @@
     /*****************TABS************/
 
     .tabs-container {
-        width: 70%;
-        height: 500px;
-        /*max-width: 100%;*/
+        flex: 1;
+        height: 100%;
         background-color: #fff;
         border-radius: 8px;
         box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
         overflow: hidden;
+        display: flex;
+        flex-direction: column;
     }
-
+    /*TABLA DE INVENTARIO*/
+    .scroll-tabla {
+        max-height: 100%;
+        overflow-y: auto;
+        /*overflow-x: auto;*/
+        /*border: 1px solid #ccc;*/
+    }
     .tabs {
         display: flex;
         border-bottom: 1px solid #ddd;

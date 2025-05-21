@@ -17,56 +17,48 @@
 <div id="windowForAssignUTF">
 
 </div>
-<br />
-<h1 style="text-align:center;">Reporte de ordenes que no pudieron ser surtidas (UTF)</h1>
-<br />
-
-<div class="row" style="display: flex; justify-content: center; align-items: center;">
-    <div class="col-md-1.5">
-        <label class="col-form-label">Fecha desde:</label>
-    </div>
-    <div class="col-md-2">
+<nav>
+    <h1 style="margin:0px 30px 0px 0px;">Ordenes UTF</h1>
+    <div style="display: inline-block;">
+        <label class="col-form-label">Fecha Inicio:</label>
         <input class="calendario" type="date" id="FechaDesde" value="@ViewBag.FechaIni" />
     </div>
-    <div class="col-md-1.5">
-        <label class="col-form-label">Fecha Hasta:</label>
-    </div>
-    <div class="col-md-2">
+    <div style="display: inline-block;">
+        <label class="col-form-label" >Fecha Final:</label>
         <input class="calendario" type="date" id="FechaHasta" value="@ViewBag.FechaFin" />
     </div>
-    <div class="col-md-2">
-        <button class="btn btn-lg btn-block custom-btn" type="button" onclick="Refresh()">Buscar</button>
+    <div class="buscador-container">
+        <button class="btn btn-lg btn-block buscar" type="button" onclick="Refresh()">Buscar</button>
+        <div id="exportDropdownContainer">
+            <button class="btn btn-success btn-block btn-exportar" type="button" onclick="htmlExcel()">
+                <i class="fas fa-download"></i>
+                <span class="tooltip-text">Exportar a Excel</span>
+            </button>
+        </div>
     </div>
-    <div class="col-md-1">
-        <button class="btn btn-success btn-block btn-lg export-btn" type="button" onclick="htmlExcel()">
-            <i class="fas fa-download"></i>
-            <span class="tooltip-text">Exportar a Excel</span>
-        </button>
-    </div>
-</div>
-<br />
-<br />
-<div class="row" style="display: flex; justify-content: space-between; margin-right:50px;">
-    <div class="col-md-3">
-        <input type="radio" id="resumen" name="radio_utf" value="resumen" checked onchange="Refresh()">
-        <label for="resumen" class="radio-label">Resumen</label><br>
-    </div>
-    <div class="col-md-3">
-        <input type="radio" id="ordenes" name="radio_utf" value="ordenes" onchange="ReporteOrdenes()">
-        <label for="ordenes" class="radio-label">Ordenes</label><br>
-    </div>
-    <div class="col-md-3">
-        <input type="radio" id="productos" name="radio_utf" value="productos" onchange="ReporteProductos()">
-        <label for="productos" class="radio-label">Productos</label>
-    </div>
-</div>
+
+</nav>
 <!-- Loader (spinner) -->
 <div id="overlay" class="overlay">
     <i class="fas fa-spinner fa-spin" style="margin:4px;"></i> Cargando...
 </div>
-<div class="row" id="Refresh" style="margin: 0 30px 0 50px;">
-    <div class="table-responsive">
-        <table class="table table-bordered" id="table" style="text-align: center;">
+<div class="hoja">
+    <div class="enc">
+        <div class="con">
+            <input type="radio" id="resumen" name="radio_utf" value="resumen" checked onchange="Refresh()">
+            <label for="resumen" class="radio-label">Resumen</label><br>
+        </div>
+        <div class="con">
+            <input type="radio" id="ordenes" name="radio_utf" value="ordenes" onchange="ReporteOrdenes()">
+            <label for="ordenes" class="radio-label">Ordenes</label><br>
+        </div>
+        <div class="con">
+            <input type="radio" id="productos" name="radio_utf" value="productos" onchange="ReporteProductos()">
+            <label for="productos" class="radio-label">Productos</label>
+        </div>
+    </div>
+    <div id="Refresh">
+        <table id="table" style="text-align: center;">
             <thead>
                 <tr>
                     <th>Fecha</th>
@@ -95,6 +87,7 @@
         </table>
     </div>
 </div>
+
 <script>
     function Refresh() {
         var vlFechaIni = $('#FechaDesde').val();
@@ -426,7 +419,7 @@
         let tablaHTML = tablaDatos.outerHTML.replace(/ /g, '%20');
 
         // Nombre del archivo
-        nombreArchivo = nombreArchivo ? nombreArchivo + '.xls' : 'PedidosReasignados.xls';
+        nombreArchivo = nombreArchivo ? nombreArchivo + '.xls' : 'ReporteUTF.xls';
 
         // Crear el link de descarga
         linkDescarga = document.createElement("a");
@@ -503,8 +496,8 @@
     /* Estilo para calendario*/
     .calendario {
         border-radius: 10px;
-        border: 2px solid #FF0060;
-        padding: 10px;
+        border: 2px solid #005c6e;
+        padding: 5px;
     }
 
         .calendario:hover {
@@ -513,47 +506,36 @@
 
     /* Estilo común para todas las tablas */
     table {
-        width: 100%;
         border-collapse: collapse;
-        margin: 20px 0;
-        font-family: Arial, sans-serif;
+        width: 100%;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        font-size: 14px;
+        background-color: #fff;
+        box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+        border: none;
     }
 
-    table, th, td {
-        border: 1px solid #b81c34;
+    thead th {
+        position: sticky;
+        top: 0;
+        background-color: #f0f4f8;
+        z-index: 1;
+        border-bottom: 2px solid #999;
     }
 
-    th {
-        background-color: #b81c34;
-        color: white;
+    th, td {
+        padding: 8px 12px;
+        border: 1px solid #ddd;
         text-align: center;
-        padding: 10px;
-        align-content: center;
     }
 
-    td {
-        text-align: center;
-        align-content: center;
-        padding: 10px;
-        font-size: 16px;
-        color: black;
-        border: 2px solid #b81c34;
+    tbody tr:nth-child(even) {
+        background-color: #f9f9f9;
     }
-
-    tr {
-        background-color: white;
-    }
-
-        tr:nth-child(even) {
-            background-color: #fff0f0;
-        }
-
-        tr:hover {
-            background-color: #ffd3d3;
-        }
     /* Ocultar los radio buttons */
     input[type="radio"] {
         display: none;
+        margin:0;
     }
 
     /* Estilos de los labels como botones */
@@ -561,43 +543,124 @@
         display: block;
         text-align: center;
         padding: 10px 20px;
-        margin: 0px;
-        background-color: #2a474b;
+        background-color: #005c6e;
         color: white;
-        border-radius: 5px;
         cursor: pointer;
         transition: background-color 0.3s;
     }
 
     /* Cambiar color cuando el radio button está seleccionado */
     input[type="radio"]:checked + .radio-label {
-        background-color: #00867b;
+        background-color: #0e8299;
     }
 
     /* Efecto de hover */
     .radio-label:hover {
-        background-color: #006886;
+        background-color: #2c3e50;
     }
 
     /* Efecto de selección (cuando está activo) */
     input[type="radio"]:checked + .radio-label:hover {
-        background-color: #1d6e61;
+        background-color: #2c3e50;
     }
 
     #DataContent2 tr:hover {
         opacity: 0.8; /* Opacidad ajustable */
     }
+
     .k-window {
-        border-radius: 10px; /* Bordes redondeados */
+        border-radius: 20px; /* Bordes redondeados */
         box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5); /* Sombra sutil */
     }
+
     .k-window-titlebar {
         background-color: #b81c34;
         text-align: center;
         color: #ffffff; /* Color del texto en blanco */
         font-size: 18px; /* Tamaño de fuente */
         border-radius: 10px 10px 0 0; /* Bordes redondeados solo arriba */
-        padding: 10px 10px; /* Espaciado */
+        /*padding: 10px 10px;*/ /* Espaciado */
+    }
+
+    /***************NAV******************/
+
+    nav {
+        margin-top: 20px;
+        background-color: #2c3e50;
+        padding: 10px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        color: white;
+        max-width: 100%;
+    }
+
+        nav h1 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+    .buscador-container {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+    }
+
+    .form-control {
+        padding: 8px;
+        width: 300px;
+        border-radius: 4px;
+        border: none;
+        outline: none;
+        font-size: 14px;
+    }
+
+    .buscar {
+        padding: 8px 16px;
+        background-color: #3498db;
+        border: none;
+        border-radius: 4px;
+        color: white;
+        cursor: pointer;
+        font-size: 14px;
+        transition: background-color 0.3s ease;
+    }
+
+        .buscar:hover {
+            background-color: #2980b9;
+        }
+    /* BOTON EXPORTAR*/
+    .btn-exportar {
+        background-color: #6c7679;
+        color: white;
+        padding: 7px 10px;
+        /*padding: 6px;*/
+        height: 100%;
+        border: none;
+        cursor: pointer;
+        border-radius: 4px;
+        font-weight: bold;
+        margin-right: 10px;
+    }
+
+        .btn-exportar:hover {
+            background-color: #05788c;
+        }
+    /* ENCABEZADOS */
+    .hoja {
+        margin: 20px 40px 40px 40px;
+        border-radius: 30px;
+        box-shadow: revert-layer;
+    }
+    .enc {
+        display: flex;
+        justify-content: center;
+        height: 40px;
+        width: 100%;
+    }
+    .con {
+        height: auto;
+        width: 100%;
     }
 </style>
 <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.js"></script>

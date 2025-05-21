@@ -1,0 +1,1169 @@
+﻿@model List<TorreControl.Models.VMPickPack>
+
+@{
+    ViewBag.Title = "Ordenes Pick Pack";
+}
+@{
+    var pedidos = Model ?? new List<TorreControl.Models.VMPickPack>();
+}
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Sharp" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" type="text/css" href="~/Content/loader.css">
+</head>
+<br />
+<body>
+    <nav>
+        <h1 style="margin:0px 30px 0px 0px;">Pick & Pack</h1>
+        <div style="display: inline-block;">
+            <label class="col-form-label" style="font-size: 14px; margin-right: 5px;">Fecha Inicio:</label>
+            <input id="FechaIni" type="date" value="@ViewBag.FechaHoy" class="calendario" />
+        </div>
+        <div style="display: inline-block;">
+            <label class="col-form-label" style="font-size: 14px; margin-right: 5px;">Fecha Final:</label>
+            <input id="FechaFin" type="date" value="@ViewBag.FechaHoy" class="calendario" />
+        </div>
+       
+        <div class="dropdown">
+            <button class="calendario" style="background-color: white;" onclick="toggleDropdown('myDropdown', 'arrow')">Tienda Surtido: <i id="arrow" class="arrow fas fa-chevron-down"></i></button>
+            <div id="myDropdown" class="dropdown-content">
+                <label><input type="checkbox" id="selectAll" onclick="selectAllOptions('myDropdown')"> Seleccionar Todo</label>
+                @foreach (var tienda in ViewBag.Tiendas as List<Tienda>)
+                {
+                    <label>
+                        <input type="checkbox" class="option" id="option_@tienda.store_code">
+                        @tienda.store_code - @tienda.description
+                    </label>
+                }
+            </div>
+        </div>
+        <div class="dropdown">
+            <button class="calendario" style="background-color: white;" onclick="toggleDropdown('myDropdown2', 'arrow2')">Carrier: <i id="arrow2" class="arrow fas fa-chevron-down"></i></button>
+            <div id="myDropdown2" class="dropdown-content">
+                <label><input type="checkbox" id="selectAll2" onclick="selectAllOptions('myDropdown2')"> Seleccionar Todo</label>
+
+                @foreach (var carrier in ViewBag.Carriers as List<CarrierSLA>)
+                {
+                    <label>
+                        <input type="checkbox" class="option" value="@carrier.carrier_name" id="option_@carrier.carrier_name">
+                        @carrier.carrier_name
+                    </label>
+                }
+
+                <label>
+                    <input type="checkbox" class="option" value="__SIN_CARRIER__" id="option___SIN_CARRIER__"> Sin Carrier
+                </label>
+            </div>
+        </div>
+        <div class="buscador-container">
+            <button class="buscar" type="button" onclick="CambioIndicadores(false)">Buscar</button>
+        </div>
+
+    </nav>
+<div id="Pantalla" style="margin-left: 30px;">
+    <div class="container">
+        <div class="dashboard-indicadores">
+            <div class="stats-section">
+                <div class="card-metric gray"><span class="title">📦 Total órdenes</span><span class="value" id="totalOrdenes">--</span></div>
+                <div class="card-metric orange"><span class="title">🛠️ En surtido</span><span class="value" id="enSurtido">--</span></div>
+                <div class="card-metric blue"><span class="title">🚚 En tránsito</span><span class="value" id="enTransito">--</span></div>
+                <div class="card-metric green"><span class="title">✅ Entregadas</span><span class="value" id="entregadas">--</span></div>
+                <div class="card-metric red"><span class="title">❌ Canceladas</span><span class="value" id="canceladas">--</span></div>
+            </div>
+            <div class="stats-section">
+                <div class="card-metric otro"><span class="title">⏱️ Promedio Pick & Pack</span><span class="value" id="promedio">--</span></div>
+                <div class="card-metric otro"><span class="title"><i class="fas fa-chart-line"></i> Desviacion</span><span class="value" id="desviacion">--</span></div>
+                <div class="card-metric otro"><span class="title"><i class="fas fa-arrow-down" style="color:green;"></i>  Mínimo</span><span class="value" id="minimo">--</span></div>
+                <div class="card-metric otro"><span class="title"><i class="fas fa-arrow-up" style="color:red;"></i> Máximo</span><span class="value" id="maximo">--</span></div>
+                <div class="card-metric otro"><span class="title">⚠️ Porcentaje SLA</span><span class="value" id="sla30">--</span></div>
+            </div>
+            <div class="alert-umbral" id="alertaUmbral" style="display:none;">
+                ⚠️ El tiempo promedio de Pick & Pack supera los 120 minutos. Revisa los procesos.
+            </div>
+        </div>
+        <!-- Loader (spinner) -->
+        <div id="overlay" class="overlay">
+            <i class="fas fa-spinner fa-spin" style="margin:4px;"></i> Cargando...
+        </div>
+    </div>
+
+    <div id="windowForAssign3">
+    </div>
+
+    <div class="graficas-container" style="margin:0 0px 0 0px;">
+        <h3 style="text-align:center;">📊 Visualización de datos</h3>
+        <div style="display: flex; gap: 30px; flex-wrap: wrap;">
+            <div style="flex: 1; min-width: 300px; height: 300px;">
+                <canvas id="graficoDistribucionTiempos" width="400" height="250"></canvas>
+            </div>
+            <div style="flex: 1; min-width: 300px; height: 300px;">
+                <canvas id="graficoEstatus" width="400" height="250"></canvas>
+            </div>
+        </div>
+        <div style="display: flex; gap: 30px; flex-wrap: wrap; margin-top: 30px;">
+            <div style="flex: 1; min-width: 300px; height: 300px;">
+                <canvas id="graficoTopLentas" width="300" height="250"></canvas>
+            </div>
+            <div style="flex: 1; min-width: 300px; height: 300px;">
+                <canvas id="graficoTotalesVenta" width="300" height="250"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div style="display: flex; justify-content: flex-end; align-items: center; margin: 40px 20px 10px 0;">
+        <input type="text" id="buscador" class="form-control" placeholder="Buscar en resultados..." style="max-width: 300px; display: inline-block;" onkeyup="filtrarTabla()" />
+        <div id="exportDropdownContainer" style="position: relative; margin-left: 15px">
+            <button id="btnExportarDropdown" class="btn-exportar" onclick="toggleExportDropdown()"><i class="fas fa-download"></i></button>
+            <div id="exportDropdownMenu" class="dropdown-menu-exportar" style="display: none;">
+                <div onclick="exportarTabla('csv')">Exportar como CSV</div>
+                <div onclick="exportarTabla('xlsx')">Exportar como Excel</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="resultadoDashboard" style="margin: 0 20px 40px 0; padding: 0;">
+    </div>
+
+
+    <div id="tooltip" class="tooltip-custom"></div>
+</div>
+</body>
+
+<script>
+    var vlRefresh = true;
+
+    //// Función para refrescar la página
+    //function refrescarPantalla() {
+    //    if (vlRefresh) {
+    //        location.reload();
+    //    }
+    //}
+
+    //// Crear un temporizador que refresque la página cada 30 segundos
+    //setInterval(refrescarPantalla, 30000);
+
+    //// DROPDOWN TIENDAS Y CARRIER
+
+    // Función para alternar la visibilidad del dropdown
+    function toggleDropdown(dropdownId, arrowId) {
+        const allDropdowns = document.querySelectorAll('.dropdown-content');
+        const allArrows = document.querySelectorAll('.arrow');
+
+        // Cerrar todos los dropdowns antes de abrir el nuevo
+        allDropdowns.forEach(dropdown => {
+            if (dropdown.id !== dropdownId) {
+                dropdown.classList.remove("show");
+            }
+        });
+
+        allArrows.forEach(arrow => {
+            if (arrow.id !== arrowId) {
+                arrow.classList.remove("fa-chevron-up");
+                arrow.classList.add("fa-chevron-down");
+            }
+        });
+
+        // Alternar la visibilidad del dropdown actual
+        const dropdown = document.getElementById(dropdownId);
+        const arrow = document.getElementById(arrowId);
+
+        dropdown.classList.toggle("show");
+
+        // Cambiar la dirección de la flecha al abrir o cerrar el dropdown
+        if (dropdown.classList.contains("show")) {
+            arrow.classList.remove("fa-chevron-down");
+            arrow.classList.add("fa-chevron-up");
+        } else {
+            arrow.classList.remove("fa-chevron-up");
+            arrow.classList.add("fa-chevron-down");
+        }
+    }
+
+    // Función para marcar/desmarcar todos los checkboxes
+    function toggleSelectAll(selectAllId, optionPrefix) {
+        const selectAll = document.getElementById(selectAllId);
+        const allOptions = document.querySelectorAll(`.${optionPrefix}`);
+
+        // Iterar sobre todos los checkboxes y marcar o desmarcar según el estado de "Seleccionar Todo"
+        allOptions.forEach(option => {
+            option.checked = selectAll.checked;
+        });
+    }
+
+    // Función para casillas de seleccionar todo
+    function selectAllOptions(dropdownId) {
+        const selectAllId = dropdownId === 'myDropdown' ? 'selectAll' : 'selectAll2';
+        const isSelected = document.getElementById(selectAllId).checked;
+
+        const checkboxes = document.querySelectorAll(`#${dropdownId} .option`);
+        checkboxes.forEach(function (checkbox) {
+            checkbox.checked = isSelected;
+        });
+    }
+
+    // Cerrar el dropdown si se hace clic fuera de él
+    window.addEventListener("click", function (event) {
+        const dropdowns = document.querySelectorAll('.dropdown-content');
+        const buttons = document.querySelectorAll('.calendario');
+
+        dropdowns.forEach(dropdown => {
+            // Si el clic fue fuera de cualquier dropdown, se cierra
+            if (!dropdown.contains(event.target) && !event.target.closest('.calendario')) {
+                dropdown.classList.remove("show");
+                const arrow = dropdown.previousElementSibling.querySelector('.arrow');
+                arrow.classList.remove("fa-chevron-up");
+                arrow.classList.add("fa-chevron-down");
+            }
+        });
+    });
+
+    function parseDotNetDate(dotNetDateStr) {
+        var timestamp = parseInt(dotNetDateStr.replace(/\/Date\((\d+)\)\//, '$1'));
+        var date = new Date(timestamp);
+
+        // Formatea la fecha como YYYY-MM-DD HH:mm:ss
+        return date.getFullYear() + '-' +
+            ('0' + (date.getMonth() + 1)).slice(-2) + '-' +
+            ('0' + date.getDate()).slice(-2) + ' ' +
+            ('0' + date.getHours()).slice(-2) + ':' +
+            ('0' + date.getMinutes()).slice(-2) + ':' +
+            ('0' + date.getSeconds()).slice(-2);
+    }
+
+    function getHoursDifference(fechaCreacionStr, fechaRecoleccionStr) {
+        if (!fechaCreacionStr || !fechaRecoleccionStr) {
+            return 'Sin fechas'; // Si alguna no existe, devolvemos 0
+        }
+
+        var timestampCreacion = parseInt(fechaCreacionStr.replace(/\/Date\((\d+)\)\//, '$1'));
+        var timestampRecoleccion = parseInt(fechaRecoleccionStr.replace(/\/Date\((\d+)\)\//, '$1'));
+
+        if (isNaN(timestampCreacion) || isNaN(timestampRecoleccion)) {
+            return 'Sin fechas'; // Si algún timestamp no es válido, también devolvemos 0
+        }
+
+        if (timestampCreacion === timestampRecoleccion) {
+            var now = new Date().getTime(); // Fecha y hora actual en milisegundos
+            var diferenciaMs = now - timestampCreacion;
+        } else {
+            var diferenciaMs = timestampRecoleccion - timestampCreacion;
+        }
+
+        var diferenciaHoras = diferenciaMs / (1000 * 60 * 60);
+        return diferenciaHoras.toFixed(2); // Para que salgan con decimales bonitos
+    }
+
+    let chartDistribucion = null;
+    let chartEstatus = null;
+    let chartTotalesVenta = null; 
+    let chartTopLentas = null;
+
+    function CambioIndicadores() {
+        var fechaIni = document.getElementById("FechaIni").value;
+        var fechaFin = document.getElementById("FechaFin").value;
+
+        var tiendas = [];
+        $('#myDropdown input[type=checkbox].option:checked').each(function () {
+            tiendas.push(parseInt($(this).attr('id').replace('option_', '')));
+        });
+
+        var carriers = [];
+        $('#myDropdown2 input[type=checkbox].option:checked').each(function () {
+            carriers.push($(this).val());
+        });
+
+
+        if (new Date(fechaIni) > new Date(fechaFin)) {
+            alert("La fecha de inicio no puede ser posterior a la fecha final.");
+            return;
+        }
+
+        // Validación: Al menos una tienda seleccionada
+        if (tiendas.length === 0) {
+            alert("Debe seleccionar al menos una tienda.");
+            return;
+        }
+
+        // Validación: Al menos un carrier seleccionado
+        if (carriers.length === 0) {
+            alert("Debe seleccionar al menos un carrier.");
+            return;
+        }
+
+        $.ajax({
+            url: '@Url.Action("OrdenesIPick", "Home")',
+            type: 'POST',
+            data: {
+                fechaIni: fechaIni,
+                fechaFin: fechaFin,
+                tiendas: tiendas,
+                carriers: carriers
+            },
+            traditional: true,
+            beforeSend: function () {
+                $("#overlay").show();  // Mostrar el loader
+            },
+            success: function (result) {
+
+                if (result && result.data && result.data.length > 0) {
+                    $("#overlay").hide();  // Ocultar el loader
+
+                    document.getElementById('totalOrdenes').textContent = result.total;
+                    document.getElementById('entregadas').textContent = result.totCom;
+                    document.getElementById('enTransito').textContent = result.enTransito;
+                    document.getElementById('enSurtido').textContent = result.enSurtido;
+                    document.getElementById('canceladas').textContent = result.cancel;
+                    document.getElementById('desviacion').textContent = result.desviacion;
+                    document.getElementById('promedio').textContent = result.promedio + " min";
+                    document.getElementById('minimo').textContent = result.minimo + " min";
+                    document.getElementById('maximo').textContent = result.maximo + " min";
+                    document.getElementById('sla30').textContent = result.sla30 + " %";
+
+                    if (result.superaUmbral) {
+                        document.getElementById('alertaUmbral').style.display = 'block';
+                    } else {
+                        document.getElementById('alertaUmbral').style.display = 'none';
+                    }
+
+                    var html = '<table>';
+                    html += '<thead><tr>';
+                    html += '<th>ExternalOrderId</th>';
+                    html += '<th>Orden</th>';
+/*                    html += '<th>Fecha Creacion</th>';*/
+                    html += '<th>Fecha Inicio</th>';
+                    html += '<th>Fecha Final</th>';
+                    html += '<th>Tiempo PickPack</th>';
+                    //html += '<th>EstatusSupplyOrder</th>';
+                    //html += '<th>TiendaVende</th>';
+                    //html += '<th>TiendaSurte</th>';
+                    //html += '<th>EstatusSurtido</th>';
+                    //html += '<th>Correo</th>';
+                    //html += '<th>Metodo de pago</th>';
+                    //html += '<th>Subtotal</th>';
+                    //html += '<th>Descuento</th>';
+                    //html += '<th>Envio</th>';
+                    //html += '<th>Iva</th>';
+                    //html += '<th>Total</th>';
+                   /* html += '<th>Guia</th>';*/
+                    html += '<th>Carrier</th>';
+                    html += '<th>EstatusCarrier</th>';
+                    html += '<th>EstatusGNC</th>';
+                    html += '</tr></thead><tbody>';
+
+                    result.data.forEach(function (item) {
+                        var horas = getHoursDifference(item.FechaInicio, item.FechaFinal);
+                        var limiteHoras = 2;
+
+                        html += `<tr>`;
+                        html += '<td>' + item.ExternalOrderId + '</td>';
+                        html += `<td class="link"><a onclick="btnDetalleRecuperadasDetail('${item.NumeroOrden}')">${item.NumeroOrden}</a></td>`;
+                        /*html += '<td>' + parseDotNetDate(item.FechaCreacion) + '</td>';*/
+                        html += '<td>' + parseDotNetDate(item.FechaInicio) + '</td>';
+                        html += '<td>' + parseDotNetDate(item.FechaFinal) + '</td>';
+                        let colorClass = horas > limiteHoras ? 'rojo-tiempo' : '';
+                        let tiempoFormateado = formatearHorasDecimal(horas);
+                        html += `<td class="${colorClass}">${tiempoFormateado}</td>`;
+                        //html += '<td>' + item.EstatusSupplyOrder + '</td>';
+                        //html += '<td>' + item.TiendaVende + '</td>';
+                        //html += '<td>' + item.TiendaSurte + '</td>';
+                        //html += '<td>' + item.EstatusSurtido + '</td>';
+                       
+                        //html += '<td>' + item.Correo + '</td>';
+                        //html += '<td>' + item.MetodoPago + '</td>';
+                        //html += '<td>' + item.Subtotal + '</td>';
+                        //html += '<td>' + item.Descuento + '</td>';
+                        //html += '<td>' + item.Envio + '</td>';
+                        //html += '<td>' + item.Iva + '</td>';
+                        //html += '<td>' + item.Total + '</td>';
+                        //html += '<td>' + item.Guia + '</td>';
+                        html += '<td>' + (item.Carrier ? item.Carrier : 'Sin Carrier') + '</td>';
+                        if (item.EventCodeIPick) {
+                            let evento = item.EventCodeIPick === 'Entregado' ? 'Entregado a carrier' : item.EventCodeIPick;
+                            html += '<td>' + evento + '</td>';
+                        } else if (item.EventCodeIPickDHL) {
+                            let evento = item.EventCodeIPickDHL === 'Entregado' ? 'Entregado a carrier' : item.EventCodeIPickDHL;
+                            html += '<td>' + evento + '</td>';
+                        } else {
+                            html += '<td>Sin evento</td>';
+                        }
+                        html += '<td>' + item.EstatusGNC + '</td>';
+                        //let estatusMostrado = item.EventCodeIPick === 'Entregado' ? 'Entregado a Carrier' : item.EventCodeIPick;
+                        html += '</tr>';
+                    });
+
+                    html += '</tbody></table>';
+                    $('#resultadoDashboard').html(html);
+
+                    // DISTRIBUCIÓN DE TIEMPOS
+                    const labelsTiempo = Object.keys(result.distribucion);
+                    const valoresTiempo = Object.values(result.distribucion);
+
+                    if (chartDistribucion) {
+                        chartDistribucion.destroy();
+                    }
+                    chartDistribucion = new Chart(document.getElementById('graficoDistribucionTiempos'), {
+                        type: 'bar',
+                        data: {
+                            labels: labelsTiempo,
+                            datasets: [{
+                                label: 'Órdenes por duracion',
+                                data: valoresTiempo,
+                                backgroundColor: 'rgba(255, 99, 71, 0.6)'
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                title: {
+                                    display: true,
+                                    text: 'Distribución de tiempos Pick & Pack'
+                                }
+                            }
+                        }
+                    });
+
+                    // Estatus Ordenes
+                    const estatusOrdenes = {};
+                    result.data.forEach(item => {
+                        if (item.EstatusGNC) {
+                            estatusOrdenes[item.EstatusGNC] = (estatusOrdenes[item.EstatusGNC] || 0) + 1;
+                        }
+                    });
+
+                    if (chartEstatus) {
+                        chartEstatus.destroy();
+                    }
+                    chartEstatus = new Chart(document.getElementById('graficoEstatus'), {
+                        type: 'pie',
+                        data: {
+                            labels: Object.keys(estatusOrdenes),
+                            datasets: [{
+                                data: Object.values(estatusOrdenes),
+                                backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56', '#7FDBFF', '#2ECC40']
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                title: {
+                                    display: true,
+                                    text: 'Estatus de ordenes'
+                                }
+                            }
+                        }
+                    });
+
+                    // TOTALES ECONÓMICOS (Gráfico de Columnas Apiladas)
+                    let totalSubtotal = result.data.reduce((acc, x) => acc + (x.Subtotal || 0), 0);
+                    let totalEnvio = result.data.reduce((acc, x) => acc + (x.Envio || 0), 0);
+                    let totalIVA = result.data.reduce((acc, x) => acc + (x.IVA || 0), 0);
+                    let totalDescuento = result.data.reduce((acc, x) => acc + (x.Descuento || 0), 0);
+                    let totalTotal = result.data.reduce((acc, x) => acc + (x.Total || 0), 0);
+
+                    if (chartTotalesVenta) {
+                        chartTotalesVenta.destroy();
+                    }
+
+                    chartTotalesVenta = new Chart(document.getElementById('graficoTotalesVenta'), {
+                        type: 'bar',  // Tipo de gráfico de barras
+                        data: {
+                            labels: ['Totales'],  // Única etiqueta para las barras
+                            datasets: [
+                                {
+                                    label: 'Subtotal',
+                                    data: [totalSubtotal],
+                                    backgroundColor: 'rgba(75, 192, 192, 0.6)',
+                                },
+                                {
+                                    label: 'Envío',
+                                    data: [totalEnvio],
+                                    backgroundColor: 'rgba(255, 99, 132, 0.6)',
+                                },
+                                {
+                                    label: 'IVA',
+                                    data: [totalIVA],
+                                    backgroundColor: 'rgba(153, 102, 255, 0.6)',
+                                },
+                                {
+                                    label: 'Descuento',
+                                    data: [totalDescuento],
+                                    backgroundColor: 'rgba(255, 159, 64, 0.6)',
+                                },
+                                {
+                                    label: 'Total',
+                                    data: [totalTotal],
+                                    backgroundColor: 'rgba(54, 162, 235, 0.6)',
+                                }
+                            ]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                title: {
+                                    display: true,
+                                    text: 'Resumen de Montos Económicos'
+                                },
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    title: {
+                                        display: true,
+                                        text: 'Monto en MXN'
+                                    }
+                                }
+                            }
+                        }
+                    });
+
+                    // TOP 5 ÓRDENES MÁS LENTAS (Gráfico de Área Apilada)
+                    var topLentas = result.topLentas; // Esta variable viene del resultado del servidor
+                    var topLentasOrdenes = topLentas.map(item => item.NumeroOrden);
+                    var topLentasTiempos = topLentas.map(item => item.TiempoMinutos);
+
+                    if (chartTopLentas) {
+                        chartTopLentas.destroy();
+                    }
+
+                    chartTopLentas = new Chart(document.getElementById('graficoTopLentas'), {
+                        type: 'line',  // Usando un gráfico de líneas, pero con un área apilada
+                        data: {
+                            labels: topLentasOrdenes,  // Números de orden
+                            datasets: [{
+                                label: 'Ordenes con mayor tiempo',
+                                data: topLentasTiempos, // Tiempos en minutos
+                                backgroundColor: 'rgba(255, 99, 132, 0.2)',  // Fondo del área
+                                borderColor: 'rgba(255, 99, 132, 1)',  // Color de la línea
+                                borderWidth: 2,  // Ancho de la línea
+                                fill: true  // Habilitar el área rellena
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                title: {
+                                    display: true,
+                                    text: 'Ordenes mas lentas'
+                                },
+                                legend: {
+                                    display: false  // No mostrar leyenda
+                                }
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    title: {
+                                        display: true,
+                                        text: 'Tiempo en Minutos'
+                                    }
+                                }
+                            }
+                        }
+                    });
+                } else {
+                    $("#overlay").hide();  // Ocultar el loader
+                }
+            },
+            error: function (err) {
+                console.error(err);
+                $("#overlay").hide();  // Ocultar el loader
+            }
+        });
+    }
+
+    // BUSCADOR EN TABLA
+    function filtrarTabla() {
+        var input = document.getElementById("buscador");
+        var filtro = input.value.toLowerCase();
+        var tabla = document.querySelector("#resultadoDashboard table");
+        if (!tabla) return;
+
+        var filas = tabla.getElementsByTagName("tr");
+
+        for (var i = 1; i < filas.length; i++) {
+            var fila = filas[i];
+            var celdas = fila.getElementsByTagName("td");
+            var coincide = false;
+
+            for (var j = 0; j < celdas.length; j++) {
+                var textoCelda = celdas[j].textContent || celdas[j].innerText;
+                if (textoCelda.toLowerCase().indexOf(filtro) > -1) {
+                    coincide = true;
+                    break;
+                }
+            }
+
+            fila.style.display = coincide ? "" : "none";
+        }
+    }
+
+    // FORMATEAR HORAS DECIMAL
+    function formatearHorasDecimal(decimalHoras) {
+        // Validación: si es null, undefined o NaN
+        if (decimalHoras == null || isNaN(decimalHoras)) {
+            return 'Sin fecha de recolección';
+        }
+        let totalMinutos = Math.round(decimalHoras * 60);
+
+        let dias = Math.floor(totalMinutos / 1440); // 1440 = 24 * 60
+        totalMinutos %= 1440;
+
+        let horas = Math.floor(totalMinutos / 60);
+        let minutos = totalMinutos % 60;
+
+        let resultado = '';
+
+        if (dias > 0) {
+            resultado += dias + ' día' + (dias > 1 ? 's' : '') + ' ';
+        }
+        if (horas > 0) {
+            resultado += horas + ' hora' + (horas > 1 ? 's' : '') + ' ';
+        }
+        if (minutos > 0 || resultado === '') {
+            resultado += minutos + ' minuto' + (minutos !== 1 ? 's' : '');
+        }
+
+        return resultado.trim();
+    }
+
+    // DATOS DE CADA ORDEN
+    function btnDetalleRecuperadasDetail(orden) {
+    $("#windowForAssign3").empty();
+    //var vlorden = Orden;
+
+    $.ajax({
+        url: '@Url.Action("DetalleRecuperadasOrden", "Home")',
+        cache: false,
+        type: 'GET',
+        dataType: 'html',
+        data: { No_pedido: orden },
+        contentType: "application/x-www-form-urlencoded",
+        success: function (response) {
+            $("#windowForAssign3").html(response);
+        }
+    })
+
+    createAndShowPopup3();
+    }
+
+    function createAndShowPopup3() {
+        $("#windowForAssign3").kendoWindow({
+            width: "70%",
+            height: "80%",
+            modal: true,
+            iframe: true,
+            resizable: false,
+            title: "Detalle Ordenes",
+            visible: false
+        });
+
+        var popup = $("#windowForAssign3").data('kendoWindow');
+        popup.open();
+        popup.center();
+    }
+
+    // ********* FUNCIONES PARA EXPORTAR TABLA *********************
+    function toggleExportDropdown() {
+        const menu = document.getElementById("exportDropdownMenu");
+        menu.style.display = (menu.style.display === "block") ? "none" : "block";
+    }
+
+    // Cerrar boton si se hace clic fuera de él
+    document.addEventListener("click", function (event) {
+        const dropdown = document.getElementById("exportDropdownContainer");
+        if (!dropdown.contains(event.target)) {
+            document.getElementById("exportDropdownMenu").style.display = "none";
+        }
+    });
+    function exportarTabla(formato) {
+        if (formato === "csv") {
+            exportarCSV();
+        } else if (formato === "xlsx") {
+            exportarExcel();
+        }
+    }
+    function exportarCSV() {
+        const tabla = document.querySelector("#resultadoDashboard table");
+        if (!tabla) return;
+
+        let csv = [];
+        const filas = tabla.querySelectorAll("tr");
+        filas.forEach(fila => {
+            const cols = fila.querySelectorAll("td, th");
+            const filaCSV = Array.from(cols).map(col => `"${col.innerText.replace(/"/g, '""')}"`).join(",");
+            csv.push(filaCSV);
+        });
+
+        const csvContent = "data:text/csv;charset=utf-8," + csv.join("\n");
+        const link = document.createElement("a");
+        link.setAttribute("href", encodeURI(csvContent));
+        link.setAttribute("download", "EnTransito.csv");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+    function exportarExcel() {
+        const tabla = document.querySelector("#resultadoDashboard table");
+        if (!tabla) return;
+
+        const wb = XLSX.utils.book_new();
+        const ws = XLSX.utils.table_to_sheet(tabla);
+        XLSX.utils.book_append_sheet(wb, ws, "EnTransito");
+
+        XLSX.writeFile(wb, "EnTransito.xlsx");
+    }
+    // MOVER CARRUSEL
+    let scrollIndex = 0;
+    const cardWidth = 272; // ancho tarjeta + gap (260px + 12px)
+    const carrusel = document.getElementById('carruselPedidos');
+
+    function moverCarrusel(direccion) {
+        scrollIndex += direccion;
+        const maxScroll = carrusel.children.length - 1;
+        scrollIndex = Math.max(0, Math.min(scrollIndex, maxScroll));
+        carrusel.style.transform = `translateX(-${scrollIndex * cardWidth}px)`;
+    }
+    // DATOS DE INICIO DE PAGINA
+    const fechainicio = new Date();
+    fechainicio.setDate(fechainicio.getDate()); 
+
+    const fechafin = new Date();
+    fechafin.setDate(fechafin.getDate() + 1); // Mañana
+
+    const formatoFecha = fecha => {
+        const año = fecha.getFullYear();
+        const mes = ('0' + (fecha.getMonth() + 1)).slice(-2);
+        const dia = ('0' + fecha.getDate()).slice(-2);
+        return `${año}-${mes}-${dia}`;
+    };
+
+    document.getElementById("FechaIni").value = formatoFecha(fechainicio);
+    document.getElementById("FechaFin").value = formatoFecha(fechafin);
+
+    // Seleccionar todas las tiendas
+    document.getElementById("selectAll").checked = true;
+    document.querySelectorAll('#myDropdown .option').forEach(cb => cb.checked = true);
+
+    // Seleccionar todos los carriers
+    document.getElementById("selectAll2").checked = true;
+    document.querySelectorAll('#myDropdown2 .option').forEach(cb => cb.checked = true);
+
+    // Ejecutar búsqueda inicial automáticamente
+    CambioIndicadores(false);
+</script>
+
+<style>
+
+    .encabezado {
+        position: fixed;
+        background-color: transparent;
+        padding: 0px 5px 0px 5px;
+        border-radius: 10px;
+    }
+
+    .custom-row {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+        .custom-row .col-md-2 {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+    .custom-btn {
+        background-color: #b81c34;
+        color: white;
+        font-family: 'Gotham Rounded Book', Arial, sans-serif;
+        transition: background-color 0.3s, transform 0.2s; /* Efecto de transición para el hover */
+    }
+
+        .custom-btn:hover {
+            background-color: #ea1d2d; /* Cambio de color de fondo al pasar el mouse */
+            color: white;
+            transform: scale(1.02); /* Efecto de agrandado al pasar el mouse */
+        }
+
+    .icon-btn {
+        background-color: white;
+        color: black;
+        border: 2px solid #FF0060;
+        /*font-size: 30px;*/ /* Tamaño inicial del icono */
+        /*padding: 3px 6px 3px 6px;*/
+        transition: transform 0.3s, font-size 0.3s; /* Transiciones suaves */
+    }
+
+        .icon-btn:hover {
+            background-color: #b81c34;
+            color: white;
+            /*font-size: 32px;*/ /* Tamaño del icono cuando pasa el ratón */
+            transform: scale(1.02); /* Agranda el icono ligeramente */
+        }
+
+    .icon-size {
+        font-size: 18px;
+        /*color: #b81c34;*/
+        /*font-size: 30px;  Tamaño inicial del icono*/
+        /*transition: transform 0.3s, font-size 0.3s;  Transiciones suaves*/
+    }
+
+        .icon-size:hover {
+            /*font-size: 32px;*/
+            /*color: #ea1d2d;
+        font-size: 32px;  Tamaño del icono cuando pasa el ratón
+        transform: scale(1.02);  Agranda el icono ligeramente */
+        }
+
+    .calendario {
+        border-radius: 10px;
+        /*border: 2px solid #FF0060;*/
+        padding: 4px;
+    }
+
+        .calendario:hover {
+            transform: scale(1.02); /* Agranda el icono ligeramente */
+        }
+
+    /***************NAV******************/
+    /* ESTILO PARA LOS DROPDOWN */
+    .dropdown {
+        width: 150px;
+        margin: 0px 0px 0px 0px;
+    }
+
+    /* Estilo para el contenido del dropdown */
+    .dropdown-content {
+        display: none;
+        position: absolute;
+        color: #333;
+        background-color: #f9f9f9;
+        height: auto;
+        max-height: 400px;
+        width: 200px;
+        min-width: 250px;
+        box-shadow: 0px 8px 16px rgba(0, 0, 0, 0.2);
+        z-index: 1;
+        /*border: 1px solid #ccc;*/
+        overflow-y: auto;
+        resize: both; /* Permite cambiar el tamaño */
+        overflow: auto; /* Asegura que el contenido se ajuste al tamaño */
+    }
+
+
+        .dropdown-content label {
+            display: block;
+            padding: 8px;
+            cursor: pointer;
+        }
+
+            .dropdown-content label:hover {
+                background-color: #f1f1f1;
+            }
+
+    .dropdown button {
+        width: 100%;
+        padding: 5px;
+        text-align: left;
+        display: flex;
+        justify-content: space-between;
+    }
+
+    .show {
+        display: block;
+    }
+    /* Estilo para el ícono de flecha */
+    .arrow {
+        font-size: 16px;
+    }
+
+    /* Estilo para el ícono de flecha */
+    .arrow2, .arrow3, .arrow4 {
+        font-size: 16px;
+    }
+    /***************NAV******************/
+
+    .contenido {
+        margin-left: 30px;
+    }
+
+    nav {
+        background-color: #2c3e50;
+        padding: 10px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        color: white;
+        margin-top: 0px;
+        max-width: 100%;
+    }
+
+        nav h1 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+    .buscador-container {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+    }
+
+    .form-control {
+        padding: 8px;
+        width: 300px;
+        border-radius: 4px;
+        border: none;
+        outline: none;
+        font-size: 14px;
+    }
+
+    .buscar {
+        padding: 8px 16px;
+        background-color: #3498db;
+        border: none;
+        border-radius: 4px;
+        color: white;
+        cursor: pointer;
+        font-size: 14px;
+        transition: background-color 0.3s ease;
+    }
+
+        .buscar:hover {
+            background-color: #2980b9;
+        }
+
+    /*Tabla*/
+    table {
+        background-color: white;
+    }
+
+        table th {
+            background-color: #b81c34;
+            color: white;
+            text-align: center;
+        }
+
+    #resultadoDashboard table {
+        border-collapse: collapse;
+        width: 100%;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        font-size: 14px;
+        background-color: #fff;
+        box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+        border: none;
+        border-radius: 8px;
+        overflow: hidden;
+        margin: 0;
+    }
+
+    #resultadoDashboard thead {
+        background-color: #f0f4f8;
+        border: none;
+    }
+
+    #resultadoDashboard th {
+        text-align: center;
+        padding: 12px 16px;
+        color: #333;
+        font-weight: 600;
+        border: none;
+        /*border-bottom: 2px solid #ddd;*/
+        white-space: nowrap;
+        /*position: sticky;*/
+        top: 0;
+        background-color: #f0f4f8; /* Para sticky header */
+        z-index: 2;
+    }
+
+    #resultadoDashboard td {
+        padding: 10px 5px;
+        /*border-bottom: 1px solid #eee;*/
+        border: none;
+        color: #444;
+        vertical-align: middle;
+        text-align: center;
+        white-space: nowrap;
+    }
+
+    #resultadoDashboard tr:hover {
+        background-color: #f9fafc;
+        border: none;
+    }
+
+    #resultadoDashboard tbody tr:last-child td {
+        border-bottom: none;
+        border: none;
+    }
+
+    /* VENTANA FLOTANTE DE ORDENES*/
+    .tooltip-custom {
+        position: absolute;
+        background-color: #ffffff;
+        color: #333;
+        padding: 10px 15px;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        font-size: 13px;
+        max-width: 300px;
+        z-index: 1000;
+        pointer-events: none;
+        display: none;
+        transition: opacity 0.2s ease;
+    }
+
+
+        .tooltip-custom .carrier-name {
+            font-weight: bold;
+            color: #b81c34;
+        }
+
+        .tooltip-custom .carrier-count {
+            /*font-weight: bold;*/
+            color: black;
+        }
+
+    .rojo-tiempo {
+        background-color: #ffcccc !important;
+        color: #a10000;
+        font-weight: bold;
+    }
+
+    /* BOTON EXPORTAR*/
+    .btn-exportar {
+        background-color: #6c7679;
+        color: white;
+        padding: 8px 16px;
+        border: none;
+        cursor: pointer;
+        border-radius: 4px;
+        font-weight: bold;
+        margin-right: 10px;
+    }
+
+        .btn-exportar:hover {
+            background-color: #05788c;
+        }
+
+    .dropdown-menu-exportar {
+        position: absolute;
+        top: 100%;
+        right: 0;
+        background-color: white;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        width: 180px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    }
+
+        .dropdown-menu-exportar div {
+            padding: 10px;
+            cursor: pointer;
+            border-bottom: 1px solid #eee;
+        }
+
+            .dropdown-menu-exportar div:hover {
+                background-color: #f1f1f1;
+            }
+
+            .dropdown-menu-exportar div:last-child {
+                border-bottom: none;
+            }
+    
+        /* **************** Estilo dashboard ******************/
+    .dashboard-indicadores {
+        font-family: 'Segoe UI', sans-serif;
+        margin-top: 10px;
+        margin-bottom: 30px;
+    }
+
+    .stats-section {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+    .card-metric {
+        flex: 0 0 calc((100% - 4 * 15px) / 5);
+        max-width: calc((100% - 4 * 15px) / 5);
+        background: #fff;
+        padding: 5px 0 5px 0;
+        border-radius: 12px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+        text-align: center;
+        transition: transform 0.2s;
+    }
+
+        .card-metric:hover {
+            transform: scale(1.02);
+        }
+
+        .card-metric .title {
+            display: block;
+            font-weight: 250;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .card-metric .value {
+            font-size: 20px;
+            color: #222;
+        }
+
+        .card-metric.green {
+            border-left: 6px solid #3bc36b;
+        }
+        .card-metric.red {
+            border-left: 6px solid #ea1d2d;
+        }
+        .card-metric.blue {
+            border-left: 6px solid #3498db;
+        }
+
+        .card-metric.orange {
+            border-left: 6px solid #f39c12;
+        }
+        .card-metric.gray {
+            border-left: 6px solid #8cb1ae;
+        }
+        .card-metric.otro {
+            border-left: 6px groove #07c1a3;
+        }
+
+    .alert-umbral {
+        background-color: #ffe1e1;
+        border: 1px solid #ff4d4d;
+        color: #c70000;
+        padding: 15px 20px;
+        margin-bottom: 0px;
+        border-radius: 8px;
+        font-weight: bold;
+        text-align: center;
+        box-shadow: 0 0 5px rgba(255, 0, 0, 0.1);
+    }
+    /* GRAFICAS */
+    .graficas-container {
+        width: 98%;
+        background-color: white;
+        padding:20px;
+        border-radius: 30px;
+    }
+
+    canvas {
+        max-width: 100%;
+        height: auto !important;
+        display: block;
+        margin: 0 20px 0 20px;
+    }
+</style>
