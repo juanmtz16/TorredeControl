@@ -17,10 +17,11 @@
             <div class="dropdown">
                 <button class="ddTienda" style="background-color: white;" onclick="toggleDropdown('myDropdown4', 'arrow4')">Region: <i id="arrow4" class="arrow fas fa-chevron-down"></i></button>
                 <div id="myDropdown4" class="dropdown-content">
+                    <label><input type="checkbox" id="selectAll4" onclick="selectAllOptions('myDropdown4')"> Seleccionar Todo</label>
                     @foreach (var region in ViewBag.Regiones as List<ATARI_LOCATION_REGION_ZONE_V>)
                     {
                         <label>
-                            <input type="checkbox" class="option" id="option_@region.Region" onclick="onlyOneChecked(this)" />
+                            <input type="checkbox" class="option" id="option_@region.Region" value="@region.Region"/>
                             @region.Region
                         </label>
                     }
@@ -29,10 +30,11 @@
             <div class="dropdown">
                 <button class="ddTienda" style="background-color: white;" onclick="toggleDropdown('myDropdown3', 'arrow3')">Zona: <i id="arrow3" class="arrow fas fa-chevron-down"></i></button>
                 <div id="myDropdown3" class="dropdown-content">
+                    <label><input type="checkbox" id="selectAll3" onclick="selectAllOptions('myDropdown3')"> Seleccionar Todo</label>
                     @foreach (var zona in ViewBag.Zonas as List<ATARI_LOCATION_REGION_ZONE_V>)
                     {
                         <label data-region="@zona.Region">
-                            <input type="checkbox" class="option" id="option_@zona.Zona" onclick="onlyOneChecked(this)" />
+                            <input type="checkbox" class="option" id="option_@zona.Zona" value="@zona.Zona"/>
                             @zona.Zona
                         </label>
                     }
@@ -41,10 +43,11 @@
             <div class="dropdown">
                 <button class="ddTienda" style="background-color: white;" onclick="toggleDropdown('myDropdown', 'arrow')">Tienda: <i id="arrow" class="arrow fas fa-chevron-down"></i></button>
                 <div id="myDropdown" class="dropdown-content">
+                    <label><input type="checkbox" id="selectAll" onclick="selectAllOptions('myDropdown')"> Seleccionar Todo</label>
                     @foreach (var tienda in ViewBag.Tiendas as List<ATARI_LOCATION_REGION_ZONE_V>)
                     {
                         <label data-zona="@tienda.Zona">
-                            <input type="checkbox" class="option" id="option_@tienda.location_code" onclick="onlyOneChecked(this)" />
+                            <input type="checkbox" class="option" id="option_@tienda.location_code" value="@tienda.location_code"/>
                             @tienda.location_code - @tienda.location_name
                         </label>
                     }
@@ -59,77 +62,38 @@
     <div id="mensaje" class="mensaje"></div>
     <div id="Pantalla" style="padding-left:30px;">
         <div class="container">
-            <div id="TiendaSeleccionada" style="text-align: end; margin: 10px 0 0 0;"></div>
+            <div id="TiendaSeleccionada"></div>
             <main>
                 <div id="Refresh">
                     <div class="row">
                         <div class="pedidos">
-                            <div class="info">
-                                <div class="contenedor-imagen">
-                                    <img src="~/Content/images/inv.png" class="imagen">
-                                </div>
-                            </div>
                             <div class="Productos" onclick="filtrarTablaPorTipo('total', this)">
                                 <div class="info">
-                                    <h2 style="text-align: center;">Productos</h2>
+                                    <h5 style="text-align: center;">Productos</h5>
                                     <h1 id="totalProductos" style="color: blue; text-align: center;"></h1>
                                 </div>
                             </div>
                             <div class="Productos" onclick="filtrarTablaPorTipo('disponible', this)">
                                 <div class="info">
-                                    <h2 style="text-align: center;">En tienda</h2>
+                                    <h5 style="text-align: center;">En tienda</h5>
                                     <h1 id="artDisp" style="color: limegreen; text-align: center;"></h1>
                                 </div>
                             </div>
 
                             <div class="Productos" onclick="filtrarTablaPorTipo('en_riesgo', this)">
                                 <div class="info">
-                                    <h2 style="text-align: center;">En riesgo</h2>
+                                    <h5 style="text-align: center;">En riesgo</h5>
                                     <h1 id="artRiesgo" style="color: orange; text-align: center;"></h1>
                                 </div>
                             </div>
                             <div class="Productos" onclick="filtrarTablaPorTipo('agotado', this)">
                                 <div class="info">
-                                    <h2 style="text-align: center;">Agotado</h2>
+                                    <h5 style="text-align: center;">Agotado</h5>
                                     <h1 id="artAgo" style="color: red; text-align: center;"></h1>
                                 </div>
                             </div>
                         </div>
                     </div>
-                    @*<div class="row">
-                        <div class="pedidos">
-                            <div class="info">
-                                <div class="contenedor-imagen">
-                                    <img src="~/Content/images/inv2.png" class="imagen">
-                                </div>
-                            </div>
-                            <div class="Productos">
-                                <div class="info" onclick="">
-                                    <h2 style="text-align: center;">Disponibles</h2>
-                                    <h1 id="totalDisponible" style="color: deeppink; text-align: center;"></h1>
-                                </div>
-                            </div>
-
-                            <div class="Productos">
-                                <div class="info">
-                                    <h2 style="text-align: center;">Reservados</h2>
-                                    <h1 id="totalReservado" style="color: saddlebrown; text-align: center;"></h1>
-                                </div>
-                            </div>
-                            <div class="Productos">
-                                <div class="info" onclick="">
-                                    <h2 style="text-align: center;">Discrepancia</h2>
-                                    <h1 id="totalDiscrepancia" style="color: orange; text-align: center;"></h1>
-                                </div>
-                            </div>
-                            <div class="Productos">
-                                <div class="info" onclick="">
-                                    <h2 style="text-align: center;">En transito</h2>
-                                    <h1 id="totalEnTransito" style="color: fuchsia; text-align: center;"></h1>
-                                </div>
-                            </div>
-                        </div>
-                    </div>*@
                 </div>
             </main>
         </div>
@@ -141,7 +105,7 @@
                 <button class="tab-button active" data-tab="tab-inventario">Inventario</button>
             </div>
             <div class="tab-content" id="tab-inventario">
-                <div style="display: flex; justify-content: flex-end; align-items: center; margin: 10px 0 15px 0;">
+                <div style="display: flex; justify-content: flex-end; align-items: center; margin-bottom: 10px;">
                     <div id="exportDropdownContainer" style="position: relative; display: none;">
                         <button id="btnExportarDropdown" class="btn-exportar" onclick="toggleExportDropdown()"><i class="fas fa-download"></i></button>
                         <div id="exportDropdownMenu" class="dropdown-menu-exportar" style="display: none;">
@@ -152,7 +116,7 @@
                     <input type="text" id="buscadorTabla" class="form-control" placeholder="Buscar en resultados..." onkeyup="filtrarTabla()" style="max-width: 300px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2); display:none;" />
                 </div>
 
-                <div id="tablaInventario"></div>
+                <div id="tablaInventario" class="scroll-tabla"></div>
             </div>
         </div>
     </div>
@@ -254,7 +218,7 @@
 
         // MOSTRAR TIENDA SELECCIONADA
         document.getElementById("TiendaSeleccionada").innerHTML = `
-        Tienda: ${nombresTiendas.join(', ')}
+        Tiendas: ${nombresTiendas.join(', ')}
         `;
 
         // Mostrar el loader antes de realizar la petición
@@ -470,17 +434,6 @@
         }
     }
 
-    // FUNCION PARA SELECCIONAR SOLO 1 CHECKBOX
-    function onlyOneChecked(clickedCheckbox) {
-        const parent = clickedCheckbox.closest('.dropdown');
-        const checkboxes = parent.querySelectorAll('.option');
-
-        checkboxes.forEach(cb => {
-            if (cb !== clickedCheckbox) {
-                cb.checked = false;
-            }
-        });
-    }
     // Cerrar el dropdown si se hace clic fuera de él
     window.addEventListener("click", function (event) {
         const dropdowns = document.querySelectorAll('.dropdown-content');
@@ -496,6 +449,118 @@
             }
         });
     });
+
+    // FUNCIONES PARA BOTON DE SELECCIONAR TODO
+
+    // SELECCION DE REGION
+    document.querySelectorAll('#myDropdown4 input[type=checkbox].option').forEach(cb => {
+        cb.addEventListener('change', function () {
+            const selectedRegions = Array.from(document.querySelectorAll('#myDropdown4 input[type=checkbox].option:checked'))
+                .map(cb => cb.id.replace('option_', ''));
+
+            let zonasVisibles = 0;
+
+            document.querySelectorAll('#myDropdown3 label').forEach(label => {
+                const regionAttr = label.getAttribute('data-region');
+                const show = selectedRegions.includes(regionAttr);
+                label.style.display = show ? 'block' : 'none';
+
+                if (show) zonasVisibles++;
+
+                const checkbox = label.querySelector('input[type=checkbox]');
+                if (!show && checkbox) checkbox.checked = false;
+            });
+
+            // Mostrar/ocultar el botón de "Seleccionar todo" solo si hay zonas visibles
+            const selectAllZonas = document.querySelector('#selectAll3').parentElement;
+            if (selectAllZonas) {
+                selectAllZonas.style.display = zonasVisibles > 0 ? 'block' : 'none';
+            }
+        });
+    });
+    document.querySelectorAll('#myDropdown3 label').forEach(label => label.style.display = 'none');
+    document.querySelectorAll('#myDropdown label[data-zona]').forEach(label => label.style.display = 'none');
+    document.querySelector('#selectAll').parentElement.style.display = 'none';
+
+    // SELECCION DE ZONAS
+    document.querySelectorAll('#myDropdown3 input[type=checkbox].option').forEach(cb => {
+        cb.addEventListener('change', function () {
+            // Obtener todas las zonas seleccionadas
+            const selectedZonas = Array.from(document.querySelectorAll('#myDropdown3 input[type=checkbox].option:checked'))
+                .map(cb => cb.id.replace('option_', ''));
+
+            // Mostrar/ocultar tiendas según las zonas seleccionadas
+            document.querySelectorAll('#myDropdown label[data-zona]').forEach(label => {
+                const zonaAttr = label.getAttribute('data-zona');
+                const show = selectedZonas.includes(zonaAttr);
+                label.style.display = show ? 'block' : 'none';
+
+                if (!show) {
+                    const checkbox = label.querySelector('input[type=checkbox]');
+                    if (checkbox) checkbox.checked = false;
+                }
+            });
+            // Mostrar/ocultar el botón "Seleccionar Todo" en tiendas solo si hay alguna visible
+            const tiendasVisibles = Array.from(document.querySelectorAll('#myDropdown label[data-zona]'))
+                .filter(label => label.style.display !== 'none');
+
+            document.querySelector('#selectAll').parentElement.style.display = tiendasVisibles.length > 0 ? 'block' : 'none';
+        });
+    });
+    document.querySelectorAll('#myDropdown label[data-zona]').forEach(label => label.style.display = 'none');
+
+    function selectAllOptions(dropdownId) {
+        let isSelected;
+
+        const selectAllMap = {
+            'myDropdown': 'selectAll',
+            'myDropdown2': 'selectAll2',
+            'myDropdown3': 'selectAll3',
+            'myDropdown4': 'selectAll4'
+        };
+
+        isSelected = document.getElementById(selectAllMap[dropdownId]).checked;
+
+        if (dropdownId === 'myDropdown3') {
+            // Selección de zonas
+            const zonaLabels = document.querySelectorAll(`#${dropdownId} label[data-region]`);
+            zonaLabels.forEach(label => {
+                if (label.style.display !== 'none') {
+                    const checkbox = label.querySelector('input[type=checkbox]');
+                    checkbox.checked = isSelected;
+                    checkbox.dispatchEvent(new Event('change'));
+                }
+            });
+
+        } else if (dropdownId === 'myDropdown') {
+            // Selección de tiendas
+            const zonasSeleccionadas = Array.from(document.querySelectorAll('#myDropdown3 input[type=checkbox].option:checked'))
+                .map(cb => cb.value);
+
+            document.querySelectorAll('#myDropdown label[data-zona]').forEach(label => {
+                const zona = label.getAttribute('data-zona');
+                const checkbox = label.querySelector('input[type=checkbox]');
+                const visible = zonasSeleccionadas.includes(zona);
+
+                label.style.display = visible ? 'block' : 'none';
+
+                if (visible) {
+                    checkbox.checked = isSelected;
+                    checkbox.dispatchEvent(new Event('change'));
+                } else {
+                    checkbox.checked = false;
+                }
+            });
+
+        } else {
+            // Regiones
+            const checkboxes = document.querySelectorAll(`#${dropdownId} .option`);
+            checkboxes.forEach(cb => {
+                cb.checked = isSelected;
+                cb.dispatchEvent(new Event('change'));
+            });
+        }
+    }
 
     // ********* FUNCIONES PARA FILTRAR TABLA *********************
     let filtroActivo = null;
@@ -681,7 +746,7 @@
         width: 200px;
         min-width: 250px;
         box-shadow: 0px 8px 16px rgba(0, 0, 0, 0.2);
-        z-index: 1;
+        z-index: 3;
         /*border: 1px solid #ccc;*/
         overflow-y: auto;
         resize: both; /* Permite cambiar el tamaño */
@@ -762,12 +827,13 @@
     }
 
     .form-control {
-        padding: 8px;
+        padding: 4px;
         width: 300px;
+        height: auto;
         border-radius: 4px;
         border: none;
         outline: none;
-        font-size: 14px;
+        font-size: 12px;
     }
 
     .buscar {
@@ -789,64 +855,34 @@
 
     .contenido-principal {
         display: flex;
+        width: 100%;
+        min-height: 0;
+        height: calc(80vh - 40px);
         gap: 20px;
-        padding: 30px;
-        align-items: flex-start;
-    }
-
-    /*****************PRODUCTO************/
-
-    .producto-info {
-        width: 30%;
-        height: 500px;
-        background-color: white;
-        border-radius: 8px;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-        padding: 30px;
-        text-align: center;
+        padding: 20px;
+        align-items: stretch;
         box-sizing: border-box;
-        position: static;
-        /*overflow-y: auto;*/
     }
-
-        .producto-info img {
-            width: 100%;
-            object-fit: cover;
-            border-radius: 6px;
-            margin-bottom: 10px;
-            transition: transform 0.3s ease;
-            cursor: zoom-in;
-            display: block;
-            overflow: hidden;
-        }
-
-            .producto-info img:hover {
-                transform: scale(1.1);
-            }
-
-        .producto-info h2 {
-            font-size: 18px;
-            margin: 30px 0 5px;
-        }
-
-        .producto-info p {
-            margin: 5px 0;
-            font-size: 14px;
-            color: #333;
-        }
 
     /*****************TABS************/
 
     .tabs-container {
-        width: 100%;
-        height: 500px;
-        /*max-width: 100%;*/
+        flex: 1;
+        height: auto;
         background-color: #fff;
         border-radius: 8px;
         box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
         overflow: hidden;
+        display: flex;
+        flex-direction: column;
     }
-
+    /*TABLA DE INVENTARIO*/
+    .scroll-tabla {
+        max-height: 100%;
+        overflow-y: auto;
+        /*overflow-x: auto;*/
+        /*border: 1px solid #ccc;*/
+    }
     .tabs {
         display: flex;
         border-bottom: 1px solid #ddd;
@@ -854,7 +890,7 @@
 
     .tab-button {
         flex: 1;
-        padding: 12px;
+        padding: 5px;
         background-color: #f5f5f5;
         border: none;
         cursor: pointer;
@@ -873,7 +909,7 @@
 
     .tab-content {
         display: none;
-        padding: 16px;
+        padding: 5px;
         height: 90%;
         overflow-y: auto;
     }
@@ -881,99 +917,6 @@
         .tab-content.active {
             display: block;
         }
-
-    /*TABLA DE TOTALES*/
-    .resumen-totales-tabla {
-        border-collapse: collapse;
-        width: 100%;
-        max-width: 700px;
-        background-color: #fefefe;
-        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-        border-radius: 8px;
-        overflow: hidden;
-        text-align: center;
-        font-family: 'Segoe UI', sans-serif;
-        font-size: 14px;
-    }
-
-        .resumen-totales-tabla th,
-        .resumen-totales-tabla td {
-            padding: 12px 16px;
-            border-bottom: 1px solid #e0e0e0;
-            cursor: pointer;
-            transition: background-color 0.3s ease;
-        }
-
-        .resumen-totales-tabla thead {
-            background-color: #738592;
-            color: white;
-        }
-
-        .resumen-totales-tabla tbody tr:hover {
-            background-color: #f1f1f1;
-        }
-
-        .resumen-totales-tabla td:hover {
-            background-color: #a3d8fb;
-        }
-
-    /*******************TAB DE DETALLES**********************/
-
-    .detalle-producto {
-        padding: 0 15px;
-        margin: 0 0 50px 0;
-        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        color: #333;
-    }
-
-        .detalle-producto h2 {
-            font-size: 18px;
-            color: #444;
-            border-bottom: 1px solid #eee;
-            padding-bottom: 5px;
-        }
-
-        .detalle-producto p {
-            font-size: 16px;
-            color: #444;
-            border-bottom: 1px solid #eee;
-            padding-bottom: 5px;
-        }
-
-        .detalle-producto .dimensiones {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-            gap: 10px;
-        }
-
-            .detalle-producto .dimensiones p {
-                margin: 0;
-                padding: 8px;
-                background: #f9f9f9;
-                border-radius: 6px;
-                text-align: center;
-                font-weight: 500;
-            }
-
-        .detalle-producto .cat {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-            align-content: end;
-            /*text-align: center;
-            justify-content: center;*/
-            /*margin: 20px 0 0 0;*/
-            gap: 10px;
-        }
-
-            .detalle-producto .cat p {
-                align-content: end;
-                /*margin: 15px 0 0 0;*/
-                /*padding: 8px;*/
-                /*background: #f9f9f9;
-                border-radius: 6px;*/
-                /*text-align: right;*/
-                /*font-weight: 500;*/
-            }
 
     /*OTRAS COSAS*/
     .mensaje {
@@ -1032,7 +975,7 @@
     .btn-exportar {
         background-color: #6c7679;
         color: white;
-        padding: 8px 16px;
+        padding: 4px 8px;
         border: none;
         cursor: pointer;
         border-radius: 4px;
@@ -1072,79 +1015,57 @@
 
     /* *****************  DASHBOARD ******************/
 
-    :root {
-        --color-primary: #6C9BCF;
-        --color-danger: #FF0060;
-        --color-success: #1B9C85;
-        --color-warning: #F7D060;
-        --color-white: #fff;
-        --color-info-dark: #7d8da1;
-        --color-dark: #363949;
-        --color-light: rgba(132, 139, 200, 0.18);
-        --color-dark-variant: #677483;
-        --color-background: #f6f6f9;
-        --card-border-radius: 2rem;
-        --border-radius-1: 0.4rem;
-        --border-radius-2: 1.2rem;
-        --card-padding: 1.0rem;
-        --padding-1: 1.0rem;
-        --box-shadow: 0 2rem 3rem var(--color-light);
+    .pedidos {
+        display: flex;
+        height: 100%;
+        flex-wrap: wrap;
+        gap: 20px;
+        justify-content: center;
     }
 
-    a {
-        color: var(--color-dark);
+    .Productos {
+        flex: 1 1 200px;
+        max-width: 250px;
+        min-width: 180px;
+        background-color: #f9f9f9;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+/*        padding: 20px;*/
+        cursor: pointer;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
 
-    main {
-        margin-top: 1.0rem;
-    }
-
-        main .pedidos {
-            display: grid;
-            grid-template-columns: repeat(5, 1fr);
-            gap: 1.0rem;
+        .Productos:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
         }
 
-            main .pedidos > div {
-                background-color: white;
-                padding: var(--card-padding);
-                border-radius: var(--card-border-radius);
-                margin-top: 1rem;
-                box-shadow: var(--box-shadow);
-                cursor: pointer;
-                transition: all 0.3s ease;
-            }
-
-                main .pedidos > div:hover {
-                    box-shadow: none;
-                }
-
-                main .pedidos > div .status {
-                    display: flex;
-                    align-items: center;
-                    justify-content: space-between;
-                }
-
-            main .pedidos h3 {
-                margin-left: 0.6rem;
-                font-size: 1rem;
-            }
-            main .pedidos h1 {
-                font-size: 50px;
-            }
-
-    .contenedor-imagen {
-        text-align: center; /* Centra el contenido del div */
-    }
-
-    .imagen {
-        width: 100%;
-        height: auto;
-        padding: 20px;
-    }
-        .imagen:hover {
-            transform: scale(1.1);
+        .Productos .info h5 {
+            margin: 0;
+            font-size: 2rem;
+            color: #444;
         }
+
+        .Productos .info h1 {
+            margin: 0px 0 0;
+            font-size: 2.5rem;
+            font-weight: bold;
+        }
+
+    .info {
+        display: flex;
+        justify-content: center;  
+        align-items: center;  
+        gap: 0.5rem;  
+        text-align: center;
+    }
+
+    #TiendaSeleccionada {
+        text-align: end;
+        margin: 2px 0;
+        font-weight: bold;
+        font-size: 1.1rem;
+    }
     /***********COLORES EN CELDAS DE TABLA***********/
     .sin-stock {
         background-color: #f8d7da !important; /* Rojo claro tipo alerta */
@@ -1156,8 +1077,8 @@
     }
     .Productos {
         border: none;
-        padding: 10px 15px;
-        margin: 5px;
+        padding: 5px 0px;
+        margin: 0px;
         cursor: pointer;
         box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
         transition: all 0.3s ease;
@@ -1172,4 +1093,24 @@
             .Productos.activo h1 {
                 color: white !important;
             }
+
+     /*tabla*/
+    .table {
+        margin: 0;
+        border-collapse: collapse;
+        width: 100%;
+    }
+        /* Encabezado fijo */
+        .table thead th {
+            position: sticky;
+            top: 0;
+            background-color: white; /* O el color de fondo de tu tabla */
+            z-index: 2; /* Asegura que esté por encima de las celdas */
+            border-bottom: 1px solid #ccc; /* Opcional: para mejor separación */
+        }
+        .table th,
+        .table td {
+            padding: 4px 6px !important; /* reduce o elimina el padding */
+            font-size: 12px;
+        }
 </style>

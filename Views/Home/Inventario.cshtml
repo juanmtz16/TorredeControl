@@ -7,6 +7,7 @@
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Sharp" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
     <link rel="stylesheet" type="text/css" href="~/Content/loader.css">
 </head>
 <body>
@@ -29,11 +30,18 @@
 
                 <div id="resumen" style="margin: 10px 0; font-weight: bold; display: flex; justify-content: center;"></div>
 
-                <div style="display: flex; justify-content: flex-end; margin: 10px 0 15px 0;">
+                <div style="display: flex; justify-content: flex-end; align-items: center; margin: 10px 0 15px 0;">
+                    <div id="exportDropdownContainer" style="position: relative;">
+                        <button id="btnExportarDropdown" class="btn-exportar" onclick="toggleExportDropdown()"><i class="fas fa-download"></i></button>
+                        <div id="exportDropdownMenu" class="dropdown-menu-exportar" style="display: none;">
+                            <div onclick="exportarTabla('csv')">Exportar como CSV</div>
+                            <div onclick="exportarTabla('xlsx')">Exportar como Excel</div>
+                        </div>
+                    </div>
                     <input type="text" id="buscadorTabla" class="form-control" placeholder="Buscar en resultados..." onkeyup="filtrarTabla()" style="max-width: 300px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);" />
                 </div>
 
-                <div id="tablaInventario"></div>
+                <div id="tablaInventario" class="scroll-tabla"></div>
             </div>
             <div class="tab-content" id="tab-detalles">
                 <div class="detalle-producto">
@@ -75,10 +83,10 @@
                 </div>*@
         </div>
         <div class="producto-info" id="productoInfo">
-            <img id="productoImg" src="" alt="Imagen del producto">
             <h2 id="productoSku"></h2>
             <p id="productoNombre"></p>
-            <p id="productoEstatus2"></p>
+            <p id="productoEstatus2"></p><br />
+            <img id="productoImg" src="" alt="Imagen del producto">
         </div>
     </div>
     <!-- Loader (spinner) -->
@@ -383,6 +391,56 @@
         // Actualiza la tabla en la interfaz
         tablaContainer.innerHTML = tablaHTML;
     }
+    // FUNCIONES PARA EXPORTAR TABLA
+    function toggleExportDropdown() {
+        const menu = document.getElementById("exportDropdownMenu");
+        menu.style.display = (menu.style.display === "block") ? "none" : "block";
+    }
+
+    // Cerrar boton si se hace clic fuera de él
+    document.addEventListener("click", function (event) {
+        const dropdown = document.getElementById("exportDropdownContainer");
+        if (!dropdown.contains(event.target)) {
+            document.getElementById("exportDropdownMenu").style.display = "none";
+        }
+    });
+    function exportarTabla(formato) {
+        if (formato === "csv") {
+            exportarCSV();
+        } else if (formato === "xlsx") {
+            exportarExcel();
+        }
+    }
+    function exportarCSV() {
+        const tabla = document.querySelector("#tablaInventario table");
+        if (!tabla) return;
+
+        let csv = [];
+        const filas = tabla.querySelectorAll("tr");
+        filas.forEach(fila => {
+            const cols = fila.querySelectorAll("td, th");
+            const filaCSV = Array.from(cols).map(col => `"${col.innerText.replace(/"/g, '""')}"`).join(",");
+            csv.push(filaCSV);
+        });
+
+        const csvContent = "data:text/csv;charset=utf-8," + csv.join("\n");
+        const link = document.createElement("a");
+        link.setAttribute("href", encodeURI(csvContent));
+        link.setAttribute("download", "inventario.csv");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+    function exportarExcel() {
+        const tabla = document.querySelector("#tablaInventario table");
+        if (!tabla) return;
+
+        const wb = XLSX.utils.book_new();
+        const ws = XLSX.utils.table_to_sheet(tabla);
+        XLSX.utils.book_append_sheet(wb, ws, "Inventario");
+
+        XLSX.writeFile(wb, "inventario.xlsx");
+    }
 </script>
 
 <style>
@@ -449,24 +507,26 @@
 
     .contenido-principal {
         display: flex;
+        width: 100%;
+        min-height: 0;
+        height: calc(90vh - 40px); 
         gap: 20px;
-        padding: 30px;
-        align-items: flex-start;
+        padding: 20px;
+        align-items: stretch;
+        box-sizing: border-box;
     }
 
     /*****************PRODUCTO************/
 
     .producto-info {
-        width: 30%;
-        height: 500px;
+        flex: 0 0 30%;
+        height: 100%;
         background-color: white;
         border-radius: 8px;
         box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-        padding: 30px;
+        padding: 20px;
         text-align: center;
         box-sizing: border-box;
-        position: static;
-        /*overflow-y: auto;*/
     }
 
         .producto-info img {
@@ -491,20 +551,21 @@
 
         .producto-info p {
             margin: 5px 0;
-            font-size: 14px;
-            color: #333;
+            font-size: 16px;
+            color: black;
         }
 
     /*****************TABS************/
 
     .tabs-container {
-        width: 70%;
-        height: 500px; 
-        /*max-width: 100%;*/
+        flex: 1;
+        height: 100%;
         background-color: #fff;
         border-radius: 8px;
         box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
         overflow: hidden;
+        display: flex;
+        flex-direction: column;
     }
 
     .tabs {
@@ -541,7 +602,13 @@
         .tab-content.active {
             display: block;
         }
-
+    /*TABLA DE INVENTARIO*/
+    .scroll-tabla {
+        max-height: 100%; 
+        overflow-y: auto;
+        /*overflow-x: auto;*/ 
+        /*border: 1px solid #ccc;*/ 
+    }
     /*TABLA DE TOTALES*/
     .resumen-totales-tabla {
         border-collapse: collapse;
@@ -687,4 +754,45 @@
     .estatus-inactivo {
         background-color: #dc3545; /* rojo */
     }
+    /* BOTON EXPORTAR*/
+    .btn-exportar {
+        background-color: #6c7679;
+        color: white;
+        padding: 8px 16px;
+        border: none;
+        cursor: pointer;
+        border-radius: 4px;
+        font-weight: bold;
+        margin-right: 10px;
+    }
+
+        .btn-exportar:hover {
+            background-color: #05788c;
+        }
+
+    .dropdown-menu-exportar {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        background-color: white;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        width: 180px;
+        z-index: 10;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    }
+
+        .dropdown-menu-exportar div {
+            padding: 10px;
+            cursor: pointer;
+            border-bottom: 1px solid #eee;
+        }
+
+            .dropdown-menu-exportar div:hover {
+                background-color: #f1f1f1;
+            }
+
+            .dropdown-menu-exportar div:last-child {
+                border-bottom: none;
+            }
 </style>
