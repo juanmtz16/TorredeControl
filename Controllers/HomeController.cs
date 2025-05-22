@@ -33,6 +33,7 @@ using System.Web.Services.Protocols;
 using System.Xml.Serialization;
 using TorreControl.OrderServiceWS;
 using OrderServ = TorreControl.Services;
+using Microsoft.AspNetCore.Mvc;
 
 namespace TorreControl.Controllers
 {
@@ -112,7 +113,7 @@ namespace TorreControl.Controllers
                 this.Session["userName"] = (object)one.Properties["displayname"][0].ToString();
                 return true;
             }
-            catch (Exception ex)
+            catch (Exception)
             {
 
                 //ex.ToString();
@@ -2801,14 +2802,6 @@ namespace TorreControl.Controllers
 
         public ActionResult ReporteUTF()
         {
-            if (HttpContext.Session["Usuario_ID"] == null)
-            {
-                Session.Clear();   // Elimina todos los valores de la sesión
-                Session.Abandon(); // Finaliza la sesión actual
-
-                Response.Redirect(Url.Action("LogIn", "Home"));
-            }
-
             DateTime fechaIni = new DateTime();
             DateTime fechaFin = new DateTime();
 
@@ -2847,13 +2840,6 @@ namespace TorreControl.Controllers
 
         public ActionResult ReporteUTFRefresh(DateTime prmFechaIni, DateTime prmFechaFin)
         {
-            if (HttpContext.Session["Usuario_ID"] == null)
-            {
-                Session.Clear();   // Elimina todos los valores de la sesión
-                Session.Abandon(); // Finaliza la sesión actual
-
-                Response.Redirect(Url.Action("LogIn", "Home"));
-            }
             DateTime fechaIni = new DateTime();
             DateTime fechaFin = new DateTime();
             if (prmFechaIni != null && prmFechaFin != null)
@@ -2885,13 +2871,6 @@ namespace TorreControl.Controllers
 
         public ActionResult OrdenesUTF(DateTime prmFechaIni, DateTime prmFechaFin)
         {
-            if (HttpContext.Session["Usuario_ID"] == null)
-            {
-                Session.Clear();   // Elimina todos los valores de la sesión
-                Session.Abandon(); // Finaliza la sesión actual
-
-                Response.Redirect(Url.Action("LogIn", "Home"));
-            }
             DateTime fechaIni = new DateTime();
             DateTime fechaFin = new DateTime();
             if (prmFechaIni != null && prmFechaFin != null)
@@ -2947,13 +2926,6 @@ namespace TorreControl.Controllers
 
         public ActionResult ProductosUTF(DateTime prmFechaIni, DateTime prmFechaFin)
         {
-            if (HttpContext.Session["Usuario_ID"] == null)
-            {
-                Session.Clear();   // Elimina todos los valores de la sesión
-                Session.Abandon(); // Finaliza la sesión actual
-
-                Response.Redirect(Url.Action("LogIn", "Home"));
-            }
             DateTime fechaIni = new DateTime();
             DateTime fechaFin = new DateTime();
             if (prmFechaIni != null && prmFechaFin != null)
@@ -3089,7 +3061,7 @@ namespace TorreControl.Controllers
 
         public int GuardarXML_OUT_PickUp(string xml, string filename)
         {
-            string pathLocal = @"C://GNCMexico/EOM OUT PickUp/";
+            //string pathLocal = @"C://GNCMexico/EOM OUT PickUp/";
             int minutosSession = 10;
 
             DateTime date = new DateTime();
@@ -3351,13 +3323,6 @@ namespace TorreControl.Controllers
 
         public ActionResult DetalleOrdenesRecuperadas(DateTime prmFechaIni, DateTime prmFechaFin)
         {
-            if (HttpContext.Session["Usuario_ID"] == null)
-            {
-                Session.Clear();   // Elimina todos los valores de la sesión
-                Session.Abandon(); // Finaliza la sesión actual
-
-                return RedirectToAction("LogIn", "Home");
-            }
             DateTime fechaIni = new DateTime();
             DateTime fechaFin = new DateTime();
 
@@ -3418,13 +3383,6 @@ namespace TorreControl.Controllers
 
         public ActionResult DetalleOrdenesCanceladas(DateTime prmFechaIni, DateTime prmFechaFin)
         {
-            if (HttpContext.Session["Usuario_ID"] == null)
-            {
-                Session.Clear();   // Elimina todos los valores de la sesión
-                Session.Abandon(); // Finaliza la sesión actual
-
-                return RedirectToAction("LogIn", "Home");
-            }
             DateTime fechaIni = new DateTime();
             DateTime fechaFin = new DateTime();
 
@@ -4696,6 +4654,14 @@ namespace TorreControl.Controllers
                 {
                     carriers = dbc.CarrierSLA.ToList();
                 }
+//                var carriers = new List<CarrierSLA>
+//{
+//                    new CarrierSLA { carrier_id = 1, carrier_name = "DHL", service_id = 1 },
+//                    new CarrierSLA { carrier_id = 2, carrier_name = "Teiker", service_id = 1 },
+//                    new CarrierSLA { carrier_id = 3, carrier_name = "Moova", service_id = 1 },
+//                    new CarrierSLA { carrier_id = 4, carrier_name = "99minutos", service_id = 1 },
+//                    new CarrierSLA { carrier_id = 5, carrier_name = "Rappi Cargo", service_id = 1 }
+//                };
 
                 ViewBag.FechaHoy = fechaFin?.ToString("yyyy-MM-dd");
                 ViewBag.Tiendas = tiendas;
@@ -4729,7 +4695,7 @@ namespace TorreControl.Controllers
 
                 using (var dbc = new iPickEntities())
                 {
-                    carriers = dbc.CarrierSLA.ToList();
+                    carriers = dbc.CarrierSLA.Where(c => c.service_id == 1).ToList();
                 }
 
                 ViewBag.FechaHoy = fechaFin?.ToString("yyyy-MM-dd");
@@ -4746,7 +4712,7 @@ namespace TorreControl.Controllers
         }
 
         [HttpPost]
-        public async Task<JsonResult> OrdenesIPick(DateTime? fechaIni, DateTime? fechaFin, List<int> tiendas, List<string> carriers)
+        public async Task<JsonResult> OrdenesIPick(DateTime? fechaIni, DateTime? fechaFin, List<int> tiendas, List<string> carriers, bool primeraCarga = false)
         {
             try
             {
@@ -4755,166 +4721,335 @@ namespace TorreControl.Controllers
 
                 var db = new iPickEntities();
                 var db2 = new iRouteEntities();
+                var db3 = new EOMNotifyEntities();
 
                 var baseQuery = @"
-                   SELECT 
+                   WITH UltimoTSC AS (
+	                    SELECT *
+	                    FROM (
+		                    SELECT *, ROW_NUMBER() OVER (PARTITION BY RequestId ORDER BY CreatedDate DESC) AS rn
+		                    FROM TrackShipmentCarrier
+	                    ) t
+	                    WHERE rn = 1
+                    ),
+                    UltimoTSDHL AS (
+	                    SELECT *
+	                    FROM (
+		                    SELECT *, ROW_NUMBER() OVER (PARTITION BY RequestId ORDER BY CretedDate DESC) AS rn
+		                    FROM TrackShipmentDHL
+	                    ) d
+	                    WHERE rn = 1
+                    )
+                    select 
 	                    so.ExternalOrderId as ExternalOrderId,
 	                    SUBSTRING(SO.ExternalOrderId, CHARINDEX('|', SO.ExternalOrderId) + 1, 100) AS NumeroOrden,
 	                    so.CreatedDate as FechaCreacion,
 	                    so.StartDateSupply as FechaInicio,
 	                    so.EndDateSupplied as FechaFinal,
-	                    sosc.ShortName as Estatus,
-	                    req.SourceId as TiendaSurte,
-	                    req.OrderSourceId as TiendaVende,
-	                    egnc.estatus_gnc as EstatusGNC,
+	                    sosc.ShortName as EstatusSupplyOrder,
+	                    req.SourceId as TiendaVende,
+	                    req.OrderSourceId as TiendaSurte,
+	                    reqec.ShortName as EstatusSurtido,
+	                    (
+		                    SELECT TOP 1 g.estatus_gnc
+		                    FROM RelServicioEstatusGNC rsg
+		                    JOIN EstatusGNC g ON g.Id = rsg.id_estatus_gnc
+		                    WHERE rsg.id_servicio = 1 AND (
+			                    rsg.id_estatus_servicio = rec2.EventCodeIPick
+			                    OR (rec2.EventCodeIPick IS NULL AND rsg.id_estatus_servicio = rec.EventCodeIPick)
+			                    OR (
+				                    rec2.EventCodeIPick IS NULL AND rec.EventCodeIPick IS NULL 
+				                    AND st.ShipmentIdentificationNumber IS NOT NULL 
+				                    AND rsg.id_estatus_servicio = 'Guia generada'
+			                    )
+			                    OR (
+				                    rec2.EventCodeIPick IS NULL AND rec.EventCodeIPick IS NULL 
+				                    AND st.ShipmentIdentificationNumber IS NULL
+				                    AND TRY_CAST(rsg.id_estatus_servicio AS INT) = so.StatusId
+			                    )
+		                    )
+		                    ORDER BY 
+			                    CASE 
+				                    WHEN rsg.id_estatus_servicio = rec2.EventCodeIPick THEN 1
+				                    WHEN rsg.id_estatus_servicio = rec.EventCodeIPick THEN 2
+				                    WHEN rsg.id_estatus_servicio = 'Guia generada' THEN 3
+				                    ELSE 4
+			                    END
+	                    ) AS EstatusGNC,
 	                    REPLACE(req.Description, 'PEDIDO ', '') AS Correo,
 	                    ss.PayMethod AS MetodoPago,
 	                    ss.Subtotal as Subtotal,
 	                    ss.Discount as Descuento,
 	                    ss.ShippingCosts as Envio,
 	                    ss.IVA as Iva,
-	                    ss.Total as Total
-                    FROM SupplyOrder SO
-	                    JOIN Request req ON req.Id = so.RequestId
-	                    JOIN EstatusGNC egnc ON egnc.Id = req.StatusId
-	                    JOIN SupplyOrderStatusCatalog sosc ON so.StatusId = sosc.Id
-	                    JOIN SuppliedSheet ss ON ss.RequestId = so.RequestId
+	                    ss.Total as Total,
+	                    st.ShipmentIdentificationNumber as Guia,
+	                    csla.carrier_name as Carrier,
+	                    rec.EventCodeIPick as EventCodeIPick,
+	                    rec2.EventCodeIPick as EventCodeIPickDHL
+                    from SupplyOrder SO
+	                    LEFT JOIN Request req ON req.Id = so.RequestId
+	                    LEFT JOIN RequestStatusCatalog reqec ON reqec.Id = req.StatusId
+	                    LEFT JOIN EstatusGNC egnc ON egnc.Id = so.StatusId
+	                    LEFT JOIN RelServicioEstatusGNC rsegnc ON rsegnc.id = egnc.Id and id_servicio = 1
+	                    LEFT JOIN SupplyOrderStatusCatalog sosc ON so.StatusId = sosc.Id
+	                    LEFT JOIN SuppliedSheet ss ON ss.RequestId = so.RequestId
+	                    LEFT JOIN ShipmentTracking st ON st.RequestId = so.RequestId
+	                    LEFT JOIN CarrierSLA csla ON csla.carrier_id = st.CarrierId and service_id = 1
+	                    LEFT JOIN UltimoTSC tsc ON tsc.RequestId = so.RequestId
+	                    LEFT JOIN UltimoTSDHL tsdhl ON tsdhl.RequestId = so.RequestId
+	                    LEFT JOIN RelEventCode rec ON rec.EventCode = tsc.EventCode
+	                    LEFT JOIN RelEventCode rec2 ON rec2.EventCode = tsdhl.EventCode
                     WHERE 
-	                    OrderTypeId = 1 and CAST(SO.CreatedDate AS DATE) 
+	                    so.OrderTypeId = 1 and CAST(SO.EndDateSupplied AS DATE) 
                     BETWEEN @FechaIni AND @FechaFin
                 ";
+                var queryRappi = @"
+                WITH UltimoEventoRappi AS (
+                    SELECT *,
+                           ROW_NUMBER() OVER (PARTITION BY no_pedido ORDER BY create_date DESC) AS rn
+                    FROM HistoricoEstatusRappi
+                )
+                select 
+                ph.no_pedido as NumeroOrden,
+                ph.create_date as FechaCreacion,
+                ph.acepted_date as FechaInicio,
+                ph.last_update as FechaFinal,
+                '1198' AS TiendaVende,
+                ph.id_tienda_origen AS TiendaSurte,
+                lm.description AS Carrier,
+                ph.handshake_code AS Guia,
+                'Pedido Express' AS Tipo_Servicio,
+                ed.email as Correo,
+                ph.total_pedido as Total,
+                ep.descripcion as Estatus,
+                ph.iConvert_auto as DiaSiguiente,
+                epr.status_rappi as EstatusRappi
+                from PedidoHeader ph
+                LEFT JOIN EstatusPedido ep ON ep.id = ph.status_id
+                LEFT JOIN (SELECT * FROM UltimoEventoRappi WHERE rn = 1) uer ON uer.no_pedido = ph.no_pedido
+                LEFT JOIN EstatusPedidoRappi epr ON epr.id = uer.estatus_rappi
+                LEFT JOIN ExternalDestination ed ON ed.no_pedido = ph.no_pedido
+                LEFT JOIN LastMiller lm ON lm.id = 1
+                where ph.status_id != 8 AND CAST(ph.last_update AS DATE) BETWEEN @FechaIni AND @FechaFin
+                ";
+                var queryEOM = @"
+                WITH UltimoEstatusEOM AS (
+                    SELECT *,
+                           ROW_NUMBER() OVER (PARTITION BY orden_number ORDER BY fecha_creacion DESC) AS rn
+                    FROM EOMNotification_Header
+                    WHERE order_type = 'pickup'
+                )
 
-                var baseQueryRappi = @"
-                    WITH UltimoTrackRappi AS (
-                        SELECT 
-                            her.*,
-                            ROW_NUMBER() OVER (PARTITION BY her.no_pedido ORDER BY her.create_date DESC) AS rn
-                        FROM HistoricoEstatusRappi her
-                    ),
-                    PrimerTrackRappi AS (
-                        SELECT 
-                            her.*,
-                            ROW_NUMBER() OVER (PARTITION BY her.no_pedido ORDER BY her.create_date ASC) AS rn
-                        FROM HistoricoEstatusRappi her
-                    )
-                    select 
-                    ph.no_pedido AS NumeroOrden,
-                    ph.rappi_order_id AS RappiOrder_Id,
-                    lm.description AS Carrier,
-                    ep.descripcion AS EstatusOrden,
-                    '1198' AS Tienda_Vende,
-                    ph.id_tienda_origen AS Tienda_Surte,
-                    ph.handshake_code AS No_Guia,
-                    'Pedido Express' AS Tipo_Servicio,
-                    ph.create_date AS FechaCreacion,
-                    pt.create_date AS FechaCreacionGuia,
-                    ot.create_date AS FechaSurtidoRappi,
-                    ut.create_date AS FechaEntrega,
-                    epr.status_rappi AS EstatusRappi
-                    FROM PedidoHeader ph
-                    JOIN (SELECT * FROM UltimoTrackRappi WHERE rn = 1) ut ON ph.no_pedido = ut.no_pedido
-                    JOIN (SELECT * FROM UltimoTrackRappi WHERE estatus_rappi = 9) ot ON ph.no_pedido = ot.no_pedido
-                    JOIN (SELECT * FROM PrimerTrackRappi WHERE rn = 1) pt ON ph.no_pedido = pt.no_pedido
-                    --JOIN HistoricoEstatusRappi her ON ph.no_pedido = her.no_pedido
-                    JOIN EstatusPedidoRappi epr ON ut.estatus_rappi = epr.id
-                    JOIN EstatusPedido ep ON ep.id = ph.status_id
-                    JOIN LastMiller lm ON lm.id = 1
-                    WHERE ot.create_date BETWEEN @FechaIni AND @FechaFin
-                     ";
-
+                SELECT *
+                FROM UltimoEstatusEOM
+                WHERE rn = 1
+                AND CAST(fecha_creacion AS DATE) BETWEEN @FechaIni AND @FechaFin
+                ";
                 // Funciones para construir condiciones
-                Func<string, string> construirCondiciones = (extraCondition) =>
+                Func<string, string, string> construirCondiciones = (string tiendaCol, string carrierCol) =>
                 {
+                    if (primeraCarga) return ""; // No aplicar filtros si es la primera carga
                     var condiciones = "";
                     if (tiendas?.Any() == true)
-                        condiciones += $" AND Request_TiendaVende IN ({string.Join(",", tiendas)})";
+                        condiciones += $" AND {tiendaCol} IN ({string.Join(",", tiendas)})";
 
                     if (carriers?.Any() == true)
-                        condiciones += $" AND CarrierSLA_carrier_name IN ({string.Join(",", carriers.Select(c => $"'{c.Replace("'", "''")}'"))})";
+                    {
+                        var includeNulls = carriers.Contains("__SIN_CARRIER__");
+                        var carrierValues = carriers
+                            .Where(c => c != "__SIN_CARRIER__")
+                            .Select(c => $"'{c.Replace("'", "''")}'")
+                            .ToList();
 
-                    if (!string.IsNullOrEmpty(extraCondition))
-                        condiciones += $" AND {extraCondition}";
+                        if (carrierValues.Any() && includeNulls)
+                        {
+                            condiciones += $" AND ({carrierCol} IN ({string.Join(",", carrierValues)}) OR {carrierCol} IS NULL)";
+                        }
+                        else if (carrierValues.Any())
+                        {
+                            condiciones += $" AND {carrierCol} IN ({string.Join(",", carrierValues)})";
+                        }
+                        else if (includeNulls)
+                        {
+                            condiciones += $" AND {carrierCol} IS NULL";
+                        }
+                    }
 
                     return condiciones;
                 };
-
-                Func<string, string> construirCondicionesRappi = (extraConditionRappi) =>
+                // Versión para PickUp
+                Func<string, string> construirCondicionesSoloTienda = (tiendaCol) =>
                 {
+                    if (primeraCarga) return "";
                     var condiciones = "";
                     if (tiendas?.Any() == true)
-                        condiciones += $" AND ph.id_tienda_origen IN ({string.Join(",", tiendas)})";
-
-                    if (carriers?.Any() == true)
-                        condiciones += $" AND lm.description IN ({string.Join(",", carriers.Select(c => $"'{c.Replace("'", "''")}'"))})";
-
-                    if (!string.IsNullOrEmpty(extraConditionRappi))
-                        condiciones += $" AND {extraConditionRappi}";
-
+                        condiciones += $" AND {tiendaCol} IN ({string.Join(",", tiendas)})";
                     return condiciones;
                 };
 
-                var queryPrincipal = baseQuery + construirCondiciones(null) + " ORDER BY NumeroOrden DESC";
-                var queryPrincipalRappi = baseQueryRappi + construirCondicionesRappi(null) + " ORDER BY FechaCreacion desc";
+                var queryPrincipal = baseQuery + construirCondiciones("req.SourceId", "csla.carrier_name") + " ORDER BY FechaCreacion DESC";
+                var queryRappiCompleta = queryRappi + construirCondiciones("ph.id_tienda_origen", "lm.description") + " ORDER BY ph.create_date DESC";
+                var queryEOMcompleto = queryEOM + construirCondicionesSoloTienda("affiliate_externalid") + " ORDER BY fecha_creacion DESC";
 
-                // ⚡ Consultas en paralelo
-                var ipickTask = db.Database.SqlQuery<DashboardTransitoViewModel>(
-                    queryPrincipal,
-                    new SqlParameter("@FechaIni", fechaIni),
-                    new SqlParameter("@FechaFin", fechaFin)
-                ).ToListAsync();
+                // Ejecución de tareas SQL de manera paralela
+                var ipickTask = db.Database.SqlQuery<VMPickPack>(queryPrincipal, new SqlParameter("@FechaIni", fechaIni), new SqlParameter("@FechaFin", fechaFin)).ToListAsync();
+                var rappiTask = db2.Database.SqlQuery<VMRappi>(queryRappiCompleta, new SqlParameter("@FechaIni", fechaIni), new SqlParameter("@FechaFin", fechaFin)).ToListAsync();
+                var eomTask = db3.Database.SqlQuery<EOMNotification_Header>(queryEOMcompleto, new SqlParameter("@FechaIni", fechaIni), new SqlParameter("@FechaFin", fechaFin)).ToListAsync();
 
-                var rappiTask = db2.Database.SqlQuery<DashboardTransitoRappiViewModel>(
-                    queryPrincipalRappi,
-                    new SqlParameter("@FechaIni", fechaIni),
-                    new SqlParameter("@FechaFin", fechaFin)
-                ).ToListAsync();
+                // Manejo de errores individuales
+                var tasks = new List<Task>
+                {
+                    ipickTask.ContinueWith(t =>
+                    {
+                        if (t.IsFaulted) return new List<VMPickPack>();
+                        return t.Result;
+                    }),
+                    rappiTask.ContinueWith(t =>
+                    {
+                        if (t.IsFaulted) return new List<VMRappi>();
+                        return t.Result;
+                    }),
+                    eomTask.ContinueWith(t =>
+                    {
+                        if (t.IsFaulted) return new List<EOMNotification_Header>();
+                        return t.Result;
+                    })
+                };
 
-                await Task.WhenAll(ipickTask, rappiTask);
+                await Task.WhenAll(tasks); // Esperar todas las tareas
 
                 var result = ipickTask.Result;
-                var resultRappi = rappiTask.Result;
+                var rappiResult = rappiTask.Result;
+                var eomResult = eomTask.Result;
 
-                // Unificación de resultados
-                var unifiedList = result.Select(x => new DashboardTransitoUnionViewModel
+                // ******************************** VARIABLES PARA ORDENES EN IPICK *********************************** 
+
+                int EnSurtido = result.Count(x => x.EstatusGNC == "Pendiente");
+                int EnTransito = result.Count(x => x.EstatusGNC == "Recolectada");
+                int Entregadas = result.Count(x => x.EstatusGNC == "Entregada");
+                int Canceladas = result.Count(x => x.EstatusGNC == "Cancelada" || x.EstatusGNC == "Devolucion");
+                int surtidas = result.Count(x => x.EstatusGNC == "Con guia");
+
+                var tiempos = result
+                    .Where(x => x.FechaInicio.HasValue && x.FechaFinal.HasValue)
+                    .Select(x => (x.FechaFinal.Value - x.FechaInicio.Value).TotalMinutes)
+                    .Where(t => t > 0) // Asegúrate de que el tiempo sea mayor a 0
+                    .ToList();
+
+                double promedio = tiempos.Any() ? tiempos.Average() : 0;
+                double minimo = tiempos.Any() ? tiempos.Min() : 0;
+                double maximo = tiempos.Any() ? tiempos.Max() : 0;
+                int sinTiempos = result.Count(x => !x.FechaInicio.HasValue || !x.FechaFinal.HasValue);
+                bool superaUmbral = promedio > 120;
+                // Distribución de tiempos por rango
+                var distribucion = new Dictionary<string, int>
                 {
-                    NumeroOrden = x.NumeroOrden,
-                    Carrier = x.CarrierSLA_carrier_name,
-                    FechaCreacion = x.SupplyOrder_FechaCreacion,
-                    TiendaVende = x.Request_TiendaVende?.ToString(),
-                    TiendaSurte = x.Request_TiendaSurte?.ToString(),
-                    EstatusCarrier = x.TrackShipment_EventCode,
-                    EventCodeIPick = x.RelEventCode_EventCodeIPick,
-                    Guia = x.ShipmentTracking_ShipmentIdentificationNumber,
-                    FechaRecoleccion = x.TrackShipment_FechaEvento,
-                    FechaFinal = x.TrackShipment_CreatedDate,
-                    TipoServicio = x.CarrierRates_TipoServicio,
-                    FechaCreacionGuia = x.ShipmentTracking_FechaGuia
-                }).ToList();
+                    ["< 15 min"] = tiempos.Count(t => t < 15),
+                    ["15–30 min"] = tiempos.Count(t => t >= 15 && t <= 30),
+                    ["31–60 min"] = tiempos.Count(t => t > 30 && t <= 60),
+                    ["61–120 min"] = tiempos.Count(t => t > 60 && t <= 120),
+                    ["> 120 min"] = tiempos.Count(t => t > 120)
+                };
 
-                unifiedList.AddRange(resultRappi.Select(x => new DashboardTransitoUnionViewModel
+                // Porcentaje SLA <= 2 horas (120 minutos)
+                double porcentajeSLA = tiempos.Any() ? (tiempos.Count(t => t <= 120) * 100.0 / tiempos.Count) : 0;
+
+                // Desviación estándar
+                double desviacion = 0;
+                if (tiempos.Any())
                 {
-                    NumeroOrden = x.NumeroOrden,
-                    Carrier = x.Carrier,
-                    FechaCreacion = x.FechaCreacion,
-                    TiendaVende = x.Tienda_Vende,
-                    TiendaSurte = x.Tienda_Surte.ToString(),
-                    EstatusCarrier = x.EstatusOrden,
-                    EventCodeIPick = x.EstatusOrden,
-                    Guia = x.No_Guia,
-                    FechaRecoleccion = x.FechaSurtidoRappi,
-                    FechaFinal = x.FechaEntrega,
-                    TipoServicio = x.Tipo_Servicio,
-                    FechaCreacionGuia = x.FechaCreacionGuia
-                }));
+                    desviacion = Math.Sqrt(tiempos.Sum(t => Math.Pow(t - promedio, 2)) / tiempos.Count);
+                }
 
-                int totalCompletadasCarrier = result.Count(x => x.RelEventCode_EventCodeIPick == "Entregado a cliente") +
-                                               resultRappi.Count(x => x.EstatusOrden == "Terminado");
+                // Top 5 órdenes más lentas
+                var topLentas = result
+                    .Where(x => x.FechaInicio.HasValue && x.FechaFinal.HasValue)
+                    .OrderByDescending(x => (x.FechaFinal.Value - x.FechaInicio.Value).TotalMinutes)
+                    .Where(x => (x.FechaFinal.Value - x.FechaInicio.Value).TotalMinutes > 0) // Solo tomar las que tienen tiempos mayores a 0
+                    .Take(5)
+                    .Select(x => new
+                    {
+                        x.NumeroOrden,
+                        TiempoMinutos = Math.Round((x.FechaFinal.Value - x.FechaInicio.Value).TotalMinutes, 1)
+                    })
+                    .ToList();
+
+                // ***************************************************** VARIABLES PARA ORDENES EN IROUTE ( RAPPI ) ***************************************
+
+                // ENTREGA EXPRESS MISMO DIA
+                var rappiMismoDia = rappiResult.Where(x => x.DiaSiguiente != true).ToList();
+                int rappiTotalmd = rappiMismoDia.Count;
+
+                int rappiPendientes = rappiMismoDia.Count(x => x.Estatus == "Ordenado" || x.Estatus == "Aceptado" || x.Estatus == "Valido" || x.Estatus == "En validacion de asignacion");
+                int rappiConGuia = rappiMismoDia.Count(x => x.Estatus == "CreadoRappi_EOM");
+                int rappiEnTransito = rappiMismoDia.Count(x => x.Estatus == "En transito");
+                int rappiEntregadas = rappiMismoDia.Count(x => x.Estatus == "Terminado");
+                int rappiCanceladas = rappiMismoDia.Count(x => x.Estatus == "Cancelado" || x.Estatus == "Recuperado");
+
+                // ENTREGA EXPRESS DIA SIGUIENTE
+                var rappiDiaSiguiente = rappiResult.Where(x => x.DiaSiguiente == true).ToList();
+                int rappiTotalds = rappiDiaSiguiente.Count;
+
+                int rappiPendientesDS = rappiDiaSiguiente.Count(x => x.Estatus == "Ordenado" || x.Estatus == "Aceptado" || x.Estatus == "Valido" || x.Estatus == "En validacion de asignacion");
+                int rappiConGuiaDS = rappiDiaSiguiente.Count(x => x.Estatus == "CreadoRappi_EOM");
+                int rappiEnTransitoDS = rappiDiaSiguiente.Count(x => x.Estatus == "En transito");
+                int rappiEntregadasDS = rappiDiaSiguiente.Count(x => x.Estatus == "Terminado");
+                int rappiCanceladasDS = rappiDiaSiguiente.Count(x => x.Estatus == "Cancelado" || x.Estatus == "Recuperado");
+
+                // ********************************* VARIABLES PARA ORDENES EN EOM ( PICKUP ) *****************************************************
+                int eomTotal = eomResult.Count;
+
+                int EnSurtidoEOM = eomResult.Count(x => x.OrderStatus == "Ordered");
+                int EnTransitoEOM = eomResult.Count(x => x.OrderStatus == "Partially Complete - Shipping Pending");
+                int EntregadasEOM = eomResult.Count(x => x.OrderStatus == "Order Complete");
+                int surtidasEOM = eomResult.Count(x => x.OrderStatus == "Partially Complete - Shipping Pending");
+                int canceladasEOM = eomResult.Count(x => x.OrderStatus == "Order Cancelled");
 
                 return Json(new
                 {
-                    total = unifiedList.Count,
-                    totalCompletadas = totalCompletadasCarrier,
-                    data = unifiedList
+                    // *************ENVIO ESTANDAR*************
+                    total = result.Count,
+                    totCom = Entregadas,
+                    enTransito = EnTransito,
+                    enSurtido = EnSurtido,
+                    cancel = Canceladas,
+                    conguia = surtidas,
+                    promedio = Math.Round(promedio, 1),
+                    minimo = Math.Round(minimo, 1),
+                    maximo = Math.Round(maximo, 1),
+                    sinTiempos,
+                    superaUmbral,
+                    desviacion = Math.Round(desviacion, 2),
+                    sla30 = Math.Round(porcentajeSLA, 1),
+                    distribucion,
+                    topLentas,
+                    // MISMO DIA
+                    rappiMismoDia,
+                    rappiTotalmd,
+                    rappiPendientes,
+                    rappiConGuia,
+                    rappiEnTransito,
+                    rappiEntregadas,
+                    rappiCanceladas,
+                    // DIA SIGUIENTE
+                    rappiDiaSiguiente,
+                    rappiTotalds,
+                    rappiPendientesDS,
+                    rappiConGuiaDS,
+                    rappiEnTransitoDS,
+                    rappiEntregadasDS,
+                    rappiCanceladasDS,
+                    // EOM PICKUP
+                    eomTotal,
+                    EnSurtidoEOM,
+                    EnTransitoEOM,
+                    EntregadasEOM,
+                    surtidasEOM,
+                    canceladasEOM,
+                    data = result,
+                    dataRappi = rappiResult,
+                    dataEOM = eomResult
                 }, JsonRequestBehavior.AllowGet);
             }
             catch (Exception ex)
@@ -4922,5 +5057,6 @@ namespace TorreControl.Controllers
                 return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
             }
         }
+
     }
 }

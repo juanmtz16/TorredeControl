@@ -456,6 +456,8 @@
     <Compile Include="Models\VMdetprod.cs" />
     <Compile Include="Models\VMordermerch.cs" />
     <Compile Include="Models\VMOrdRec.cs" />
+    <Compile Include="Models\VMPickPack.cs" />
+    <Compile Include="Models\VMRappi.cs" />
     <Compile Include="Models\VMReporteUTF.cs" />
     <Compile Include="MotivosRechazos.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
@@ -1219,6 +1221,7 @@
       <LastGenOutput>Settings.Designer.cs</LastGenOutput>
     </None>
     <None Include="Scripts\jquery-3.4.1.intellisense.js" />
+    <Content Include="Scripts\flujoOTD.js" />
     <Content Include="Scripts\script_sidebar3.js" />
     <Content Include="Scripts\chart.js" />
     <Content Include="Scripts\chart.min.js" />

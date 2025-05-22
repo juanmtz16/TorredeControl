@@ -3,35 +3,34 @@
     Layout = null;
 }
 
-<div class="table-responsive" style="margin-right:50px;">
-    <table class="table table-bordered" id="table">
-        <thead>
+<table id="table">
+    <thead>
+        <tr>
+            <th>Fecha</th>
+            <th>Ordenes UTF</th>
+            <th>Monto</th>
+            <th>Ordenes Recuperadas</th>
+            <th>Monto</th>
+            <th>Ordenes Canceladas</th>
+            <th>Monto</th>
+        </tr>
+    </thead>
+    <tbody id="DataContent" style="text-align: center;">
+        @foreach (var reg in Model)
+        {
             <tr>
-                <th>Fecha</th>
-                <th>Ordenes UTF</th>
-                <th>Monto</th>
-                <th>Ordenes Recuperadas</th>
-                <th>Monto</th>
-                <th>Ordenes Canceladas</th>
-                <th>Monto</th>
+                <td>@(reg.Fecha.HasValue ? reg.Fecha.Value.ToString("dd/MM/yyyy") : "")</td>
+                <td class="link"><a onclick="btnDetalleUTF('@(reg.Fecha.HasValue ? reg.Fecha.Value.ToString("yyyy-MM-dd") : "")')">@(reg.OrdenesUTF ?? 0)</a></td>
+                <td>$ @(Convert.ToDecimal(reg.MontoUTF).ToString("N2", System.Globalization.CultureInfo.InvariantCulture))</td>
+                <td class="link"><a onclick="btnDetalleRecuperadas('@(reg.Fecha.HasValue ? reg.Fecha.Value.ToString("yyyy-MM-dd") : "")')">@(reg.OrdenesRecuperadas ?? 0)</a></td>
+                <td>$ @(Convert.ToDecimal(reg.MontoRecuperadas).ToString("N2", System.Globalization.CultureInfo.InvariantCulture))</td>
+                <td class="link"><a onclick="btnDetalleCanceladas('@(reg.Fecha.HasValue ? reg.Fecha.Value.ToString("yyyy-MM-dd") : "")')">@(reg.OrdenesCanceladas ?? 0)</a></td>
+                <td>$ @(Convert.ToDecimal(reg.MontoCanceladas).ToString("N2", System.Globalization.CultureInfo.InvariantCulture))</td>
             </tr>
-        </thead>
-        <tbody id="DataContent" style="text-align: center;">
-            @foreach (var reg in Model)
-            {
-                <tr>
-                    <td>@(reg.Fecha.HasValue ? reg.Fecha.Value.ToString("dd/MM/yyyy") : "")</td>
-                    <td class="link"><a onclick="btnDetalleUTF('@(reg.Fecha.HasValue ? reg.Fecha.Value.ToString("yyyy-MM-dd") : "")')">@(reg.OrdenesUTF ?? 0)</a></td>
-                    <td>$ @(Convert.ToDecimal(reg.MontoUTF).ToString("N2", System.Globalization.CultureInfo.InvariantCulture))</td>
-                    <td class="link"><a onclick="btnDetalleRecuperadas('@(reg.Fecha.HasValue ? reg.Fecha.Value.ToString("yyyy-MM-dd") : "")')">@(reg.OrdenesRecuperadas ?? 0)</a></td>
-                    <td>$ @(Convert.ToDecimal(reg.MontoRecuperadas).ToString("N2", System.Globalization.CultureInfo.InvariantCulture))</td>
-                    <td class="link"><a onclick="btnDetalleCanceladas('@(reg.Fecha.HasValue ? reg.Fecha.Value.ToString("yyyy-MM-dd") : "")')">@(reg.OrdenesCanceladas ?? 0)</a></td>
-                    <td>$ @(Convert.ToDecimal(reg.MontoCanceladas).ToString("N2", System.Globalization.CultureInfo.InvariantCulture))</td>
-                </tr>
-            }
-        </tbody>
-    </table>
-</div>
+        }
+    </tbody>
+</table>
+
 <script>
     function Refresh() {
 

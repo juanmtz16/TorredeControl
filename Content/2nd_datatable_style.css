@@ -44,16 +44,14 @@ p {
 }
 
 .dt-input {
-    /* border-radius: 10px !important;
-    border: 2px solid #FF0060 !important;
-    padding: 10px !important;
-    background-color: #fff !important;*/
     border: none;
+    width: 300px !important;
+    max-width: 300px !important;
     border-bottom: 2px solid red !important;
-    margin: 10px 0px 20px 0px !important;
-    padding-top: 30px !important; /* Más espacio interno */
-    font-size: 14px !important; /* Tamaño de texto más grande */
-    transition: all 0.3s ease !important; /* Transición suave */
+    margin: 0px 0px 0px 5px !important;
+    padding: 6px !important;
+    font-size: 14px !important;
+    transition: all 0.3s ease !important;
 }
 
 .btn-custom-dark-copy:hover {
