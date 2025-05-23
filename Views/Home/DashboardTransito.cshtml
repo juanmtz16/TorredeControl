@@ -460,27 +460,27 @@
                     var html = '<table>';
                     html += '<thead><tr>';
                     html += '<th>Orden</th>';
-                    html += '<th>Carrier</th>';
-                    html += '<th>Fecha Creacion</th>';
-                    //html += '<th>Estatus</th>';
-                    html += '<th>Tienda vende</th>';
+                    html += '<th>Metodo compra</th>';
                     html += '<th>Tienda Surte</th>';
-                    //html += '<th>Guía</th>';
+                    html += '<th>Carrier</th>';
+                    html += '<th>Fecha de orden</th>';
+                    html += '<th>Fecha de guia</th>';
+                    html += '<th>Fecha de recoleccion</th>';
+                    //html += '<th>Tienda vende</th>';
+                    
                     html += '<th>Tiempo en transito</th>';
-                    //html += '<th>Fecha Surtido</th>';
-                    //html += '<th>Fecha Guía</th>';
-                    //html += '<th>Tipo de Servicio</th>';
-                    //html += '<th>Fecha Recolección</th>';
-                    //html += '<th>Fecha Creación Evento</th>';
                     html += '<th>Estatus Carrier</th>';
-                    //html += '<th>Event Code IPick</th>';
                     html += '</tr></thead><tbody>';
 
                     dataFiltrada.forEach(function (item) {
                         var horas = getHoursDifference(item.FechaRecoleccion, item.FechaFinal);
                         var limiteHoras = limitesPorCarrier[item.Carrier] || limitesPorCarrier['default'];
+                        let tiendaVendeTexto = item.TiendaVende === '1198' ? 'En Línea' : 'En tienda';
+                        let colorClass = horas > limiteHoras ? 'rojo-tiempo' : '';
+                        let tiempoFormateado = formatearHorasDecimal(horas);
+                        let estatusMostrado = item.EventCodeIPick === 'Entregado' ? 'Entregado a Carrier' : item.EventCodeIPick;
 
-                        html += `<tr
+                        html += `<tr class="${colorClass}"
                         data-tiendavende="${item.TiendaVende || ''}"
                         data-tiendasurte="${item.TiendaSurte || ''}"
                         data-fecharecoleccion="${item.FechaRecoleccion ? parseDotNetDate(item.FechaRecoleccion) : ''}"
@@ -491,22 +491,16 @@
                         data-guia="${item.Guia || ''}"
                         >`;
                         html += `<td class="link"><a onclick="btnDetalleRecuperadasDetail('${item.NumeroOrden}')">${item.NumeroOrden}</a></td>`;
+
+                        html += '<td>' + tiendaVendeTexto + '</td>';
+                        html += '<td>' + item.TiendaSurte + '</td>';
                         html += '<td>' + item.Carrier + '</td>';
                         html += '<td>' + parseDotNetDate(item.FechaCreacion) + '</td>';
-                        //html += '<td>' + item.SupplyOrderStatusCatalog_Status + '</td>';
-                        html += '<td>' + item.TiendaVende + '</td>';
-                        html += '<td>' + item.TiendaSurte + '</td>';
-                        //html += '<td>' + item.Guia + '</td>';
-                        let colorClass = horas > limiteHoras ? 'rojo-tiempo' : '';
-                        let tiempoFormateado = formatearHorasDecimal(horas);
-                        html += `<td class="${colorClass}">${tiempoFormateado}</td>`;
-                        //html += '<td>' + parseDotNetDate(item.SupplyOrder_FechaSurtido) + '</td>';
-                        //html += '<td>' + parseDotNetDate(item.ShipmentTracking_FechaGuia) + '</td>';
-                        //html += '<td>' + item.CarrierRates_TipoServicio + '</td>';
-                        //html += '<td>' + parseDotNetDate(item.TrackShipment_FechaEvento) + '</td>';
-                        //html += '<td>' + parseDotNetDate(item.TrackShipment_CreatedDate) + '</td>';
-                        //html += '<td>' + item.EstatusCarrier + '</td>';
-                        let estatusMostrado = item.EventCodeIPick === 'Entregado' ? 'Entregado a Carrier' : item.EventCodeIPick;
+                        html += '<td>' + parseDotNetDate(item.FechaCreacionGuia) + '</td>';
+                        html += '<td>' + parseDotNetDate(item.FechaRecoleccion) + '</td>';
+                       
+                        html += `<td>${tiempoFormateado}</td>`;
+                        
                         html += '<td>' + estatusMostrado + '</td>';
                         html += '</tr>';
                     });
@@ -551,8 +545,6 @@
                     <strong>Guía:</strong> ${guia}<br>
                     <strong>Tipo Servicio:</strong> ${tipoServicio}<br>
                     <hr style="margin: 8px 0;" />
-                    <strong>Fecha Guia:</strong> ${fechaguia}<br>
-                    <strong>Fecha Recolección:</strong> ${fecharecoleccion}<br>
                     <strong>Fecha Ultimo Estatus:</strong> ${fechaentrega}<br>
                 `;
 
@@ -688,14 +680,14 @@
         const filas = document.querySelectorAll('#resultadoDashboard table tbody tr');
 
         filas.forEach(fila => {
-            const celdaTiempo = fila.querySelector('td:nth-child(6)'); // 6ta columna: Tiempo en tránsito
-            if (celdaTiempo && celdaTiempo.classList.contains('rojo-tiempo')) {
+            if (fila.classList.contains('rojo-tiempo')) {
                 fila.style.display = '';
             } else {
                 fila.style.display = 'none';
             }
         });
     }
+
     function mostrarTodasLasOrdenes() {
         const filas = document.querySelectorAll('#resultadoDashboard table tbody tr');
         filas.forEach(fila => {
@@ -797,7 +789,7 @@
     fechainicio.setDate(fechainicio.getDate() - 7); // Hace 7 días
 
     const fechafin = new Date();
-    fechafin.setDate(fechafin.getDate() + 1); // Mañana
+    fechafin.setDate(fechafin.getDate());
 
     const formatoFecha = fecha => {
         const año = fecha.getFullYear();
@@ -822,7 +814,26 @@
 </script>
 
 <style>
+    .link a {
+        display: inline-block;
+        padding: 6px 12px;
+        /*background-color: #eaf2ff;*/
+        cursor:pointer;
+        color: #b81c34;
+        font-weight: 600;
+        text-decoration: none;
+        border-radius: 6px;
+        transition: all 0.25s ease;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    }
 
+        .link a:hover {
+            background-color: #d2e3fc;
+            color: #0b57d0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            text-decoration: underline;
+            transform: translateY(-1px);
+        }
     :root {
         --color-primary: #6C9BCF;
         --color-danger: #FF0060;

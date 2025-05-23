@@ -3590,8 +3590,6 @@ namespace TorreControl.Controllers
 
         public ActionResult DashboardTransito(DateTime? fechaIni, DateTime? fechaFin)
         {
-            if (HttpContext.Session["Usuario_ID"] == null)
-                return RedirectToAction("LogIn");
 
             fechaFin = fechaFin ?? DateTime.Today.AddDays(1);
             fechaIni = fechaIni ?? fechaFin.Value.AddDays(-1);
