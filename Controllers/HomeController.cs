@@ -4491,7 +4491,7 @@ namespace TorreControl.Controllers
                 {
                     // 1. Obtener órdenes base (de eom_reserve_transaction)
                     string queryOrdenes = @"
-                    SELECT DISTINCT cust_order_no
+                   SELECT DISTINCT cust_order_no, transaction_date
                     FROM BDPROEPSQL16.me_xpr_01.dbo.eom_reserve_transaction ERT
                     WHERE CONVERT(DATE, ERT.transaction_date) >= CONVERT(DATE, DATEADD(WEEK, -1, GETDATE()))
                     AND NOT EXISTS (
@@ -4532,28 +4532,46 @@ namespace TorreControl.Controllers
 
                     // 5. Filtrar en memoria (simulando NOT IN)
                     var ordenes = ordenesMerch
-                        .Where(o => !ordenesEOM.Contains(o.cust_order_no))
-                        .Select(o =>
-                        {
-                            // Asignar el método según si la orden está o no en las órdenes de EOM o SupplyOrder
-                            if (!ordenesEOM.Contains(o.cust_order_no))
-                            {
-                                o.Metodo = "Envio Express"; // Si no está en EOM, asignar MetodoExpress
-                            }
-                            // Si no está en SupplyOrder (de la consulta original), asignar MetodoEstandar
-                            else
-                            {
-                                o.Metodo = "Envio Estandar";
-                            }
-
-                            return o;
-                        })
-                        .ToList();
+                         .Where(o =>
+                             !ordenesEOM.Contains(o.cust_order_no) &&
+                             o.transaction_date <= DateTime.Now.AddHours(-1))
+                         .ToList();
 
                     if (!ordenes.Any())
                         return Json(new { success = false, mensaje = "Todas las órdenes ya han sido notificadas." }, JsonRequestBehavior.AllowGet);
 
-                    return Json(new { success = true, ord = ordenes }, JsonRequestBehavior.AllowGet);
+                    // 6. Consultar órdenes en PedidoHeader
+                    using (var db2 = new iRouteEntities())
+                    {
+                        var custOrderNos = ordenes.Select(o => o.cust_order_no).ToList();
+
+                        var ordenesExpress = db2.PedidoHeader
+                            .Where(ph => custOrderNos.Contains(ph.no_pedido))
+                            .Select(ph => ph.no_pedido)
+                            .Distinct()
+                            .ToList();
+
+                        // 7. Asignar el campo 'metodo'
+                        foreach (var orden in ordenes)
+                        {
+                            orden.metodo = ordenesExpress.Contains(orden.cust_order_no) ? "Entrega Express" : "Entrega Estandar";
+                        }
+                    }
+
+                    // 8. Calcular totales por método
+                    var totalOrdenes = ordenes.Count();
+                    var totalEnvioExpress = ordenes.Count(o => o.metodo == "Entrega Express");
+                    var totalEnvioEstandar = ordenes.Count(o => o.metodo == "Entrega Estandar");
+
+                    // 9. Retornar resultado con totales
+                    return Json(new
+                    {
+                        success = true,
+                        ord = ordenes,
+                        totalOrdenes,
+                        totalEnvioExpress,
+                        totalEnvioEstandar
+                    }, JsonRequestBehavior.AllowGet);
                 }
             }
             catch (Exception ex)
@@ -4562,7 +4580,7 @@ namespace TorreControl.Controllers
             }
         }
 
-        public JsonResult ValidarOrden(string no_pedido,string metodo)
+        public JsonResult ValidarOrden(string no_pedido)
         {
             try
             {
@@ -4602,25 +4620,7 @@ namespace TorreControl.Controllers
 
                 if (result != null && result.order != null)
                 {
-                    // Agregar el método manualmente al resultado
-                    var orderData = new
-                    {
-                        result.order.OrderDate,
-                        result.order.OrderExternalOrderID,
-                        result.order.OrderPaymentType,
-                        result.order.OrderType,
-                        result.order.OrderContact,
-                        result.order.OrderShippingZip,
-                        result.order.OrderShippingAddress1,
-                        result.order.OrderShippingAddress2,
-                        result.order.OrderShippingCity,
-                        result.order.OrderShippingCountry,
-                        result.order.OrderShippingCountryCode,
-                        result.order.OrderShippingStateProvince,
-                        Metodo = metodo 
-                    };
-
-                    return Json(new { success = true, order = orderData }, JsonRequestBehavior.AllowGet);
+                    return Json(new { success = true, order = result.order }, JsonRequestBehavior.AllowGet);
                 }
                 else
                 {
@@ -4654,7 +4654,8 @@ namespace TorreControl.Controllers
                             Estatus = o.OrderStatus,
                             Nombre = o.customer_firstname + " " + o.customer_lastname,
                             TiendaSurte = o.affiliate_externalid,
-                            Email = o.customer_email
+                            Email = o.customer_email,
+
                         })
                         .ToListAsync();
 

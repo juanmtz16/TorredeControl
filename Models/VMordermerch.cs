@@ -8,6 +8,7 @@ namespace TorreControl.Models
     public class VMordermerch
     {
         public string cust_order_no { get; set; }
-        public string Metodo { get; set; }
+        public DateTime transaction_date { get; set; }
+        public string metodo { get; set; }
     }
 }
