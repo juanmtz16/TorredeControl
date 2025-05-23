@@ -454,6 +454,7 @@
     <Compile Include="Models\VMapi.cs" />
     <Compile Include="Models\VMDetalleOmni.cs" />
     <Compile Include="Models\VMdetprod.cs" />
+    <Compile Include="Models\VMMetodoEntrega.cs" />
     <Compile Include="Models\VMordermerch.cs" />
     <Compile Include="Models\VMOrdRec.cs" />
     <Compile Include="Models\VMPickPack.cs" />

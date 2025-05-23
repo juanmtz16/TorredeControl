@@ -4533,6 +4533,21 @@ namespace TorreControl.Controllers
                     // 5. Filtrar en memoria (simulando NOT IN)
                     var ordenes = ordenesMerch
                         .Where(o => !ordenesEOM.Contains(o.cust_order_no))
+                        .Select(o =>
+                        {
+                            // Asignar el método según si la orden está o no en las órdenes de EOM o SupplyOrder
+                            if (!ordenesEOM.Contains(o.cust_order_no))
+                            {
+                                o.Metodo = "Envio Express"; // Si no está en EOM, asignar MetodoExpress
+                            }
+                            // Si no está en SupplyOrder (de la consulta original), asignar MetodoEstandar
+                            else
+                            {
+                                o.Metodo = "Envio Estandar";
+                            }
+
+                            return o;
+                        })
                         .ToList();
 
                     if (!ordenes.Any())
@@ -4547,7 +4562,7 @@ namespace TorreControl.Controllers
             }
         }
 
-        public JsonResult ValidarOrden(string no_pedido)
+        public JsonResult ValidarOrden(string no_pedido,string metodo)
         {
             try
             {
@@ -4587,7 +4602,25 @@ namespace TorreControl.Controllers
 
                 if (result != null && result.order != null)
                 {
-                    return Json(new { success = true, order = result.order }, JsonRequestBehavior.AllowGet);
+                    // Agregar el método manualmente al resultado
+                    var orderData = new
+                    {
+                        result.order.OrderDate,
+                        result.order.OrderExternalOrderID,
+                        result.order.OrderPaymentType,
+                        result.order.OrderType,
+                        result.order.OrderContact,
+                        result.order.OrderShippingZip,
+                        result.order.OrderShippingAddress1,
+                        result.order.OrderShippingAddress2,
+                        result.order.OrderShippingCity,
+                        result.order.OrderShippingCountry,
+                        result.order.OrderShippingCountryCode,
+                        result.order.OrderShippingStateProvince,
+                        Metodo = metodo 
+                    };
+
+                    return Json(new { success = true, order = orderData }, JsonRequestBehavior.AllowGet);
                 }
                 else
                 {
@@ -4654,18 +4687,25 @@ namespace TorreControl.Controllers
                 {
                     carriers = dbc.CarrierSLA.ToList();
                 }
-//                var carriers = new List<CarrierSLA>
-//{
-//                    new CarrierSLA { carrier_id = 1, carrier_name = "DHL", service_id = 1 },
-//                    new CarrierSLA { carrier_id = 2, carrier_name = "Teiker", service_id = 1 },
-//                    new CarrierSLA { carrier_id = 3, carrier_name = "Moova", service_id = 1 },
-//                    new CarrierSLA { carrier_id = 4, carrier_name = "99minutos", service_id = 1 },
-//                    new CarrierSLA { carrier_id = 5, carrier_name = "Rappi Cargo", service_id = 1 }
-//                };
+                //var carriers = new List<CarrierSLA>
+                //{
+                //    new CarrierSLA { carrier_id = 1, carrier_name = "DHL", service_id = 1 },
+                //    new CarrierSLA { carrier_id = 2, carrier_name = "Teiker", service_id = 1 },
+                //    new CarrierSLA { carrier_id = 3, carrier_name = "Moova", service_id = 1 },
+                //    new CarrierSLA { carrier_id = 4, carrier_name = "99minutos", service_id = 1 },
+                //    new CarrierSLA { carrier_id = 5, carrier_name = "Rappi Cargo", service_id = 1 }
+                //};
+                var metodos = new List<VMMetodoEntrega>
+                {
+                    new VMMetodoEntrega { metodo = "Estandar"},
+                    new VMMetodoEntrega { metodo = "Express"},
+                    new VMMetodoEntrega { metodo = "Recoger en tienda"}
+                };
 
                 ViewBag.FechaHoy = fechaFin?.ToString("yyyy-MM-dd");
                 ViewBag.Tiendas = tiendas;
                 ViewBag.Carriers = carriers;
+                ViewBag.Metodos = metodos;
 
             }
             catch (Exception ex)
@@ -4712,7 +4752,7 @@ namespace TorreControl.Controllers
         }
 
         [HttpPost]
-        public async Task<JsonResult> OrdenesIPick(DateTime? fechaIni, DateTime? fechaFin, List<int> tiendas, List<string> carriers, bool primeraCarga = false)
+        public async Task<JsonResult> OrdenesIPick(DateTime? fechaIni, DateTime? fechaFin, List<int> tiendas, List<string> carriers, List<string> metodos, bool primeraCarga = false)
         {
             try
             {
@@ -4850,7 +4890,9 @@ namespace TorreControl.Controllers
                 Func<string, string, string> construirCondiciones = (string tiendaCol, string carrierCol) =>
                 {
                     if (primeraCarga) return ""; // No aplicar filtros si es la primera carga
+
                     var condiciones = "";
+
                     if (tiendas?.Any() == true)
                         condiciones += $" AND {tiendaCol} IN ({string.Join(",", tiendas)})";
 
@@ -4923,6 +4965,25 @@ namespace TorreControl.Controllers
                 var rappiResult = rappiTask.Result;
                 var eomResult = eomTask.Result;
 
+                // Filtrado por métodos
+                if (metodos?.Any() == true)
+                {
+                    if (!metodos.Contains("Estandar"))
+                    {
+                        result = new List<VMPickPack>();
+                    }
+
+                    if (!metodos.Contains("Express"))
+                    {
+                        rappiResult = new List<VMRappi>();
+                    }
+
+                    if (!metodos.Contains("Recoger en tienda"))
+                    {
+                        eomResult = new List<EOMNotification_Header>();
+                    }
+                }
+
                 // ******************************** VARIABLES PARA ORDENES EN IPICK *********************************** 
 
                 int EnSurtido = result.Count(x => x.EstatusGNC == "Pendiente");
@@ -4985,7 +5046,7 @@ namespace TorreControl.Controllers
                 int rappiConGuia = rappiMismoDia.Count(x => x.Estatus == "CreadoRappi_EOM");
                 int rappiEnTransito = rappiMismoDia.Count(x => x.Estatus == "En transito");
                 int rappiEntregadas = rappiMismoDia.Count(x => x.Estatus == "Terminado");
-                int rappiCanceladas = rappiMismoDia.Count(x => x.Estatus == "Cancelado" || x.Estatus == "Recuperado");
+                int rappiCanceladas = rappiMismoDia.Count(x => x.Estatus == "Cancelado" || x.Estatus == "Recuperado" || x.Estatus == "Rechazado");
 
                 // ENTREGA EXPRESS DIA SIGUIENTE
                 var rappiDiaSiguiente = rappiResult.Where(x => x.DiaSiguiente == true).ToList();
@@ -4995,7 +5056,7 @@ namespace TorreControl.Controllers
                 int rappiConGuiaDS = rappiDiaSiguiente.Count(x => x.Estatus == "CreadoRappi_EOM");
                 int rappiEnTransitoDS = rappiDiaSiguiente.Count(x => x.Estatus == "En transito");
                 int rappiEntregadasDS = rappiDiaSiguiente.Count(x => x.Estatus == "Terminado");
-                int rappiCanceladasDS = rappiDiaSiguiente.Count(x => x.Estatus == "Cancelado" || x.Estatus == "Recuperado");
+                int rappiCanceladasDS = rappiDiaSiguiente.Count(x => x.Estatus == "Cancelado" || x.Estatus == "Recuperado" || x.Estatus == "Rechazado");
 
                 // ********************************* VARIABLES PARA ORDENES EN EOM ( PICKUP ) *****************************************************
                 int eomTotal = eomResult.Count;

@@ -1,5 +1,4 @@
 ﻿@model List<TorreControl.Models.VMPickPack>
-
 @{
     ViewBag.Title = "Seguimiento del flujo OTD";
 }
@@ -29,7 +28,19 @@
             <label class="col-form-label" style="font-size: 14px; margin-right: 5px;">Fecha Final:</label>
             <input id="FechaFin" type="date" value="@ViewBag.FechaHoy" class="calendario" />
         </div>
-
+        <div class="dropdown">
+            <button class="calendario" style="background-color: white;" onclick="toggleDropdown('myDropdown3', 'arrow3')"> Método: <i id="arrow3" class="arrow fas fa-chevron-down"></i></button>
+            <div id="myDropdown3" class="dropdown-content">
+                <label><input type="checkbox" id="selectAll3" onclick="selectAllOptions('myDropdown3')"> Seleccionar Todo</label>
+                @foreach (var metodo in ViewBag.Metodos as List<TorreControl.Models.VMMetodoEntrega>)
+                {
+                    <label>
+                        <input type="checkbox" class="option" id="option_@metodo.metodo" value="@metodo.metodo">
+                        @metodo.metodo
+                    </label>
+                }
+            </div>
+        </div>
         <div class="dropdown">
             <button class="calendario" style="background-color: white;" onclick="toggleDropdown('myDropdown', 'arrow')">Tienda Surtido: <i id="arrow" class="arrow fas fa-chevron-down"></i></button>
             <div id="myDropdown" class="dropdown-content">
@@ -71,63 +82,93 @@
             <div class="container">
                 <div class="dashboard-indicadores">
                     <div class="stats-section">
-                        <div class="card-metric gray"><span class="title">Metodo Entrega</span></div>
+                        <div class="card-metric gray">
+                            <span class="title">Estatus</span>
+                        </div>
+                        <div class="card-metric blue" data-tipo="estandar">
+                            <div class="inline-content">
+                                <i class="fas fa-truck-moving value"></i>
+                                <span class="title">Método Estándar</span>
+
+                            </div>
+                        </div>
+                        <div class="card-metric eemd" data-tipo="mismodia">
+                            <div class="inline-content">
+                                <i class="fas fa-motorcycle value"></i>
+                                <span class="title">Método Express <br />(Mismo Día)</span>
+
+                            </div>
+
+                        </div>
+                        <div class="card-metric green" data-tipo="diasig">
+                            <div class="inline-content">
+                                <i class="fas fa-truck-fast value"></i>
+                                <span class="title">Método Express <br />(Día siguiente)</span>
+
+                            </div>
+
+                        </div>
+                        <div class="card-metric red" data-tipo="pickup">
+                            <div class="inline-content">
+                                <i class="fas fa-store value"></i>
+                                <span class="title">Recoger en Tienda</span>
+                            </div>
+                        </div>
+                        <div class="card-metric gold">
+                            <div class="inline-content">
+                                <i class="fas fa-box-open value"></i>
+                                <span class="title">Total General</span>
+
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="stats-section">
                         <div class="card-metric gray"><span class="title">Recibidas</span></div>
-                        <div class="card-metric gray"><span class="title">En Surtido</span></div>
-                        <div class="card-metric gray"><span class="title">Surtidas</span></div>
-                        <div class="card-metric gray"><span class="title">En transito</span></div>
-                        <div class="card-metric gray"><span class="title">Entregadas</span></div>
-                        <div class="card-metric gray"><span class="title">Canceladas</span></div>
-                    </div>
-                    <div class="stats-section">
-                        <div class="card-metric blue">
-                            <span class="title">Entrega Estandar</span>
-                            <i class="fas fa-truck-moving value"></i>
-                        </div>
-                        <div class="card-metric blue"><span class="value" id="totalOrdenes">--</span><span class="title" id="porcentajefijo">--</span></div>
-                        <div class="card-metric blue"><span class="value" id="enSurtido">--</span><span class="title" id="porcentajeEnSurtido">--</span></div>
-                        <div class="card-metric blue"><span class="value" id="conguia">--</span><span class="title" id="porcentajeConguia">--</span></div>
-                        <div class="card-metric blue"><span class="value" id="enTransito">--</span><span class="title" id="porcentajeEnTransito">--</span></div>
-                        <div class="card-metric blue"><span class="value" id="entregadas">--</span><span class="title" id="porcentajeEntregadas">--</span></div>
-                        <div class="card-metric blue"><span class="value" id="canceladas">--</span><span class="title" id="porcentajeCanceladas">--</span></div>
-                    </div>
-                    <div class="stats-section">
-                        <div class="card-metric eemd">
-                            <span class="title">Entrega Express (Mismo Dia)</span>
-                            <i class="fas fa-motorcycle value"></i>
-                        </div>
-                        <div class="card-metric eemd"><span class="value" id="totalOrdenesRappi">--</span><span class="title" id="porcentajefijoRappi">--</span></div>
-                        <div class="card-metric eemd"><span class="value" id="enSurtidoRappi">--</span><span class="title" id="porcentajeEnSurtidoRappi">--</span></div>
-                        <div class="card-metric eemd"><span class="value" id="conguiaRappi">--</span><span class="title" id="porcentajeConguiaRappi">--</span></div>
-                        <div class="card-metric eemd"><span class="value" id="enTransitoRappi">--</span><span class="title" id="porcentajeEnTransitoRappi">--</span></div>
-                        <div class="card-metric eemd"><span class="value" id="entregadasRappi">--</span><span class="title" id="porcentajeEntregadasRappi">--</span></div>
-                        <div class="card-metric eemd"><span class="value" id="canceladasRappi">--</span><span class="title" id="porcentajeCanceladasRappi">--</span></div>
-                    </div>
-                    <div class="stats-section">
-                        <div class="card-metric green"><span class="title">Entrega Express (Dia siguiente)</span><i class="fas fa-truck-fast value"></i></div>
-                        <div class="card-metric green"><span class="value green" id="totalOrdenesRappids">--</span><span class="title" id="porcentajefijoRappids">--</span></div>
-                        <div class="card-metric green"><span class="value green" id="enSurtidoRappids">--</span><span class="title" id="porcentajeEnSurtidoRappids">--</span></div>
-                        <div class="card-metric green"><span class="value green" id="conguiaRappids">--</span><span class="title" id="porcentajeConguiaRappids">--</span></div>
-                        <div class="card-metric green"><span class="value green" id="enTransitoRappids">--</span><span class="title" id="porcentajeEnTransitoRappids">--</span></div>
-                        <div class="card-metric green"><span class="value green" id="entregadasRappids">--</span><span class="title" id="porcentajeEntregadasRappids">--</span></div>
-                        <div class="card-metric green"><span class="value green" id="canceladasRappids">--</span><span class="title" id="porcentajeCanceladasRappids">--</span></div>
-                    </div>
-                    <div class="stats-section">
-                        <div class="card-metric red"><span class="title">Recoger en Tienda</span><i class="fas fa-store value"></i></div>
-                        <div class="card-metric red"><span class="value" id="totalOrdenesEOM">--</span><span class="title" id="porcentajefijoEOM">--</span></div>
-                        <div class="card-metric red"><span class="value" id="enSurtidoEOM">--</span><span class="title" id="porcentajeEnSurtidoEOM">--</span></div>
-                        <div class="card-metric red"><span class="value" id="conguiaEOM">--</span><span class="title" id="porcentajeConguiaEOM">--</span></div>
-                        <div class="card-metric red"><span class="value" id="enTransitoEOM">--</span><span class="title" id="porcentajeEnTransitoEOM">--</span></div>
-                        <div class="card-metric red"><span class="value" id="entregadasEOM">--</span><span class="title" id="porcentajeEntregadasEOM">--</span></div>
-                        <div class="card-metric red"><span class="value" id="canceladasEOM">--</span><span class="title" id="porcentajeCanceladasEOM">--</span></div>
-                    </div>
-                    <div class="stats-section">
-                        <div class="card-metric gold"><span class="title">Total General</span><i class="fas fa-box-open value"></i></div>
+                        <div class="card-metric blue" data-tipo="estandarRecibidas"><span class="value" id="totalOrdenes">--</span><span class="title" id="porcentajefijo">--</span></div>
+                        <div class="card-metric eemd" data-tipo="mismodiaRecibidas"><span class="value" id="totalOrdenesRappi">--</span><span class="title" id="porcentajefijoRappi">--</span></div>
+                        <div class="card-metric green" data-tipo="diasigRecibidas"><span class="value green" id="totalOrdenesRappids">--</span><span class="title" id="porcentajefijoRappids">--</span></div>
+                        <div class="card-metric red" data-tipo="pickupRecibidas"><span class="value" id="totalOrdenesEOM">--</span><span class="title" id="porcentajefijoEOM">--</span></div>
                         <div class="card-metric gold"><span class="value" id="totalgral">--</span><span class="title" id="porcentajefijogral">--</span></div>
+                    </div>
+                    <div class="stats-section">
+                        <div class="card-metric gray"><span class="title">En Surtido</span></div>
+                        <div class="card-metric blue" data-tipo="estandarEnSurtido"><span class="value" id="enSurtido">--</span><span class="title" id="porcentajeEnSurtido">--</span></div>
+                        <div class="card-metric eemd" data-tipo="mismodiaEnSurtido"><span class="value" id="enSurtidoRappi">--</span><span class="title" id="porcentajeEnSurtidoRappi">--</span></div>
+                        <div class="card-metric green" data-tipo="diasigEnSurtido"><span class="value green" id="enSurtidoRappids">--</span><span class="title" id="porcentajeEnSurtidoRappids">--</span></div>
+                        <div class="card-metric red" data-tipo="pickupEnSurtido"><span class="value" id="enSurtidoEOM">--</span><span class="title" id="porcentajeEnSurtidoEOM">--</span></div>
                         <div class="card-metric gold"><span class="value" id="enSurtidogral">--</span><span class="title" id="porcentajeEnSurtidogral">--</span></div>
+                    </div>
+                    <div class="stats-section">
+                        <div class="card-metric gray"><span class="title">Surtidas</span></div>
+                        <div class="card-metric blue" data-tipo="estandarSurtidas"><span class="value" id="conguia">--</span><span class="title" id="porcentajeConguia">--</span></div>
+                        <div class="card-metric eemd" data-tipo="mismodiaSurtidas"><span class="value" id="conguiaRappi">--</span><span class="title" id="porcentajeConguiaRappi">--</span></div>
+                        <div class="card-metric green" data-tipo="diasigSurtidas"><span class="value green" id="conguiaRappids">--</span><span class="title" id="porcentajeConguiaRappids">--</span></div>
+                        <div class="card-metric red" data-tipo="pickupSurtidas"><span class="value" id="conguiaEOM">--</span><span class="title" id="porcentajeConguiaEOM">--</span></div>
                         <div class="card-metric gold"><span class="value" id="conguiagral">--</span><span class="title" id="porcentajeConguiagral">--</span></div>
+                    </div>
+                    <div class="stats-section">
+                        <div class="card-metric gray"><span class="title">En tránsito</span></div>
+                        <div class="card-metric blue" data-tipo="estandarEnTransito"><span class="value" id="enTransito">--</span><span class="title" id="porcentajeEnTransito">--</span></div>
+                        <div class="card-metric eemd" data-tipo="mismodiaEnTransito"><span class="value" id="enTransitoRappi">--</span><span class="title" id="porcentajeEnTransitoRappi">--</span></div>
+                        <div class="card-metric green" data-tipo="diasigEnTransito"><span class="value green" id="enTransitoRappids">--</span><span class="title" id="porcentajeEnTransitoRappids">--</span></div>
+                        <div class="card-metric red" data-tipo="pickupEnTransito"><span class="value" id="enTransitoEOM">--</span><span class="title" id="porcentajeEnTransitoEOM">--</span></div>
                         <div class="card-metric gold"><span class="value" id="enTransitogral">--</span><span class="title" id="porcentajeEnTransitogral">--</span></div>
+                    </div>
+                    <div class="stats-section">
+                        <div class="card-metric gray"><span class="title">Entregadas</span></div>
+                        <div class="card-metric blue" data-tipo="estandarEntregadas"><span class="value" id="entregadas">--</span><span class="title" id="porcentajeEntregadas">--</span></div>
+                        <div class="card-metric eemd" data-tipo="mismodiaEntregadas"><span class="value" id="entregadasRappi">--</span><span class="title" id="porcentajeEntregadasRappi">--</span></div>
+                        <div class="card-metric green" data-tipo="diasigEntregadas"><span class="value green" id="entregadasRappids">--</span><span class="title" id="porcentajeEntregadasRappids">--</span></div>
+                        <div class="card-metric red" data-tipo="pickupEntregadas"><span class="value" id="entregadasEOM">--</span><span class="title" id="porcentajeEntregadasEOM">--</span></div>
                         <div class="card-metric gold"><span class="value" id="entregadasgral">--</span><span class="title" id="porcentajeEntregadasgral">--</span></div>
+                    </div>
+                    <div class="stats-section">
+                        <div class="card-metric gray"><span class="title">Canceladas</span></div>
+                        <div class="card-metric blue" data-tipo="estandarCanceladas"><span class="value" id="canceladas">--</span><span class="title" id="porcentajeCanceladas">--</span></div>
+                        <div class="card-metric eemd" data-tipo="mismodiaCanceladas"><span class="value" id="canceladasRappi">--</span><span class="title" id="porcentajeCanceladasRappi">--</span></div>
+                        <div class="card-metric green" data-tipo="diasigCanceladas"><span class="value green" id="canceladasRappids">--</span><span class="title" id="porcentajeCanceladasRappids">--</span></div>
+                        <div class="card-metric red" data-tipo="pickupCanceladas"><span class="value" id="canceladasEOM">--</span><span class="title" id="porcentajeCanceladasEOM">--</span></div>
                         <div class="card-metric gold"><span class="value" id="canceladasgral">--</span><span class="title" id="porcentajeCanceladasgral">--</span></div>
                     </div>
                 </div>
@@ -207,9 +248,11 @@
         <!-- Modal Personalizado -->
         <div id="miModal" class="modal-custom">
             <div class="modal-contenido">
-                <span class="cerrar-modal" onclick="cerrarModal()">&times;</span>
-                <h2 id="modalTitulo">Título del Indicador</h2>
-                <div id="modalCuerpo">
+                <div class="modal-header-fixed">
+                    <h2 id="modalTitulo">Título del Indicador</h2>
+                    <span class="cerrar-modal" onclick="cerrarModal()">&times;</span>
+                </div>
+                <div id="modalCuerpo" class="modal-body-scroll">
                     <div id="graficoContainer" style="width: 100%; height: 300px;">
                         <canvas id="graficoModal"></canvas>
                     </div>
@@ -305,7 +348,16 @@
 
     // Función para casillas de seleccionar todo
     function selectAllOptions(dropdownId) {
-        const selectAllId = dropdownId === 'myDropdown' ? 'selectAll' : 'selectAll2';
+        let selectAllId;
+
+        if (dropdownId === 'myDropdown') {
+            selectAllId = 'selectAll';
+        } else if (dropdownId === 'myDropdown2') {
+            selectAllId = 'selectAll2';
+        } else if (dropdownId === 'myDropdown3') {
+            selectAllId = 'selectAll3';
+        }
+
         const isSelected = document.getElementById(selectAllId).checked;
 
         const checkboxes = document.querySelectorAll(`#${dropdownId} .option`);
@@ -414,6 +466,11 @@
             carriers.push($(this).val());
         });
 
+        var metodos = [];
+        $('#myDropdown3 input[type = checkbox].option:checked').each(function () {
+            metodos.push($(this).val());
+        });
+
 
         if (new Date(fechaIni) > new Date(fechaFin)) {
             alert("La fecha de inicio no puede ser posterior a la fecha final.");
@@ -440,11 +497,12 @@
                 fechaFin: fechaFin,
                 tiendas: tiendas,
                 carriers: carriers,
+                metodos: metodos,
                 primeraCarga: primeraCarga
             },
             traditional: true,
             beforeSend: function () {
-                $("#overlay").show();  // Mostrar el loader
+                $("#overlay").show();
             },
             success: function (result) {
                 const data = result.data;
@@ -456,18 +514,29 @@
                 window.datosRappiDS = result.rappiDiaSiguiente;
                 window.datosEOM = result.dataEOM;
 
-                document.querySelector('.card-metric.blue')?.addEventListener('click', function () {
-                    mostrarDetalleModal('Entrega Estándar', 'estandar', window.datosEstandar);
-                });
+                // Escuchar todos los clics en tarjetas con clase `card-metric` que tienen `data-tipo`
+                document.querySelectorAll('.card-metric[data-tipo]').forEach(card => {
+                    card.addEventListener('click', function () {
+                        const tipo = this.getAttribute('data-tipo');
+                        let titulo = this.querySelector('.title')?.innerText || 'Detalle';
 
-                document.querySelector('.card-metric.eemd')?.addEventListener('click', function () {
-                    mostrarDetalleModal('Entrega Express - Mismo Día', 'mismodia', window.datosRappi);
-                });
-                document.querySelector('.card-metric.green')?.addEventListener('click', function () {
-                    mostrarDetalleModal('Entrega Express - Dia Siguiente', 'diasig', window.datosRappiDS);
-                });
-                document.querySelector('.card-metric.red')?.addEventListener('click', function () {
-                    mostrarDetalleModal('Recoger en Tienda', 'pickup', window.datosEOM);
+                        // Determinar la fuente de datos con base en el tipo
+                        let datos = [];
+                        if (tipo.startsWith('estandar')) {
+                            datos = window.datosEstandar;
+                        } else if (tipo.startsWith('mismodia')) {
+                            datos = window.datosRappi;
+                        } else if (tipo.startsWith('diasig')) {
+                            datos = window.datosRappiDS;
+                        } else if (tipo.startsWith('pickup')) {
+                            datos = window.datosEOM;
+                        } else {
+                            alert('No hay datos configurados para este tipo: ' + tipo);
+                            return;
+                        }
+
+                        mostrarDetalleModal(titulo, tipo, datos);
+                    });
                 });
 
                 if (data?.length > 0 || dataRappi?.length > 0 || dataEOM?.length > 0) {
@@ -610,7 +679,6 @@
                             html += '<td>Sin evento</td>';
                         }
                         html += '<td>' + item.EstatusGNC + '</td>';
-                        //let estatusMostrado = item.EventCodeIPick === 'Entregado' ? 'Entregado a Carrier' : item.EventCodeIPick;
                         html += '</tr>';
                     });
 
@@ -634,7 +702,6 @@
                             html += '<td>Sin evento</td>';
                         }
                         html += '<td>' + item.Estatus + '</td>';
-                        //let estatusMostrado = item.EventCodeIPick === 'Entregado' ? 'Entregado a Carrier' : item.EventCodeIPick;
                         html += '</tr>';
                     });
 
@@ -740,7 +807,7 @@
                     });
 
                     const estatusOrdenes = {
-                        'Envío Estándar': total,
+                        'Envío Estándar': /*total*/ 0,
                         'Express Mismo Día': totalr,
                         'Express Día Siguiente': totalds,
                         'Recoger en Tienda': totaleom
@@ -765,7 +832,7 @@
                             plugins: {
                                 title: {
                                     display: true,
-                                    text: 'Total de ordenes por metodo de entrega',
+                                    text: 'Total de ordenes por método de entrega',
                                     font: {
                                         size: 14    // Tamaño de la fuente de los títulos
                                     },
@@ -868,7 +935,7 @@
                         data: {
                             labels: categoriasRappi,
                             datasets: [{
-                                label: 'Órdenes(Envío Express Mismo Dia)',
+                                label: 'Órdenes(Envío Express Mismo Día)',
                                 data: valoresRappi,
                                 backgroundColor: '#e67e22', // Un solo color (naranja)
                                 borderColor: '#d35400',
@@ -1044,173 +1111,231 @@
     let chartEEMODAL = null;
 
     function mostrarDetalleModal(titulo, tipo, datos) {
-        document.getElementById("modalTitulo").innerText = titulo;
+        // Variable para texto extra según tipo
+        let textoExtra = '';
 
-        if (tipo === 'estandar' || tipo === 'mismodia' || tipo === 'diasig') {
-            let htmlTabla = `
-             <div style="margin-top: 20px;">
-                 <table style="width: 100%; border-collapse: collapse;">
-                     <thead>
-                         <tr style="background-color: #f2f2f2;">
-                             <th style="padding: 8px; border: 1px solid #ccc;">Orden</th>
-                             <th style="padding: 8px; border: 1px solid #ccc;">Inicio</th>
-                             <th style="padding: 8px; border: 1px solid #ccc;">Fin</th>
-                             <th style="padding: 8px; border: 1px solid #ccc;">Tiempo</th>
-                             <th style="padding: 8px; border: 1px solid #ccc;">Estatus</th>
-                         </tr>
-                     </thead>
+        if (tipo.includes('Entregadas')) {
+            textoExtra = ' Entregadas - ';
+        } else if (tipo.includes('Canceladas')) {
+            textoExtra = ' Canceladas - ';
+        } else if (tipo.includes('EnSurtido')) {
+            textoExtra = ' En Surtido - ';
+        } else if (tipo.includes('EnTransito')) {
+            textoExtra = ' En Tránsito - ';
+        } else if (tipo.includes('Surtidas')) {
+            textoExtra = ' Surtidas - ';
+        } else if (tipo.includes('Recibidas')) {
+            textoExtra = ' Recibidas - ';
+        } 
+
+        // Asignar título con texto extra
+        document.getElementById("modalTitulo").innerText = textoExtra + titulo;
+
+        const tiposConGrafico = ['estandar', 'mismodia', 'diasig', 'pickup'];
+        let datosFiltrados = datos;
+
+        // Filtrar según el tipo si no es un tipo con gráfico
+        switch (tipo) {
+            case 'estandarRecibidas':
+                datosFiltrados = datos;
+                break;
+            case 'estandarEnSurtido':
+                datosFiltrados = datos.filter(x => x.EstatusGNC === "Pendiente");
+                break;
+            case 'estandarEnTransito':
+                datosFiltrados = datos.filter(x => x.EstatusGNC === "Recolectada");
+                break;
+            case 'estandarEntregadas':
+                datosFiltrados = datos.filter(x => x.EstatusGNC === "Entregada");
+                break;
+            case 'estandarCanceladas':
+                datosFiltrados = datos.filter(x => x.EstatusGNC === "Cancelada" || x.EstatusGNC === "Devolucion");
+                break;
+            case 'estandarSurtidas':
+                datosFiltrados = datos.filter(x => x.EstatusGNC === "Con guia");
+                break;
+
+            case 'mismodiaRecibidas':
+            case 'diasigRecibidas':
+                datosFiltrados = datos;
+                break;
+            case 'mismodiaEnSurtido':
+            case 'diasigEnSurtido':
+                datosFiltrados = datos.filter(x => ["Ordenado", "Aceptado", "Valido", "En validacion de asignacion"].includes(x.Estatus));
+                break;
+            case 'mismodiaSurtidas':
+            case 'diasigSurtidas':
+                datosFiltrados = datos.filter(x => x.Estatus === "CreadoRappi_EOM");
+                break;
+            case 'mismodiaEnTransito':
+            case 'diasigEnTransito':
+                datosFiltrados = datos.filter(x => x.Estatus === "En transito");
+                break;
+            case 'mismodiaEntregadas':
+            case 'diasigEntregadas':
+                datosFiltrados = datos.filter(x => x.Estatus === "Terminado");
+                break;
+            case 'mismodiaCanceladas':
+            case 'diasigCanceladas':
+                datosFiltrados = datos.filter(x => ["Cancelado", "Recuperado", "Rechazado"].includes(x.Estatus));
+                break;
+            case 'pickupRecibidas':
+                datosFiltrados = datos;
+                break;
+            case 'pickupEnSurtido':
+                datosFiltrados = datos.filter(x => x.OrderStatus === "Ordered");
+                break;
+            case 'pickupEnTransito':
+            case 'pickupSurtidas':
+                datosFiltrados = datos.filter(x => x.OrderStatus === "Partially Complete - Shipping Pending");
+                break;
+            case 'pickupEntregadas':
+                datosFiltrados = datos.filter(x => x.OrderStatus === "Order Complete");
+                break;
+            case 'pickupCanceladas':
+                datosFiltrados = datos.filter(x => x.OrderStatus === "Order Cancelled");
+                break;
+        }
+
+        const mostrarGrafico = tiposConGrafico.includes(tipo);
+        const datosParaTabla = mostrarGrafico ? datos : datosFiltrados;
+
+        let htmlTabla = '';
+
+        if (tipo.includes('pickup')) {
+            htmlTabla = `
+    <div>
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="background-color: #f2f2f2;">
+                    <th style="padding: 8px; border: 1px solid #ccc;">Orden</th>
+                    <th style="padding: 8px; border: 1px solid #ccc;">Fecha</th>
+                    <th style="padding: 8px; border: 1px solid #ccc;">Tienda</th>
+                    <th style="padding: 8px; border: 1px solid #ccc;">Estatus</th>
+                </tr>
+            </thead>
             <tbody>`;
-            datos.forEach(item => {
+            datosFiltrados.forEach(item => {
+                let fecha = parseDotNetDate(item.fecha_creacion);
+                htmlTabla += `
+            <tr>
+                <td style="padding: 8px; border: 1px solid #ccc;">${item.orden_number}</td>
+                <td style="padding: 8px; border: 1px solid #ccc;">${fecha}</td>
+                <td style="padding: 8px; border: 1px solid #ccc;">${item.affiliate_externalid}</td>
+                <td style="padding: 8px; border: 1px solid #ccc;">${item.OrderStatus}</td>
+            </tr>`;
+            });
+            htmlTabla += `</tbody></table></div>`;
+        } else {
+            htmlTabla = `
+            <div>
+            <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="background-color: #f2f2f2;">
+                    <th style="padding: 8px; border: 1px solid #ccc;">Orden</th>
+                    <th style="padding: 8px; border: 1px solid #ccc;">Inicio</th>
+                    <th style="padding: 8px; border: 1px solid #ccc;">Fin</th>
+                    <th style="padding: 8px; border: 1px solid #ccc;">Tiempo</th>
+                    <th style="padding: 8px; border: 1px solid #ccc;">Estatus</th>
+                </tr>
+            </thead>
+            <tbody>`;
+
+            datosParaTabla.forEach(item => {
                 let inicio = parseDotNetDate(item.FechaInicio);
                 let fin = parseDotNetDate(item.FechaFinal);
                 let tiempo = getHoursDifference(item.FechaInicio, item.FechaFinal);
-                // Selección dinámica del estatus
-                let estatus = '';
-                if (tipo === 'estandar') {
-                    estatus = item.EstatusGNC || 'Sin estatus';
-                } else if (tipo === 'mismodia' || tipo === 'diasig') {
-                    estatus = item.Estatus || 'Pendiente';
-                } else {
-                    estatus = 'Desconocido';
-                }
+                let estatus = item.Estatus || item.EstatusGNC || item.OrderStatus || 'Sin estatus';
+
                 htmlTabla += `
             <tr>
-                <td style="padding: 8px; border: 1px solid #ccc;">${item.NumeroOrden}</td>
+                <td style="padding: 8px; border: 1px solid #ccc;">${item.NumeroOrden || item.orden_number || ''}</td>
                 <td style="padding: 8px; border: 1px solid #ccc;">${inicio}</td>
                 <td style="padding: 8px; border: 1px solid #ccc;">${fin}</td>
                 <td style="padding: 8px; border: 1px solid #ccc;">${formatearHorasDecimal(tiempo)}</td>
                 <td style="padding: 8px; border: 1px solid #ccc;">${estatus}</td>
             </tr>`;
             });
-
             htmlTabla += `</tbody></table></div>`;
-            // Cargar contenido en el modal
-            document.getElementById("modalCuerpo").innerHTML = `
-        <div id="graficoContainer" style="width: 100%; height: 300px; margin-bottom: 20px;">
-            <canvas id="graficoModal"></canvas>
-        </div>
-        ${htmlTabla}
-        `;
-        } else if (tipo === 'pickup') {
-            let htmlTabla = `
-              <div style="margin-top: 20px;">
-                  <table style="width: 100%; border-collapse: collapse;">
-                      <thead>
-                          <tr style="background-color: #f2f2f2;">
-                              <th style="padding: 8px; border: 1px solid #ccc;">Orden</th>
-                              <th style="padding: 8px; border: 1px solid #ccc;">Fecha</th>
-                              <th style="padding: 8px; border: 1px solid #ccc;">Tienda</th>
-                              <th style="padding: 8px; border: 1px solid #ccc;">Estatus</th>
-                          </tr>
-                      </thead>
-             <tbody>`;
-            datos.forEach(item => {
-                let fechaCreacion = parseDotNetDate(item.fecha_creacion);
-
-                htmlTabla += `
-            <tr>
-                <td style="padding: 8px; border: 1px solid #ccc;">${item.orden_number}</td>
-                <td style="padding: 8px; border: 1px solid #ccc;">${fechaCreacion}</td>
-                <td style="padding: 8px; border: 1px solid #ccc;">${item.affiliate_externalid}</td>
-                <td style="padding: 8px; border: 1px solid #ccc;">${item.OrderStatus}</td>
-            </tr>`;
-            });
-
-            htmlTabla += `</tbody></table></div>`;
-            // Cargar contenido en el modal
-            document.getElementById("modalCuerpo").innerHTML = `
-        <div id="graficoContainer" style="width: 100%; height: 300px; margin-bottom: 20px;">
-            <canvas id="graficoModal"></canvas>
-        </div>
-        ${htmlTabla}
-        `;
-        } else {
-            let htmlTabla = `<div><h4>Sin datos para mostrar</h4></div>`;
-            // Cargar contenido en el modal
-            document.getElementById("modalCuerpo").innerHTML = `
-        <div id="graficoContainer" style="width: 100%; height: 300px; margin-bottom: 20px;">
-            <canvas id="graficoModal"></canvas>
-        </div>
-        ${htmlTabla}
-        `;
         }
 
-        // Destruir gráfico anterior si existe
+        let contenido = '';
+        if (mostrarGrafico) {
+            contenido = `
+            <div id="graficoContainer" style="width: 100%; height: 300px; margin-bottom: 20px;">
+                <canvas id="graficoModal"></canvas>
+            </div>
+            ${htmlTabla}`;
+        } else {
+            contenido = htmlTabla;
+        }
+
+        document.getElementById("modalCuerpo").innerHTML = contenido;
+
         if (chartEEMODAL) {
             chartEEMODAL.destroy();
         }
 
-        // Determinar campo del estatus según el tipo
-        let campoEstatus = '';
-        if (tipo === 'estandar') {
-            campoEstatus = 'EstatusGNC';
-        } else if (tipo === 'mismodia' || tipo === 'diasig') {
-            campoEstatus = 'Estatus';
-        } else if (tipo === 'pickup') {
-            campoEstatus = 'OrderStatus';
-        } else {
-            campoEstatus = 'Desconocido';
-        };
+        if (mostrarGrafico) {
+            let campoEstatus = 'Estatus';
+            if (tipo.includes('estandar')) campoEstatus = 'EstatusGNC';
+            else if (tipo.includes('pickup')) campoEstatus = 'OrderStatus';
 
-        // Contar ocurrencias por estatus
-        const conteoPorEstatus = {};
-        datos.forEach(item => {
-            const estado = (item[campoEstatus] || 'Pendiente').trim();
-            conteoPorEstatus[estado] = (conteoPorEstatus[estado] || 0) + 1;
-        });
+            const conteoPorEstatus = {};
+            datos.forEach(item => {
+                const estado = (item[campoEstatus] || 'Pendiente').trim();
+                conteoPorEstatus[estado] = (conteoPorEstatus[estado] || 0) + 1;
+            });
 
-        const estados = Object.keys(conteoPorEstatus);
-        const conteos = Object.values(conteoPorEstatus);
+            const estados = Object.keys(conteoPorEstatus);
+            const conteos = Object.values(conteoPorEstatus);
+            const totalConteos = conteos.reduce((a, b) => a + b, 0);
 
-        const totalConteos = conteos.reduce((a, b) => a + b, 0);
-
-        // Mostrar mensaje si no hay datos
-        if (totalConteos === 0) {
-            document.getElementById("graficoContainer").innerHTML = `
-        <div style="text-align: center; padding: 50px; color: #999;">
-            No hay datos disponibles para graficar.
-        </div>`;
-        } else {
-            chartEEMODAL = new Chart(document.getElementById('graficoModal'), {
-                type: 'bar',
-                data: {
-                    labels: estados,
-                    datasets: [{
-                        label: 'Órdenes',
-                        data: conteos,
-                        backgroundColor: '#3498db',
-                        borderColor: '#2980b9',
-                        borderWidth: 1
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    indexAxis: 'y',
-                    plugins: {
-                        title: {
-                            display: true,
-                            text: titulo,
-                            font: { size: 14 },
-                            padding: { top: 10, bottom: 20 }
-                        },
-                        legend: { display: false }
+            if (totalConteos === 0) {
+                document.getElementById("graficoContainer").innerHTML = `
+                <div style="text-align: center; padding: 50px; color: #999;">
+                    No hay datos disponibles para graficar.
+                </div>`;
+            } else {
+                chartEEMODAL = new Chart(document.getElementById('graficoModal'), {
+                    type: 'bar',
+                    data: {
+                        labels: estados,
+                        datasets: [{
+                            label: 'Órdenes',
+                            data: conteos,
+                            backgroundColor: '#3498db',
+                            borderColor: '#2980b9',
+                            borderWidth: 1
+                        }]
                     },
-                    scales: {
-                        x: {
-                            beginAtZero: true,
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        indexAxis: 'y',
+                        plugins: {
                             title: {
                                 display: true,
-                                text: 'Cantidad de Órdenes'
+                                text: titulo,
+                                font: { size: 14 },
+                                padding: { top: 10, bottom: 20 }
+                            },
+                            legend: { display: false }
+                        },
+                        scales: {
+                            x: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: 'Cantidad de Órdenes'
+                                }
                             }
                         }
                     }
-                }
-            });
+                });
+            }
         }
 
-
-        // Mostrar el modal
         document.getElementById("miModal").style.display = "block";
     }
 
@@ -1308,7 +1433,7 @@
     function formatearHorasDecimal(decimalHoras) {
         // Validación: si es null, undefined o NaN
         if (decimalHoras == null || isNaN(decimalHoras)) {
-            return 'Sin fecha de recolección';
+            return 'Sin fecha';
         }
         let totalMinutos = Math.round(decimalHoras * 60);
 
@@ -1501,14 +1626,17 @@
     document.getElementById("selectAll2").checked = true;
     document.querySelectorAll('#myDropdown2 .option').forEach(cb => cb.checked = true);
 
+    // Seleccionar todos los carriers
+    document.getElementById("selectAll3").checked = true;
+    document.querySelectorAll('#myDropdown3 .option').forEach(cb => cb.checked = true);
+
     // Ejecutar búsqueda inicial automáticamente
     CambioIndicadores(true);
 </script>
 
 <style>
-    /* modal */
     .modal-custom {
-        display: none; /* Oculto por defecto */
+        display: none;
         position: fixed;
         z-index: 9999;
         left: 0;
@@ -1518,26 +1646,45 @@
         background-color: rgba(0,0,0,0.6);
     }
 
-    /* centrar el contenido del modal */
     .modal-contenido {
         position: absolute;
         top: 50%;
         left: 50%;
         transform: translate(-50%, -50%);
         background-color: #fefefe;
-        padding: 20px;
         border-radius: 8px;
-        width: 100%;
-        max-width: 800px;
-        max-height: 500px;
-        overflow-y: auto;
+        width: 70%;
+        height: 80%;
+        overflow: hidden;
         box-shadow: 0px 0px 20px rgba(0,0,0,0.3);
+        display: flex;
+        flex-direction: column;
     }
 
+    /* Encabezado fijo con título y botón cerrar */
+    .modal-header-fixed {
+        position: sticky;
+        top: 0;
+        background-color: #f2f2f2;
+        border-bottom: 1px solid #ccc;
+        padding: 10px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        z-index: 1;
+    }
+
+    /* Cuerpo con scroll independiente */
+    .modal-body-scroll {
+        overflow-y: auto;
+        flex-grow: 1;
+        padding: 0px;
+    }
+
+    /* Botón cerrar */
     .cerrar-modal {
         color: #aaa;
-        float: right;
-        font-size: 28px;
+        font-size: 34px;
         font-weight: bold;
         cursor: pointer;
     }
@@ -1851,6 +1998,7 @@
         display: flex;
         align-items: center;
         justify-content: center;
+        margin-bottom: 30px;
     }
 
     .container {
@@ -1884,8 +2032,9 @@
     }
 
     .card-metric {
-        flex: 0 0 calc((100% - 6 * 15px) / 7);
-        max-width: calc((100% - 6 * 15px) / 7);
+        flex: 0 0 calc((100% - 5 * 15px) / 6);
+        max-width: calc((100% - 5 * 15px) / 6);
+        height: 9vh;
         background: #fff;
         padding: 3px 0 3px 0;
         border-radius: 12px;
@@ -1896,6 +2045,13 @@
         transition: transform 0.2s;
         cursor: pointer;
     }
+
+        .card-metric .inline-content {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px; /* espacio entre el texto y el ícono */
+        }
 
         .card-metric:hover {
             transform: scale(1.02);
@@ -1915,30 +2071,34 @@
         .card-metric.green {
             border-left: 6px solid #3bc36b;
         }
-        .card-metric.green:hover {
-            background-color: #c9ffdc;
-        }
+
+            .card-metric.green:hover {
+                background-color: #c9ffdc;
+            }
 
         .card-metric.red {
             border-left: 6px solid #ea1d2d;
         }
-        .card-metric.red:hover {
-            background-color: #ffb6bb;
-        }
+
+            .card-metric.red:hover {
+                background-color: #ffb6bb;
+            }
 
         .card-metric.blue {
             border-left: 6px solid #3498db;
         }
-        .card-metric.blue:hover {
-            background-color: #a8dcff;
-        }
+
+            .card-metric.blue:hover {
+                background-color: #a8dcff;
+            }
 
         .card-metric.eemd {
             border-left: 6px solid #f1ac0e;
         }
-        .card-metric.eemd:hover {
-            background-color: #ffe29f;
-        }
+
+            .card-metric.eemd:hover {
+                background-color: #ffe29f;
+            }
 
         .card-metric.gray {
             border-left: 6px solid #8cb1ae;

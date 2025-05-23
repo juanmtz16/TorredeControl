@@ -52,9 +52,6 @@
         }
     }
 
-    // Crear un temporizador que refresque la página cada 30 segundos
-    setInterval(refrescarPantalla, 30000);
-
     document.getElementById('overlay').style.display = 'block';
     document.getElementById('busExp').style.display = 'none';
 
@@ -112,14 +109,20 @@
             console.log("Respuesta OrdenesNoAsignadas", response);
             if (response.success && response.ord.length > 0) {
                 var ordenes = response.ord.map(function (o) {
-                    return o.cust_order_no;
+                    return {
+                        numero: o.cust_order_no,
+                        metodo: o.Metodo
+                    };
                 });
 
                 document.getElementById('overlay').style.display = 'block';
 
                 // Enviar cada orden a ValidarOrden
                 var peticiones = ordenes.map(function (orden) {
-                    return $.get('@Url.Action("ValidarOrden", "Home")', { no_pedido: orden });
+                    return $.get('@Url.Action("ValidarOrden", "Home")', {
+                        no_pedido: orden.numero,
+                        metodo: orden.metodo
+                    });
                 });
 
                 Promise.all(peticiones).then(function (resultados) {
@@ -141,6 +144,7 @@
                             FechaCreacion: r.order.OrderDate,
                             NumeroOrden: r.order.OrderExternalOrderID,
                             MetodoCompra: r.order.OrderPaymentType,
+                            Metodo: r.order.Metodo,
                             TipoOrden: r.order.OrderType,
                             Nombre: r.order.OrderContact,
                             CodigoPostal: r.order.OrderShippingZip,
@@ -162,6 +166,7 @@
                         html += '<th>Fecha Creación</th>';
                         html += '<th>Orden</th>';
                         html += '<th>Metodo de compra</th>';
+                        html += '<th>Metodo Envio</th>';  // Nueva columna para el Metodo
                         html += '<th>Tipo</th>';
                         html += '<th>Nombre</th>';
                         html += '<th>Codigo Postal</th>';
@@ -178,6 +183,7 @@
                             html += '<td>' + parseDotNetDate(item.FechaCreacion) + '</td>';
                             html += `<td class="link"><a onclick="btnDetalleRecuperadasDetail('${item.NumeroOrden}')">${item.NumeroOrden}</a></td>`;
                             html += '<td>' + item.MetodoCompra + '</td>';
+                            html += '<td>' + (item.Metodo ? item.Metodo : 'No definido') + '</td>';  // Muestra un mensaje si 'Metodo' es undefined
                             html += '<td>' + item.TipoOrden + '</td>';
                             html += '<td>' + item.Nombre + '</td>';
                             html += '<td>' + item.CodigoPostal + '</td>';
