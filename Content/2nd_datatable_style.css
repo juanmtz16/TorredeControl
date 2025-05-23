@@ -71,3 +71,44 @@ p {
     color: #fff;
     border-color: #ef4844;
 }
+
+table.dataTable > tbody > tr:hover {
+    background-color: #f8f9fa;
+}
+
+table.dataTable thead > tr > td.dt-orderable-asc, table.dataTable thead > tr > td.dt-orderable-desc {
+    background-color: #f8f9fa;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.p-datatable-wrapper {
+    display: block;
+    max-height: 80vh; /* Ajusta según tu necesidad */
+    overflow-y: auto;
+}
+
+.table-responsive {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+.p-datatable-thead {
+    width: 100%;
+    table-layout: fixed;
+}
+
+.tbody {
+    display: table-caption;
+    max-height: 620px;
+    overflow-y: auto;
+    width: 100%;
+}
+
+    .tbody tr {
+        display: table;
+        width: 100%;
+        table-layout: fixed;
+    }

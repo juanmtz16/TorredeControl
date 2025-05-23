@@ -15,71 +15,70 @@
 
 <div id="pantalla">
 
-    <div class="navbar">
-        <div class="form_custom_control">
-            <div class="row">
-                <div class="col">
-                    <div class="form-floating">
-                        <input type="date" class="form-control" id="FechaDesde" value="@ViewBag.FechaIni">
-                        <label for="FechaDesde">Fecha Inicio</label>
-                    </div>
-                </div>
-                <div class="col">
-                    <div class="form-floating">
-                        <input type="date" class="form-control" id="FechaHasta" value="@ViewBag.FechaFin">
-                        <label for="FechaHasta">Fecha Final</label>
-                    </div>
-                </div>
-                <div class="col">
-                    <div class="form-floating">
-                        <input type="text" class="form-control" id="InputOrden" placeholder="Orden" oninput="this.value=this.value.replace(/[^0-9]/g,'');">
-                        <label for="InputOrden">Orden</label>
-                    </div>
-                </div>
-                <div class="col">
-                    <div class="form-floating">
-                        @*<select name="storeList"class="form-select" asp-for="vlEstatus" asp-items="@(((IEnumerable<SelectListItem>) ViewBag.Estatus).Select(m => new SelectListItem { Text = m.Text.ToString(), Value = m.Value.ToString() }))">
-                            </select>*@
-                        @Html.DropDownList("vlEstatus", ((IEnumerable<SelectListItem>)ViewBag.Estatus).Select(m => new SelectListItem { Text = m.Text.ToString(), Value = m.Value.ToString() }), new { @class = "form-select", id = "sel_estatus" })
-
-                        <label for="floatingSelectGrid" style="font-size:12px;">Estatus</label>
-                    </div>
-                </div>
-                <div class="col">
-                    <div class="form-floating">
-                        <select class="form-select" id="sel_metodo">
-                            <option value="all">Todos</option>
-                            <option value="shipping">Estándar</option>
-                            <option value="express">Express</option>
-                            <option value="pickup">Pickup</option>
-                        </select>
-                        <label for="sel_metodo" style="font-size:12px;">Metodo de entrega</label>
-                    </div>
-                </div>
-                <div class="col">
-                    <div class="row">
-                        <button type="button" class="btn round-button" onclick="Refresh()">
-                            <i class="bx bx-filter-alt"></i>
-                            <span class="tooltip-text">Buscar</span>
-                        </button>
-                    </div>
-                </div>
-            </div>
-            <br />
-        </div>
-    </div>
-
     <div id="Refresh">
         <div class="container-fluid custom_container">
             <div>
                 <div class="col-xxl-12 col-xl-12">
                     <div class="card">
                         <div class="card-body">
+                            <div class="navbar">
+                                <div class="form_custom_control">
+                                    <div class="row">
+                                        <div class="col">
+                                            <div class="form-floating">
+                                                <input type="date" class="form-control" id="FechaDesde" value="@ViewBag.FechaIni">
+                                                <label for="FechaDesde">Fecha Inicio</label>
+                                            </div>
+                                        </div>
+                                        <div class="col">
+                                            <div class="form-floating">
+                                                <input type="date" class="form-control" id="FechaHasta" value="@ViewBag.FechaFin">
+                                                <label for="FechaHasta">Fecha Final</label>
+                                            </div>
+                                        </div>
+                                        <div class="col">
+                                            <div class="form-floating">
+                                                <input type="text" class="form-control" id="InputOrden" placeholder="Orden" oninput="this.value=this.value.replace(/[^0-9]/g,'');">
+                                                <label for="InputOrden">Orden</label>
+                                            </div>
+                                        </div>
+                                        <div class="col">
+                                            <div class="form-floating">
+                                                @*<select name="storeList"class="form-select" asp-for="vlEstatus" asp-items="@(((IEnumerable<SelectListItem>) ViewBag.Estatus).Select(m => new SelectListItem { Text = m.Text.ToString(), Value = m.Value.ToString() }))">
+                                                    </select>*@
+                                                @Html.DropDownList("vlEstatus", ((IEnumerable<SelectListItem>)ViewBag.Estatus).Select(m => new SelectListItem { Text = m.Text.ToString(), Value = m.Value.ToString() }), new { @class = "form-select", id = "sel_estatus" })
+
+                                                <label for="floatingSelectGrid" style="font-size:12px;">Estatus</label>
+                                            </div>
+                                        </div>
+                                        <div class="col">
+                                            <div class="form-floating">
+                                                <select class="form-select" id="sel_metodo">
+                                                    <option value="all">Todos</option>
+                                                    <option value="shipping">Estándar</option>
+                                                    <option value="express">Express</option>
+                                                    <option value="pickup">Pickup</option>
+                                                </select>
+                                                <label for="sel_metodo" style="font-size:12px;">Metodo de entrega</label>
+                                            </div>
+                                        </div>
+                                        <div class="col">
+                                            <div class="row">
+                                                <button type="button" class="btn round-button" onclick="Refresh()">
+                                                    <i class="bx bx-filter-alt"></i>
+                                                    <span class="tooltip-text">Buscar</span>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <br />
+                                </div>
+                            </div>
                             <div class="p-datatable p-component p-datatable-responsive-scroll" data-scrollselectors=".p-datatable-wrapper" pv_id_11>
                                 <div class="p-datatable-header">
                                 </div>
                                 <div class="p-datatable-wrapper">
-                                    <table id="table" role="table" class=" table-responsive">
+                                    <table id="table" role="table" class="table-responsive">
                                         <thead class="p-datatable-thead" role="rowgroup">
                                             <tr role="row">
                                                 <!-- th's for headings -->
@@ -89,7 +88,7 @@
                                                 <td>Entrega</td>
                                                 <td>Total</td>
                                                 <td>Estatus</td>
-                                                <td>SLA</td>
+                                                @*<td>SLA</td>*@
                                             </tr>
                                         </thead>
                                         <tbody class="tbody" role="rowgroup">
@@ -101,22 +100,24 @@
                                                         @*<p class="orden"><a onclick="btnDetalleOrden('@reg') "># @reg.orden</a></p>*@
                                                         <p class="orden"> @Html.ActionLink(reg.orden, "ConsultaOrdenDetalle", @reg)</p>
                                                         @*<a href=@Url.Action("ConsultaOrdenDetalle", "EnvioEstandarController", @reg)>Link</a>*@
-                                                        <p class="dato_sec">Fecha orden: @reg.fecha_orden</p>
-                                                        <p class="dato_sec">Metodo de compra:@reg.metodo_compra</p>
-                                                        <p class="dato_sec">Ciudad:@reg.ciudad_compra</p>
+                                                        <p class="dato_sec" data-toggle="tooltip" data-placement="top" title="Fecha de orden">@reg.fecha_orden</p>
+                                                        <p class="dato_sec" data-toggle="tooltip" data-placement="top" title="Método de compra">@reg.metodo_compra</p>
+                                                        <p class="dato_sec" data-toggle="tooltip" data-placement="top" title="Método de envío">@reg.metodo_entrega</p>
+                                                        @*<p class="dato_sec" data-toggle="tooltip" data-placement="top" title="Ciudad">@reg.ciudad_compra</p>*@
                                                     </td>
                                                     <!-- Cliente -->
                                                     <td>
                                                         <p>@reg.cliente_nombre</p>
-                                                        <p class="dato_sec">@reg.cliente_direccion</p>
-                                                        <p class="dato_sec">Correo: @reg.cliente_correo</p>
-                                                        <p class="dato_sec">Tel: @reg.cliente_telefono</p>
+                                                        <p class="dato_sec" data-toggle="tooltip" data-placement="top" title="Correo electrónico">@reg.cliente_correo</p>
+                                                        <p class="dato_sec" data-toggle="tooltip" data-placement="top" title="Teléfono">@reg.cliente_telefono</p>
+                                                        <p class="dato_sec" data-toggle="tooltip" data-placement="top" title="Tipo de cliente">Oro</p> <!-- Falta tipo de cliente -->
                                                     </td>
                                                     <!-- Surtido -->
                                                     <td>
-                                                        <p>Tiempo: @reg.tiempo_preparacion hrs</p>
-                                                        <p class="dato_sec"> Piezas: @reg.piezas</p>
-                                                        <p class="dato_sec">Tiempo recolección: @reg.tiempo_recoleccion hrs</p>
+                                                        <p>Ubicación-surtido</p>
+                                                        <p class="dato_sec"> Pzs: @reg.piezas</p>
+                                                        <p class="dato_sec">T. Recolección: @reg.tiempo_recoleccion hrs</p>
+                                                        @*<p class="dato_sec">T. Recolección: @reg.tiempo_preparacion hrs</p>*@
                                                         @if (@reg.fecha_recolectada == null)
                                                         {
                                                             <p class="dato_sec">Fecha de recolección: Sin recolectar</p>
@@ -128,25 +129,21 @@
                                                     </td>
                                                     <!-- Entrega -->
                                                     <td>
-                                                        <p>@reg.metodo_entrega</p>
-                                                        @if (String.IsNullOrEmpty(@reg.numero_guia) == true)
-                                                        {
-                                                            <p class="dato_sec">Guia: Sin guia </p>
-                                                        }
-                                                        else
-                                                        {
-                                                            <p class="dato_sec"> Guia: @reg.numero_guia </p>
-                                                        }
-
-                                                        <p class="dato_sec">Transito: @reg.tiempo_transito hrs</p>
-                                                        <p class="dato_sec">Tiempo Total: @reg.tiempo_total hrs</p>
+                                                        <p>entrega-tienda</p>
+                                                        <p class="dato_sec" data-toggle="tooltip" data-placement="top" title="Dirección: @reg.cliente_direccion">
+                                                            @(reg.cliente_direccion?.Length > 30 ? reg.cliente_direccion.Substring(0, 30) + "..." : reg.cliente_direccion)
+                                                        </p>
+                                                        <p class="dato_sec" data-toggle="tooltip" data-placement="top" title="Tipo de entrega | Guia">
+                                                            @reg.metodo_entrega | @(String.IsNullOrEmpty(reg.numero_guia) == true ? "Sin guia" : $"Guia: {@reg.numero_guia}")
+                                                        </p>
+                                                        @*<p class="dato_sec">Transito: @reg.tiempo_transito hrs</p>*@
                                                         @if (@reg.fecha_entrega == null)
                                                         {
-                                                            <p class="dato_sec">Fecha de entrega: Sin entrega</p>
+                                                            <p class="dato_sec">F. Entrega: Sin entrega</p>
                                                         }
                                                         else
                                                         {
-                                                            <p class="dato_sec">Fecha de entrega: @reg.fecha_entrega</p>
+                                                            <p class="dato_sec">F. Entrega: @reg.fecha_entrega</p>
                                                         }
                                                     </td>
                                                     <!-- Total -->
@@ -157,9 +154,24 @@
                                                     <!-- Estatus -->
                                                     <td>
                                                         <p>@reg.estatus</p>
+                                                        <p>
+                                                            @if (reg.metodo_entrega == "pickup")
+                                                            {
+                                                                @("N/A")
+                                                            }
+                                                            else if (String.IsNullOrEmpty(@reg.sla_promesa) == true || reg.sla_promesa == "0")
+                                                            {
+                                                                <i class="fa fa-times" style="color:darkred;font-size:large"></i>
+                                                            }
+                                                            else
+                                                            {
+                                                                <i class="fa fa-check" style="color: darkgreen; font-size:large"></i>
+                                                            }
+                                                        </p>
+                                                        <p>@(reg.tiempo_total == null ? "" : $"T. Total: {reg.tiempo_total} hrs")</p>
                                                     </td>
                                                     <!-- SLA -->
-                                                    <td>
+                                                    @*<td>
                                                         @if (reg.metodo_entrega == "pickup")
                                                         {
                                                             <p>N/A</p>
@@ -172,7 +184,7 @@
                                                         {
                                                             <i class="fa fa-check" style="color: darkgreen; font-size:large"></i>
                                                         }
-                                                    </td>
+                                                    </td>*@
                                                 </tr>
                                                 <!-- spacer -->
                                                 <!--<tr style="border: none !important;">
@@ -821,7 +833,7 @@
             contentType: "application/x-www-form-urlencoded",
             beforeSend: function () {
                 // Mostrar el overlay con el spinner
-                $("#overlay").show(); 
+                $("#overlay").show();
             },
             success: function (response) {
                 // Ocultar el overlay cuando termine la carga
@@ -829,7 +841,7 @@
                 $("#Refresh").html(response);
                 //$('#Refresh').reload();
                 //$('#table').DataTable().ajax.reload();
-               
+
             },
             error: function () {
                 // En caso de error también ocultar el overlay
@@ -838,7 +850,7 @@
             }
 
         });
-       
+
     }
 
     function btnDetalleOrden(param_orden) {
@@ -879,15 +891,15 @@
 </script>
 
 <style>
-     /* ESTILO PARA NAVBAR */
-     .navbar {
-         margin: 0;
-         padding: 0;
-         width: 100%;
-         height: 60px;
-         padding-left: 20px;
-         background-color: transparent;
-     }
+    /* ESTILO PARA NAVBAR */
+    .navbar {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 60px;
+        padding-left: 0px;
+        background-color: transparent;
+    }
 
     .cont {
         width: auto;
@@ -905,7 +917,7 @@
         padding: 0;
         background-color: white;
         border-radius: 8px;
-        box-shadow: 0px 0px 30px rgba(0, 0, 0, 0.5); /* Sombra más grande para el efecto flotante */
+        /*box-shadow: 3px 3px 3rem rgba(50, 50, 50, 0.3);*/ /* Sombra más grande para el efecto flotante */
         /*box-shadow: 0px 0px 30px 10px rgba(255, 255, 255, 0.6);*/ /* Sombra tipo luz suave */
     }
 
@@ -924,9 +936,9 @@
             border: none;
             border-bottom: 2px solid red;
             margin: 10px 0px 20px 0px;
-            padding-top: 30px !important; 
-            font-size: 14px; 
-            transition: all 0.3s ease; 
+            padding-top: 30px !important;
+            font-size: 14px;
+            transition: all 0.3s ease;
         }
 
         .form_custom_control select {
@@ -998,14 +1010,13 @@
 
     .tooltip-text {
         visibility: hidden; /* Ocultar el mensaje por defecto */
-        position: fixed;
-        top: auto; /* Ajusta la posición vertical del mensaje */
-        left: auto;
+        position: absolute;
+        top: -24px;
         transform: translateX(-50%); /* Centra el mensaje horizontalmente */
         background-color: rgba(0, 0, 0, 0.7); /* Fondo del mensaje */
         color: white; /* Color del texto */
         padding: 5px 10px;
-        border-radius: 5px; /* Bordes redondeados */
+        border-radius: 8px; /* Bordes redondeados */
         font-size: 12px; /* Tamaño del texto */
         white-space: nowrap; /* Evita el salto de línea */
         opacity: 0;
@@ -1019,5 +1030,13 @@
 
     .card {
         border: 0;
+    }
+
+    p a {
+        color: #319dd6 !important;
+    }
+
+    p a:hover {
+        color: #28556e !important;
     }
 </style>

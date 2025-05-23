@@ -8,7 +8,7 @@
     <script src="http://code.jquery.com/jquery-1.9.1.min.js"></script>
     <script type="text/javascript">var $ = jQuery</script>
     @Scripts.Render("~/bundles/jquery")
-    <script type="text/javascript">var jq$ = jQuery.noConflict();</script>
+    @*<script type="text/javascript">var jq$ = jQuery.noConflict();</script>*@
     @Scripts.Render("~/bundles/bootstrap")
     @Styles.Render("~/Content/css")
     @Scripts.Render("~/bundles/modernizr")
@@ -186,6 +186,8 @@
                             {
                                 <li class="sidebar-items"><a class="sidebar-link" href="@Url.Action("NoReply", "Home")">No asignadas</a></li>
                             }
+                            <li class="sidebar-items"><a class="sidebar-link" href="@Url.Action("PickPack", "Home")">Pick & Pack</a></li>
+                            <li class="sidebar-items"><a class="sidebar-link" href="@Url.Action("FlujoOTD", "Home")">Flujo OTD</a></li>
                         </ul>
                     </li>
                 }
@@ -236,7 +238,7 @@
                             <span>Recoger en Tienda</span>
                         </a>
                         <ul id="auth" class="sidebar-dropdown list-unstyled collapse sub-menu" data-bs-parent="sidebar">
-                            @if (HttpContext.Current.Session["Usuario_ID"] != null && Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 3)
+                            @if (HttpContext.Current.Session["Usuario_ID"] != null && Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 1 || Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 4 || Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 3)
                             {
                                 <li class="sidebar-items"><a class="sidebar-link" href="@Url.Action("Pendientes", "RecogerTienda")">Pendientes</a></li>
                             }
