@@ -209,13 +209,13 @@ namespace TorreControl.Controllers
                 }
                 return Json(new { result = existe }, JsonRequestBehavior.AllowGet);
             }
-            catch (SoapException se)
+            catch (SoapException)
             {
                 existe = false;
                 return Json(new { result = existe }, JsonRequestBehavior.AllowGet);
 
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 existe = false;
                 return Json(new { result = existe }, JsonRequestBehavior.AllowGet);

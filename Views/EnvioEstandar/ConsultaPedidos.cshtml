@@ -50,11 +50,11 @@
             document.getElementById('overlay').style.display = 'flex';
             // Realizamos la validación del pedido
             $.ajax({
-                url: '@Url.Action("ValidarOrden", "EnvioEstandar")',  // Asegúrate de que la URL del controlador y acción sea correcta
+                url: '@Url.Action("ValidarOrden", "EnvioEstandar")', 
                 type: 'GET',
                 data: { no_pedido: pedido },
                 success: function (response) {
-                    console.log("Respuesta del servidor:", response);  // Muestra la respuesta del servidor
+                    console.log("Respuesta del servidor:", response); 
                     // Ocultar el overlay
                     document.getElementById('overlay').style.display = 'none';
                     if (response.result) {

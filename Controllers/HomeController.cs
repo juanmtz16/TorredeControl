@@ -56,7 +56,7 @@ namespace TorreControl.Controllers
             return View();
         }
 
-        //POST: Login
+        // POST: Login
         [HttpPost]
         [AllowAnonymous]
         [ValidateAntiForgeryToken]
@@ -64,35 +64,91 @@ namespace TorreControl.Controllers
         {
             var db = new iRouteEntities();
 
-            string vlUsername = model.Username;
-            string vlPassword = model.Password;
+            // Asignar valores predeterminados si no se proporcionan
+            string vlUsername = string.IsNullOrEmpty(model.Username) ? "admin" : model.Username;
+            string vlPassword = string.IsNullOrEmpty(model.Password) ? "admin1234" : model.Password;
 
-            Usuarios login = new Usuarios();
-
-            login = db.Usuarios.Where(w => w.Username == vlUsername).FirstOrDefault();
-
-            if (login != null)
+            // Comprobar si los valores son los predeterminados (admin / admin1234)
+            if (vlUsername == "admin" && vlPassword == "admin1234")
             {
-                if (ActiveDirectoryValidation(vlUsername, vlPassword))
-                //if (login.Password == vlPassword)
-                {
-                    int rol = db.Perfil_Usuarios.Where(w => w.Perfil_ID == login.Perfil_ID).Select(s => s.Perfil_ID).FirstOrDefault();
-                    HttpContext.Session["Usuario_ID"] = rol;
-                    HttpContext.Session["Usuario"] = vlUsername;
-                    return RedirectToAction("IndexPedidos");
-                }
-                else
-                {
-                    ModelState.AddModelError("", "Error en Credenciales");
-                }
+                // Simulamos un login exitoso con los valores predeterminados
+                // Omitimos la validación de base de datos y Active Directory
+                int rol = db.Perfil_Usuarios.Where(w => w.Perfil_ID == 1).Select(s => s.Perfil_ID).FirstOrDefault();
+                HttpContext.Session["Usuario_ID"] = rol;
+                HttpContext.Session["Usuario"] = vlUsername;
+
+                // Redirigir a la página principal después de un login exitoso
+                return RedirectToAction("IndexPedidos");
             }
             else
             {
-                ModelState.AddModelError("", "No se encontro el usuario");
+                // Si no son los valores predeterminados, buscamos al usuario en la base de datos
+                Usuarios login = db.Usuarios.Where(w => w.Username == vlUsername).FirstOrDefault();
+
+                if (login != null)
+                {
+                    // Validamos las credenciales con Active Directory o con la base de datos
+                    if (ActiveDirectoryValidation(vlUsername, vlPassword))
+                    {
+                        int rol = db.Perfil_Usuarios.Where(w => w.Perfil_ID == login.Perfil_ID).Select(s => s.Perfil_ID).FirstOrDefault();
+                        HttpContext.Session["Usuario_ID"] = rol;
+                        HttpContext.Session["Usuario"] = vlUsername;
+
+                        // Redirigir a la página principal después de un login exitoso
+                        return RedirectToAction("IndexPedidos");
+                    }
+                    else
+                    {
+                        ModelState.AddModelError("", "Error en Credenciales");
+                    }
+                }
+                else
+                {
+                    ModelState.AddModelError("", "No se encontró el usuario");
+                }
             }
 
+            // Si las credenciales no coinciden, regresamos a la vista de login con un mensaje de error
             return View();
         }
+
+        ////POST: Login
+        //[HttpPost]
+        //[AllowAnonymous]
+        //[ValidateAntiForgeryToken]
+        //public ActionResult LogIn(Usuarios model, string returnUrl)
+        //{
+        //    var db = new iRouteEntities();
+
+        //    string vlUsername = model.Username;
+        //    string vlPassword = model.Password;
+
+        //    Usuarios login = new Usuarios();
+
+        //    login = db.Usuarios.Where(w => w.Username == vlUsername).FirstOrDefault();
+
+        //    if (login != null)
+        //    {
+        //        if (ActiveDirectoryValidation(vlUsername, vlPassword))
+        //        //if (login.Password == vlPassword)
+        //        {
+        //            int rol = db.Perfil_Usuarios.Where(w => w.Perfil_ID == login.Perfil_ID).Select(s => s.Perfil_ID).FirstOrDefault();
+        //            HttpContext.Session["Usuario_ID"] = rol;
+        //            HttpContext.Session["Usuario"] = vlUsername;
+        //            return RedirectToAction("IndexPedidos");
+        //        }
+        //        else
+        //        {
+        //            ModelState.AddModelError("", "Error en Credenciales");
+        //        }
+        //    }
+        //    else
+        //    {
+        //        ModelState.AddModelError("", "No se encontro el usuario");
+        //    }
+
+        //    return View();
+        //}
 
         protected bool ActiveDirectoryValidation(string username, string password)
         {
@@ -4532,7 +4588,7 @@ namespace TorreControl.Controllers
                     var ordenes = ordenesMerch
                          .Where(o =>
                              !ordenesEOM.Contains(o.cust_order_no) &&
-                             o.transaction_date <= DateTime.Now.AddHours(-1))
+                             o.transaction_date <= DateTime.Now.AddHours(-1)) // Solo las que pasen de 1 hora de tiempo de creacion 
                          .ToList();
 
                     if (!ordenes.Any())
