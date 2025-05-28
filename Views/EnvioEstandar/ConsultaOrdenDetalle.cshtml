@@ -12,15 +12,29 @@
 @* Modal GUIA *@
 <div id="windowForAssign"></div>
 
-<div class="navbar navbar-default" style="background-color:white">
-    <div class="col-12">
-        <div class="col-6" style="margin-left:12px">
-            <h3># @orden</h3>
-            <br />
+<div class="container-xxl-fluid">
+    <div class="paddingTitle flex-justify-space-between">
+        <div class="col-12 title-bold">
+            <h3>Orden #@orden</h3>
+        </div>
+        <div class="flex-row gap-15">
+            <button class="btn btn-danger icon-center" type="button">
+                <i class='bx  bx-x'></i> Cancelar
+            </button>
+            <button class="btn btn-warning icon-center" type="button">
+                <i class='bx  bx-store-alt'></i> Reasignar tienda
+            </button>
+            <button class="btn btn-warning icon-center" type="button">
+                <i class='bx  bx-truck'></i> Reasignar carrier
+            </button>
+            <button class="btn btn-info icon-center" type="button">
+                <i class='bx  bx-list-square'></i> Inventario
+            </button>
         </div>
     </div>
-    <div class="navbar-collapse collapse w-100 order-3 dual-collapse2">
-        <ul class="d-block mr-0 ml-auto" style="display: flex; justify-content: flex-end;visibility:hidden">
+
+    <div class="navbar-collapse collapse w-100 order-3 dual-collapse2" style="display: none !important;">
+        <ul class="d-block mr-0 ml-auto" style="display: flex; justify-content: flex-end;">
             <li class="nav-item">
                 <button type="button" class="btn round-button" onclick="Refresh()">
                     <i class="bx bx-edit"></i>
@@ -48,218 +62,207 @@
         </ul>
 
     </div>
-</div>
 
-<div class="container-fluid parent cont">
-    <div class="div1 custom_container">
-        <div class="titulo">
-            <i class="bx bx-user"></i>
-            <span>Cliente</span>
+    <div class="container-fluid parent cont">
+        <div class="div1 custom_container">
+            <div class="titulo">
+                <i class="bx bx-user"></i>
+                <span>Cliente</span>
+            </div>
+            <div class="seccion">
+                <p>@Model.cliente_nombre<p>
+                <p>@Model.cliente_correo</p>
+                <p>@Model.cliente_telefono</p>
+            </div>
         </div>
-        <div class="seccion">
-            <p>@Model.cliente_nombre<p>
-            <p>@Model.cliente_correo</p>
-            <p>@Model.cliente_telefono</p>
-        </div>
-    </div>
-    <div class="div2 custom_container">
-        <div class="titulo">
-            <i class="bx bxs-map"></i>
-            <span>Metodo de entrega</span>
-        </div>
-        <div class="seccion">
-            <p>Metodo de entrega: @Model.metodo_entrega</p>
-            <p>Tienda que surte: @Model.tienda_surtido</p>
-            @if (Model.metodo_entrega != "pickup") { 
-            <p>Dirección entrega: @Model.cliente_direccion</p>
-            }
-                
-        </div>
-    </div>
-    <div class="div3 custom_container">
-        <div class="titulo">
-            <i class='bx bx-file'></i>
-            <span>Detalle</span>
-        </div>
-        <div class="row">
-            <div class="column" style="border-right:solid #F5F5F5">
-                <p>#orden: @Model.orden</p>
-                <p>Fecha orden: @Model.fecha_orden</p>
-                @if (Model.metodo_entrega != "pickup")
-                {
-                <p>ubicacion: @Model.cliente_direccion</p>
-                }                
-                  <p>Monto:@Model.total_orden</p>
-                  <p>Metodo de pago:@Model.metodo_pago</p>
+
+        <div class="div1-2 custom_container">
+            <div class="titulo">
+                <i class='bx  bx-checklist'></i>
+                <span>Seguimiento de pedido</span>
+            </div>
+            <div class="">
+                <div class="row">
+                    <div class="col-sm-12">
+                        <div class=" timeline-steps aos-init aos-animate" data-aos="fade-up">
+                            @foreach (var evento in Model?.tracking)
+                            {
+                                <div class="timeline-step col-sm-2">
+                                    <div class="timeline-content" data-toggle="popover" data-trigger="hover" data-placement="top" title="" data-content="And here's some amazing content. It's very engaging. Right?" data-original-title="2003">
+                                        <div class="inner-circle"></div>
+                                        <p class="h6 mt-3 mb-1">@evento.descripcion_evento</p>
+                                        <p class="h6 text-muted mb-0 mb-lg-0">@evento.fecha_reg</p>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
                 </div>
-            <div class="column">
-                <p>Estatus:@Model.estatus</p>
-                @if (String.IsNullOrEmpty(Model.numero_guia) == false)
-                {
-                    <p>Guia:@Model.numero_guia <a onclick="btnDetalleGuia('@Model.orden','@Model.metodo_entrega','@Model.requestId','@Model.cliente_direccion','@Model.id_tienda_surtido','@Model.paqueteria')"><i class="fas fa-eye"></i> </a></p>
+            </div>
+        </div>
 
-                }
-                else
-                {
-                    if (Model.metodo_entrega != "pickup")
+        <div class="div2 custom_container">
+            <div class="titulo">
+                <i class='bx bx-receipt'></i>
+                <span>Compra</span>
+            </div>
+            <div class="seccion">
+                @*<p>Orden: #@Model.orden</p>*@
+                <p><strong>Fecha:</strong> @Model.fecha_orden</p>
+                <p><strong>Método:</strong> @Model.metodo_entrega</p>
+                <p><strong>Tienda:</strong> {tienda}</p>
+                <p><strong>Total:</strong> $@Model.total_orden</p>
+                <p><strong>Método de pago:</strong> @Model.metodo_pago</p>
+            </div>
+        </div>
+
+        <div class="div2-2 custom_container">
+            <div class="titulo">
+                <i class='bx  bx-department-store'></i>
+                <span>Surtido</span>
+            </div>
+            <div class="row">
+                <div class="column" style="border-right:solid #F5F5F5">
+                    @*<p>Orden: #@Model.orden</p>*@
+                    <p><strong>Tipo:</strong> {estandard | express | next day}</p>
+                    <p><strong>Por:</strong> @Model.tienda_surtido</p>
+                    <p><strong>Carrier:</strong> {Carrier}</p>
+                    <p>{tipo surtido carrier}</p>
+                    <p>Método de compra:@Model.metodo_pago</p>
+                    @if (String.IsNullOrEmpty(Model.numero_guia) == false)
                     {
+                        <p><strong>Guía:</strong> @Model.numero_guia <a onclick="btnDetalleGuia('@Model.orden','@Model.metodo_entrega','@Model.requestId','@Model.cliente_direccion','@Model.id_tienda_surtido','@Model.paqueteria')"><i class="fas fa-eye"></i> </a></p>
 
                     }
-                    <p>Guia: Sin asignar</p>
-                }
-                @if (String.IsNullOrEmpty(Model.paqueteria) == false)
-                {
-                    <p>Paqueteria:@Model.paqueteria</p>
-                }
-                else
-                {
-                    <p>Paqueteria: Sin asignar</p>
-                }
-                <p>Tiempo preparación:@Model.tiempo_preparacion</p>
-                @if (Model.metodo_entrega== "pickup") { 
-                <p>N/A</p>
-                }
-                else if (String.IsNullOrEmpty(Model.sla_promesa) == true || Model.sla_promesa == "0")
-                {
-                    <P>SLA: <i class="fa fa-times" style="color:darkred;font-size:large"></i></P>
-                }
-                else
-                {
-                    <p>SLA:<i class="fa fa-check" style="color: darkgreen; font-size:large"></i></P>
-                }
-            </div>
-        </div>
-        <div class="">
-            <div class="row">
-                <div class="col-sm-12">
-                    <div class=" timeline-steps aos-init aos-animate" data-aos="fade-up">
-                        @foreach (var evento in Model.tracking)
+                    else
+                    {
+                        if (Model.metodo_entrega != "pickup")
                         {
-                            <div class="timeline-step col-sm-2">
-                                <div class="timeline-content" data-toggle="popover" data-trigger="hover" data-placement="top" title="" data-content="And here's some amazing content. It's very engaging. Right?" data-original-title="2003">
-                                    <div class="inner-circle"></div>
-                                    <p class="h6 mt-3 mb-1">@evento.descripcion_evento</p>
-                                    <p class="h6 text-muted mb-0 mb-lg-0">@evento.fecha_reg</p>
-                                </div>
-                            </div>
+
                         }
-                    </div>
-                </div>
-            </div>
-        </div>
+                        <p><strong>Guía:</strong> Sin asignar</p>
+                    }
 
-        @*<div class="container">
-            <div class="row">
+
+                    @if (Model.metodo_entrega != "pickup")
+                    {
+                        <p>ubicacion: @Model.cliente_direccion</p>
+                    }
+                </div>
                 <div class="column">
-                    <div class="timeline-steps aos-init aos-animate" data-aos="fade-up">
+                    <p><strong>T. Preparación:</strong> @Model.tiempo_preparacion</p>
+                    <p><strong>T. Recolección:</strong> @Model.tiempo_preparacion</p>
+                    <p><strong>T. Transito:</strong> @Model.tiempo_preparacion</p>
+                    @*<p>Estatus:@Model.estatus</p>*@
 
-                    </div>
+                    @if (String.IsNullOrEmpty(Model.paqueteria) == false)
+                    {
+                        <p><strong>Paqueteria:</strong> @Model.paqueteria</p>
+                    }
+                    else
+                    {
+                        <p><strong>Paqueteria:</strong> Sin asignar</p>
+                    }
+
+                    @if (Model.metodo_entrega == "pickup")
+                    {
+                        <p>N/A</p>
+                    }
+                    else if (String.IsNullOrEmpty(Model.sla_promesa) == true || Model.sla_promesa == "0")
+                    {
+                        <P><strong>SLA:</strong> <i class="fa fa-times" style="color:darkred;font-size:large"></i></P>
+                    }
+                    else
+                    {
+                        <p><strong>SLA:</strong> <i class="fa fa-check" style="color: darkgreen; font-size:large"></i></p>
+                    }
                 </div>
             </div>
-        </div>*@
-    </div>
-
-    <div class="div4 custom_container">
-        <div class="titulo">
-            <i class='bx bxs-barcode'></i>
-            <span>Productos</span>
         </div>
-        <div>
-            <div id="exTab2" class="">
-                <div class="row row-cols-md-6">
-                    <div class="col col-sm-4">
-                        <ul class="nav nav-tabs">
-                            <li class="active">
-                                <a href="#1" data-toggle="tab">Todos los productos</a>
-                            </li>
-                            @if (Model.metodo_entrega != "pickup")
-                            {
-                                <li>
-                                    <a href="#2" data-toggle="tab">UTF</a>
+
+        <div class="div3 custom_container">
+            <div class="titulo">
+                <i class='bx  bx-location'></i>
+                <span>Entrega</span>
+            </div>
+            <div class="seccion">
+                <p><strong>Método:</strong> {"estandar" - "express"}</p>
+                {@if (Model.metodo_entrega != "pickup")
+                {
+                    <p><strong>Dirección entrega:</strong> @Model.cliente_direccion</p>
+                } - dirección de tienda}
+                <p><strong>Carrier:</strong> {carrier - guía}</p>
+                <p><strong>Fecha:</strong> {FechaEmtrega}</p>
+
+            </div>
+
+            @*<div class="container">
+                    <div class="row">
+                        <div class="column">
+                            <div class="timeline-steps aos-init aos-animate" data-aos="fade-up">
+
+                            </div>
+                        </div>
+                    </div>
+                </div>*@
+        </div>
+
+        <div class="div4 custom_container">
+            <div class="titulo">
+                <i class='bx bxs-barcode'></i>
+                <span>Productos</span>
+            </div>
+            <div>
+                <div id="exTab2" class="">
+                    <div class="row row-cols-md-6">
+                        <div class="col col-sm-4">
+                            <ul class="nav nav-tabs">
+                                <li class="active">
+                                    <a href="#1" data-toggle="tab">Todos los productos</a>
                                 </li>
-                            }
-                            @if (Model.metodo_entrega != "pickup")
-                            {
-                                <li>
-                                    <a href="#3" data-toggle="tab">Surtidos</a>
-                                </li>
-                            }
+                                @if (Model.metodo_entrega != "pickup")
+                                {
+                                    <li>
+                                        <a href="#2" data-toggle="tab">UTF</a>
+                                    </li>
+                                }
+                                @if (Model.metodo_entrega != "pickup")
+                                {
+                                    <li>
+                                        <a href="#3" data-toggle="tab">Surtidos</a>
+                                    </li>
+                                }
                             </ul>
+                        </div>
+                        <div class="col col-sm-4">
+                            <h4 style="border-bottom: 1px solid #F5F5F5; padding-bottom: 0px;" class="justify-content-center"> Tienda @Model.tienda_surtido </h4>
+                        </div>
+                        <div class="col col-sm-4" style="display: flex; justify-content: flex-end;visibility:hidden">
+                            <button type="button" class="btn round-button" onclick="Refresh()">
+                                <i class="bx bxs-search-alt-2"></i>
+                                <span class="">Consulta Inventario</span>
+                            </button>
+                        </div>
                     </div>
-                    <div class="col col-sm-4">
-                        <h4 style="border-bottom: 1px solid #F5F5F5; padding-bottom: 0px;" class="justify-content-center"> Tienda @Model.tienda_surtido </h4>
-                    </div>
-                    <div class="col col-sm-4" style="display: flex; justify-content: flex-end;visibility:hidden">
-                        <button type="button" class="btn round-button" onclick="Refresh()">
-                            <i class="bx bxs-search-alt-2"></i>
-                            <span class="">Consulta Inventario</span>
-                        </button>
-                    </div>
-                </div>
 
 
-                <div class="tab-content ">
-                    <div class="tab-pane active" id="1">
-                        @* Info productos surtidos/no surtidos *@
-                        <table id="table" role="table" class=" table-responsive">
-                            <thead class="p-datatable-thead" role="rowgroup">
-                                <tr role="row">
-                                    <!-- th's for headings -->
-                                    <td></td>
-                                    <td>SKU</td>
-                                    <td>Producto</td>
-                                    <td>Cantidad</td>
-                                    <td>Inventario Disponible</td>
-                                </tr>
-                            </thead>
-                            <tbody class="tbody" role="rowgroup">
-                                @foreach (var productos in Model.products)
-                                {
-                                    <tr tabindex="-1" role="row">
-                                        <!-- Imagen -->
-                                        <td>
-                                            <p class="dato_sec">
-                                                <i class='bx bx-image-alt' style="font-size:xx-large;color:dimgrey"></i>
-                                            </p>
-                                        </td>
-                                        <!-- SKU -->
-                                        <td>
-                                            <p>@productos.sku</p>
-                                        </td>
-                                        <!-- Descripcion -->
-                                        <td>
-                                            <p>@productos.descripcion</p>
-                                        </td>
-                                        <!-- Cantidad -->
-                                        <td>
-                                            <p>@productos.qttyOrdered</p>
-                                        </td>
-                                        <!-- Inventario -->
-                                        <td>
-                                            <p>@productos.inventario_disponible</p>
-                                        </td>
+                    <div class="tab-content ">
+                        <div class="tab-pane active" id="1">
+                            @* Info productos surtidos/no surtidos *@
+                            <table id="table" role="table" class="table table-responsive">
+                                <thead class="p-datatable-thead" role="rowgroup">
+                                    <tr role="row">
+                                        <!-- th's for headings -->
+                                        <td></td>
+                                        <td>SKU</td>
+                                        <td>Descripción</td>
+                                        <td>Ordenado</td>
+                                        <td>Surtido</td>
+                                        <td>Inventario Disponible</td>
                                     </tr>
-                                }
-                            </tbody>
-                        </table>
-                    </div>
-                    <div class="tab-pane" id="2">
-                        <h3>productos UTF</h3>
-                        <table id="table" role="table" class=" table-responsive">
-                            <thead class="p-datatable-thead" role="rowgroup">
-                                <tr role="row">
-                                    <!-- th's for headings -->
-                                    <td></td>
-                                    <td>SKU</td>
-                                    <td>Producto</td>
-                                    <td>Cantidad</td>
-                                    <td>Inventario Disponible</td>
-                                </tr>
-                            </thead>
-                            <tbody class="tbody" role="rowgroup">
-                                @foreach (var producto in Model.products)
-                                {
-                                    if (producto.es_UTF != "0" && producto.es_UTF !=null)
+                                </thead>
+                                <tbody class="" role="rowgroup">
+                                    @foreach (var productos in Model.products)
                                     {
                                         <tr tabindex="-1" role="row">
                                             <!-- Imagen -->
@@ -270,74 +273,135 @@
                                             </td>
                                             <!-- SKU -->
                                             <td>
-                                                <p>@producto.sku</p>
+                                                <p>@productos.sku</p>
                                             </td>
                                             <!-- Descripcion -->
                                             <td>
-                                                <p>@producto.descripcion</p>
+                                                <p>@productos.descripcion</p>
                                             </td>
-                                            <!-- Cantidad -->
+                                            <!-- Cantidad ordenado-->
                                             <td>
-                                                <p>@producto.qttyOrdered</p>
+                                                <p>@productos.qttyOrdered</p>
+                                            </td>
+                                            <!-- Cantidad surtido-->
+                                            <td>
+                                                <p>@productos.qttyOrdered</p>
                                             </td>
                                             <!-- Inventario -->
                                             <td>
-                                                <p>@producto.inventario_disponible</p>
+                                                <p>@productos.inventario_disponible</p>
                                             </td>
                                         </tr>
                                     }
-                                }
-                            </tbody>
-                        </table>
-
-                    </div>
-                    <div class="tab-pane" id="3">
-                        <h3>productos surtidos</h3>
-                        <table id="table" role="table" class=" table-responsive">
-                            <thead class="p-datatable-thead" role="rowgroup">
-                                <tr role="row">
-                                    <!-- th's for headings -->
-                                    <td></td>
-                                    <td>SKU</td>
-                                    <td>Producto</td>
-                                    <td>Cantidad</td>
-                                    <td>Inventario Disponible</td>
-                                </tr>
-                            </thead>
-                            <tbody class="tbody" role="rowgroup">
-                                @foreach (var producto in Model.products)
-                                {
-                                    if (producto.qttySupply > 0 )
-
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="tab-pane" id="2">
+                            <h3>productos UTF</h3>
+                            <table id="table" role="table" class="table table-responsive">
+                                <thead class="p-datatable-thead" role="rowgroup">
+                                    <tr role="row">
+                                        <!-- th's for headings -->
+                                        <td></td>
+                                        <td>SKU</td>
+                                        <td>Descripción</td>
+                                        <td>Ordenado</td>
+                                        <td>Surtido</td>
+                                        <td>Inventario Disponible</td>
+                                    </tr>
+                                </thead>
+                                <tbody class="" role="rowgroup">
+                                    @foreach (var producto in Model.products)
                                     {
-                                        <tr tabindex="-1" role="row">
-                                            <!-- Imagen -->
-                                            <td>
-                                                <p class="dato_sec">
-                                                    <i class='bx bx-image-alt' style="font-size:xx-large;color:dimgrey"></i>
-                                                </p>
-                                            </td>
-                                            <!-- SKU -->
-                                            <td>
-                                                <p>@producto.sku</p>
-                                            </td>
-                                            <!-- Descripcion -->
-                                            <td>
-                                                <p>@producto.descripcion</p>
-                                            </td>
-                                            <!-- Cantidad -->
-                                            <td>
-                                                <p>@producto.qttyOrdered</p>
-                                            </td>
-                                            <!-- Inventario -->
-                                            <td>
-                                                <p>@producto.inventario_disponible</p>
-                                            </td>
-                                        </tr>
+                                        if (producto.es_UTF != "0" && producto.es_UTF != null)
+                                        {
+                                            <tr tabindex="-1" role="row">
+                                                <!-- Imagen -->
+                                                <td>
+                                                    <p class="dato_sec">
+                                                        <i class='bx bx-image-alt' style="font-size:xx-large;color:dimgrey"></i>
+                                                    </p>
+                                                </td>
+                                                <!-- SKU -->
+                                                <td>
+                                                    <p>@producto.sku</p>
+                                                </td>
+                                                <!-- Descripcion -->
+                                                <td>
+                                                    <p>@producto.descripcion</p>
+                                                </td>
+                                                <!-- Cantidad ordenado-->
+                                                <td>
+                                                    <p>@producto.qttyOrdered</p>
+                                                </td>
+                                                <!-- Cantidad surtido-->
+                                                <td>
+                                                    <p>@producto.qttyOrdered</p>
+                                                </td>
+                                                <!-- Inventario -->
+                                                <td>
+                                                    <p>@producto.inventario_disponible</p>
+                                                </td>
+                                            </tr>
+                                        }
                                     }
-                                }
-                            </tbody>
-                        </table>
+                                </tbody>
+                            </table>
+
+                        </div>
+                        <div class="tab-pane" id="3">
+                            <h3>productos surtidos</h3>
+                            <table id="table" role="table" class="table table-responsive">
+                                <thead class="p-datatable-thead" role="rowgroup">
+                                    <tr role="row">
+                                        <!-- th's for headings -->
+                                        <td></td>
+                                        <td>SKU</td>
+                                        <td>Descripción</td>
+                                        <td>Ordenado</td>
+                                        <td>Surtido</td>
+                                        <td>Inventario Disponible</td>
+                                    </tr>
+                                </thead>
+                                <tbody class="" role="rowgroup">
+                                    @foreach (var producto in Model.products)
+                                    {
+                                        if (producto.qttySupply > 0)
+
+                                        {
+                                            <tr tabindex="-1" role="row">
+                                                <!-- Imagen -->
+                                                <td>
+                                                    <p class="dato_sec">
+                                                        <i class='bx bx-image-alt' style="font-size:xx-large;color:dimgrey"></i>
+                                                    </p>
+                                                </td>
+                                                <!-- SKU -->
+                                                <td>
+                                                    <p>@producto.sku</p>
+                                                </td>
+                                                <!-- Descripcion -->
+                                                <td>
+                                                    <p>@producto.descripcion</p>
+                                                </td>
+                                                <!-- Cantidad ordenado-->
+                                                <td>
+                                                    <p>@producto.qttyOrdered</p>
+                                                </td>
+                                                <!-- Cantidad surtido-->
+                                                <td>
+                                                    <p>@producto.qttyOrdered</p>
+                                                </td>
+                                                <!-- Inventario -->
+                                                <td>
+                                                    <p>@producto.inventario_disponible</p>
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -351,63 +415,168 @@
     }
 
     .cont {
-        margin: 30px 30px 30px 30px;
+        margin: 0px;
     }
+
+    .title-bold {
+        padding-left: 14px;
+    }
+
+        .title-bold h3 {
+            font-weight: 600;
+        }
 
     .custom_container {
         width: auto;
         height: auto;
-        margin: 0px 30px 30px 30px;
-        padding: 10px;
+        margin: 10px;
+        padding: 24px;
         background-color: white;
-        border-radius: 8px;
-        box-shadow: 0px 0px 30px rgba(0, 0, 0, 0.5); /* Sombra más grande para el efecto flotante */
+        border-radius: 10px;
+        transition: box-shadow 0.5s ease;
         /*box-shadow: 0px 0px 30px 10px rgba(255, 255, 255, 0.6);*/ /* Sombra tipo luz suave */
     }
 
+        .custom_container:hover {
+            box-shadow: 3px 3px 1rem rgba(142, 145, 172, 0.28); /* Sombra más grande para el efecto flotante */
+        }
+
     .parent {
         display: grid;
-        grid-template-columns: repeat(5, 1fr);
-        grid-template-rows: repeat(5, 1fr);
+        grid-template-columns: repeat(8, 1fr);
+        grid-template-rows: repeat(1, 1fr);
         grid-column-gap: 0px;
         grid-row-gap: 0px;
     }
 
     .div1 {
-        grid-area: 1 / 1 / 2 / 3;
+        grid-area: 1 / 1 / 1 / 3
     }
 
     .div2 {
-        grid-area: 3 / 1 / 2 / 3;
+        grid-area: 2 / 1 / 2 / 3;
+    }
+
+    .div2-2 {
+        grid-area: 2 / 1 / 2 / 3;
+    }
+
+    .div1-2 {
+        grid-area: 1 / 3 / 1 / 9;
     }
 
     .div3 {
-        grid-area: 1 / 3 / 3 / 6;
+        grid-area: 3 / 1 / 3 / 3;
     }
 
     .div4 {
-        grid-area: 5 / 1 / 3 / 6;
+        grid-area: 4 / 1 / 4 / 9;
+    }
+
+    @@media screen and (min-width:480px) {
+        .div1 {
+            grid-area: 1 / 1 / 2 / 9;
+        }
+
+        .div2 {
+            grid-area: 3 / 1 / 3 / 9;
+        }
+
+        .div2-2 {
+            grid-area: 4 / 1 / 4 / 9;
+        }
+
+        .div1-2 {
+            grid-area: 2 / 1 / 2 / 9;
+        }
+
+        .div3 {
+            grid-area: 6 / 1 / 5 / 9;
+        }
+
+        .div4 {
+            grid-area: 6 / 1 / 6 / 9;
+        }
+    }
+
+    @@media screen and (min-width:760px) {
+        .div1 {
+            grid-area: 1 / 1 / 2 / 9;
+        }
+
+        .div2 {
+            grid-area: 3 / 1 / 3 / 9;
+        }
+
+        .div2-2 {
+            grid-area: 2 / 1 / 2 / 3;
+        }
+
+        .div1-2 {
+            grid-area: 2 / 1 / 2 / 9;
+        }
+
+        .div3 {
+            grid-area: 4 / 1 / 4 / 9;
+        }
+
+        .div4 {
+            grid-area: 5 / 1 / 5 / 9;
+        }
     }
 
     @@media screen and (min-width:761px) {
         .div1 {
-            grid-area: 1 / 1 / 2 / 3;
+            grid-area: 1 / 1 / 1 / 4;
         }
 
         .div2 {
-            grid-area: 3 / 1 / 2 / 3;
+            grid-area: 2 / 1 / 2 / 4;
+        }
+
+        .div2-2 {
+            grid-area: 2 / 4 / 4 / 9;
+        }
+
+        .div1-2 {
+            grid-area: 1 / 4 / 1 / 9;
         }
 
         .div3 {
-            grid-area: 1 / 3 / 3 / 6;
+            grid-area: 3 / 1 / 3 / 4;
         }
 
         .div4 {
-            grid-area: 5 / 1 / 3 / 6;
+            grid-area: 4 / 1 / 4 / 9;
         }
     }
 
-    @@media screen and (max-width:760px) {
+    @@media screen and (min-width:1500px) {
+        .div1 {
+            grid-area: 1 / 1 / 1 / 3
+        }
+
+        .div2 {
+            grid-area: 2 / 1 / 2 / 3;
+        }
+
+        .div2-2 {
+            grid-area: 2 / 3 / 4 / 9;
+        }
+
+        .div1-2 {
+            grid-area: 1 / 3 / 1 / 9;
+        }
+
+        .div3 {
+            grid-area: 3 / 1 / 3 / 3;
+        }
+
+        .div4 {
+            grid-area: 4 / 1 / 4 / 9;
+        }
+    }
+    /*    @@media screen and (max-width:360px) {
         .div1 {
             grid-area: 1 / 1 / 2 / 6;
         }
@@ -423,43 +592,7 @@
         .div4 {
             grid-area: 5 / 1 / 5 / 6;
         }
-    }
-
-    @@media screen and (max-width:480px) {
-        .div1 {
-            grid-area: 1 / 1 / 2 / 6;
-        }
-
-        .div2 {
-            grid-area: 3 / 1 / 3 / 6;
-        }
-
-        .div3 {
-            grid-area: 5 / 1 / 4 / 6;
-        }
-
-        .div4 {
-            grid-area: 5 / 1 / 5 / 6;
-        }
-    }
-
-    @@media screen and (max-width:360px) {
-        .div1 {
-            grid-area: 1 / 1 / 2 / 6;
-        }
-
-        .div2 {
-            grid-area: 3 / 1 / 3 / 6;
-        }
-
-        .div3 {
-            grid-area: 5 / 1 / 4 / 6;
-        }
-
-        .div4 {
-            grid-area: 5 / 1 / 5 / 6;
-        }
-    }
+    }*/
 
 
     /* Create two equal columns that floats next to each other */
@@ -476,14 +609,28 @@
         clear: both;
     }
 
-    .titulo i {
-        color: darkred;
-        font-size: larger;
+    .titulo {
+        padding-bottom: 8px;
+        display: flex;
+        align-items: center;
     }
 
-    .titulo span {
-        font-weight: 300;
-        font-size: large;
+        .titulo i {
+            color: #000;
+            font-size: larger;
+        }
+
+        .titulo span {
+            font-weight: 500;
+            font-size: 18px;
+            font-family: system-ui;
+            padding-left: 8px;
+        }
+
+    .icon-center {
+        display: flex;
+        align-items: center;
+        gap: 3px;
     }
 
     /* ESTILO - TRACKING */
@@ -605,20 +752,20 @@
         .timeline-steps .timeline-step:not(:last-child):after {
             content: "";
             display: block;
-            border-top: .25rem dotted darkred;
+            border-top: .25rem double #3c9cc4;
             width: 4.46rem;
             position: absolute;
-            left: 7.5rem;
+            left: 9.5rem;
             top: .3125rem
         }
 
         .timeline-steps .timeline-step:not(:first-child):before {
             content: "";
             display: block;
-            border-top: .25rem dotted darkred;
+            border-top: .25rem double #3c9cc4;
             width: 4.8125rem;
             position: absolute;
-            right: 7.5rem;
+            right: 9.5rem;
             top: .3125rem
         }
     }
@@ -628,20 +775,20 @@
         .timeline-steps .timeline-step:not(:last-child):after {
             content: "";
             display: block;
-            border-top: .25rem dotted darkred;
+            border-top: .25rem double #3c9cc4;
             width: 8.86rem;
             position: absolute;
-            left: 7.5rem;
+            left: 12.5rem;
             top: .3125rem
         }
 
         .timeline-steps .timeline-step:not(:first-child):before {
             content: "";
             display: block;
-            border-top: .25rem dotted darkred;
+            border-top: .25rem double #3c9cc4;
             width: 8.8125rem;
             position: absolute;
-            right: 7.5rem;
+            right: 12.5rem;
             top: .3125rem
         }
     }
@@ -658,12 +805,12 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            background-color: darkred
+            background-color: #3e95e0;
         }
 
             .timeline-steps .timeline-content .inner-circle:before {
                 content: "";
-                background-color: indianred;
+                background-color: #5caacd;
                 display: inline-block;
                 height: 3rem;
                 width: 3rem;
