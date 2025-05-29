@@ -646,6 +646,7 @@
                     var html = '<table>';
                     html += '<thead><tr>';
                     html += '<th>Orden</th>';
+                    html += '<th>Fecha Creación</th>';
                     html += '<th>Fecha Inicio</th>';
                     html += '<th>Fecha Final</th>';
                     html += '<th>Tiempo PickPack</th>';
@@ -661,7 +662,7 @@
 
                         html += `<tr>`;
                         html += `<td class="link"><a onclick="btnDetalleRecuperadasDetail('${item.NumeroOrden}')">${item.NumeroOrden}</a></td>`;
-                        /*html += '<td>' + parseDotNetDate(item.FechaCreacion) + '</td>';*/
+                        html += '<td>' + parseDotNetDate(item.FechaCreacion) + '</td>';
                         html += '<td>' + parseDotNetDate(item.FechaInicio) + '</td>';
                         html += '<td>' + parseDotNetDate(item.FechaFinal) + '</td>';
                         let colorClass = horas > limiteHoras ? 'rojo-tiempo' : '';
@@ -688,7 +689,7 @@
 
                         html += `<tr>`;
                         html += `<td class="link"><a onclick="btnDetalleRecuperadasDetail('${item.NumeroOrden}')">${item.NumeroOrden}</a></td>`;
-                        /*html += '<td>' + parseDotNetDate(item.FechaCreacion) + '</td>';*/
+                        html += '<td>' + parseDotNetDate(item.FechaCreacion) + '</td>';
                         html += '<td>' + parseDotNetDate(item.FechaInicio) + '</td>';
                         html += '<td>' + parseDotNetDate(item.FechaFinal) + '</td>';
                         let colorClass = horas > limiteHoras ? 'rojo-tiempo' : '';
@@ -1233,6 +1234,7 @@
             <thead>
                 <tr style="background-color: #f2f2f2;">
                     <th style="padding: 8px; border: 1px solid #ccc;">Orden</th>
+                    <th style="padding: 8px; border: 1px solid #ccc;">Fecha</th>
                     <th style="padding: 8px; border: 1px solid #ccc;">Inicio</th>
                     <th style="padding: 8px; border: 1px solid #ccc;">Fin</th>
                     <th style="padding: 8px; border: 1px solid #ccc;">Tiempo</th>
@@ -1242,6 +1244,7 @@
             <tbody>`;
 
             datosParaTabla.forEach(item => {
+                let fecha = parseDotNetDate(item.FechaCreacion);
                 let inicio = parseDotNetDate(item.FechaInicio);
                 let fin = parseDotNetDate(item.FechaFinal);
                 let tiempo = getHoursDifference(item.FechaInicio, item.FechaFinal);
@@ -1250,6 +1253,7 @@
                 htmlTabla += `
             <tr>
                 <td style="padding: 8px; border: 1px solid #ccc;">${item.NumeroOrden || item.orden_number || ''}</td>
+                <td style="padding: 8px; border: 1px solid #ccc;">${fecha}</td>
                 <td style="padding: 8px; border: 1px solid #ccc;">${inicio}</td>
                 <td style="padding: 8px; border: 1px solid #ccc;">${fin}</td>
                 <td style="padding: 8px; border: 1px solid #ccc;">${formatearHorasDecimal(tiempo)}</td>
