@@ -482,7 +482,7 @@ namespace TorreControl.Controllers
                     }
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 return View(headers);
             }
@@ -912,7 +912,7 @@ namespace TorreControl.Controllers
 
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 return View(headers);
             }
@@ -1086,7 +1086,7 @@ GROUP BY so.ID, SOD.sku,VI.descripcion,SO.RequestQtty,SO.SuppliedQtty,INV.balanc
 							cmd.Dispose();
 						}
 					}
-					catch (Exception ex)
+					catch (Exception)
 					{
 
 					}

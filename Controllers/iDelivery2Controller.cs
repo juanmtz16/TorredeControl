@@ -257,7 +257,7 @@ namespace TorreControl.Controllers
                     }
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
 
             }
