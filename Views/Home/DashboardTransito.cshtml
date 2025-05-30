@@ -16,54 +16,47 @@
 @*<input hidden="hidden" value="@ViewBag.Usuario_ID" id="Usuario_ID" />*@
 <br />
 <body>
-    <main style="margin-left: 30px;">
-        <div class="encabezado">
-            <div class="row custom-row">
-                <div class="col-md-3">
-                    <label class="col-form-label" style="background-color: white; border-radius: 10px; padding: 5px;">Fecha Inicio:</label>
-                    <input id="FechaIni" type="date" value="@ViewBag.FechaHoy" class="calendario" />
-                </div>
-                <div class="col-md-3">
-                    <label class="col-form-label" style="background-color: white; border-radius: 10px; padding: 5px;">Fecha Final:</label>
-                    <input id="FechaFin" type="date" value="@ViewBag.FechaHoy" class="calendario" />
-                </div>
-                <div class="col-md-2">
-                    <div class="dropdown">
-                        <button class="calendario" style="background-color: white;" onclick="toggleDropdown('myDropdown', 'arrow')">Tienda Surtido: <i id="arrow" class="arrow fas fa-chevron-down"></i></button>
-                        <div id="myDropdown" class="dropdown-content">
-                            <label><input type="checkbox" id="selectAll" onclick="selectAllOptions('myDropdown')"> Seleccionar Todo</label>
-                            @foreach (var tienda in ViewBag.Tiendas as List<Tienda>)
-                            {
-                                <label>
-                                    <input type="checkbox" class="option" id="option_@tienda.store_code">
-                                    @tienda.store_code - @tienda.description
-                                </label>
-                            }
-                        </div>
-                    </div>
-                </div>
+    <nav id="navPrincipal" class="invisible">
+        <h1 style="margin:0px 30px 0px 0px;">Ordenes en Tránsito</h1>
+        <div style="display: inline-block;">
+            <label class="col-form-label">Fecha Inicio:</label>
+            <input id="FechaIni" type="date" value="@ViewBag.FechaHoy" class="calendario" />
+        </div>
+        <div style="display: inline-block;">
+            <label class="col-form-label">Fecha Final:</label>
+            <input id="FechaFin" type="date" value="@ViewBag.FechaHoy" class="calendario" />
+        </div>
 
-                <div class="col-md-2">
-                    <div class="dropdown">
-                        <button class="calendario" style="background-color: white;" onclick="toggleDropdown('myDropdown2', 'arrow2')">Carrier: <i id="arrow2" class="arrow fas fa-chevron-down"></i></button>
-                        <div id="myDropdown2" class="dropdown-content">
-                            <label><input type="checkbox" id="selectAll2" onclick="selectAllOptions('myDropdown2')"> Seleccionar Todo</label>
-                            @foreach (var carrier in ViewBag.Carriers as List<CarrierSLA>)
-                            {
-                                <label>
-                                    <input type="checkbox" class="option" id="option_@carrier.carrier_name">
-                                    @carrier.carrier_name
-                                </label>
-                            }
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-2">
-                    <button class="btn btn-lg btn-block custom-btn" type="button" onclick="CambioIndicadores(false)">Buscar</button>
-                </div>
+        <div class="dropdown">
+            <button class="calendario" style="background-color: white;" onclick="toggleDropdown('myDropdown', 'arrow')">Tienda Surtido: <i id="arrow" class="arrow fas fa-chevron-down"></i></button>
+            <div id="myDropdown" class="dropdown-content">
+                <label><input type="checkbox" id="selectAll" onclick="selectAllOptions('myDropdown')"> Seleccionar Todo</label>
+                @foreach (var tienda in ViewBag.Tiendas as List<Tienda>)
+                {
+                    <label>
+                        <input type="checkbox" class="option" id="option_@tienda.store_code">
+                        @tienda.store_code - @tienda.description
+                    </label>
+                }
             </div>
         </div>
-    </main>
+        <div class="dropdown">
+            <button class="calendario" style="background-color: white;" onclick="toggleDropdown('myDropdown2', 'arrow2')">Carrier: <i id="arrow2" class="arrow fas fa-chevron-down"></i></button>
+            <div id="myDropdown2" class="dropdown-content">
+                <label><input type="checkbox" id="selectAll2" onclick="selectAllOptions('myDropdown2')"> Seleccionar Todo</label>
+                @foreach (var carrier in ViewBag.Carriers as List<CarrierSLA>)
+                {
+                    <label>
+                        <input type="checkbox" class="option" id="option_@carrier.carrier_name">
+                        @carrier.carrier_name
+                    </label>
+                }
+            </div>
+        </div>
+        <div class="buscador-container">
+            <button class="buscar" type="button" onclick="CambioIndicadores(false)">Buscar</button>
+        </div>
+    </nav>
     <div id="Pantalla" style="margin-left: 30px;">
         <div class="container">
 
@@ -89,11 +82,11 @@
                             </div>
                         </div>
                         @*<div class="entransito" id="entransitoBox" onclick="CambioIndicadores('En transito')">
-                            <div class="info">
-                                <h2 style="text-align: center;">Retrasadas</h2>
-                                <div id="totalEntransito"></div>
-                            </div>
-                        </div>*@
+                                <div class="info">
+                                    <h2 style="text-align: center;">Retrasadas</h2>
+                                    <div id="totalEntransito"></div>
+                                </div>
+                            </div>*@
                         <div class="retrasadas" id="retrasadasBox" onclick="CambioIndicadores('Retrasadas')">
                             <div class="info">
                                 <h2 style="text-align: center;">Retrasadas</h2>
@@ -157,7 +150,9 @@
     //setInterval(refrescarPantalla, 30000);
 
     //// DROPDOWN TIENDAS Y CARRIER
-
+    window.addEventListener('load', function () {
+        document.getElementById('navPrincipal').classList.remove('invisible');
+    });
     // Función para alternar la visibilidad del dropdown
     function toggleDropdown(dropdownId, arrowId) {
         const allDropdowns = document.querySelectorAll('.dropdown-content');
@@ -904,102 +899,41 @@
     }
 
     .content {
-        margin: 70px 0px 0px 0px;
+        margin: 10px 0px 0px 0px;
     }
 
-    .encabezado {
-        position: fixed;
-        background-color: transparent;
-        padding: 0px 5px 0px 5px;
-        border-radius: 10px;
-    }
-
-    .custom-row {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-    }
-
-        .custom-row .col-md-2 {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
-    .custom-btn {
-        background-color: #b81c34;
-        color: white;
-        font-family: 'Gotham Rounded Book', Arial, sans-serif;
-        transition: background-color 0.3s, transform 0.2s; /* Efecto de transición para el hover */
-    }
-
-        .custom-btn:hover {
-            background-color: #ea1d2d; /* Cambio de color de fondo al pasar el mouse */
-            color: white;
-            transform: scale(1.02); /* Efecto de agrandado al pasar el mouse */
-        }
-
-    .icon-btn {
-        background-color: white;
-        color: black;
-        border: 2px solid #FF0060;
-        /*font-size: 30px;*/ /* Tamaño inicial del icono */
-        /*padding: 3px 6px 3px 6px;*/
-        transition: transform 0.3s, font-size 0.3s; /* Transiciones suaves */
-    }
-
-        .icon-btn:hover {
-            background-color: #b81c34;
-            color: white;
-            /*font-size: 32px;*/ /* Tamaño del icono cuando pasa el ratón */
-            transform: scale(1.02); /* Agranda el icono ligeramente */
-        }
-
-    .icon-size {
-        font-size: 18px;
-        /*color: #b81c34;*/
-        /*font-size: 30px;  Tamaño inicial del icono*/
-        /*transition: transform 0.3s, font-size 0.3s;  Transiciones suaves*/
-    }
-
-        .icon-size:hover {
-            /*font-size: 32px;*/
-            /*color: #ea1d2d;
-        font-size: 32px;  Tamaño del icono cuando pasa el ratón
-        transform: scale(1.02);  Agranda el icono ligeramente */
-        }
-
+    /***************NAV******************/
     .calendario {
         border-radius: 10px;
-        border: 2px solid #FF0060;
-        padding: 10px;
+        /*border: 2px solid #FF0060;*/
+        padding: 4px;
     }
 
         .calendario:hover {
             transform: scale(1.02); /* Agranda el icono ligeramente */
         }
-
     /* ESTILO PARA LOS DROPDOWN */
     .dropdown {
-        width: 250px;
-        position: relative;
+        width: 150px;
+        margin: 0px 0px 0px 0px;
     }
 
     /* Estilo para el contenido del dropdown */
     .dropdown-content {
         display: none;
-        z-index: 10000 !important;
         position: absolute;
-        background-color: #f9f9f9;
-        height: 200px;
+        color: #333;
+        background-color: #ffffff;
+        height: auto;
+        max-height: 400px;
         width: 200px;
         min-width: 250px;
         box-shadow: 0px 8px 16px rgba(0, 0, 0, 0.2);
-        border: 1px solid #ccc;
-        max-height: 400px;
+        z-index: 1;
+        /*border: 1px solid #ccc;*/
         overflow-y: auto;
-        resize: both;
-        overflow: auto;
+        resize: both; /* Permite cambiar el tamaño */
+        overflow: auto; /* Asegura que el contenido se ajuste al tamaño */
     }
 
 
@@ -1015,7 +949,7 @@
 
     .dropdown button {
         width: 100%;
-        padding: 10px;
+        padding: 5px;
         text-align: left;
         display: flex;
         justify-content: space-between;
@@ -1029,49 +963,61 @@
         font-size: 16px;
     }
 
-    /* Estilo para el contenido del dropdown */
-    .dropdown-carrier {
-        display: none;
-        position: relative;
-        background-color: #f9f9f9;
-        height: 200px;
-        width: 200px;
-        min-width: 250px;
-        box-shadow: 0px 8px 16px rgba(0, 0, 0, 0.2);
-        z-index: 9999;
-        border: 1px solid #ccc;
-        max-height: 400px;
-        overflow-y: auto;
-        resize: both; /* Permite cambiar el tamaño */
-        overflow: auto; /* Asegura que el contenido se ajuste al tamaño */
-    }
-
-
-        .dropdown-carrier label {
-            display: block;
-            padding: 8px;
-            cursor: pointer;
-        }
-
-            .dropdown-carrier label:hover {
-                background-color: #f1f1f1;
-            }
-
-    .dropdown button {
-        width: 100%;
-        padding: 10px;
-        text-align: left;
-        display: flex;
-        justify-content: space-between;
-    }
-
-    .showCarrier {
-        display: block;
-    }
     /* Estilo para el ícono de flecha */
-    .arrowCarrier {
+    .arrow2, .arrow3, .arrow4 {
         font-size: 16px;
     }
+    /***************NAV******************/
+
+    .contenido {
+        margin-left: 30px;
+    }
+
+    nav {
+        background-color: #2c3e50;
+        padding: 10px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        color: white;
+        margin-top: 0px;
+        max-width: 100%;
+    }
+
+        nav h1 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+    .buscador-container {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+    }
+
+    .form-control {
+        padding: 8px;
+        width: 300px;
+        border-radius: 4px;
+        border: none;
+        outline: none;
+        font-size: 14px;
+    }
+
+    .buscar {
+        padding: 8px 16px;
+        background-color: #3498db;
+        border: none;
+        border-radius: 4px;
+        color: white;
+        cursor: pointer;
+        font-size: 14px;
+        transition: background-color 0.3s ease;
+    }
+
+        .buscar:hover {
+            background-color: #2980b9;
+        }
 
     /*Tabla*/
     table {
@@ -1209,5 +1155,7 @@
             .dropdown-menu-exportar div:last-child {
                 border-bottom: none;
             }
-
+    .invisible {
+        visibility: hidden;
+    }
 </style>

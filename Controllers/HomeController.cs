@@ -4895,7 +4895,7 @@ namespace TorreControl.Controllers
                 LEFT JOIN EstatusPedidoRappi epr ON epr.id = uer.estatus_rappi
                 LEFT JOIN ExternalDestination ed ON ed.no_pedido = ph.no_pedido
                 LEFT JOIN LastMiller lm ON lm.id = 1
-                where ph.status_id != 8 AND CAST(ph.last_update AS DATE) BETWEEN @FechaIni AND @FechaFin
+                where ph.status_id NOT IN (7, 8) AND CAST(ph.last_update AS DATE) BETWEEN @FechaIni AND @FechaFin
                 ";
                 var queryEOM = @"
                 WITH UltimoEstatusEOM AS (
@@ -5070,7 +5070,7 @@ namespace TorreControl.Controllers
                 int rappiConGuia = rappiMismoDia.Count(x => x.Estatus == "CreadoRappi_EOM");
                 int rappiEnTransito = rappiMismoDia.Count(x => x.Estatus == "En transito");
                 int rappiEntregadas = rappiMismoDia.Count(x => x.Estatus == "Terminado");
-                int rappiCanceladas = rappiMismoDia.Count(x => x.Estatus == "Cancelado" || x.Estatus == "Recuperado" || x.Estatus == "Rechazado");
+                int rappiCanceladas = rappiMismoDia.Count(x => x.Estatus == "Cancelado" || x.Estatus == "Rechazado");
 
                 // ENTREGA EXPRESS DIA SIGUIENTE
                 var rappiDiaSiguiente = rappiResult.Where(x => x.DiaSiguiente == true).ToList();
@@ -5080,7 +5080,7 @@ namespace TorreControl.Controllers
                 int rappiConGuiaDS = rappiDiaSiguiente.Count(x => x.Estatus == "CreadoRappi_EOM");
                 int rappiEnTransitoDS = rappiDiaSiguiente.Count(x => x.Estatus == "En transito");
                 int rappiEntregadasDS = rappiDiaSiguiente.Count(x => x.Estatus == "Terminado");
-                int rappiCanceladasDS = rappiDiaSiguiente.Count(x => x.Estatus == "Cancelado" || x.Estatus == "Recuperado" || x.Estatus == "Rechazado");
+                int rappiCanceladasDS = rappiDiaSiguiente.Count(x => x.Estatus == "Cancelado" || x.Estatus == "Rechazado");
 
                 // ********************************* VARIABLES PARA ORDENES EN EOM ( PICKUP ) *****************************************************
                 int eomTotal = eomResult.Count;
@@ -5091,51 +5091,56 @@ namespace TorreControl.Controllers
                 int surtidasEOM = eomResult.Count(x => x.OrderStatus == "Partially Complete - Shipping Pending");
                 int canceladasEOM = eomResult.Count(x => x.OrderStatus == "Order Cancelled");
 
-                return Json(new
+                return new JsonResult
                 {
-                    // *************ENVIO ESTANDAR*************
-                    total = result.Count,
-                    totCom = Entregadas,
-                    enTransito = EnTransito,
-                    enSurtido = EnSurtido,
-                    cancel = Canceladas,
-                    conguia = surtidas,
-                    promedio = Math.Round(promedio, 1),
-                    minimo = Math.Round(minimo, 1),
-                    maximo = Math.Round(maximo, 1),
-                    sinTiempos,
-                    superaUmbral,
-                    desviacion = Math.Round(desviacion, 2),
-                    sla30 = Math.Round(porcentajeSLA, 1),
-                    distribucion,
-                    topLentas,
-                    // MISMO DIA
-                    rappiMismoDia,
-                    rappiTotalmd,
-                    rappiPendientes,
-                    rappiConGuia,
-                    rappiEnTransito,
-                    rappiEntregadas,
-                    rappiCanceladas,
-                    // DIA SIGUIENTE
-                    rappiDiaSiguiente,
-                    rappiTotalds,
-                    rappiPendientesDS,
-                    rappiConGuiaDS,
-                    rappiEnTransitoDS,
-                    rappiEntregadasDS,
-                    rappiCanceladasDS,
-                    // EOM PICKUP
-                    eomTotal,
-                    EnSurtidoEOM,
-                    EnTransitoEOM,
-                    EntregadasEOM,
-                    surtidasEOM,
-                    canceladasEOM,
-                    data = result,
-                    dataRappi = rappiResult,
-                    dataEOM = eomResult
-                }, JsonRequestBehavior.AllowGet);
+                    Data = new
+                    {
+                        // *************ENVIO ESTANDAR*************
+                        total = result.Count,
+                        totCom = Entregadas,
+                        enTransito = EnTransito,
+                        enSurtido = EnSurtido,
+                        cancel = Canceladas,
+                        conguia = surtidas,
+                        promedio = Math.Round(promedio, 1),
+                        minimo = Math.Round(minimo, 1),
+                        maximo = Math.Round(maximo, 1),
+                        sinTiempos,
+                        superaUmbral,
+                        desviacion = Math.Round(desviacion, 2),
+                        sla30 = Math.Round(porcentajeSLA, 1),
+                        distribucion,
+                        topLentas,
+                        // MISMO DIA
+                        rappiMismoDia,
+                        rappiTotalmd,
+                        rappiPendientes,
+                        rappiConGuia,
+                        rappiEnTransito,
+                        rappiEntregadas,
+                        rappiCanceladas,
+                        // DIA SIGUIENTE
+                        rappiDiaSiguiente,
+                        rappiTotalds,
+                        rappiPendientesDS,
+                        rappiConGuiaDS,
+                        rappiEnTransitoDS,
+                        rappiEntregadasDS,
+                        rappiCanceladasDS,
+                        // EOM PICKUP
+                        eomTotal,
+                        EnSurtidoEOM,
+                        EnTransitoEOM,
+                        EntregadasEOM,
+                        surtidasEOM,
+                        canceladasEOM,
+                        data = result,
+                        dataRappi = rappiResult,
+                        dataEOM = eomResult
+                    },
+                    JsonRequestBehavior = JsonRequestBehavior.AllowGet,
+                    MaxJsonLength = int.MaxValue
+                };
             }
             catch (Exception ex)
             {
