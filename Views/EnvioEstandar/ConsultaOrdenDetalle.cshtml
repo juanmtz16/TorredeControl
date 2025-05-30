@@ -87,7 +87,7 @@
                         <div class=" timeline-steps aos-init aos-animate" data-aos="fade-up">
                             @foreach (var evento in Model?.tracking)
                             {
-                                <div class="timeline-step col-sm-2">
+                                <div class="timeline-step col-sm-1">
                                     <div class="timeline-content" data-toggle="popover" data-trigger="hover" data-placement="top" title="" data-content="And here's some amazing content. It's very engaging. Right?" data-original-title="2003">
                                         <div class="inner-circle"></div>
                                         <p class="h6 mt-3 mb-1">@evento.descripcion_evento</p>
@@ -109,8 +109,8 @@
             <div class="seccion">
                 @*<p>Orden: #@Model.orden</p>*@
                 <p><strong>Fecha:</strong> @Model.fecha_orden</p>
-                <p><strong>Método:</strong> @Model.metodo_entrega</p>
-                <p><strong>Tienda:</strong> {tienda}</p>
+                <p><strong>Método:</strong> @(Model.metodo_compra != null && Model.metodo_compra.Contains("1198") ? "Venta en línea" : "En tienda")</p>
+                <p><strong>Tienda:</strong> @Model.metodo_compra</p>
                 <p><strong>Total:</strong> $@Model.total_orden</p>
                 <p><strong>Método de pago:</strong> @Model.metodo_pago</p>
             </div>
@@ -126,7 +126,7 @@
                     @*<p>Orden: #@Model.orden</p>*@
                     <p><strong>Tipo:</strong> {estandard | express | next day}</p>
                     <p><strong>Por:</strong> @Model.tienda_surtido</p>
-                    <p><strong>Carrier:</strong> {Carrier}</p>
+                    <p><strong>Carrier:</strong> @(String.IsNullOrEmpty(Model.paqueteria) == false ? Model.paqueteria : "Sin asignar")</p>
                     <p>{tipo surtido carrier}</p>
                     <p>Método de compra:@Model.metodo_pago</p>
                     @if (String.IsNullOrEmpty(Model.numero_guia) == false)
@@ -186,13 +186,21 @@
                 <span>Entrega</span>
             </div>
             <div class="seccion">
-                <p><strong>Método:</strong> {"estandar" - "express"}</p>
-                {@if (Model.metodo_entrega != "pickup")
+                <p><strong>Método:</strong> @Model.metodo_entrega</p>
+                @if (Model.metodo_entrega != "pickup")
                 {
                     <p><strong>Dirección entrega:</strong> @Model.cliente_direccion</p>
-                } - dirección de tienda}
-                <p><strong>Carrier:</strong> {carrier - guía}</p>
-                <p><strong>Fecha:</strong> {FechaEmtrega}</p>
+                }
+                <p>
+                    <strong>Carrier:</strong>
+                    @(string.IsNullOrEmpty(Model.paqueteria) ? "Sin asignar" : Model.paqueteria) -
+                    @(
+                        string.IsNullOrEmpty(Model.numero_guia)
+                        ? Html.Raw("Sin asignar")
+                        : Html.Raw($"{Model.numero_guia}")
+                    )
+                </p>
+                <p><strong>Fecha:</strong> @Model.fecha_entrega</p>
 
             </div>
 
@@ -220,7 +228,7 @@
                                 <li class="active">
                                     <a href="#1" data-toggle="tab">Todos los productos</a>
                                 </li>
-                                @if (Model.metodo_entrega != "pickup")
+                                @*@if (Model.metodo_entrega != "pickup")
                                 {
                                     <li>
                                         <a href="#2" data-toggle="tab">UTF</a>
@@ -231,7 +239,7 @@
                                     <li>
                                         <a href="#3" data-toggle="tab">Surtidos</a>
                                     </li>
-                                }
+                                }*@
                             </ul>
                         </div>
                         <div class="col col-sm-4">
@@ -776,9 +784,9 @@
             content: "";
             display: block;
             border-top: .25rem double #3c9cc4;
-            width: 8.86rem;
+            width: 4.86rem;
             position: absolute;
-            left: 12.5rem;
+            left: 9.5rem;
             top: .3125rem
         }
 
@@ -786,9 +794,9 @@
             content: "";
             display: block;
             border-top: .25rem double #3c9cc4;
-            width: 8.8125rem;
+            width: 4.8125rem;
             position: absolute;
-            right: 12.5rem;
+            right: 9.5rem;
             top: .3125rem
         }
     }

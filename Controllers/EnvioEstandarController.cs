@@ -306,7 +306,7 @@ namespace TorreControl.Controllers
                             pedido.requestId = item.RequestId;
                             pedido.orden = item.orden.ToString();
 							pedido.fecha_orden = String.IsNullOrEmpty(item.fecha_orden.ToString()) ? null : (DateTime?)item.fecha_orden;
-							pedido.metodo_compra = item.metodo_entrega.ToString();
+							pedido.metodo_compra = item.metodo_compra.ToString();
 							pedido.ciudad_compra = item.ciudad_compra.ToString();
 							pedido.cliente_nombre = item.cliente_nombre.ToString();
 							pedido.cliente_correo = item.cliente_correo.ToString();
@@ -356,7 +356,7 @@ namespace TorreControl.Controllers
 
                             pedido.orden = item.orden.ToString();
                             pedido.fecha_orden = String.IsNullOrEmpty(item.fecha_orden.ToString()) ? null : (DateTime?)item.fecha_orden;
-                            pedido.metodo_compra = item.metodo_entrega.ToString();
+                            pedido.metodo_compra = item.metodo_compra.ToString();
                             pedido.ciudad_compra = item.ciudad_compra.ToString();
                             pedido.cliente_nombre = item.cliente_nombre.ToString();
                             pedido.cliente_correo = item.cliente_correo.ToString();
@@ -1202,7 +1202,7 @@ GROUP BY so.ID, SOD.sku,VI.descripcion,SO.RequestQtty,SO.SuppliedQtty,INV.balanc
             }
 
 
-		
+            Console.WriteLine(modelo);
 
             return View(modelo);
         }
