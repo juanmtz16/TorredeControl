@@ -95,7 +95,6 @@ namespace TorreControl.Controllers
 
                 try
                 {
-
                     var pedidodet = await db.PedidoHeader_Alterno
                         .Where(w => w.no_pedido == pedido && w.status_id == 9)
                         .FirstOrDefaultAsync();
