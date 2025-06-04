@@ -39,8 +39,10 @@
                 return "fa-times";
             case "Entrega no concluida":
                 return "fa-exclamation-circle";
+            case "En espera de Dia Siguiente - Express":
+                return "fa-hourglass-half";
             default:
-                return "fa-question";  // Un icono por defecto
+                return "fa-question";  //Un icono por defecto
         }
     }
 
@@ -182,8 +184,6 @@
             text-transform: uppercase; /* Pone el texto en mayúsculas */
             letter-spacing: 2px; /* Espaciado entre letras */
         }
-
-
 
         /* Contenedor de seguimiento */
         .seguimiento {
