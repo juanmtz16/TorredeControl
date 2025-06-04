@@ -15,10 +15,10 @@ namespace TorreControl.Models
         public int Tienda_Surte { get; set; }
         public string No_Guia { get; set; }
         public string Tipo_Servicio { get; set; }
-        public DateTime FechaCreacion { get; set; }
-        public DateTime FechaCreacionGuia { get; set; }
-        public DateTime? FechaSurtidoRappi { get; set; } // Puede ser null
-        public DateTime? FechaEntrega { get; set; }      // Puede ser null
+        public DateTime? FechaCreacion { get; set; }
+        public DateTime? FechaCreacionGuia { get; set; }
+        public DateTime? FechaSurtidoRappi { get; set; } 
+        public DateTime? FechaEntrega { get; set; } 
         public string EstatusRappi { get; set; }
     }
 }

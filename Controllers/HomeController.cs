@@ -3660,28 +3660,73 @@ namespace TorreControl.Controllers
                         ) AS sub
                         WHERE rn = 1
                     ),
+                    GuiasAgrupadas AS (
+                        SELECT 
+                            st.RequestId,
+                            STRING_AGG(st.ShipmentIdentificationNumber, ', ') AS GuiasConcatenadas
+                        FROM ShipmentTracking st
+                        GROUP BY st.RequestId
+                    ),
+                    ContadorOrdenes AS (
+                        SELECT 
+                            so.ExternalOrderId,
+                            COUNT(*) AS total_registros
+                        FROM SupplyOrder so
+                        GROUP BY so.ExternalOrderId
+                    ),
+                    ShipmentTrackingUnica AS (
+                        SELECT 
+                            st.RequestId,
+                            st.ShipmentIdentificationNumber,
+                            st.CreatedDate,
+                            ROW_NUMBER() OVER (PARTITION BY st.RequestId ORDER BY st.CreatedDate DESC) AS rn
+                        FROM ShipmentTracking st
+                    ),
                     UnionResultados AS (
-                        -- 🔸 Primer query (TrackShipmentCarrier)
+                        -- 🔸 TrackShipmentCarrier
                         SELECT 
                             SUBSTRING(SO.ExternalOrderId, CHARINDEX('|', SO.ExternalOrderId) + 1, 100) AS NumeroOrden,
                             so.RequestId AS SupplyOrder_RequestId,
                             csla.carrier_name AS CarrierSLA_carrier_name,
                             sosc.ShortName AS SupplyOrderStatusCatalog_Status,
-                            egnc.estatus_gnc AS StatusGNC_estatus_gnc,
+                            (
+                                SELECT TOP 1 g.estatus_gnc
+                                FROM RelServicioEstatusGNC rsg
+                                JOIN EstatusGNC g ON g.Id = rsg.id_estatus_gnc
+                                WHERE rsg.id_servicio = 1 AND (
+                                    rsg.id_estatus_servicio = rec2.EventCodeIPick
+                                    OR (rec2.EventCodeIPick IS NULL AND rsg.id_estatus_servicio = rec.EventCodeIPick)
+                                    OR (
+                                        rec2.EventCodeIPick IS NULL AND rec.EventCodeIPick IS NULL 
+                                        AND ga.GuiasConcatenadas IS NOT NULL 
+                                        AND rsg.id_estatus_servicio = 'Guia generada'
+                                    )
+                                    OR (
+                                        rec2.EventCodeIPick IS NULL AND rec.EventCodeIPick IS NULL 
+                                        AND ga.GuiasConcatenadas IS NULL
+                                        AND TRY_CAST(rsg.id_estatus_servicio AS INT) = so.StatusId
+                                    )
+                                )
+                                ORDER BY 
+                                    CASE 
+                                        WHEN rsg.id_estatus_servicio = rec2.EventCodeIPick THEN 1
+                                        WHEN rsg.id_estatus_servicio = rec.EventCodeIPick THEN 2
+                                        WHEN rsg.id_estatus_servicio = 'Guia generada' THEN 3
+                                        ELSE 4
+                                    END
+                            ) AS StatusGNC_estatus_gnc,
                             req.SourceId AS Request_TiendaVende,
                             req.OrderSourceId AS Request_TiendaSurte,
-                            so.CreatedDate AS SupplyOrder_FechaCreacion,
+                            ss.OrderDate AS SupplyOrder_FechaCreacion,
                             so.EndDateSupplied AS SupplyOrder_FechaSurtido,
                             st.CreatedDate AS ShipmentTracking_FechaGuia,
                             cr.ServiceType AS CarrierRates_TipoServicio,
-                            st.ShipmentIdentificationNumber AS ShipmentTracking_ShipmentIdentificationNumber,
-                            st.Id AS ShipmentTracking_Id,
+                            ga.GuiasConcatenadas AS ShipmentTracking_ShipmentIdentificationNumber,
                             ut.Id AS TrackShipmentCarrier_Id,
-                             (
+                            (
                                 SELECT TOP 1 tsc2.CreatedDate
                                 FROM TrackShipmentCarrier tsc2
                                 WHERE tsc2.RequestId = ut.RequestId
-                                  AND tsc2.Event_Description IN ('COLLECTED','EN RUTA DE ENTREGA','INTRANSIT')
                                 ORDER BY tsc2.CreatedDate DESC
                             ) AS TrackShipment_FechaEvento,
                             ut.CreatedDate AS TrackShipment_CreatedDate,
@@ -3690,39 +3735,64 @@ namespace TorreControl.Controllers
                             ut.Event_Description AS TrackShipment_Event_Description
                         FROM 
                             SupplyOrder so
-                        JOIN ShipmentTracking st ON so.RequestId = st.RequestId
+                        JOIN ShipmentTrackingUnica st ON so.RequestId = st.RequestId AND st.rn = 1
                         JOIN (SELECT * FROM UltimoTrackCarrier WHERE rn = 1) ut ON st.RequestId = ut.RequestId
-                        JOIN RelEventCode rec ON ut.EventCode = rec.EventCode
+                        LEFT JOIN RelEventCode rec ON ut.EventCode = rec.EventCode
+                        LEFT JOIN RelEventCode rec2 ON rec2.EventCode = ut.EventCode
+                        LEFT JOIN GuiasAgrupadas ga ON ga.RequestId = so.RequestId
+                        LEFT JOIN ContadorOrdenes contador ON contador.ExternalOrderId = so.ExternalOrderId
                         JOIN CarrierSLA csla ON csla.carrier_id = ut.CarrierId
                         JOIN Request req ON req.Id = so.RequestId
-                        JOIN EstatusGNC egnc ON egnc.Id = req.StatusId
                         JOIN SupplyOrderStatusCatalog sosc ON so.StatusId = sosc.Id
+                        JOIN SuppliedSheet ss ON ss.RequestId = so.RequestId
                         JOIN CarrierRates cr ON so.RequestId = cr.RequestId
-                        WHERE (
-                                SELECT TOP 1 tsc2.CreatedDate
-                                FROM TrackShipmentCarrier tsc2
-                                WHERE tsc2.RequestId = ut.RequestId
-                                  AND tsc2.Event_Description IN ('COLLECTED','EN RUTA DE ENTREGA','INTRANSIT')
-                                ORDER BY tsc2.CreatedDate DESC
-                            ) BETWEEN @FechaIni AND @FechaFin
+                        WHERE CAST(ss.OrderDate AS DATE) BETWEEN @FechaIni AND @FechaFin
+                        AND (
+                            (contador.total_registros > 1 AND so.RequestQtty = so.SuppliedQtty)
+                            OR contador.total_registros = 1
+                        )
 
                         UNION ALL
 
-                        -- 🔹 Segundo query (TrackShipmentDHL)
+                        -- 🔹 TrackShipmentDHL
                         SELECT 
                             SUBSTRING(SO.ExternalOrderId, CHARINDEX('|', SO.ExternalOrderId) + 1, 100) AS NumeroOrden,
                             so.RequestId AS SupplyOrder_RequestId,
                             csla.carrier_name AS CarrierSLA_carrier_name,
                             sosc.ShortName AS SupplyOrderStatusCatalog_Status,
-                            egnc.estatus_gnc AS StatusGNC_estatus_gnc,
+                            (
+                                SELECT TOP 1 g.estatus_gnc
+                                FROM RelServicioEstatusGNC rsg
+                                JOIN EstatusGNC g ON g.Id = rsg.id_estatus_gnc
+                                WHERE rsg.id_servicio = 1 AND (
+                                    rsg.id_estatus_servicio = rec2.EventCodeIPick
+                                    OR (rec2.EventCodeIPick IS NULL AND rsg.id_estatus_servicio = rec.EventCodeIPick)
+                                    OR (
+                                        rec2.EventCodeIPick IS NULL AND rec.EventCodeIPick IS NULL 
+                                        AND ga.GuiasConcatenadas IS NOT NULL 
+                                        AND rsg.id_estatus_servicio = 'Guia generada'
+                                    )
+                                    OR (
+                                        rec2.EventCodeIPick IS NULL AND rec.EventCodeIPick IS NULL 
+                                        AND ga.GuiasConcatenadas IS NULL
+                                        AND TRY_CAST(rsg.id_estatus_servicio AS INT) = so.StatusId
+                                    )
+                                )
+                                ORDER BY 
+                                    CASE 
+                                        WHEN rsg.id_estatus_servicio = rec2.EventCodeIPick THEN 1
+                                        WHEN rsg.id_estatus_servicio = rec.EventCodeIPick THEN 2
+                                        WHEN rsg.id_estatus_servicio = 'Guia generada' THEN 3
+                                        ELSE 4
+                                    END
+                            ) AS StatusGNC_estatus_gnc,
                             req.SourceId AS Request_TiendaVende,
                             req.OrderSourceId AS Request_TiendaSurte,
-                            so.CreatedDate AS SupplyOrder_FechaCreacion,
+                            ss.OrderDate AS SupplyOrder_FechaCreacion,
                             so.EndDateSupplied AS SupplyOrder_FechaSurtido,
                             st.CreatedDate AS ShipmentTracking_FechaGuia,
                             cr.ChargeType AS CarrierRates_TipoServicio,
-                            st.ShipmentIdentificationNumber AS ShipmentTracking_ShipmentIdentificationNumber,
-                            st.Id AS ShipmentTracking_Id,
+                            ga.GuiasConcatenadas AS ShipmentTracking_ShipmentIdentificationNumber,
                             ut.Id AS TrackShipmentCarrier_Id,
                             (
                                 SELECT TOP 1 CAST(tsc2.EventItem_Date AS DATETIME) + CAST(tsc2.EventItem_Time AS DATETIME)
@@ -3741,26 +3811,29 @@ namespace TorreControl.Controllers
                             ut.EventCode_Description AS TrackShipment_Event_Description
                         FROM 
                             SupplyOrder so
-                        JOIN ShipmentTracking st ON so.RequestId = st.RequestId
+                        JOIN ShipmentTrackingUnica st ON so.RequestId = st.RequestId AND st.rn = 1
                         JOIN (SELECT * FROM UltimoTrackDHL WHERE rn = 1) ut ON st.RequestId = ut.RequestId
-                        JOIN RelEventCode rec ON ut.EventCode = rec.EventCode
+                        LEFT JOIN RelEventCode rec ON ut.EventCode = rec.EventCode
+                        LEFT JOIN RelEventCode rec2 ON rec2.EventCode = ut.EventCode
+                        LEFT JOIN GuiasAgrupadas ga ON ga.RequestId = so.RequestId
+                        LEFT JOIN ContadorOrdenes contador ON contador.ExternalOrderId = so.ExternalOrderId
                         JOIN CarrierSLA csla ON csla.carrier_id = ut.CarrierId
                         JOIN Request req ON req.Id = so.RequestId
-                        JOIN EstatusGNC egnc ON egnc.Id = req.StatusId
                         JOIN SupplyOrderStatusCatalog sosc ON so.StatusId = sosc.Id
+                        JOIN SuppliedSheet ss ON ss.RequestId = so.RequestId
                         JOIN MinCarrierRate cr ON so.RequestId = cr.RequestId
-                        WHERE (
-                                SELECT TOP 1 CAST(tsc2.EventItem_Date AS DATETIME) + CAST(tsc2.EventItem_Time AS DATETIME)
-                                FROM TrackShipmentDHL tsc2
-                                WHERE tsc2.RequestId = ut.RequestId
-                                ORDER BY tsc2.CretedDate ASC
-                            ) BETWEEN @FechaIni AND @FechaFin
+                        WHERE CAST(ss.OrderDate AS DATE) BETWEEN @FechaIni AND @FechaFin
+                        AND (
+                            (contador.total_registros > 1 AND so.RequestQtty = so.SuppliedQtty)
+                            OR contador.total_registros = 1
+                        )
                         AND csla.service_id = 1
                     )
 
                     SELECT *
                     FROM UnionResultados
-                    WHERE 1=1
+                    WHERE TrackShipment_FechaEvento IS NOT NULL
+                    AND StatusGNC_estatus_gnc IN ('Recolectada', 'Entregada')
 
                 ";
 
@@ -3776,30 +3849,36 @@ namespace TorreControl.Controllers
                             her.*,
                             ROW_NUMBER() OVER (PARTITION BY her.no_pedido ORDER BY her.create_date ASC) AS rn
                         FROM HistoricoEstatusRappi her
+                    ),
+                    UltimoSurtidoRappi AS (
+                        SELECT *,
+                            ROW_NUMBER() OVER (PARTITION BY no_pedido ORDER BY create_date DESC) AS rn
+                        FROM HistoricoEstatusRappi
+                        WHERE estatus_rappi = 9
                     )
-                    select 
-                    ph.no_pedido AS NumeroOrden,
-                    ph.rappi_order_id AS RappiOrder_Id,
-                    lm.description AS Carrier,
-                    ep.descripcion AS EstatusOrden,
-                    '1198' AS Tienda_Vende,
-                    ph.id_tienda_origen AS Tienda_Surte,
-                    ph.handshake_code AS No_Guia,
-                    'Pedido Express' AS Tipo_Servicio,
-                    ph.create_date AS FechaCreacion,
-                    pt.create_date AS FechaCreacionGuia,
-                    ot.create_date AS FechaSurtidoRappi,
-                    ut.create_date AS FechaEntrega,
-                    epr.status_rappi AS EstatusRappi
+                    SELECT 
+                        ph.no_pedido AS NumeroOrden,
+                        ph.rappi_order_id AS RappiOrder_Id,
+                        lm.description AS Carrier,
+                        ep.descripcion AS EstatusOrden,
+                        '1198' AS Tienda_Vende,
+                        ph.id_tienda_origen AS Tienda_Surte,
+                        ph.handshake_code AS No_Guia,
+                        'Pedido Express' AS Tipo_Servicio,
+                        ph.create_date AS FechaCreacion,
+                        pt.create_date AS FechaCreacionGuia,
+                        ot.create_date AS FechaSurtidoRappi,
+                        ut.create_date AS FechaEntrega,
+                        epr.status_rappi AS EstatusRappi
                     FROM PedidoHeader ph
-                    JOIN (SELECT * FROM UltimoTrackRappi WHERE rn = 1) ut ON ph.no_pedido = ut.no_pedido
-                    JOIN (SELECT * FROM UltimoTrackRappi WHERE estatus_rappi = 9) ot ON ph.no_pedido = ot.no_pedido
-                    JOIN (SELECT * FROM PrimerTrackRappi WHERE rn = 1) pt ON ph.no_pedido = pt.no_pedido
-                    --JOIN HistoricoEstatusRappi her ON ph.no_pedido = her.no_pedido
-                    JOIN EstatusPedidoRappi epr ON ut.estatus_rappi = epr.id
-                    JOIN EstatusPedido ep ON ep.id = ph.status_id
-                    JOIN LastMiller lm ON lm.id = 1
-                    WHERE ot.create_date BETWEEN @FechaIni AND @FechaFin
+                    LEFT JOIN (SELECT * FROM UltimoTrackRappi WHERE rn = 1) ut ON ph.no_pedido = ut.no_pedido
+                    LEFT JOIN (SELECT * FROM UltimoSurtidoRappi WHERE rn = 1) ot ON ph.no_pedido = ot.no_pedido
+                    LEFT JOIN (SELECT * FROM PrimerTrackRappi WHERE rn = 1) pt ON ph.no_pedido = pt.no_pedido
+                    LEFT JOIN EstatusPedidoRappi epr ON ut.estatus_rappi = epr.id
+                    LEFT JOIN EstatusPedido ep ON ep.id = ph.status_id
+                    LEFT JOIN LastMiller lm ON lm.id = 1
+                    WHERE ph.status_id IN (13,14)
+                    and ph.last_update BETWEEN @FechaIni AND @FechaFin
                      ";
 
                 // Funciones para construir condiciones
@@ -3834,7 +3913,7 @@ namespace TorreControl.Controllers
                 };
 
                 var queryPrincipal = baseQuery + construirCondiciones(null) + " ORDER BY NumeroOrden DESC";
-                var queryPrincipalRappi = baseQueryRappi + construirCondicionesRappi(null) + " ORDER BY FechaCreacion desc";
+                var queryPrincipalRappi = baseQueryRappi + construirCondicionesRappi(null) + " ORDER BY ph.last_update desc";
 
                 // ⚡ Consultas en paralelo
                 var ipickTask = db.Database.SqlQuery<DashboardTransitoViewModel>(

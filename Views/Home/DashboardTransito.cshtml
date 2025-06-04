@@ -232,7 +232,16 @@
     });
 
     function parseDotNetDate(dotNetDateStr) {
-        var timestamp = parseInt(dotNetDateStr.replace(/\/Date\((\d+)\)\//, '$1'));
+        if (!dotNetDateStr) {
+            return null; // o puedes retornar una cadena vacía: ''
+        }
+
+        var match = /\/Date\((\d+)\)\//.exec(dotNetDateStr);
+        if (!match) {
+            return null; // o manejar error con un valor por defecto
+        }
+
+        var timestamp = parseInt(match[1]);
         var date = new Date(timestamp);
 
         // Formatea la fecha como YYYY-MM-DD HH:mm:ss
@@ -313,7 +322,7 @@
                 $("#overlay").show();  // Mostrar el loader
             },
             success: function (result) {
-
+                console.log(result);
                 if (result && result.data && result.data.length > 0) {
                     $("#overlay").hide();  // Ocultar el loader
                     // Mostrar total de órdenes
@@ -324,7 +333,7 @@
                     //$('#totalEntransito').html('<h1 style="color: purple; text-align: center; font-size: 30px; margin: 0; padding: 0;">' + totalEnTransito + '</h1>');
 
                     let totalPendientes = result.data.filter(x =>
-                        x.EventCodeIPick !== 'Terminado' && x.EventCodeIPick !== 'Entregado a cliente'
+                        x.EventCodeIPick === 'En transito' || x.EventCodeIPick === 'Entregado'
                     ).length;
 
                     $('#totalPendientes').html('<h1 style="color: orange; text-align: center; font-size: 30px; margin: 0; padding: 0;">' + totalPendientes + '</h1>');
@@ -340,7 +349,7 @@
                             if (filtroEstatus === 'Entregado a cliente') {
                                 return x.EventCodeIPick === 'Entregado a cliente' || x.EventCodeIPick === 'Terminado';
                             } else if (filtroEstatus === 'Pendientes') {
-                                return x.EventCodeIPick !== 'Entregado a cliente' && x.EventCodeIPick !== 'Terminado';
+                                return x.EventCodeIPick === 'En transito' || x.EventCodeIPick === 'Entregado';
                             } else if (filtroEstatus === 'Retrasadas') {
                                 if (!x.FechaRecoleccion || !x.FechaFinal) return false;
                                 // Omitir si la recolección y la entrega son iguales Y es 'Entregado a cliente'
@@ -374,7 +383,7 @@
                     function contarPendientesPorCarrier(data) {
                         let conteo = {};
                         data
-                            .filter(x => x.EventCodeIPick !== 'Terminado' && x.EventCodeIPick !== 'Entregado a cliente')
+                            .filter(x => x.EventCodeIPick === 'En transito' || x.EventCodeIPick === 'Entregado')
                             .forEach(item => {
                                 const carrier = item.Carrier || 'Sin Carrier';
                                 if (!conteo[carrier]) conteo[carrier] = 0;
@@ -781,10 +790,10 @@
 
     // DATOS DE INICIO DE PAGINA
     const fechainicio = new Date();
-    fechainicio.setDate(fechainicio.getDate() - 7); // Hace 7 días
+    fechainicio.setDate(fechainicio.getDate() - 1); // Hace 7 días
 
     const fechafin = new Date();
-    fechafin.setDate(fechafin.getDate());
+    fechafin.setDate(fechafin.getDate() + 1);
 
     const formatoFecha = fecha => {
         const año = fecha.getFullYear();
