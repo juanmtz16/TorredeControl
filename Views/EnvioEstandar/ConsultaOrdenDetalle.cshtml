@@ -124,11 +124,10 @@
             <div class="row">
                 <div class="column" style="border-right:solid #F5F5F5">
                     @*<p>Orden: #@Model.orden</p>*@
-                    <p><strong>Tipo:</strong> {estandard | express | next day}</p>
+                    <p><strong>Tipo:</strong> @(Model.metodo_entrega == "shipping" ? "estándar" : Model.metodo_entrega)</p>
                     <p><strong>Por:</strong> @Model.tienda_surtido</p>
                     <p><strong>Carrier:</strong> @(String.IsNullOrEmpty(Model.paqueteria) == false ? Model.paqueteria : "Sin asignar")</p>
                     <p>{tipo surtido carrier}</p>
-                    <p>Método de compra:@Model.metodo_pago</p>
                     @if (String.IsNullOrEmpty(Model.numero_guia) == false)
                     {
                         <p><strong>Guía:</strong> @Model.numero_guia <a onclick="btnDetalleGuia('@Model.orden','@Model.metodo_entrega','@Model.requestId','@Model.cliente_direccion','@Model.id_tienda_surtido','@Model.paqueteria')"><i class="fas fa-eye"></i> </a></p>
@@ -186,7 +185,7 @@
                 <span>Entrega</span>
             </div>
             <div class="seccion">
-                <p><strong>Método:</strong> @Model.metodo_entrega</p>
+                <p><strong>Método:</strong> @(string.IsNullOrEmpty(Model.metodo_entrega) && Model.metodo_entrega == "Next day" ? "express" : "estándar")</p>
                 @if (Model.metodo_entrega != "pickup")
                 {
                     <p><strong>Dirección entrega:</strong> @Model.cliente_direccion</p>
@@ -763,7 +762,7 @@
             border-top: .25rem double #3c9cc4;
             width: 4.46rem;
             position: absolute;
-            left: 9.5rem;
+            left: 6.5rem;
             top: .3125rem
         }
 
@@ -773,7 +772,7 @@
             border-top: .25rem double #3c9cc4;
             width: 4.8125rem;
             position: absolute;
-            right: 9.5rem;
+            right: 6.5rem;
             top: .3125rem
         }
     }
@@ -784,9 +783,9 @@
             content: "";
             display: block;
             border-top: .25rem double #3c9cc4;
-            width: 4.86rem;
+            width: 5.86rem;
             position: absolute;
-            left: 9.5rem;
+            left: 8.5rem;
             top: .3125rem
         }
 
@@ -794,9 +793,9 @@
             content: "";
             display: block;
             border-top: .25rem double #3c9cc4;
-            width: 4.8125rem;
+            width: 5.8125rem;
             position: absolute;
-            right: 9.5rem;
+            right: 8.5rem;
             top: .3125rem
         }
     }

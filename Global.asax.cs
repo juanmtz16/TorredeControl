@@ -8,6 +8,8 @@ using System.Web.Optimization;
 using System.Web.Routing;
 using Unity.AspNet.Mvc;
 using TorreControl.Services;
+using Newtonsoft.Json.Converters;
+using Newtonsoft.Json;
 
 namespace TorreControl
 {
@@ -26,6 +28,25 @@ namespace TorreControl
             FilterConfig.RegisterGlobalFilters(GlobalFilters.Filters);
             RouteConfig.RegisterRoutes(RouteTable.Routes);
             BundleConfig.RegisterBundles(BundleTable.Bundles);
+
+            ConfigureJsonSettings();
+        }
+
+        private void ConfigureJsonSettings()
+        {
+            // Configuración global para JsonConvert (MVC Controllers)
+            JsonConvert.DefaultSettings = () => new JsonSerializerSettings
+            {
+                DateFormatHandling = DateFormatHandling.IsoDateFormat,
+                DateTimeZoneHandling = DateTimeZoneHandling.Local,
+                Converters = new List<JsonConverter>
+                {
+                    new IsoDateTimeConverter
+                    {
+                        DateTimeFormat = "yyyy-MM-ddTHH:mm:ss"
+                    }
+                }
+            };
         }
     }
 }
