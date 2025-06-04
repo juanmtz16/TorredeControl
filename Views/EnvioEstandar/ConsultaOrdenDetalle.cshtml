@@ -28,7 +28,7 @@
                 </button>
             </li>
             <li class="nav-item">
-                <button id="btn_newcarrier" type="button" class="btn round-button" onclick="">
+                <button id="btn_newcarrier" type="button" class="btn round-button" onclick="GenerateCarrierGuide">
                     <i class="bx bx-edit-alt"></i>
                     <span>Generar Guia</span>
                 </button>
@@ -745,5 +745,33 @@
     }
 
 
+    function GenerateCarrierGuide(Id, ExternalOrderId, OrderId, RequestId) {
+            $("#titleModalMsg").text("En proceso....");
+            $("#h2MsgModalMsg").text("");
+            $("#imgProcessModalMsg").attr("src", "@Url.Content("~/Content/icons/ProgressCarrier.gif")");
+            $("#imgProcessModalMsg").show();
+            $("#btnModalMsg").hide();
+            $("#ModalMsg").show();
 
+            $.ajax({
+                url: '@Url.Action("GenerateCarrierGuide", "EnvioEstandar")',
+                type: 'POST',
+                dataType: 'html',
+                data: { CarrierId: Id, ExternalOrderId: ExternalOrderId, OrderId: OrderId, RequestId: RequestId },
+                success: function (data) {
+                    debugger
+                    var dataDeserialize = JSON.parse(data);
+
+                    $("#titleModalMsg").text("Mensaje");
+                    $("#h2MsgModalMsg").text(dataDeserialize.Message);
+                    $("#imgProcessModalMsg").hide();
+                    $("#btnModalMsg").show();
+
+                    $("#ModalMsg").show();
+                },
+                error: function (e) {
+                    console.log(e);
+                }
+            });
+    }
 </script>

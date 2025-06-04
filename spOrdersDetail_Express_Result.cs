@@ -42,6 +42,8 @@ namespace TorreControl
         public string sla_carrier { get; set; }
         public string sla_gnc { get; set; }
         public Nullable<int> id_tienda_surtido { get; set; }
+        public string membresia { get; set; }
+        public string tienda_ubicacion { get; set; }
         public Nullable<decimal> Tiempo_Real { get; set; }
         public int entregados_a_tiempo_carrier { get; set; }
         public int entregados_a_tiempo_gnc { get; set; }

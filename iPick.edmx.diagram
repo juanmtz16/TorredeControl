@@ -13,6 +13,25 @@
         <EntityTypeShape EntityType="GNCiPickModel.TrackShipmentCarrier" Width="1.5" PointX="5.375" PointY="7.75" />
         <EntityTypeShape EntityType="GNCiPickModel.TrackShipmentDHL" Width="1.5" PointX="7.375" PointY="7.75" />
         <EntityTypeShape EntityType="GNCiPickModel.CarrierSLA" Width="1.5" PointX="8.375" PointY="0.75" />
+        <EntityTypeShape EntityType="GNCiPickModel.CarriersCatalog" Width="1.5" PointX="0.75" PointY="7.875" />
+        <AssociationConnector Association="GNCiPickModel.FK_TrackShipmentCarrier_CarrierId" />
+        <AssociationConnector Association="GNCiPickModel.FK_TrackShipmentDHL_CarrierId" />
+        <EntityTypeShape EntityType="GNCiPickModel.Request" Width="1.5" PointX="3" PointY="1.25" />
+        <EntityTypeShape EntityType="GNCiPickModel.ShipmentTracking" Width="1.5" PointX="7.5" PointY="5.625" />
+        <AssociationConnector Association="GNCiPickModel.FK_ShipmentTracking_CarrierId" />
+        <AssociationConnector Association="GNCiPickModel.FK__SuppliedS__Reque__4E53A1AA" />
+        <AssociationConnector Association="GNCiPickModel.FK__SupplyOrd__Reque__503BEA1C" />
+        <AssociationConnector Association="GNCiPickModel.FK_ShipmentTracking_RequestId" />
+        <AssociationConnector Association="GNCiPickModel.FK_TrackShipment99Minutos_RequestId" />
+        <AssociationConnector Association="GNCiPickModel.FK_TrackShipmentDHL_RequestId" />
+        <AssociationConnector Association="GNCiPickModel.FK_TrackShipment99Minutos_ShipmentTrackingId" />
+        <AssociationConnector Association="GNCiPickModel.FK_TrackShipmentDHL_ShipmentTrackingId" />
+        <EntityTypeShape EntityType="GNCiPickModel.PostalCodeAndStore" Width="1.5" PointX="3" PointY="10.5" />
+        <EntityTypeShape EntityType="GNCiPickModel.PostalCode" Width="1.5" PointX="3" PointY="13.25" />
+        <AssociationConnector Association="GNCiPickModel.FK_PostalCode_CarrierId" />
+        <AssociationConnector Association="GNCiPickModel.FK_PostalCodeAndStore_CarrierId" />
+        <EntityTypeShape EntityType="GNCiPickModel.ExternalDestination_alias" Width="1.5" PointX="3" PointY="16.5" />
+        <AssociationConnector Association="GNCiPickModel.FK__ExternalD__Suppl__46B27FE2" />
       </Diagram>
     </edmx:Diagrams>
   </edmx:Designer>

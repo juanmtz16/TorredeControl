@@ -2707,8 +2707,10 @@ namespace TorreControl.Controllers
                     if (String.IsNullOrEmpty(item.Motivo) == true)
                     {
                         var log = db.LogCancelacion.Where(o => item.Orden == o.no_pedido).OrderByDescending(o => o.fecha).FirstOrDefault();
-                        item.FechaCancelacion = log.fecha;
-                        item.Motivo = log.motivo;
+                        if (log != null) { 
+                            item.FechaCancelacion = log.fecha;
+                            item.Motivo = log.motivo;
+                        }
                     }
                 }
 
@@ -2800,8 +2802,11 @@ namespace TorreControl.Controllers
                     if (String.IsNullOrEmpty(item.Motivo) == true)
                     {
                         var log = db.LogCancelacion.Where(o => item.Orden == o.no_pedido).OrderByDescending(o => o.fecha).FirstOrDefault();
-                        item.FechaCancelacion = log.fecha;
-                        item.Motivo = log.motivo;
+                        if (log != null)
+                        {
+                            item.FechaCancelacion = log.fecha;
+                            item.Motivo = log.motivo;
+                        }
                     }
                 }
 

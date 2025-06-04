@@ -25,5 +25,7 @@ namespace TorreControl
         public Nullable<decimal> IVA { get; set; }
         public Nullable<decimal> Total { get; set; }
         public Nullable<System.DateTime> CreatedDate { get; set; }
+    
+        public virtual Request Request { get; set; }
     }
 }

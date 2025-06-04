@@ -17,8 +17,7 @@
     <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
     <MvcBuildViews>false</MvcBuildViews>
     <UseIISExpress>true</UseIISExpress>
-    <Use64BitIISExpress>
-    </Use64BitIISExpress>
+    <Use64BitIISExpress>false</Use64BitIISExpress>
     <IISExpressSSLPort>44396</IISExpressSSLPort>
     <IISExpressAnonymousAuthentication />
     <IISExpressWindowsAuthentication />
@@ -280,6 +279,9 @@
     <Compile Include="ATARI_LOCATION_REGION_ZONE_V.cs">
       <DependentUpon>Merch.tt</DependentUpon>
     </Compile>
+    <Compile Include="CarriersCatalog.cs">
+      <DependentUpon>iPick.tt</DependentUpon>
+    </Compile>
     <Compile Include="CarrierSLA.cs">
       <DependentUpon>iPick.tt</DependentUpon>
     </Compile>
@@ -342,6 +344,9 @@
     </Compile>
     <Compile Include="ExternalDestination.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
+    </Compile>
+    <Compile Include="ExternalDestination_alias.cs">
+      <DependentUpon>iPick.tt</DependentUpon>
     </Compile>
     <Compile Include="ExternalDestination_Alterno.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
@@ -443,6 +448,7 @@
     <Compile Include="Models\InventarioProducto.cs" />
     <Compile Include="Models\MotivosReasignacion.cs" />
     <Compile Include="Models\OrderShip.cs" />
+    <Compile Include="Models\PostalCodeAndStoreViewModel.cs" />
     <Compile Include="Models\TipoInventario.cs" />
     <Compile Include="Models\ViewModelOrdenesCanceladas.cs" />
     <Compile Include="Models\ViewModelOrdenTracking.cs" />
@@ -496,6 +502,12 @@
     <Compile Include="Perfil_Usuarios.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
     </Compile>
+    <Compile Include="PostalCode.cs">
+      <DependentUpon>iPick.tt</DependentUpon>
+    </Compile>
+    <Compile Include="PostalCodeAndStore.cs">
+      <DependentUpon>iPick.tt</DependentUpon>
+    </Compile>
     <Compile Include="Producto.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
     </Compile>
@@ -508,7 +520,11 @@
     <Compile Include="RappiIncidencias.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
     </Compile>
+    <Compile Include="Request.cs">
+      <DependentUpon>iPick.tt</DependentUpon>
+    </Compile>
     <Compile Include="Services\BOrders.cs" />
+    <Compile Include="Services\CarrierService.cs" />
     <Compile Include="Services\EmailService.cs" />
     <Compile Include="Services\GetConfiguration.cs" />
     <Compile Include="Services\GetData.cs" />
@@ -519,6 +535,9 @@
     <Compile Include="Services\SaveData.cs" />
     <Compile Include="Services\ShippingOrderModel.cs" />
     <Compile Include="Services\VentasService.cs" />
+    <Compile Include="ShipmentTracking.cs">
+      <DependentUpon>iPick.tt</DependentUpon>
+    </Compile>
     <Compile Include="SpInventarioPedidoEstandar_Result.cs">
       <DependentUpon>iPick.tt</DependentUpon>
     </Compile>

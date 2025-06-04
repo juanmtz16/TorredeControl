@@ -34,6 +34,12 @@ namespace TorreControl
         public virtual DbSet<TrackShipmentCarrier> TrackShipmentCarrier { get; set; }
         public virtual DbSet<TrackShipmentDHL> TrackShipmentDHL { get; set; }
         public virtual DbSet<CarrierSLA> CarrierSLA { get; set; }
+        public virtual DbSet<CarriersCatalog> CarriersCatalog { get; set; }
+        public virtual DbSet<Request> Request { get; set; }
+        public virtual DbSet<ShipmentTracking> ShipmentTracking { get; set; }
+        public virtual DbSet<PostalCodeAndStore> PostalCodeAndStore { get; set; }
+        public virtual DbSet<PostalCode> PostalCode { get; set; }
+        public virtual DbSet<ExternalDestination_alias> ExternalDestination_alias { get; set; }
     
         public virtual ObjectResult<getEOMSupplyHistory_Result> getEOMSupplyHistory(string eom_order)
         {
@@ -57,7 +63,7 @@ namespace TorreControl
             return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<SpInventarioPedidoEstandar_Result1>("SpInventarioPedidoEstandar", no_pedidoParameter, id_tienda_surtidoParameter);
         }
     
-        public virtual ObjectResult<SpOrdersDetail_Estandar_Result> SpOrdersDetail_Estandar(string fecha_inicial, string fecha_final, string no_pedido, int? status)
+        public virtual ObjectResult<SpOrdersDetail_Estandar_Result> SpOrdersDetail_Estandar(string fecha_inicial, string fecha_final, string no_pedido, string status)
         {
             var fecha_inicialParameter = fecha_inicial != null ?
                 new ObjectParameter("fecha_inicial", fecha_inicial) :

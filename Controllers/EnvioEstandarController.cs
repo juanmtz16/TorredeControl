@@ -719,7 +719,7 @@ namespace TorreControl.Controllers
                         //ViewData["Estatus"] = vlEstatus;
 
 
-                        var lista_pedidos_ipick = db.SpOrdersDetail_Estandar(fechaIni.ToString("s"), fechaFin.ToString("s"), orden, sel_estatus_int).ToList();
+                        var lista_pedidos_ipick = db.SpOrdersDetail_Estandar(fechaIni.ToString("s"), fechaFin.ToString("s"), orden, sel_estatus_int.ToString()).ToList();
 
                         if (lista_pedidos_ipick != null)
                         {
@@ -1535,6 +1535,96 @@ GROUP BY so.ID, SOD.sku,VI.descripcion,SO.RequestQtty,SO.SuppliedQtty,INV.balanc
             return View(detalle);
         }
 
+
+        //public ActionResult GenerateCarrierGuide(int CarrierId, string ExternalOrderId, int OrderId, int RequestId)
+        //{
+        //    //AlertViewModel avm = new AlertViewModel();
+        //    var listaCarrier = new List<PostalCodeAndStoreViewModel>();
+
+        //    if (ModelState.IsValid)
+        //    {
+        //        listaCarrier = CarrierService.GetAllCarrierPriority(OrderId, RequestId);
+        //        //int intento = 0;
+        //        //var result = from r in listaCarrier where r.CarrierId == CarrierId select r;
+        //        //result.First().intento = 0;
+
+        //        foreach (var item in listaCarrier)
+        //        {
+        //            if (item.intento != 1)
+        //            {
+        //                if (CarrierBC.GetCarrier(item.CarrierId) == "DHL")
+        //                {
+        //                    DhlMex _DhlMex = new DhlMex();
+        //                    avm = _DhlMex.DhlRate(OrderId, ExternalOrderId, RequestId);
+
+        //                    // agregar intento
+        //                    item.intento = 1;
+
+        //                    //identificar si se generó guia correctamente para salir de iteración;
+        //                    if (avm.Type != "error")
+        //                    {
+        //                        break;
+        //                    }
+
+        //                }
+        //                else if (CarrierBC.GetCarrier(item.CarrierId) == "99minutos")
+        //                {
+        //                    C99MinutosMexi _n99MinutosMex = new C99MinutosMexi();
+        //                    avm = _n99MinutosMex.CarrierShipment(OrderId, ExternalOrderId, RequestId, item.CarrierId);
+
+        //                    //agregar intento
+        //                    item.intento = 1;
+
+        //                    //identificar si se generó guia correctamente para salir de foreach con break;
+        //                    if (avm.Type != "error")
+        //                    {
+        //                        break;
+        //                    }
+        //                }
+        //                else if (CarrierBC.GetCarrier(item.CarrierId) == "Teiker")
+        //                {
+        //                    TeikerMexi _TeikerMex = new TeikerMexi();
+        //                    avm = _TeikerMex.CarrierShipment(OrderId, ExternalOrderId, RequestId, item.CarrierId);
+        //                    //agregar intento
+        //                    item.intento = 1;
+        //                    //Json(avm);
+        //                    //identificar si se generó guia correctamente para salir de foreach con break;
+        //                    if (avm.Type != "error")
+        //                    {
+        //                        break;
+        //                    }
+        //                }
+        //                else if (CarrierBC.GetCarrier(item.CarrierId) == "Moova")
+        //                {
+        //                    MoovaMexi _MoovaMex = new MoovaMexi();
+        //                    avm = _MoovaMex.CarrierShipment(OrderId, ExternalOrderId, RequestId, item.CarrierId);
+        //                    //agregar intento
+        //                    item.intento = 1;
+        //                    //Json(avm);
+        //                    //identificar si se generó guia correctamente para salir de foreach con break;
+        //                    if (avm.Type != "error")
+        //                    {
+        //                        break;
+        //                    }
+        //                }
+        //                else
+        //                {
+        //                    avm.Message = "No se encuentra disponible el Transportista";
+        //                    break;
+        //                }
+        //            }
+        //            if (avm.Type == "error")
+        //            {
+        //                //envio de correo error log
+        //                IPickWeb.IPickServices.EmailService email = new IPickWeb.IPickServices.EmailService();
+        //                var result = email.SendErrorLogNotification(email.ErrorLogNotificationTemplate(ExternalOrderId, CarrierId, avm.Message, avm.InnerMessage));
+        //            }
+        //        }
+
+        //        return Json(avm);
+        //    }
+        //    return Json(avm);
+        //}
 
     }
 }
