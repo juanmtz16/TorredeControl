@@ -108,7 +108,7 @@
             </div>
             <div class="seccion">
                 @*<p>Orden: #@Model.orden</p>*@
-                <p><strong>Fecha:</strong> @Model.fecha_orden</p>
+                <p><strong>Fecha:</strong> @(string.IsNullOrEmpty(Model.fecha_orden_str) ? "No identificada" : Model.fecha_orden_str)</p>
                 <p><strong>Método:</strong> @(Model.metodo_compra != null && Model.metodo_compra.Contains("1198") ? "Venta en línea" : "En tienda")</p>
                 <p><strong>Tienda:</strong> @Model.metodo_compra</p>
                 <p><strong>Total:</strong> $@Model.total_orden</p>
@@ -126,7 +126,7 @@
                     @*<p>Orden: #@Model.orden</p>*@
                     <p><strong>Tipo:</strong> @(Model.metodo_entrega == "shipping" ? "estándar" : Model.metodo_entrega)</p>
                     <p><strong>Por:</strong> @Model.tienda_surtido</p>
-                    <p><strong>Carrier:</strong> @(String.IsNullOrEmpty(Model.paqueteria) == false ? Model.paqueteria : "Sin asignar")</p>
+                    <p><strong>Carrier:</strong> @(String.IsNullOrEmpty(Model.paqueteria) == false ? Model.paqueteria : "N/A")</p>
                     <p>{tipo surtido carrier}</p>
                     @if (String.IsNullOrEmpty(Model.numero_guia) == false)
                     {
@@ -139,19 +139,19 @@
                         {
 
                         }
-                        <p><strong>Guía:</strong> Sin asignar</p>
+                        <p><strong>Guía:</strong> N/A</p>
                     }
 
 
                     @if (Model.metodo_entrega != "pickup")
                     {
-                        <p>ubicacion: @Model.cliente_direccion</p>
+                        <p><strong>ubicacion:</strong> @Model.tienda_ubicacion</p>
                     }
                 </div>
                 <div class="column">
                     <p><strong>T. Preparación:</strong> @Model.tiempo_preparacion</p>
-                    <p><strong>T. Recolección:</strong> @Model.tiempo_preparacion</p>
-                    <p><strong>T. Transito:</strong> @Model.tiempo_preparacion</p>
+                    <p><strong>T. Recolección:</strong> @Model.tiempo_recoleccion</p>
+                    <p><strong>T. Transito:</strong> @Model.tiempo_transito</p>
                     @*<p>Estatus:@Model.estatus</p>*@
 
                     @if (String.IsNullOrEmpty(Model.paqueteria) == false)
@@ -160,7 +160,7 @@
                     }
                     else
                     {
-                        <p><strong>Paqueteria:</strong> Sin asignar</p>
+                        <p><strong>Paqueteria:</strong> N/A</p>
                     }
 
                     @if (Model.metodo_entrega == "pickup")
@@ -192,26 +192,16 @@
                 }
                 <p>
                     <strong>Carrier:</strong>
-                    @(string.IsNullOrEmpty(Model.paqueteria) ? "Sin asignar" : Model.paqueteria) -
+                    @(string.IsNullOrEmpty(Model.paqueteria) ? "N/A" : Model.paqueteria) -
                     @(
                         string.IsNullOrEmpty(Model.numero_guia)
-                        ? Html.Raw("Sin asignar")
+                        ? Html.Raw("Guía N/A")
                         : Html.Raw($"{Model.numero_guia}")
                     )
                 </p>
-                <p><strong>Fecha:</strong> @Model.fecha_entrega</p>
+                <p><strong>Fecha:</strong> @(string.IsNullOrEmpty(Model.fecha_entrega_str) ? "No identificada" : Model.fecha_entrega_str )</p>
 
             </div>
-
-            @*<div class="container">
-                    <div class="row">
-                        <div class="column">
-                            <div class="timeline-steps aos-init aos-animate" data-aos="fade-up">
-
-                            </div>
-                        </div>
-                    </div>
-                </div>*@
         </div>
 
         <div class="div4 custom_container">

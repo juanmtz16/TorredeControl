@@ -216,7 +216,9 @@
 
             // Columna Surtido
             rows += '<td>';
-            rows += '<p>' + (reg.p.tienda_ubicacion) +'</p>';
+            var tiendaUbicacion = reg.p.tienda_ubicacion || '';
+            var tiendaUbicacionCorta = tiendaUbicacion.length > 30 ? tiendaUbicacion.substring(0, 30) + '...' : tiendaUbicacion;
+            rows += '<p data-toggle="tooltip" data-placement="top" title="Dirección: ' + tiendaUbicacionCorta + '">' + (tiendaUbicacionCorta) +'</p>';
             rows += '<p class="dato_sec">Pzs: ' + (reg.p.piezas || 0) + '</p>';
             rows += '<p class="dato_sec">T. Recolección: ' + (reg.p.tiempo_recoleccion || 0) + ' hrs</p>';
             if (reg.p.fecha_recolectada == null) {
@@ -228,7 +230,7 @@
 
             // Columna Entrega
             rows += '<td>';
-            rows += '<p>entrega-tienda</p>';
+            rows += '<p>' + (reg.p.tienda_surtido) +'</p>';
             var direccion = reg.p.cliente_direccion || '';
             var direccionCorta = direccion.length > 30 ? direccion.substring(0, 30) + '...' : direccion;
             rows += '<p class="dato_sec" data-toggle="tooltip" data-placement="top" title="Dirección: ' + direccion + '">' + direccionCorta + '</p>';
