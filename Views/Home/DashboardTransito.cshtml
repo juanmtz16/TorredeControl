@@ -63,19 +63,19 @@
             <div class="content" id="Refresh">
                 <div class="row">
                     <div class="pedidos">
-                        <div class="recolectados" id="recolectadosBox" onclick="CambioIndicadores(false)">
+                        <div class="recolectados" id="recolectadosBox" onclick="filtrarDatosDashboard(false)">
                             <div class="info">
                                 <h2 style="text-align: center;">Ordenes</h2>
                                 <div id="totalOrdenes"></div>
                             </div>
                         </div>
-                        <div class="pendientes" id="pendientesBox" onclick="CambioIndicadores('Pendientes')">
+                        <div class="pendientes" id="pendientesBox" onclick="filtrarDatosDashboard('Pendientes')">
                             <div class="info">
                                 <h2 style="text-align: center;">Recolectados</h2>
                                 <div id="totalPendientes"></div>
                             </div>
                         </div>
-                        <div class="entregados" id="entregadosBox" onclick="CambioIndicadores('Entregado a cliente')">
+                        <div class="entregados" id="entregadosBox" onclick="filtrarDatosDashboard('Entregado a cliente')">
                             <div class="info">
                                 <h2 style="text-align: center;">Entregados</h2>
                                 <div id="totalCompletadas"></div>
@@ -87,7 +87,7 @@
                                     <div id="totalEntransito"></div>
                                 </div>
                             </div>*@
-                        <div class="retrasadas" id="retrasadasBox" onclick="CambioIndicadores('Retrasadas')">
+                        <div class="retrasadas" id="retrasadasBox" onclick="filtrarDatosDashboard('Retrasadas')">
                             <div class="info">
                                 <h2 style="text-align: center;">Retrasadas</h2>
                                 <div id="totalRetrasadas"></div>
@@ -324,6 +324,7 @@
             success: function (result) {
                 console.log(result);
                 if (result && result.data && result.data.length > 0) {
+                    datosDashboard = result.data;
                     $("#overlay").hide();  // Ocultar el loader
                     // Mostrar total de órdenes
                     $('#totalOrdenes').html('<h1 style="color: blue; text-align: center; font-size: 30px; margin: 0; padding: 0;">' + result.total + '</h1>');
@@ -525,6 +526,79 @@
                 $("#overlay").hide();  // Ocultar el loader
             }
         });
+    }
+    function filtrarDatosDashboard(filtroEstatus = null) {
+        if (!Array.isArray(datosDashboard) || datosDashboard.length === 0) return;
+
+        let dataFiltrada = filtroEstatus
+            ? datosDashboard.filter(x => {
+                if (filtroEstatus === 'Entregado a cliente') {
+                    return x.EventCodeIPick === 'Entregado a cliente' || x.EventCodeIPick === 'Terminado';
+                } else if (filtroEstatus === 'Pendientes') {
+                    return x.EventCodeIPick === 'En transito' || x.EventCodeIPick === 'Entregado';
+                } else if (filtroEstatus === 'Retrasadas') {
+                    if (!x.FechaRecoleccion || !x.FechaFinal) return false;
+                    if (x.FechaRecoleccion === x.FechaFinal && x.EventCodeIPick === 'Entregado a cliente') return false;
+                    let horas = getHoursDifference(x.FechaRecoleccion, x.FechaFinal);
+                    let limite = x.Carrier === 'Rappi Cargo' ? 2 : 144;
+                    return horas > limite;
+                } else {
+                    return x.EventCodeIPick === filtroEstatus;
+                }
+            })
+            : datosDashboard;
+
+        renderizarTabla(dataFiltrada);
+    }
+    function renderizarTabla(data) {
+        if (!data || data.length === 0) {
+            $('#resultadoDashboard').html('<div class="alert alert-info">No hay registros para este estatus.</div>');
+            return;
+        }
+
+        let limitesPorCarrier = {
+            'Rappi Cargo': 2,
+            'default': 144
+        };
+
+        var html = '<table><thead><tr>';
+        html += '<th>Orden</th><th>Metodo compra</th><th>Tienda Surte</th><th>Carrier</th>';
+        html += '<th>Fecha de orden</th><th>Fecha de guia</th><th>Fecha de recoleccion</th>';
+        html += '<th>Tiempo en transito</th><th>Estatus Carrier</th></tr></thead><tbody>';
+
+        data.forEach(function (item) {
+            var horas = getHoursDifference(item.FechaRecoleccion, item.FechaFinal);
+            var limiteHoras = limitesPorCarrier[item.Carrier] || limitesPorCarrier['default'];
+            let tiendaVendeTexto = item.TiendaVende === '1198' ? 'En Línea' : 'En tienda';
+            let colorClass = horas > limiteHoras ? 'rojo-tiempo' : '';
+            let tiempoFormateado = formatearHorasDecimal(horas);
+            let estatusMostrado = item.EventCodeIPick === 'Entregado' ? 'Entregado a Carrier' : item.EventCodeIPick;
+
+            html += `<tr class="${colorClass}"
+            data-tiendavende="${item.TiendaVende || ''}"
+            data-tiendasurte="${item.TiendaSurte || ''}"
+            data-fecharecoleccion="${item.FechaRecoleccion ? parseDotNetDate(item.FechaRecoleccion) : ''}"
+            data-fechaguia="${item.FechaCreacionGuia ? parseDotNetDate(item.FechaCreacionGuia) : ''}"
+            data-tiposervicio="${item.TipoServicio || ''}"
+            data-fechaentrega="${item.FechaFinal ? parseDotNetDate(item.FechaFinal) : ''}"
+            data-fechacreacionevento="${item.FechaCreacion ? parseDotNetDate(item.FechaCreacion) : ''}"
+            data-guia="${item.Guia || ''}"
+        >`;
+
+            html += `<td class="link"><a onclick="btnDetalleRecuperadasDetail('${item.NumeroOrden}')">${item.NumeroOrden}</a></td>`;
+            html += `<td>${tiendaVendeTexto}</td>`;
+            html += `<td>${item.TiendaSurte}</td>`;
+            html += `<td>${item.Carrier}</td>`;
+            html += `<td>${item.FechaCreacion ? parseDotNetDate(item.FechaCreacion) : ''}</td>`;
+            html += `<td>${item.FechaCreacionGuia ? parseDotNetDate(item.FechaCreacionGuia) : ''}</td>`;
+            html += `<td>${item.FechaRecoleccion ? parseDotNetDate(item.FechaRecoleccion) : ''}</td>`;
+            html += `<td>${tiempoFormateado}</td>`;
+            html += `<td>${estatusMostrado}</td>`;
+            html += '</tr>';
+        });
+
+        html += '</tbody></table>';
+        $('#resultadoDashboard').html(html);
     }
 
 
@@ -790,7 +864,7 @@
 
     // DATOS DE INICIO DE PAGINA
     const fechainicio = new Date();
-    fechainicio.setDate(fechainicio.getDate() - 1); // Hace 7 días
+    fechainicio.setDate(fechainicio.getDate() - 6); // Hace 7 días
 
     const fechafin = new Date();
     fechafin.setDate(fechafin.getDate() + 1);

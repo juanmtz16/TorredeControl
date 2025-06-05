@@ -148,7 +148,11 @@
                         <div class="card-metric gold"><span class="value" id="conguiagral">--</span><span class="title" id="porcentajeConguiagral">--</span></div>
                     </div>
                     <div class="stats-section">
-                        <div class="card-metric gray"><span class="title">En tránsito</span></div>
+                        <div class="card-metric gray clickable"
+                             onclick="location.href='@Url.Action("DashboardTransito", "Home")'">
+                            <span class="title">En tránsito</span>
+                            <div class="redirigir">Haz clic para ir a la página</div>
+                        </div>
                         <div class="card-metric blue" data-tipo="estandarEnTransito"><span class="value" id="enTransito">--</span><span class="title" id="porcentajeEnTransito">--</span></div>
                         <div class="card-metric eemd" data-tipo="mismodiaEnTransito"><span class="value" id="enTransitoRappi">--</span><span class="title" id="porcentajeEnTransitoRappi">--</span></div>
                         <div class="card-metric green" data-tipo="diasigEnTransito"><span class="value green" id="enTransitoRappids">--</span><span class="title" id="porcentajeEnTransitoRappids">--</span></div>
@@ -2288,5 +2292,54 @@
 
     .invisible {
         visibility: hidden;
+    }
+
+    /* tooltips de redirigir*/
+
+
+
+    .card-metric.gray.clickable:hover {
+        background-color: #d5d5d5;
+        color: white;
+        box-shadow: 0 8px 16px rgba(74, 144, 226, 0.4);
+        transform: translateY(-3px);
+        transition: all 0.3s ease;
+    }
+
+    /* Tooltip styling */
+    .redirigir {
+        position: absolute;
+        bottom: 110%; /* arriba del div */
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(0,0,0,0.8);
+        color: white;
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-size: 1rem;
+        white-space: nowrap;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s ease, transform 0.3s ease;
+        z-index: 10;
+    }
+
+        /* Pequeña flecha en tooltip */
+        .redirigir::after {
+            content: "";
+            position: absolute;
+            top: 100%; /* en la parte inferior de la tooltip */
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 6px;
+            border-style: solid;
+            border-color: rgba(0,0,0,0.8) transparent transparent transparent;
+        }
+
+    /* Mostrar tooltip al hacer hover */
+    .card-metric.gray.clickable:hover .redirigir {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translateX(-50%) translateY(-6px);
     }
 </style>
