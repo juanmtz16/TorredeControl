@@ -5,6 +5,23 @@
     <!-- SSDL content -->
     <edmx:StorageModels>
     <Schema Namespace="GNCiPickModel.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+        <EntityType Name="CarrierRates">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="RequestId" Type="int" Nullable="false" />
+          <Property Name="CreatedDate" Type="datetime" />
+          <Property Name="CarrierId" Type="int" />
+          <Property Name="ServiceType" Type="nvarchar" MaxLength="10" />
+          <Property Name="Currency" Type="nvarchar" MaxLength="10" />
+          <Property Name="ChargeCode" Type="nvarchar" MaxLength="10" />
+          <Property Name="ChargeType" Type="nvarchar" MaxLength="128" />
+          <Property Name="ChargeAmount" Type="decimal" Precision="14" Scale="2" />
+          <Property Name="DeliveryTime" Type="datetime" />
+          <Property Name="CutoffTime" Type="datetime" />
+          <Property Name="NextBusinessDayInd" Type="nvarchar" MaxLength="10" />
+        </EntityType>
         <EntityType Name="CarriersCatalog">
           <Key>
             <PropertyRef Name="Id" />
@@ -331,6 +348,30 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
             </Dependent>
           </ReferentialConstraint>
         </Association>
+        <Association Name="FK_CarrierRates_CarrierId">
+          <End Role="CarriersCatalog" Type="Self.CarriersCatalog" Multiplicity="0..1" />
+          <End Role="CarrierRates" Type="Self.CarrierRates" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="CarriersCatalog">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="CarrierRates">
+              <PropertyRef Name="CarrierId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_CarrierRates_RequestId">
+          <End Role="Request" Type="Self.Request" Multiplicity="1" />
+          <End Role="CarrierRates" Type="Self.CarrierRates" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Request">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="CarrierRates">
+              <PropertyRef Name="RequestId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
         <Association Name="FK_PostalCode_CarrierId">
           <End Role="CarriersCatalog" Type="Self.CarriersCatalog" Multiplicity="0..1" />
           <End Role="PostalCode" Type="Self.PostalCode" Multiplicity="*" />
@@ -451,6 +492,7 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
             </Dependent>
           </ReferentialConstraint>
         </Association>
+        <Function Name="GetConfigParameter" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo" />
         <Function Name="getEOMSupplyHistory" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
           <Parameter Name="eom_order" Type="nvarchar" Mode="In" />
         </Function>
@@ -475,6 +517,7 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
           <Parameter Name="status" Type="varchar" Mode="In" />
         </Function>
         <EntityContainer Name="GNCiPickModelStoreContainer">
+          <EntitySet Name="CarrierRates" EntityType="Self.CarrierRates" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="CarriersCatalog" EntityType="Self.CarriersCatalog" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="CarrierSLA" EntityType="Self.CarrierSLA" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="EstatusGNC" EntityType="Self.EstatusGNC" Schema="dbo" store:Type="Tables" />
@@ -564,6 +607,14 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
           <AssociationSet Name="FK__SupplyOrd__Suppl__55F4C372" Association="Self.FK__SupplyOrd__Suppl__55F4C372">
             <End Role="SupplyOrder" EntitySet="SupplyOrder" />
             <End Role="SupplyOrderDetail" EntitySet="SupplyOrderDetail" />
+          </AssociationSet>
+          <AssociationSet Name="FK_CarrierRates_CarrierId" Association="Self.FK_CarrierRates_CarrierId">
+            <End Role="CarriersCatalog" EntitySet="CarriersCatalog" />
+            <End Role="CarrierRates" EntitySet="CarrierRates" />
+          </AssociationSet>
+          <AssociationSet Name="FK_CarrierRates_RequestId" Association="Self.FK_CarrierRates_RequestId">
+            <End Role="Request" EntitySet="Request" />
+            <End Role="CarrierRates" EntitySet="CarrierRates" />
           </AssociationSet>
           <AssociationSet Name="FK_PostalCode_CarrierId" Association="Self.FK_PostalCode_CarrierId">
             <End Role="CarriersCatalog" EntitySet="CarriersCatalog" />
@@ -772,6 +823,16 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
             <Parameter Name="ownerID" Mode="In" Type="Int32" />
           </FunctionImport>
           <EntitySet Name="VIEW_IPICK_PRODUCTOS" EntityType="GNCiPickModel.VIEW_IPICK_PRODUCTOS" />
+          <EntitySet Name="CarrierRates" EntityType="GNCiPickModel.CarrierRate" />
+          <AssociationSet Name="FK_CarrierRates_CarrierId" Association="GNCiPickModel.FK_CarrierRates_CarrierId">
+            <End Role="CarriersCatalog" EntitySet="CarriersCatalog" />
+            <End Role="CarrierRate" EntitySet="CarrierRates" />
+          </AssociationSet>
+          <AssociationSet Name="FK_CarrierRates_RequestId" Association="GNCiPickModel.FK_CarrierRates_RequestId">
+            <End Role="Request" EntitySet="Request" />
+            <End Role="CarrierRate" EntitySet="CarrierRates" />
+          </AssociationSet>
+          <FunctionImport Name="GetConfigParameter" ReturnType="Collection(GNCiPickModel.GetConfigParameter_Result)" />
         </EntityContainer>
         <ComplexType Name="getEOMSupplyHistory_Result">
           <Property Type="String" Name="pedido" Nullable="true" MaxLength="255" />
@@ -956,6 +1017,7 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
           <NavigationProperty Name="ShipmentTracking" Relationship="GNCiPickModel.FK_ShipmentTracking_CarrierId" FromRole="CarriersCatalog" ToRole="ShipmentTracking" />
           <NavigationProperty Name="PostalCode" Relationship="GNCiPickModel.FK_PostalCode_CarrierId" FromRole="CarriersCatalog" ToRole="PostalCode" />
           <NavigationProperty Name="PostalCodeAndStore" Relationship="GNCiPickModel.FK_PostalCodeAndStore_CarrierId" FromRole="CarriersCatalog" ToRole="PostalCodeAndStore" />
+          <NavigationProperty Name="CarrierRates" Relationship="GNCiPickModel.FK_CarrierRates_CarrierId" FromRole="CarriersCatalog" ToRole="CarrierRate" />
         </EntityType>
         <Association Name="FK_TrackShipmentCarrier_CarrierId">
           <End Type="GNCiPickModel.CarriersCatalog" Role="CarriersCatalog" Multiplicity="1" />
@@ -983,6 +1045,7 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
           <NavigationProperty Name="ShipmentTracking" Relationship="GNCiPickModel.FK_ShipmentTracking_RequestId" FromRole="Request" ToRole="ShipmentTracking" />
           <NavigationProperty Name="TrackShipmentCarrier" Relationship="GNCiPickModel.FK_TrackShipment99Minutos_RequestId" FromRole="Request" ToRole="TrackShipmentCarrier" />
           <NavigationProperty Name="TrackShipmentDHL" Relationship="GNCiPickModel.FK_TrackShipmentDHL_RequestId" FromRole="Request" ToRole="TrackShipmentDHL" />
+          <NavigationProperty Name="CarrierRates" Relationship="GNCiPickModel.FK_CarrierRates_RequestId" FromRole="Request" ToRole="CarrierRate" />
         </EntityType>
         <EntityType Name="ShipmentTracking">
           <Key>
@@ -1158,6 +1221,36 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
           <Property Name="url_image" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
           <Property Name="LocalizadorSPE" Type="String" MaxLength="30" FixedLength="false" Unicode="true" />
         </EntityType>
+        <EntityType Name="CarrierRate">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="CreatedDate" Type="DateTime" Precision="3" />
+          <Property Name="ServiceType" Type="String" MaxLength="10" FixedLength="false" Unicode="true" />
+          <Property Name="Currency" Type="String" MaxLength="10" FixedLength="false" Unicode="true" />
+          <Property Name="ChargeCode" Type="String" MaxLength="10" FixedLength="false" Unicode="true" />
+          <Property Name="ChargeType" Type="String" MaxLength="128" FixedLength="false" Unicode="true" />
+          <Property Name="ChargeAmount" Type="Decimal" Precision="14" Scale="2" />
+          <Property Name="DeliveryTime" Type="DateTime" Precision="3" />
+          <Property Name="CutoffTime" Type="DateTime" Precision="3" />
+          <Property Name="NextBusinessDayInd" Type="String" MaxLength="10" FixedLength="false" Unicode="true" />
+          <NavigationProperty Name="CarriersCatalog" Relationship="GNCiPickModel.FK_CarrierRates_CarrierId" FromRole="CarrierRate" ToRole="CarriersCatalog" />
+          <NavigationProperty Name="Request" Relationship="GNCiPickModel.FK_CarrierRates_RequestId" FromRole="CarrierRate" ToRole="Request" />
+        </EntityType>
+        <Association Name="FK_CarrierRates_CarrierId">
+          <End Type="GNCiPickModel.CarriersCatalog" Role="CarriersCatalog" Multiplicity="0..1" />
+          <End Type="GNCiPickModel.CarrierRate" Role="CarrierRate" Multiplicity="*" />
+        </Association>
+        <Association Name="FK_CarrierRates_RequestId">
+          <End Type="GNCiPickModel.Request" Role="Request" Multiplicity="1" />
+          <End Type="GNCiPickModel.CarrierRate" Role="CarrierRate" Multiplicity="*" />
+        </Association>
+        <ComplexType Name="GetConfigParameter_Result">
+          <Property Type="Int32" Name="Id" Nullable="false" />
+          <Property Type="String" Name="Name" Nullable="false" MaxLength="30" />
+          <Property Type="String" Name="Value" Nullable="false" MaxLength="200" />
+        </ComplexType>
       </Schema>
     </edmx:ConceptualModels>
     <!-- C-S mapping content -->
@@ -1639,6 +1732,48 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
+          <EntitySetMapping Name="CarrierRates">
+            <EntityTypeMapping TypeName="GNCiPickModel.CarrierRate">
+              <MappingFragment StoreEntitySet="CarrierRates">
+                <ScalarProperty Name="NextBusinessDayInd" ColumnName="NextBusinessDayInd" />
+                <ScalarProperty Name="CutoffTime" ColumnName="CutoffTime" />
+                <ScalarProperty Name="DeliveryTime" ColumnName="DeliveryTime" />
+                <ScalarProperty Name="ChargeAmount" ColumnName="ChargeAmount" />
+                <ScalarProperty Name="ChargeType" ColumnName="ChargeType" />
+                <ScalarProperty Name="ChargeCode" ColumnName="ChargeCode" />
+                <ScalarProperty Name="Currency" ColumnName="Currency" />
+                <ScalarProperty Name="ServiceType" ColumnName="ServiceType" />
+                <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
+                <ScalarProperty Name="Id" ColumnName="Id" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <AssociationSetMapping Name="FK_CarrierRates_CarrierId" TypeName="GNCiPickModel.FK_CarrierRates_CarrierId" StoreEntitySet="CarrierRates">
+            <EndProperty Name="CarrierRate">
+              <ScalarProperty Name="Id" ColumnName="Id" />
+            </EndProperty>
+            <EndProperty Name="CarriersCatalog">
+              <ScalarProperty Name="Id" ColumnName="CarrierId" />
+            </EndProperty>
+            <Condition ColumnName="CarrierId" IsNull="false" />
+          </AssociationSetMapping>
+          <AssociationSetMapping Name="FK_CarrierRates_RequestId" TypeName="GNCiPickModel.FK_CarrierRates_RequestId" StoreEntitySet="CarrierRates">
+            <EndProperty Name="CarrierRate">
+              <ScalarProperty Name="Id" ColumnName="Id" />
+            </EndProperty>
+            <EndProperty Name="Request">
+              <ScalarProperty Name="Id" ColumnName="RequestId" />
+            </EndProperty>
+          </AssociationSetMapping>
+          <FunctionImportMapping FunctionImportName="GetConfigParameter" FunctionName="GNCiPickModel.Store.GetConfigParameter">
+            <ResultMapping>
+              <ComplexTypeMapping TypeName="GNCiPickModel.GetConfigParameter_Result">
+                <ScalarProperty Name="Id" ColumnName="Id" />
+                <ScalarProperty Name="Name" ColumnName="Name" />
+                <ScalarProperty Name="Value" ColumnName="Value" />
+              </ComplexTypeMapping>
+            </ResultMapping>
+          </FunctionImportMapping>
         </EntityContainerMapping>
       </Mapping>
     </edmx:Mappings>

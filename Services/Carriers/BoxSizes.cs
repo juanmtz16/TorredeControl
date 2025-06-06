@@ -1,4 +1,5 @@
-﻿using System;
+﻿using DocumentFormat.OpenXml.Wordprocessing;
+using System;
 using System.Collections.Generic;
 using System.Data.Entity;
 using System.IO;
@@ -37,6 +38,51 @@ namespace TorreControl.Services
 
             this.totalWeight = totalWeight;
         }
+    }
+
+
+    class CommonMethod
+    {
+        public string replaceMultipleString(string request, Dictionary<string, string> characters)
+        {
+            foreach (var item in characters)
+            {
+                var previousChar = item.Key;
+                var newChar = item.Value;
+                request = request.Replace(previousChar, newChar);
+            }
+            return request;
+        }
+
+
+        //public byte[] concatAndAddContent(List<byte[]> pdfByteContent)
+        //{
+
+        //    using (var ms = new MemoryStream())
+        //    {
+        //        using (var doc = new Document())
+        //        {
+        //            using (var copy = new PdfSmartCopy(doc, ms))
+        //            {
+        //                doc.Open();
+
+        //                foreach (var p in pdfByteContent)
+        //                {
+        //                    //Create a PdfReader bound to that byte array
+        //                    using (var reader = new PdfReader(p))
+        //                    {
+        //                        //Add the entire document instead of page-by-page
+        //                        copy.AddDocument(reader);
+        //                    }
+        //                }
+
+        //                doc.Close();
+        //            }
+        //        }
+        //        return ms.ToArray();
+        //    }
+        //}
+
     }
 
 }

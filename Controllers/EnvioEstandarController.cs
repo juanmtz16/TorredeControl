@@ -1544,10 +1544,7 @@ GROUP BY so.ID, SOD.sku,VI.descripcion,SO.RequestQtty,SO.SuppliedQtty,INV.balanc
             if (ModelState.IsValid)
             {
                 listaCarrier = CarrierService.GetAllCarrierPriority(OrderId, RequestId);
-                //int intento = 0;
-                //var result = from r in listaCarrier where r.CarrierId == CarrierId select r;
-                //result.First().intento = 0;
-
+             
                 foreach (var item in listaCarrier)
                 {
                     if (item.intento != 1)
@@ -1568,7 +1565,7 @@ GROUP BY so.ID, SOD.sku,VI.descripcion,SO.RequestQtty,SO.SuppliedQtty,INV.balanc
                         }
                         else if (CarrierService.GetCarrier(item.CarrierId) == "99minutos")
                         {
-                            C99MinutosMexi _n99MinutosMex = new C99MinutosMexi();
+                            C99MinutosMex _n99MinutosMex = new C99MinutosMex();
                             avm = _n99MinutosMex.CarrierShipment(OrderId, ExternalOrderId, RequestId, item.CarrierId);
 
                             //agregar intento

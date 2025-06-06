@@ -43,6 +43,7 @@ namespace TorreControl
         public virtual DbSet<VIEW_IPICK_PRODUCTOS_SAT_KEY> VIEW_IPICK_PRODUCTOS_SAT_KEY { get; set; }
         public virtual DbSet<VIEW_IPICK_TIENDAS_INV> VIEW_IPICK_TIENDAS_INV { get; set; }
         public virtual DbSet<VIEW_IPICK_PRODUCTOS> VIEW_IPICK_PRODUCTOS { get; set; }
+        public virtual DbSet<CarrierRate> CarrierRates { get; set; }
     
         public virtual ObjectResult<getEOMSupplyHistory_Result> getEOMSupplyHistory(string eom_order)
         {
@@ -119,6 +120,11 @@ namespace TorreControl
                 new ObjectParameter("ownerID", typeof(int));
     
             return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<Nullable<System.DateTime>>("GetnextDayAvailableCarrier", current_dateParameter, ownerIDParameter);
+        }
+    
+        public virtual ObjectResult<GetConfigParameter_Result> GetConfigParameter()
+        {
+            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<GetConfigParameter_Result>("GetConfigParameter");
         }
     }
 }

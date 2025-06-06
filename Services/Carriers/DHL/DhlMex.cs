@@ -667,7 +667,7 @@ namespace TorreControl.Services.Carriers {
                         {
                             foreach (var charges in rates.Charges.Charge)
                             {
-                                db.CarrierRate.Add(new CarrierRate()
+                                db.CarrierRates.Add(new CarrierRate()
                                 {
                                     RequestId = RequestId,
                                     CreatedDate = current_date,
@@ -703,16 +703,16 @@ namespace TorreControl.Services.Carriers {
 
         public static bool DHLSaveNewShipmentTracking(DHLShipmentResponse _DHLShipmentResponse, int RequestId)
         {
-            using (var db = DBHelper.GetDatabase())
+            using (var db = new iPickEntities())
             {
-                var _carrier = db.CarriersCatalogs
+                var _carrier = db.CarriersCatalog
                                 .Where(w => w.ShortName.Trim() == "DHL").FirstOrDefault();
 
                 using (var com = db.Database.BeginTransaction())
                 {
                     try
                     {
-                        db.ShipmentTrackings.Add(new ShipmentTracking()
+                        db.ShipmentTracking.Add(new ShipmentTracking()
                         {
                             RequestId = RequestId,
                             CarrierId = _carrier.Id,

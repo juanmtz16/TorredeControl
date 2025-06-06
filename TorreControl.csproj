@@ -279,6 +279,9 @@
     <Compile Include="ATARI_LOCATION_REGION_ZONE_V.cs">
       <DependentUpon>Merch.tt</DependentUpon>
     </Compile>
+    <Compile Include="CarrierRate.cs">
+      <DependentUpon>iPick.tt</DependentUpon>
+    </Compile>
     <Compile Include="CarriersCatalog.cs">
       <DependentUpon>iPick.tt</DependentUpon>
     </Compile>
@@ -350,6 +353,9 @@
     </Compile>
     <Compile Include="ExternalDestination_Alterno.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
+    </Compile>
+    <Compile Include="GetConfigParameter_Result.cs">
+      <DependentUpon>iPick.tt</DependentUpon>
     </Compile>
     <Compile Include="getEOMSupplyHistory_Result.cs">
       <DependentUpon>iPick.tt</DependentUpon>
@@ -433,7 +439,14 @@
       <DesignTime>True</DesignTime>
       <DependentUpon>Merch.edmx</DependentUpon>
     </Compile>
+    <Compile Include="Models\Carrier\CarrierShipmentRequest.cs" />
+    <Compile Include="Models\Carrier\CarrierGenericResponse.cs" />
+    <Compile Include="Models\Carrier\C99MinutosTokenResponse.cs" />
+    <Compile Include="Models\Carrier\C99MinutosShipmentResponse.cs" />
+    <Compile Include="Models\Carrier\C99MinutosPricingResponse.cs" />
+    <Compile Include="Models\Carrier\C99MinutosCoverageResponse.cs" />
     <Compile Include="Models\Carrier\DHLRateResponse.cs" />
+    <Compile Include="Models\Carrier\DHLShipmentResponse.cs" />
     <Compile Include="Models\Carrier\DHLShipmentRequest.cs" />
     <Compile Include="Models\Carrier\DHLRateRequest.cs" />
     <Compile Include="Models\DashboardTransitoRappiViewModel.cs" />
@@ -528,8 +541,11 @@
       <DependentUpon>iPick.tt</DependentUpon>
     </Compile>
     <Compile Include="Services\BOrders.cs" />
+    <Compile Include="Services\Carriers\99minutos\C99MinutosMex.cs" />
     <Compile Include="Services\Carriers\BoxSizes.cs" />
     <Compile Include="Services\Carriers\CarrierService.cs" />
+    <Compile Include="Services\Carriers\Dbsp.cs" />
+    <Compile Include="Services\Carriers\DBHelper.cs" />
     <Compile Include="Services\Carriers\DHL\DHLConstants.cs" />
     <Compile Include="Services\Carriers\DHL\DhlMex.cs" />
     <Compile Include="Services\Carriers\DHL\SoapServiceDHL.cs" />

@@ -22,6 +22,7 @@ namespace TorreControl
             this.ShipmentTracking = new HashSet<ShipmentTracking>();
             this.PostalCode = new HashSet<PostalCode>();
             this.PostalCodeAndStore = new HashSet<PostalCodeAndStore>();
+            this.CarrierRates = new HashSet<CarrierRate>();
         }
     
         public int Id { get; set; }
@@ -66,5 +67,7 @@ namespace TorreControl
         public virtual ICollection<PostalCode> PostalCode { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<PostalCodeAndStore> PostalCodeAndStore { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<CarrierRate> CarrierRates { get; set; }
     }
 }
