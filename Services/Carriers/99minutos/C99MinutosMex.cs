@@ -99,7 +99,7 @@ namespace TorreControl.Services.Carriers
                     {
                         _carrierGetOrderShipment.trip.deliveryType = _coverage.data.deliveryTypes.Contains(WebConfigurationManager.AppSettings["deliveryType_99Minutos"].ToString()) == true ? WebConfigurationManager.AppSettings["deliveryType_99Minutos"].ToString() : "NXD";
                         //Llena json base 
-                        var jsonRequest = CarrierBC.FillJsonBase_CreateMultipleGuides(CarrierId, _carrierGetOrderShipment);
+                        var jsonRequest = CarrierService.FillJsonBase_CreateMultipleGuides(CarrierId, _carrierGetOrderShipment);
 
                         C99MinutosShipmentResponse c99MinutosShipmentResponse = new C99MinutosShipmentResponse();
                         CarrierShipmentResponse carrierShipmentResponse = new CarrierShipmentResponse();
@@ -108,7 +108,7 @@ namespace TorreControl.Services.Carriers
 
                         using (var client = new HttpClient())
                         {
-                            var guia_generada = db.ShipmentTrackings.Where(s => s.RequestId == RequestId).FirstOrDefault();
+                            var guia_generada = db.ShipmentTracking.Where(s => s.RequestId == RequestId).FirstOrDefault();
                             if (guia_generada == null)
                             {
                                 client.BaseAddress = new Uri(URLBase);

@@ -489,6 +489,7 @@
     <Compile Include="Models\ViewModelPedidoDetallado.cs" />
     <Compile Include="Models\ViewModelProductosReasignados.cs" />
     <Compile Include="Models\ViewModelReasignadasOmni.cs" />
+    <Compile Include="Models\ViewModelSupplyOrderDetail.cs" />
     <Compile Include="Models\VMapi.cs" />
     <Compile Include="Models\VMDetalleOmni.cs" />
     <Compile Include="Models\VMdetprod.cs" />
@@ -544,12 +545,14 @@
     <Compile Include="Services\Carriers\99minutos\C99MinutosMex.cs" />
     <Compile Include="Services\Carriers\BoxSizes.cs" />
     <Compile Include="Services\Carriers\CarrierService.cs" />
+    <Compile Include="Services\Carriers\Chunck.cs" />
     <Compile Include="Services\Carriers\Dbsp.cs" />
     <Compile Include="Services\Carriers\DBHelper.cs" />
     <Compile Include="Services\Carriers\DHL\DHLConstants.cs" />
     <Compile Include="Services\Carriers\DHL\DhlMex.cs" />
     <Compile Include="Services\Carriers\DHL\SoapServiceDHL.cs" />
     <Compile Include="Services\Carriers\DHL\SoapError.cs" />
+    <Compile Include="Services\Carriers\GenerateXML.cs" />
     <Compile Include="Services\EmailService.cs" />
     <Compile Include="Services\GetConfiguration.cs" />
     <Compile Include="Services\GetData.cs" />
