@@ -331,6 +331,9 @@
     <Compile Include="ExternalDestination_Alterno.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
     </Compile>
+    <Compile Include="ExternalDestination_Ipick.cs">
+      <DependentUpon>iPick.tt</DependentUpon>
+    </Compile>
     <Compile Include="getEOMSupplyHistory_Result.cs">
       <DependentUpon>iPick.tt</DependentUpon>
     </Compile>

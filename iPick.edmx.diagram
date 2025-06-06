@@ -13,6 +13,8 @@
         <EntityTypeShape EntityType="GNCiPickModel.TrackShipmentCarrier" Width="1.5" PointX="5.375" PointY="7.75" />
         <EntityTypeShape EntityType="GNCiPickModel.TrackShipmentDHL" Width="1.5" PointX="7.375" PointY="7.75" />
         <EntityTypeShape EntityType="GNCiPickModel.CarrierSLA" Width="1.5" PointX="8.375" PointY="0.75" />
+        <EntityTypeShape EntityType="GNCiPickModel.ExternalDestination_Ipick" Width="1.5" PointX="3" PointY="0.75" />
+        <AssociationConnector Association="GNCiPickModel.FK__ExternalD__Suppl__46B27FE2" />
       </Diagram>
     </edmx:Diagrams>
   </edmx:Designer>

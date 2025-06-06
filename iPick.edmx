@@ -23,6 +23,24 @@
           <Property Name="Id" Type="int" Nullable="false" />
           <Property Name="estatus_gnc" Type="varchar" MaxLength="100" Nullable="false" />
         </EntityType>
+        <EntityType Name="ExternalDestination">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="ExternalId" Type="nvarchar" MaxLength="250" Nullable="false" />
+          <Property Name="SupplyOrderId" Type="int" Nullable="false" />
+          <Property Name="Name" Type="nvarchar" MaxLength="250" Nullable="false" />
+          <Property Name="Phone" Type="nvarchar" MaxLength="250" Nullable="false" />
+          <Property Name="State" Type="nvarchar" MaxLength="250" Nullable="false" />
+          <Property Name="City" Type="nvarchar" MaxLength="250" Nullable="false" />
+          <Property Name="Street" Type="nvarchar" MaxLength="250" Nullable="false" />
+          <Property Name="Suburb" Type="nvarchar" MaxLength="250" Nullable="false" />
+          <Property Name="Number" Type="nvarchar" MaxLength="250" Nullable="false" />
+          <Property Name="PostalCode" Type="nvarchar" MaxLength="5" Nullable="false" />
+          <Property Name="AddressReference" Type="nvarchar" MaxLength="250" Nullable="false" />
+          <Property Name="CreatedDate" Type="datetime" />
+        </EntityType>
         <EntityType Name="SuppliedSheet">
           <Key>
             <PropertyRef Name="Id" />
@@ -106,6 +124,18 @@
           <Property Name="ServiceAreaCode" Type="nvarchar" MaxLength="50" />
           <Property Name="ServiceAreaCode_Description" Type="nvarchar" MaxLength="200" />
         </EntityType>
+        <Association Name="FK__ExternalD__Suppl__46B27FE2">
+          <End Role="SupplyOrder" Type="Self.SupplyOrder" Multiplicity="1" />
+          <End Role="ExternalDestination" Type="Self.ExternalDestination" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="SupplyOrder">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="ExternalDestination">
+              <PropertyRef Name="SupplyOrderId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
         <Association Name="FK__SupplyOrd__Suppl__55F4C372">
           <End Role="SupplyOrder" Type="Self.SupplyOrder" Multiplicity="1" />
           <End Role="SupplyOrderDetail" Type="Self.SupplyOrderDetail" Multiplicity="*" />
@@ -140,11 +170,16 @@
         <EntityContainer Name="GNCiPickModelStoreContainer">
           <EntitySet Name="CarrierSLA" EntityType="Self.CarrierSLA" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="EstatusGNC" EntityType="Self.EstatusGNC" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="ExternalDestination" EntityType="Self.ExternalDestination" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="SuppliedSheet" EntityType="Self.SuppliedSheet" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="SupplyOrder" EntityType="Self.SupplyOrder" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="SupplyOrderDetail" EntityType="Self.SupplyOrderDetail" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="TrackShipmentCarrier" EntityType="Self.TrackShipmentCarrier" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="TrackShipmentDHL" EntityType="Self.TrackShipmentDHL" Schema="dbo" store:Type="Tables" />
+          <AssociationSet Name="FK__ExternalD__Suppl__46B27FE2" Association="Self.FK__ExternalD__Suppl__46B27FE2">
+            <End Role="SupplyOrder" EntitySet="SupplyOrder" />
+            <End Role="ExternalDestination" EntitySet="ExternalDestination" />
+          </AssociationSet>
           <AssociationSet Name="FK__SupplyOrd__Suppl__55F4C372" Association="Self.FK__SupplyOrd__Suppl__55F4C372">
             <End Role="SupplyOrder" EntitySet="SupplyOrder" />
             <End Role="SupplyOrderDetail" EntitySet="SupplyOrderDetail" />
@@ -194,6 +229,7 @@
           <Property Name="CreatedDate" Type="DateTime" Precision="3" />
           <Property Name="OrderTypeId" Type="Int32" />
           <NavigationProperty Name="SupplyOrderDetail" Relationship="Self.FK__SupplyOrd__Suppl__55F4C372" FromRole="SupplyOrder" ToRole="SupplyOrderDetail" />
+          <NavigationProperty Name="ExternalDestination" Relationship="GNCiPickModel.FK__ExternalD__Suppl__46B27FE2" FromRole="SupplyOrder" ToRole="ExternalDestination" />
         </EntityType>
         <EntityType Name="SupplyOrderDetail">
           <Key>
@@ -248,6 +284,11 @@
           <EntitySet Name="TrackShipmentCarrier" EntityType="GNCiPickModel.TrackShipmentCarrier" />
           <EntitySet Name="TrackShipmentDHL" EntityType="GNCiPickModel.TrackShipmentDHL" />
           <EntitySet Name="CarrierSLA" EntityType="GNCiPickModel.CarrierSLA" />
+          <EntitySet Name="ExternalDestination" EntityType="GNCiPickModel.ExternalDestination_Ipick" />
+          <AssociationSet Name="FK__ExternalD__Suppl__46B27FE2" Association="GNCiPickModel.FK__ExternalD__Suppl__46B27FE2">
+            <End Role="SupplyOrder" EntitySet="SupplyOrder" />
+            <End Role="ExternalDestination" EntitySet="ExternalDestination" />
+          </AssociationSet>
         </EntityContainer>
         <ComplexType Name="getEOMSupplyHistory_Result">
           <Property Type="String" Name="pedido" Nullable="true" MaxLength="255" />
@@ -386,6 +427,28 @@
           <Property Name="sla_carrier" Type="Int32" />
           <Property Name="sla_gnc" Type="Int32" />
         </EntityType>
+        <EntityType Name="ExternalDestination_Ipick">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="ExternalId" Type="String" Nullable="false" MaxLength="250" FixedLength="false" Unicode="true" />
+          <Property Name="Name" Type="String" Nullable="false" MaxLength="250" FixedLength="false" Unicode="true" />
+          <Property Name="Phone" Type="String" Nullable="false" MaxLength="250" FixedLength="false" Unicode="true" />
+          <Property Name="State" Type="String" Nullable="false" MaxLength="250" FixedLength="false" Unicode="true" />
+          <Property Name="City" Type="String" Nullable="false" MaxLength="250" FixedLength="false" Unicode="true" />
+          <Property Name="Street" Type="String" Nullable="false" MaxLength="250" FixedLength="false" Unicode="true" />
+          <Property Name="Suburb" Type="String" Nullable="false" MaxLength="250" FixedLength="false" Unicode="true" />
+          <Property Name="Number" Type="String" Nullable="false" MaxLength="250" FixedLength="false" Unicode="true" />
+          <Property Name="PostalCode" Type="String" Nullable="false" MaxLength="5" FixedLength="false" Unicode="true" />
+          <Property Name="AddressReference" Type="String" Nullable="false" MaxLength="250" FixedLength="false" Unicode="true" />
+          <Property Name="CreatedDate" Type="DateTime" Precision="3" />
+          <NavigationProperty Name="SupplyOrder" Relationship="GNCiPickModel.FK__ExternalD__Suppl__46B27FE2" FromRole="ExternalDestination" ToRole="SupplyOrder" />
+        </EntityType>
+        <Association Name="FK__ExternalD__Suppl__46B27FE2">
+          <End Type="GNCiPickModel.SupplyOrder" Role="SupplyOrder" Multiplicity="1" />
+          <End Type="GNCiPickModel.ExternalDestination_Ipick" Role="ExternalDestination" Multiplicity="*" />
+        </Association>
       </Schema>
     </edmx:ConceptualModels>
     <!-- C-S mapping content -->
@@ -607,6 +670,32 @@
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
+          <EntitySetMapping Name="ExternalDestination">
+            <EntityTypeMapping TypeName="GNCiPickModel.ExternalDestination_Ipick">
+              <MappingFragment StoreEntitySet="ExternalDestination">
+                <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
+                <ScalarProperty Name="AddressReference" ColumnName="AddressReference" />
+                <ScalarProperty Name="PostalCode" ColumnName="PostalCode" />
+                <ScalarProperty Name="Number" ColumnName="Number" />
+                <ScalarProperty Name="Suburb" ColumnName="Suburb" />
+                <ScalarProperty Name="Street" ColumnName="Street" />
+                <ScalarProperty Name="City" ColumnName="City" />
+                <ScalarProperty Name="State" ColumnName="State" />
+                <ScalarProperty Name="Phone" ColumnName="Phone" />
+                <ScalarProperty Name="Name" ColumnName="Name" />
+                <ScalarProperty Name="ExternalId" ColumnName="ExternalId" />
+                <ScalarProperty Name="Id" ColumnName="Id" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <AssociationSetMapping Name="FK__ExternalD__Suppl__46B27FE2" TypeName="GNCiPickModel.FK__ExternalD__Suppl__46B27FE2" StoreEntitySet="ExternalDestination">
+            <EndProperty Name="ExternalDestination">
+              <ScalarProperty Name="Id" ColumnName="Id" />
+            </EndProperty>
+            <EndProperty Name="SupplyOrder">
+              <ScalarProperty Name="Id" ColumnName="SupplyOrderId" />
+            </EndProperty>
+          </AssociationSetMapping>
         </EntityContainerMapping>
       </Mapping>
     </edmx:Mappings>

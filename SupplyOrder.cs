@@ -18,6 +18,7 @@ namespace TorreControl
         public SupplyOrder()
         {
             this.SupplyOrderDetail = new HashSet<SupplyOrderDetail>();
+            this.ExternalDestination = new HashSet<ExternalDestination_Ipick>();
         }
     
         public int Id { get; set; }
@@ -35,5 +36,7 @@ namespace TorreControl
     
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<SupplyOrderDetail> SupplyOrderDetail { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<ExternalDestination_Ipick> ExternalDestination { get; set; }
     }
 }
