@@ -1420,7 +1420,7 @@ GROUP BY so.ID, SOD.sku,VI.descripcion,SO.RequestQtty,SO.SuppliedQtty,INV.balanc
                             metodo_compra = x.t1.MetodoCompra,
                             ciudad_compra = x.t1.Ciudad,
                             tienda_origen = x.t1.Tienda,
-                            tienda_surtido = x.t2?.supplier_name,
+                            tienda_surtido = x.t1.TiendaId + " - " + x.t1.Tienda,
                             id_tienda_surtido = x.t2?.supplier_name,
                             cliente_nombre = x.t1.NombreCliente + " " + x.t1.ApellidoCliente,
                             cliente_direccion = null,
@@ -1443,7 +1443,8 @@ GROUP BY so.ID, SOD.sku,VI.descripcion,SO.RequestQtty,SO.SuppliedQtty,INV.balanc
                                 t4?.current_membership_type_code == "ORO" ? "Oro" :
                                 "Non membership"
                             ),
-                            total_orden = x.t1.TotalOrden
+                            total_orden = x.t1.TotalOrden,
+                            tienda_ubicacion = x.t1.Direccion1 + ", " + x.t1.Ciudad + ", " + x.t1.Estado + ", " + x.t1.CodigoPostal
                         };
                     }).ToList();
 
@@ -1490,7 +1491,7 @@ GROUP BY so.ID, SOD.sku,VI.descripcion,SO.RequestQtty,SO.SuppliedQtty,INV.balanc
                             metodo_compra = x.t1.MetodoCompra,
                             ciudad_compra = x.t1.Ciudad,
                             tienda_origen = x.t1.Tienda,
-                            tienda_surtido = x.t2?.supplier_name,
+                            tienda_surtido = x.t1.TiendaId + " - " + x.t1.Tienda,
                             id_tienda_surtido = x.t2?.supplier_name,
                             cliente_nombre = x.t1.NombreCliente + " " + x.t1.ApellidoCliente,
                             cliente_direccion = null,
@@ -1513,7 +1514,8 @@ GROUP BY so.ID, SOD.sku,VI.descripcion,SO.RequestQtty,SO.SuppliedQtty,INV.balanc
                                     t4?.current_membership_type_code == "ORO" ? "Oro" :
                                     "Non membership"
                                 ),
-                            total_orden = x.t1.TotalOrden
+                            total_orden = x.t1.TotalOrden,
+                            tienda_ubicacion = x.t1.Direccion1 + ", " + x.t1.Ciudad + ", " + x.t1.Estado + ", " + x.t1.CodigoPostal
                         };
                     }).ToList();
 
