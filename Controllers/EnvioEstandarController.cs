@@ -49,6 +49,11 @@ namespace TorreControl.Controllers
         private readonly string fuseApiHost = "https://services.axera.com:9000/";
         private readonly string basicUser = "srvgncops"; // Usuario
         private readonly string basicPassword = "j16pLfqk23pk"; // Contraseña
+        private readonly CRMEntities _contextCRM;
+        public EnvioEstandarController(CRMEntities cRMEntities)
+        {
+            _contextCRM = cRMEntities;
+        }
 
         public ActionResult Dashboard()
         {
@@ -961,7 +966,7 @@ GROUP BY so.ID, SOD.sku,VI.descripcion,SO.RequestQtty,SO.SuppliedQtty,INV.balanc
                                     var tienda = Int32.Parse(modelo.id_tienda_surtido);
                                     var productos = db.Inventario.Where(w => w.store == tienda && arr.Contains(w.sku)).ToList();
 
-                                    if (productos != null)
+                                    if (productos != null && productos.Count > 0)
                                     {
                                         foreach (var item in productos)
                                         {
@@ -1374,37 +1379,73 @@ GROUP BY so.ID, SOD.sku,VI.descripcion,SO.RequestQtty,SO.SuppliedQtty,INV.balanc
 
             using (var db = new EOMNotifyEntities())
             {
+                var db2 = _contextCRM;
                 if (orden != null)
                 {
                     //lista_pedidos_pickup = db.EOMNotification_HeaderPickUp.Where(w => (w.OrderDate >= fechaIni && w.OrderDate <= fechaFin) && w.MetodoEntrega == "pickup" && w.OrderNumber == orden).ToList();
+                    var resultadosBase = (
+                        from t1 in db.EOMNotification_HeaderPickUp.Where(w => (w.OrderDate >= fechaIni && w.OrderDate <= fechaFin) && w.MetodoEntrega == "pickup" && w.OrderNumber == orden)
+                        from t2 in db.EOMNotification_Detail.Where(o => t1.OrderNumber == o.order_number).OrderByDescending(o => o.fecha_creacion).Take(1).DefaultIfEmpty()
+                        from t3 in db.EOMNotification_Header.Where(h => t1.OrderNumber == h.orden_number).OrderByDescending(h => h.fecha_creacion).Take(1).DefaultIfEmpty()
+                        select new
+                        {
+                            t1,
+                            t2,
+                            t3,
+                            customerId = t3.customer_crm_id
+                        })
+                        .ToList();
 
-                    lista_pickup = (from t1 in db.EOMNotification_HeaderPickUp.Where(w => (w.OrderDate >= fechaIni && w.OrderDate <= fechaFin) && w.MetodoEntrega == "pickup" && w.OrderNumber == orden)
-                                    from t2 in db.EOMNotification_Detail.Where(o => t1.OrderNumber == o.order_number).OrderByDescending(o => o.fecha_creacion).Take(1).DefaultIfEmpty()
-                                    select new ViewModelOrdenes
-                                    {
-                                        orden = t1.OrderNumber,
-                                        fecha_orden = t1.OrderDate,
-                                        metodo_compra = t1.MetodoCompra,
-                                        ciudad_compra = t1.Ciudad,
-                                        tienda_origen = t1.Tienda,
-                                        tienda_surtido = t2.supplier_name,
-                                        id_tienda_surtido = t2.supplier_name,
-                                        cliente_nombre = t1.NombreCliente + " " + t1.ApellidoCliente,
-                                        cliente_direccion = null,
-                                        cliente_telefono = t1.TelefonoCliente,
-                                        cliente_correo = t1.CorreoCliente,
-                                        metodo_pago = t1.MetodoPago,
-                                        metodo_entrega = t1.MetodoEntrega,
-                                        piezas = t1.TotalPiezas,
-                                        estatus_id = t2.item_status_id,
-                                        estatus = (
-                                        t2.item_status_id == "4" ? "Pendiente" :
-                                        t2.item_status_id == "15" ? "Surtida" :
-                                        t2.item_status_id == "17" ? "Entregada" :
-                                        t2.item_status_id == "29" ? "Cancelada" : t2.item_status_description
-                                        ),
-                                        total_orden = t1.TotalOrden
-                                    }).ToList();
+                    var customerIds = resultadosBase
+                        .Where(x => x.customerId != null)
+                        .Select(x => x.customerId.ToString())
+                        .Distinct()
+                        .ToList();
+
+                    var datosCRM = _contextCRM.customer_loyalty_plan
+                        .Where(clp => customerIds.Contains(clp.customer_id.ToString()))
+                        .GroupBy(clp => clp.customer_id.ToString())
+                        .Select(g => g.OrderByDescending(clp => clp.create_date).FirstOrDefault())
+                        .ToList();
+
+
+                    lista_pickup = resultadosBase.Select(x =>
+                    {
+                        var t4 = datosCRM.FirstOrDefault(clp => clp.customer_id.ToString() == x.customerId?.ToString());
+
+                        return new ViewModelOrdenes
+                        {
+                            orden = x.t1.OrderNumber,
+                            fecha_orden = x.t1.OrderDate,
+                            metodo_compra = x.t1.MetodoCompra,
+                            ciudad_compra = x.t1.Ciudad,
+                            tienda_origen = x.t1.Tienda,
+                            tienda_surtido = x.t2?.supplier_name,
+                            id_tienda_surtido = x.t2?.supplier_name,
+                            cliente_nombre = x.t1.NombreCliente + " " + x.t1.ApellidoCliente,
+                            cliente_direccion = null,
+                            cliente_telefono = x.t1.TelefonoCliente,
+                            cliente_correo = x.t1.CorreoCliente,
+                            metodo_pago = x.t1.MetodoPago,
+                            metodo_entrega = x.t1.MetodoEntrega,
+                            piezas = x.t1.TotalPiezas,
+                            estatus_id = x.t2?.item_status_id,
+                            estatus = (
+                                x.t2?.item_status_id == "4" ? "Pendiente" :
+                                x.t2?.item_status_id == "15" ? "Surtida" :
+                                x.t2?.item_status_id == "17" ? "Entregada" :
+                                x.t2?.item_status_id == "29" ? "Cancelada" :
+                                x.t2?.item_status_description
+                            ),
+                            membresia = (
+                                t4?.current_membership_type_code == "BRON" ? "Bronce" :
+                                t4?.current_membership_type_code == "LOYL" ? "Plata" :
+                                t4?.current_membership_type_code == "ORO" ? "Oro" :
+                                "Non membership"
+                            ),
+                            total_orden = x.t1.TotalOrden
+                        };
+                    }).ToList();
 
                     if (temp.Contains("all") == false)
                     {
@@ -1414,33 +1455,67 @@ GROUP BY so.ID, SOD.sku,VI.descripcion,SO.RequestQtty,SO.SuppliedQtty,INV.balanc
                 else
                 {
                     //lista_pedidos_pickup = db.EOMNotification_HeaderPickUp.Where(w => (w.OrderDate >= fechaIni && w.OrderDate <= fechaFin) && w.MetodoEntrega == "pickup").ToList();
-                    lista_pickup = (from t1 in db.EOMNotification_HeaderPickUp.Where(w => (w.OrderDate >= fechaIni && w.OrderDate <= fechaFin) && w.MetodoEntrega == "pickup")
-                                    from t2 in db.EOMNotification_Detail.Where(o => t1.OrderNumber == o.order_number).OrderByDescending(o => o.fecha_creacion).Take(1).DefaultIfEmpty()
-                                    select new ViewModelOrdenes
-                                    {
-                                        orden = t1.OrderNumber,
-                                        fecha_orden = t1.OrderDate,
-                                        metodo_compra = t1.MetodoCompra,
-                                        ciudad_compra = t1.Ciudad,
-                                        tienda_origen = t1.Tienda,
-                                        tienda_surtido = t2.supplier_name,
-                                        id_tienda_surtido = t2.supplier_name,
-                                        cliente_nombre = t1.NombreCliente + " " + t1.ApellidoCliente,
-                                        cliente_direccion = null,
-                                        cliente_telefono = t1.TelefonoCliente,
-                                        cliente_correo = t1.CorreoCliente,
-                                        metodo_pago = t1.MetodoPago,
-                                        metodo_entrega = t1.MetodoEntrega,
-                                        piezas = t1.TotalPiezas,
-                                        estatus_id = t2.item_status_id,
-                                        estatus = (
-                                        t2.item_status_id == "4" ? "Pendiente" :
-                                        t2.item_status_id == "15" ? "Surtida" :
-                                        t2.item_status_id == "17" ? "Entregada" :
-                                        t2.item_status_id == "29" ? "Cancelada" : t2.item_status_description
-                                        ),
-                                        total_orden = t1.TotalOrden
-                                    }).ToList();
+                    var resultadosBase = (
+                        from t1 in db.EOMNotification_HeaderPickUp.Where(w => (w.OrderDate >= fechaIni && w.OrderDate <= fechaFin) && w.MetodoEntrega == "pickup")
+                        from t2 in db.EOMNotification_Detail.Where(o => t1.OrderNumber == o.order_number).OrderByDescending(o => o.fecha_creacion).Take(1).DefaultIfEmpty()
+                        from t3 in db.EOMNotification_Header.Where(h => t1.OrderNumber == h.orden_number).OrderByDescending(h => h.fecha_creacion).Take(1).DefaultIfEmpty()
+                        select new
+                        {
+                            t1,
+                            t2,
+                            t3,
+                            customerId = t3.customer_crm_id
+                        })
+                        .ToList();
+
+                    var customerIds = resultadosBase
+                        .Where(x => x.customerId != null)
+                        .Select(x => x.customerId.ToString())
+                        .Distinct()
+                        .ToList();
+
+                    var datosCRM = _contextCRM.customer_loyalty_plan
+                        .Where(clp => customerIds.Contains(clp.customer_id.ToString()))
+                        .GroupBy(clp => clp.customer_id.ToString())
+                        .Select(g => g.OrderByDescending(clp => clp.create_date).FirstOrDefault())
+                        .ToList();
+
+                    lista_pickup = resultadosBase.Select(x =>
+                    {
+                        var t4 = datosCRM.FirstOrDefault(clp => clp.customer_id.ToString() == x.customerId?.ToString());
+                        return new ViewModelOrdenes
+                        {
+                            orden = x.t1.OrderNumber,
+                            fecha_orden = x.t1.OrderDate,
+                            metodo_compra = x.t1.MetodoCompra,
+                            ciudad_compra = x.t1.Ciudad,
+                            tienda_origen = x.t1.Tienda,
+                            tienda_surtido = x.t2?.supplier_name,
+                            id_tienda_surtido = x.t2?.supplier_name,
+                            cliente_nombre = x.t1.NombreCliente + " " + x.t1.ApellidoCliente,
+                            cliente_direccion = null,
+                            cliente_telefono = x.t1.TelefonoCliente,
+                            cliente_correo = x.t1.CorreoCliente,
+                            metodo_pago = x.t1.MetodoPago,
+                            metodo_entrega = x.t1.MetodoEntrega,
+                            piezas = x.t1.TotalPiezas,
+                            estatus_id = x.t2?.item_status_id,
+                            estatus = (
+                                    x.t2?.item_status_id == "4" ? "Pendiente" :
+                                    x.t2?.item_status_id == "15" ? "Surtida" :
+                                    x.t2?.item_status_id == "17" ? "Entregada" :
+                                    x.t2?.item_status_id == "29" ? "Cancelada" :
+                                    x.t2?.item_status_description
+                                ),
+                            membresia = (
+                                    t4?.current_membership_type_code == "BRON" ? "Bronce" :
+                                    t4?.current_membership_type_code == "LOYL" ? "Plata" :
+                                    t4?.current_membership_type_code == "ORO" ? "Oro" :
+                                    "Non membership"
+                                ),
+                            total_orden = x.t1.TotalOrden
+                        };
+                    }).ToList();
 
                     if (temp.Contains("all") == false)
                     {

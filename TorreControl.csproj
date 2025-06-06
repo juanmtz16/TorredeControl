@@ -301,6 +301,24 @@
     <Compile Include="Controllers\Serializer.cs" />
     <Compile Include="Controllers\SLAController.cs" />
     <Compile Include="Controllers\VentasController.cs" />
+    <Compile Include="crmEntity.Context.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>crmEntity.Context.tt</DependentUpon>
+    </Compile>
+    <Compile Include="crmEntity.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>crmEntity.tt</DependentUpon>
+    </Compile>
+    <Compile Include="crmEntity.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>crmEntity.edmx</DependentUpon>
+    </Compile>
+    <Compile Include="customer_loyalty_plan.cs">
+      <DependentUpon>crmEntity.tt</DependentUpon>
+    </Compile>
     <Compile Include="EOM.Context.cs">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
@@ -4586,6 +4604,16 @@
     <Content Include="Content\datatable_style.css" />
     <Content Include="Content\twitter_bootstrap.css" />
     <Content Include="Content\style.css" />
+    <Content Include="crmEntity.Context.tt">
+      <Generator>TextTemplatingFileGenerator</Generator>
+      <DependentUpon>crmEntity.edmx</DependentUpon>
+      <LastGenOutput>crmEntity.Context.cs</LastGenOutput>
+    </Content>
+    <Content Include="crmEntity.tt">
+      <Generator>TextTemplatingFileGenerator</Generator>
+      <DependentUpon>crmEntity.edmx</DependentUpon>
+      <LastGenOutput>crmEntity.cs</LastGenOutput>
+    </Content>
     <Content Include="EmailTemplates\RetrasoAsignacion.html" />
     <Content Include="EOM.Context.tt">
       <Generator>TextTemplatingFileGenerator</Generator>
@@ -4800,6 +4828,13 @@
     <Content Include="Content\boxicons\fonts\brands\boxicons-brands.ttf" />
     <Content Include="Content\boxicons\fonts\brands\boxicons-brands.woff" />
     <Content Include="Content\boxicons\fonts\brands\boxicons-brands.woff2" />
+    <EntityDeploy Include="crmEntity.edmx">
+      <Generator>EntityModelCodeGenerator</Generator>
+      <LastGenOutput>crmEntity.Designer.cs</LastGenOutput>
+    </EntityDeploy>
+    <Content Include="crmEntity.edmx.diagram">
+      <DependentUpon>crmEntity.edmx</DependentUpon>
+    </Content>
     <None Include="Properties\Settings.settings">
       <Generator>SettingsSingleFileGenerator</Generator>
       <LastGenOutput>Settings.Designer.cs</LastGenOutput>

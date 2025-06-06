@@ -20,6 +20,7 @@ namespace TorreControl
             var container = new UnityContainer();
 
             container.RegisterType<EOMNotifyEntities>();
+            container.RegisterType<CRMEntities>();
             container.RegisterType<VentasService>();
 
             DependencyResolver.SetResolver(new UnityDependencyResolver(container));

@@ -1,0 +1,173 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+  <!-- EF Runtime content -->
+  <edmx:Runtime>
+    <!-- SSDL content -->
+    <edmx:StorageModels>
+      <Schema Namespace="cm_xpr_01Model.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+        <EntityType Name="customer_loyalty_plan">
+          <Key>
+            <PropertyRef Name="customer_id" />
+            <PropertyRef Name="loyalty_plan_id" />
+            <PropertyRef Name="join_date" />
+          </Key>
+          <Property Name="customer_id" Type="int" Nullable="false" />
+          <Property Name="loyalty_plan_id" Type="int" Nullable="false" />
+          <Property Name="join_date" Type="smalldatetime" Nullable="false" />
+          <Property Name="current_membership_type_code" Type="nchar" MaxLength="4" Nullable="false" />
+          <Property Name="last_membership_action_code" Type="tinyint" Nullable="false" />
+          <Property Name="last_renewal_date" Type="smalldatetime" />
+          <Property Name="last_activity_date" Type="smalldatetime" />
+          <Property Name="termination_date" Type="smalldatetime" />
+          <Property Name="last_upgrade_assess_date" Type="smalldatetime" />
+          <Property Name="last_downgrade_assess_date" Type="smalldatetime" />
+          <Property Name="downgrade_reassess_date" Type="smalldatetime" />
+          <Property Name="last_renewal_assess_date" Type="smalldatetime" />
+          <Property Name="last_expiration_assess_date" Type="smalldatetime" />
+          <Property Name="last_termination_assess_date" Type="smalldatetime" />
+          <Property Name="termination_reassess_date" Type="smalldatetime" />
+          <Property Name="downgrade_eligibility_date" Type="smalldatetime" />
+          <Property Name="total_points_sale" Type="bigint" />
+          <Property Name="total_points_redemption" Type="bigint" />
+          <Property Name="total_points_adjustment" Type="bigint" />
+          <Property Name="total_points_expired" Type="bigint" />
+          <Property Name="total_bonus_points" Type="bigint" Nullable="false" />
+          <Property Name="no_redemptions" Type="int" />
+          <Property Name="points_current_balance" Type="bigint" Nullable="false" />
+          <Property Name="last_date_points_expired" Type="datetime" />
+          <Property Name="last_no_points_expired" Type="bigint" />
+          <Property Name="last_date_points_posted" Type="datetime" />
+          <Property Name="create_store_no" Type="int" />
+          <Property Name="modify_store_no" Type="int" />
+          <Property Name="create_user_id" Type="int" Nullable="false" />
+          <Property Name="create_date" Type="datetime" Nullable="false" />
+          <Property Name="modify_user_id" Type="int" Nullable="false" />
+          <Property Name="modify_date" Type="datetime" Nullable="false" />
+          <Property Name="timestamp" Type="timestamp" StoreGeneratedPattern="Computed" />
+          <Property Name="points_pending" Type="bigint" Nullable="false" />
+          <Property Name="points_current_incl_pending" Type="bigint" StoreGeneratedPattern="Computed" />
+        </EntityType>
+        <EntityContainer Name="cm_xpr_01ModelStoreContainer">
+          <EntitySet Name="customer_loyalty_plan" EntityType="Self.customer_loyalty_plan" Schema="dbo" store:Type="Tables" />
+        </EntityContainer>
+      </Schema>
+    </edmx:StorageModels>
+    <!-- CSDL content -->
+    <edmx:ConceptualModels>
+      <Schema Namespace="cm_xpr_01Model" Alias="Self" annotation:UseStrongSpatialTypes="false" xmlns:annotation="http://schemas.microsoft.com/ado/2009/02/edm/annotation" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm">
+        <EntityType Name="customer_loyalty_plan">
+          <Key>
+            <PropertyRef Name="customer_id" />
+            <PropertyRef Name="loyalty_plan_id" />
+            <PropertyRef Name="join_date" />
+          </Key>
+          <Property Name="customer_id" Type="Int32" Nullable="false" />
+          <Property Name="loyalty_plan_id" Type="Int32" Nullable="false" />
+          <Property Name="join_date" Type="DateTime" Nullable="false" Precision="0" />
+          <Property Name="current_membership_type_code" Type="String" MaxLength="4" FixedLength="true" Unicode="true" Nullable="false" />
+          <Property Name="last_membership_action_code" Type="Byte" Nullable="false" />
+          <Property Name="last_renewal_date" Type="DateTime" Precision="0" />
+          <Property Name="last_activity_date" Type="DateTime" Precision="0" />
+          <Property Name="termination_date" Type="DateTime" Precision="0" />
+          <Property Name="last_upgrade_assess_date" Type="DateTime" Precision="0" />
+          <Property Name="last_downgrade_assess_date" Type="DateTime" Precision="0" />
+          <Property Name="downgrade_reassess_date" Type="DateTime" Precision="0" />
+          <Property Name="last_renewal_assess_date" Type="DateTime" Precision="0" />
+          <Property Name="last_expiration_assess_date" Type="DateTime" Precision="0" />
+          <Property Name="last_termination_assess_date" Type="DateTime" Precision="0" />
+          <Property Name="termination_reassess_date" Type="DateTime" Precision="0" />
+          <Property Name="downgrade_eligibility_date" Type="DateTime" Precision="0" />
+          <Property Name="total_points_sale" Type="Int64" />
+          <Property Name="total_points_redemption" Type="Int64" />
+          <Property Name="total_points_adjustment" Type="Int64" />
+          <Property Name="total_points_expired" Type="Int64" />
+          <Property Name="total_bonus_points" Type="Int64" Nullable="false" />
+          <Property Name="no_redemptions" Type="Int32" />
+          <Property Name="points_current_balance" Type="Int64" Nullable="false" />
+          <Property Name="last_date_points_expired" Type="DateTime" Precision="3" />
+          <Property Name="last_no_points_expired" Type="Int64" />
+          <Property Name="last_date_points_posted" Type="DateTime" Precision="3" />
+          <Property Name="create_store_no" Type="Int32" />
+          <Property Name="modify_store_no" Type="Int32" />
+          <Property Name="create_user_id" Type="Int32" Nullable="false" />
+          <Property Name="create_date" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="modify_user_id" Type="Int32" Nullable="false" />
+          <Property Name="modify_date" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="timestamp" Type="Binary" MaxLength="8" FixedLength="true" annotation:StoreGeneratedPattern="Computed" />
+          <Property Name="points_pending" Type="Int64" Nullable="false" />
+          <Property Name="points_current_incl_pending" Type="Int64" annotation:StoreGeneratedPattern="Computed" />
+        </EntityType>
+        <EntityContainer Name="CRMEntities" annotation:LazyLoadingEnabled="true">
+          <EntitySet Name="customer_loyalty_plan" EntityType="Self.customer_loyalty_plan" />
+        </EntityContainer>
+      </Schema>
+    </edmx:ConceptualModels>
+    <!-- C-S mapping content -->
+    <edmx:Mappings>
+      <Mapping Space="C-S" xmlns="http://schemas.microsoft.com/ado/2009/11/mapping/cs">
+        <EntityContainerMapping StorageEntityContainer="cm_xpr_01ModelStoreContainer" CdmEntityContainer="CRMEntities">
+          <EntitySetMapping Name="customer_loyalty_plan">
+            <EntityTypeMapping TypeName="cm_xpr_01Model.customer_loyalty_plan">
+              <MappingFragment StoreEntitySet="customer_loyalty_plan">
+                <ScalarProperty Name="customer_id" ColumnName="customer_id" />
+                <ScalarProperty Name="loyalty_plan_id" ColumnName="loyalty_plan_id" />
+                <ScalarProperty Name="join_date" ColumnName="join_date" />
+                <ScalarProperty Name="current_membership_type_code" ColumnName="current_membership_type_code" />
+                <ScalarProperty Name="last_membership_action_code" ColumnName="last_membership_action_code" />
+                <ScalarProperty Name="last_renewal_date" ColumnName="last_renewal_date" />
+                <ScalarProperty Name="last_activity_date" ColumnName="last_activity_date" />
+                <ScalarProperty Name="termination_date" ColumnName="termination_date" />
+                <ScalarProperty Name="last_upgrade_assess_date" ColumnName="last_upgrade_assess_date" />
+                <ScalarProperty Name="last_downgrade_assess_date" ColumnName="last_downgrade_assess_date" />
+                <ScalarProperty Name="downgrade_reassess_date" ColumnName="downgrade_reassess_date" />
+                <ScalarProperty Name="last_renewal_assess_date" ColumnName="last_renewal_assess_date" />
+                <ScalarProperty Name="last_expiration_assess_date" ColumnName="last_expiration_assess_date" />
+                <ScalarProperty Name="last_termination_assess_date" ColumnName="last_termination_assess_date" />
+                <ScalarProperty Name="termination_reassess_date" ColumnName="termination_reassess_date" />
+                <ScalarProperty Name="downgrade_eligibility_date" ColumnName="downgrade_eligibility_date" />
+                <ScalarProperty Name="total_points_sale" ColumnName="total_points_sale" />
+                <ScalarProperty Name="total_points_redemption" ColumnName="total_points_redemption" />
+                <ScalarProperty Name="total_points_adjustment" ColumnName="total_points_adjustment" />
+                <ScalarProperty Name="total_points_expired" ColumnName="total_points_expired" />
+                <ScalarProperty Name="total_bonus_points" ColumnName="total_bonus_points" />
+                <ScalarProperty Name="no_redemptions" ColumnName="no_redemptions" />
+                <ScalarProperty Name="points_current_balance" ColumnName="points_current_balance" />
+                <ScalarProperty Name="last_date_points_expired" ColumnName="last_date_points_expired" />
+                <ScalarProperty Name="last_no_points_expired" ColumnName="last_no_points_expired" />
+                <ScalarProperty Name="last_date_points_posted" ColumnName="last_date_points_posted" />
+                <ScalarProperty Name="create_store_no" ColumnName="create_store_no" />
+                <ScalarProperty Name="modify_store_no" ColumnName="modify_store_no" />
+                <ScalarProperty Name="create_user_id" ColumnName="create_user_id" />
+                <ScalarProperty Name="create_date" ColumnName="create_date" />
+                <ScalarProperty Name="modify_user_id" ColumnName="modify_user_id" />
+                <ScalarProperty Name="modify_date" ColumnName="modify_date" />
+                <ScalarProperty Name="timestamp" ColumnName="timestamp" />
+                <ScalarProperty Name="points_pending" ColumnName="points_pending" />
+                <ScalarProperty Name="points_current_incl_pending" ColumnName="points_current_incl_pending" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+        </EntityContainerMapping>
+      </Mapping>
+    </edmx:Mappings>
+  </edmx:Runtime>
+  <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <Connection>
+      <DesignerInfoPropertySet>
+        <DesignerProperty Name="MetadataArtifactProcessing" Value="EmbedInOutputAssembly" />
+      </DesignerInfoPropertySet>
+    </Connection>
+    <Options>
+      <DesignerInfoPropertySet>
+        <DesignerProperty Name="ValidateOnBuild" Value="true" />
+        <DesignerProperty Name="EnablePluralization" Value="false" />
+        <DesignerProperty Name="IncludeForeignKeysInModel" Value="true" />
+        <DesignerProperty Name="UseLegacyProvider" Value="false" />
+        <DesignerProperty Name="CodeGenerationStrategy" Value="Ninguno" />
+      </DesignerInfoPropertySet>
+    </Options>
+    <!-- Diagram content (shape and connector positions) -->
+    <Diagrams></Diagrams>
+  </Designer>
+</edmx:Edmx>
