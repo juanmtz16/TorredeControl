@@ -433,6 +433,9 @@
       <DesignTime>True</DesignTime>
       <DependentUpon>Merch.edmx</DependentUpon>
     </Compile>
+    <Compile Include="Models\Carrier\DHLRateResponse.cs" />
+    <Compile Include="Models\Carrier\DHLShipmentRequest.cs" />
+    <Compile Include="Models\Carrier\DHLRateRequest.cs" />
     <Compile Include="Models\DashboardTransitoRappiViewModel.cs" />
     <Compile Include="Models\DashboardTransitoUnionViewModel.cs" />
     <Compile Include="Models\DashboardTransitoViewModel.cs" />
@@ -479,6 +482,7 @@
     <Compile Include="Models\VMordermerch.cs" />
     <Compile Include="Models\VMOrdRec.cs" />
     <Compile Include="Models\VMPickPack.cs" />
+    <Compile Include="Models\VMAlert.cs" />
     <Compile Include="Models\VMRappi.cs" />
     <Compile Include="Models\VMReporteUTF.cs" />
     <Compile Include="MotivosRechazos.cs">
@@ -524,7 +528,12 @@
       <DependentUpon>iPick.tt</DependentUpon>
     </Compile>
     <Compile Include="Services\BOrders.cs" />
-    <Compile Include="Services\CarrierService.cs" />
+    <Compile Include="Services\Carriers\BoxSizes.cs" />
+    <Compile Include="Services\Carriers\CarrierService.cs" />
+    <Compile Include="Services\Carriers\DHL\DHLConstants.cs" />
+    <Compile Include="Services\Carriers\DHL\DhlMex.cs" />
+    <Compile Include="Services\Carriers\DHL\SoapServiceDHL.cs" />
+    <Compile Include="Services\Carriers\DHL\SoapError.cs" />
     <Compile Include="Services\EmailService.cs" />
     <Compile Include="Services\GetConfiguration.cs" />
     <Compile Include="Services\GetData.cs" />
@@ -606,6 +615,15 @@
     </Compile>
     <Compile Include="Usuarios.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
+    </Compile>
+    <Compile Include="VIEW_IPICK_PRODUCTOS.cs">
+      <DependentUpon>iPick.tt</DependentUpon>
+    </Compile>
+    <Compile Include="VIEW_IPICK_PRODUCTOS_SAT_KEY.cs">
+      <DependentUpon>iPick.tt</DependentUpon>
+    </Compile>
+    <Compile Include="VIEW_IPICK_TIENDAS_INV.cs">
+      <DependentUpon>iPick.tt</DependentUpon>
     </Compile>
   </ItemGroup>
   <ItemGroup>

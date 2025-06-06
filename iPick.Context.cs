@@ -40,6 +40,9 @@ namespace TorreControl
         public virtual DbSet<PostalCodeAndStore> PostalCodeAndStore { get; set; }
         public virtual DbSet<PostalCode> PostalCode { get; set; }
         public virtual DbSet<ExternalDestination_alias> ExternalDestination_alias { get; set; }
+        public virtual DbSet<VIEW_IPICK_PRODUCTOS_SAT_KEY> VIEW_IPICK_PRODUCTOS_SAT_KEY { get; set; }
+        public virtual DbSet<VIEW_IPICK_TIENDAS_INV> VIEW_IPICK_TIENDAS_INV { get; set; }
+        public virtual DbSet<VIEW_IPICK_PRODUCTOS> VIEW_IPICK_PRODUCTOS { get; set; }
     
         public virtual ObjectResult<getEOMSupplyHistory_Result> getEOMSupplyHistory(string eom_order)
         {
@@ -103,6 +106,19 @@ namespace TorreControl
                 new ObjectParameter("status", typeof(int));
     
             return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<getOrdersDetail_Result1>("getOrdersDetail", fecha_inicialParameter, fecha_finalParameter, no_pedidoParameter, statusParameter);
+        }
+    
+        public virtual ObjectResult<Nullable<System.DateTime>> GetnextDayAvailableCarrier(Nullable<System.DateTime> current_date, Nullable<int> ownerID)
+        {
+            var current_dateParameter = current_date.HasValue ?
+                new ObjectParameter("current_date", current_date) :
+                new ObjectParameter("current_date", typeof(System.DateTime));
+    
+            var ownerIDParameter = ownerID.HasValue ?
+                new ObjectParameter("ownerID", ownerID) :
+                new ObjectParameter("ownerID", typeof(int));
+    
+            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<Nullable<System.DateTime>>("GetnextDayAvailableCarrier", current_dateParameter, ownerIDParameter);
         }
     }
 }

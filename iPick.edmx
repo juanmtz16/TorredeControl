@@ -211,6 +211,78 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.PostalCode' no tiene definida n
           <Property Name="ServiceAreaCode" Type="nvarchar" MaxLength="50" />
           <Property Name="ServiceAreaCode_Description" Type="nvarchar" MaxLength="200" />
         </EntityType>
+        <!--Errores durante la generación:
+advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_PRODUCTOS' no tiene definida ninguna clave principal. Se ha inferido la clave y la definición se creado como una vista o tabla de solo lectura.-->
+        <EntityType Name="VIEW_IPICK_PRODUCTOS">
+          <Key>
+            <PropertyRef Name="Sku" />
+            <PropertyRef Name="Fecha" />
+            <PropertyRef Name="Estatus" />
+            <PropertyRef Name="Localizador" />
+            <PropertyRef Name="LocalizadorEcomm" />
+          </Key>
+          <Property Name="Sku" Type="nvarchar" MaxLength="20" Nullable="false" />
+          <Property Name="Descripcion" Type="nvarchar" MaxLength="120" />
+          <Property Name="Fecha" Type="smalldatetime" Nullable="false" />
+          <Property Name="Estatus" Type="varchar" MaxLength="1" Nullable="false" />
+          <Property Name="Localizador" Type="nvarchar" MaxLength="30" Nullable="false" />
+          <Property Name="Lote" Type="nvarchar" MaxLength="30" />
+          <Property Name="Cant" Type="nvarchar" MaxLength="30" />
+          <Property Name="Width" Type="numeric" Precision="5" Scale="2" />
+          <Property Name="Height" Type="numeric" Precision="5" Scale="2" />
+          <Property Name="Lenght" Type="numeric" Precision="5" Scale="2" />
+          <Property Name="Weight" Type="numeric" Precision="5" Scale="2" />
+          <Property Name="LocalizadorEcomm" Type="nvarchar" MaxLength="30" Nullable="false" />
+          <Property Name="url_image" Type="nvarchar" MaxLength="255" />
+          <Property Name="LocalizadorSPE" Type="nvarchar" MaxLength="30" />
+        </EntityType>
+        <!--Errores durante la generación:
+advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_PRODUCTOS_SAT_KEY' no tiene definida ninguna clave principal. Se ha inferido la clave y la definición se creado como una vista o tabla de solo lectura.-->
+        <EntityType Name="VIEW_IPICK_PRODUCTOS_SAT_KEY">
+          <Key>
+            <PropertyRef Name="Sku" />
+            <PropertyRef Name="Fecha" />
+            <PropertyRef Name="Estatus" />
+            <PropertyRef Name="Localizador" />
+            <PropertyRef Name="LocalizadorEcomm" />
+          </Key>
+          <Property Name="Sku" Type="nvarchar" MaxLength="20" Nullable="false" />
+          <Property Name="Descripcion" Type="nvarchar" MaxLength="120" />
+          <Property Name="Fecha" Type="smalldatetime" Nullable="false" />
+          <Property Name="Estatus" Type="varchar" MaxLength="1" Nullable="false" />
+          <Property Name="Localizador" Type="nvarchar" MaxLength="30" Nullable="false" />
+          <Property Name="Lote" Type="nvarchar" MaxLength="30" />
+          <Property Name="Cant" Type="nvarchar" MaxLength="30" />
+          <Property Name="Width" Type="numeric" Precision="5" Scale="2" />
+          <Property Name="Height" Type="numeric" Precision="5" Scale="2" />
+          <Property Name="Lenght" Type="numeric" Precision="5" Scale="2" />
+          <Property Name="Weight" Type="numeric" Precision="5" Scale="2" />
+          <Property Name="LocalizadorEcomm" Type="nvarchar" MaxLength="30" Nullable="false" />
+          <Property Name="url_image" Type="int" />
+          <Property Name="LocalizadorSPE" Type="nvarchar" MaxLength="30" />
+          <Property Name="sat_key" Type="nvarchar" MaxLength="50" />
+        </EntityType>
+        <!--Errores durante la generación:
+advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tiene definida ninguna clave principal. Se ha inferido la clave y la definición se creado como una vista o tabla de solo lectura.-->
+        <EntityType Name="VIEW_IPICK_TIENDAS_INV">
+          <Key>
+            <PropertyRef Name="location_code" />
+            <PropertyRef Name="location_name" />
+            <PropertyRef Name="address_email" />
+          </Key>
+          <Property Name="location_code" Type="nvarchar" MaxLength="20" Nullable="false" />
+          <Property Name="location_name" Type="nvarchar" MaxLength="60" Nullable="false" />
+          <Property Name="latitude" Type="numeric" Precision="10" Scale="6" />
+          <Property Name="longitude" Type="numeric" Precision="10" Scale="6" />
+          <Property Name="address_name" Type="nvarchar" MaxLength="60" />
+          <Property Name="address_line1" Type="nvarchar" MaxLength="50" />
+          <Property Name="address_line2" Type="nvarchar" MaxLength="50" />
+          <Property Name="address_city" Type="nvarchar" MaxLength="20" />
+          <Property Name="address_state" Type="nvarchar" MaxLength="20" />
+          <Property Name="address_zip_code" Type="nvarchar" MaxLength="15" />
+          <Property Name="address_email" Type="nvarchar" MaxLength="60" Nullable="false" />
+          <Property Name="contact_number" Type="nvarchar" MaxLength="50" />
+        </EntityType>
         <Association Name="FK__ExternalD__Suppl__46B27FE2">
           <End Role="SupplyOrder" Type="Self.SupplyOrder" Multiplicity="1" />
           <End Role="ExternalDestination" Type="Self.ExternalDestination" Multiplicity="*" />
@@ -382,6 +454,10 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.PostalCode' no tiene definida n
         <Function Name="getEOMSupplyHistory" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
           <Parameter Name="eom_order" Type="nvarchar" Mode="In" />
         </Function>
+        <Function Name="GetnextDayAvailableCarrier" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="current_date" Type="datetime" Mode="In" />
+          <Parameter Name="ownerID" Type="int" Mode="In" />
+        </Function>
         <Function Name="getOrdersDetail" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
           <Parameter Name="fecha_inicial" Type="varchar" Mode="In" />
           <Parameter Name="fecha_final" Type="varchar" Mode="In" />
@@ -419,6 +495,59 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.PostalCode' no tiene definida n
     [PostalCode].[ServiceLocal] AS [ServiceLocal], 
     [PostalCode].[CarrierId] AS [CarrierId]
     FROM [dbo].[PostalCode] AS [PostalCode]</DefiningQuery>
+          </EntitySet>
+          <EntitySet Name="VIEW_IPICK_PRODUCTOS" EntityType="Self.VIEW_IPICK_PRODUCTOS" store:Type="Views" store:Schema="dbo">
+            <DefiningQuery>SELECT 
+    [VIEW_IPICK_PRODUCTOS].[Sku] AS [Sku], 
+    [VIEW_IPICK_PRODUCTOS].[Descripcion] AS [Descripcion], 
+    [VIEW_IPICK_PRODUCTOS].[Fecha] AS [Fecha], 
+    [VIEW_IPICK_PRODUCTOS].[Estatus] AS [Estatus], 
+    [VIEW_IPICK_PRODUCTOS].[Localizador] AS [Localizador], 
+    [VIEW_IPICK_PRODUCTOS].[Lote] AS [Lote], 
+    [VIEW_IPICK_PRODUCTOS].[Cant] AS [Cant], 
+    [VIEW_IPICK_PRODUCTOS].[Width] AS [Width], 
+    [VIEW_IPICK_PRODUCTOS].[Height] AS [Height], 
+    [VIEW_IPICK_PRODUCTOS].[Lenght] AS [Lenght], 
+    [VIEW_IPICK_PRODUCTOS].[Weight] AS [Weight], 
+    [VIEW_IPICK_PRODUCTOS].[LocalizadorEcomm] AS [LocalizadorEcomm], 
+    [VIEW_IPICK_PRODUCTOS].[url_image] AS [url_image], 
+    [VIEW_IPICK_PRODUCTOS].[LocalizadorSPE] AS [LocalizadorSPE]
+    FROM [dbo].[VIEW_IPICK_PRODUCTOS] AS [VIEW_IPICK_PRODUCTOS]</DefiningQuery>
+          </EntitySet>
+          <EntitySet Name="VIEW_IPICK_PRODUCTOS_SAT_KEY" EntityType="Self.VIEW_IPICK_PRODUCTOS_SAT_KEY" store:Type="Views" store:Schema="dbo">
+            <DefiningQuery>SELECT 
+    [VIEW_IPICK_PRODUCTOS_SAT_KEY].[Sku] AS [Sku], 
+    [VIEW_IPICK_PRODUCTOS_SAT_KEY].[Descripcion] AS [Descripcion], 
+    [VIEW_IPICK_PRODUCTOS_SAT_KEY].[Fecha] AS [Fecha], 
+    [VIEW_IPICK_PRODUCTOS_SAT_KEY].[Estatus] AS [Estatus], 
+    [VIEW_IPICK_PRODUCTOS_SAT_KEY].[Localizador] AS [Localizador], 
+    [VIEW_IPICK_PRODUCTOS_SAT_KEY].[Lote] AS [Lote], 
+    [VIEW_IPICK_PRODUCTOS_SAT_KEY].[Cant] AS [Cant], 
+    [VIEW_IPICK_PRODUCTOS_SAT_KEY].[Width] AS [Width], 
+    [VIEW_IPICK_PRODUCTOS_SAT_KEY].[Height] AS [Height], 
+    [VIEW_IPICK_PRODUCTOS_SAT_KEY].[Lenght] AS [Lenght], 
+    [VIEW_IPICK_PRODUCTOS_SAT_KEY].[Weight] AS [Weight], 
+    [VIEW_IPICK_PRODUCTOS_SAT_KEY].[LocalizadorEcomm] AS [LocalizadorEcomm], 
+    [VIEW_IPICK_PRODUCTOS_SAT_KEY].[url_image] AS [url_image], 
+    [VIEW_IPICK_PRODUCTOS_SAT_KEY].[LocalizadorSPE] AS [LocalizadorSPE], 
+    [VIEW_IPICK_PRODUCTOS_SAT_KEY].[sat_key] AS [sat_key]
+    FROM [dbo].[VIEW_IPICK_PRODUCTOS_SAT_KEY] AS [VIEW_IPICK_PRODUCTOS_SAT_KEY]</DefiningQuery>
+          </EntitySet>
+          <EntitySet Name="VIEW_IPICK_TIENDAS_INV" EntityType="Self.VIEW_IPICK_TIENDAS_INV" store:Type="Views" store:Schema="dbo">
+            <DefiningQuery>SELECT 
+    [VIEW_IPICK_TIENDAS_INV].[location_code] AS [location_code], 
+    [VIEW_IPICK_TIENDAS_INV].[location_name] AS [location_name], 
+    [VIEW_IPICK_TIENDAS_INV].[latitude] AS [latitude], 
+    [VIEW_IPICK_TIENDAS_INV].[longitude] AS [longitude], 
+    [VIEW_IPICK_TIENDAS_INV].[address_name] AS [address_name], 
+    [VIEW_IPICK_TIENDAS_INV].[address_line1] AS [address_line1], 
+    [VIEW_IPICK_TIENDAS_INV].[address_line2] AS [address_line2], 
+    [VIEW_IPICK_TIENDAS_INV].[address_city] AS [address_city], 
+    [VIEW_IPICK_TIENDAS_INV].[address_state] AS [address_state], 
+    [VIEW_IPICK_TIENDAS_INV].[address_zip_code] AS [address_zip_code], 
+    [VIEW_IPICK_TIENDAS_INV].[address_email] AS [address_email], 
+    [VIEW_IPICK_TIENDAS_INV].[contact_number] AS [contact_number]
+    FROM [dbo].[VIEW_IPICK_TIENDAS_INV] AS [VIEW_IPICK_TIENDAS_INV]</DefiningQuery>
           </EntitySet>
           <AssociationSet Name="FK__ExternalD__Suppl__46B27FE2" Association="Self.FK__ExternalD__Suppl__46B27FE2">
             <End Role="SupplyOrder" EntitySet="SupplyOrder" />
@@ -636,6 +765,13 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.PostalCode' no tiene definida n
             <End Role="SupplyOrder" EntitySet="SupplyOrder" />
             <End Role="ExternalDestination" EntitySet="ExternalDestination_alias" />
           </AssociationSet>
+          <EntitySet Name="VIEW_IPICK_PRODUCTOS_SAT_KEY" EntityType="GNCiPickModel.VIEW_IPICK_PRODUCTOS_SAT_KEY" />
+          <EntitySet Name="VIEW_IPICK_TIENDAS_INV" EntityType="GNCiPickModel.VIEW_IPICK_TIENDAS_INV" />
+          <FunctionImport Name="GetnextDayAvailableCarrier" ReturnType="Collection(DateTime)">
+            <Parameter Name="current_date" Mode="In" Type="DateTime" />
+            <Parameter Name="ownerID" Mode="In" Type="Int32" />
+          </FunctionImport>
+          <EntitySet Name="VIEW_IPICK_PRODUCTOS" EntityType="GNCiPickModel.VIEW_IPICK_PRODUCTOS" />
         </EntityContainer>
         <ComplexType Name="getEOMSupplyHistory_Result">
           <Property Type="String" Name="pedido" Nullable="true" MaxLength="255" />
@@ -956,6 +1092,72 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.PostalCode' no tiene definida n
           <End Type="GNCiPickModel.SupplyOrder" Role="SupplyOrder" Multiplicity="1" />
           <End Type="GNCiPickModel.ExternalDestination_alias" Role="ExternalDestination" Multiplicity="*" />
         </Association>
+        <EntityType Name="VIEW_IPICK_PRODUCTOS_SAT_KEY">
+          <Key>
+            <PropertyRef Name="Sku" />
+            <PropertyRef Name="Fecha" />
+            <PropertyRef Name="Estatus" />
+            <PropertyRef Name="Localizador" />
+            <PropertyRef Name="LocalizadorEcomm" />
+          </Key>
+          <Property Name="Sku" Type="String" Nullable="false" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="Descripcion" Type="String" MaxLength="120" FixedLength="false" Unicode="true" />
+          <Property Name="Fecha" Type="DateTime" Nullable="false" Precision="0" />
+          <Property Name="Estatus" Type="String" Nullable="false" MaxLength="1" FixedLength="false" Unicode="false" />
+          <Property Name="Localizador" Type="String" Nullable="false" MaxLength="30" FixedLength="false" Unicode="true" />
+          <Property Name="Lote" Type="String" MaxLength="30" FixedLength="false" Unicode="true" />
+          <Property Name="Cant" Type="String" MaxLength="30" FixedLength="false" Unicode="true" />
+          <Property Name="Width" Type="Decimal" Precision="5" Scale="2" />
+          <Property Name="Height" Type="Decimal" Precision="5" Scale="2" />
+          <Property Name="Lenght" Type="Decimal" Precision="5" Scale="2" />
+          <Property Name="Weight" Type="Decimal" Precision="5" Scale="2" />
+          <Property Name="LocalizadorEcomm" Type="String" Nullable="false" MaxLength="30" FixedLength="false" Unicode="true" />
+          <Property Name="url_image" Type="Int32" />
+          <Property Name="LocalizadorSPE" Type="String" MaxLength="30" FixedLength="false" Unicode="true" />
+          <Property Name="sat_key" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+        </EntityType>
+        <EntityType Name="VIEW_IPICK_TIENDAS_INV">
+          <Key>
+            <PropertyRef Name="location_code" />
+            <PropertyRef Name="location_name" />
+            <PropertyRef Name="address_email" />
+          </Key>
+          <Property Name="location_code" Type="String" Nullable="false" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="location_name" Type="String" Nullable="false" MaxLength="60" FixedLength="false" Unicode="true" />
+          <Property Name="latitude" Type="Decimal" Precision="10" Scale="6" />
+          <Property Name="longitude" Type="Decimal" Precision="10" Scale="6" />
+          <Property Name="address_name" Type="String" MaxLength="60" FixedLength="false" Unicode="true" />
+          <Property Name="address_line1" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="address_line2" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="address_city" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="address_state" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="address_zip_code" Type="String" MaxLength="15" FixedLength="false" Unicode="true" />
+          <Property Name="address_email" Type="String" Nullable="false" MaxLength="60" FixedLength="false" Unicode="true" />
+          <Property Name="contact_number" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+        </EntityType>
+        <EntityType Name="VIEW_IPICK_PRODUCTOS">
+          <Key>
+            <PropertyRef Name="Sku" />
+            <PropertyRef Name="Fecha" />
+            <PropertyRef Name="Estatus" />
+            <PropertyRef Name="Localizador" />
+            <PropertyRef Name="LocalizadorEcomm" />
+          </Key>
+          <Property Name="Sku" Type="String" Nullable="false" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="Descripcion" Type="String" MaxLength="120" FixedLength="false" Unicode="true" />
+          <Property Name="Fecha" Type="DateTime" Nullable="false" Precision="0" />
+          <Property Name="Estatus" Type="String" Nullable="false" MaxLength="1" FixedLength="false" Unicode="false" />
+          <Property Name="Localizador" Type="String" Nullable="false" MaxLength="30" FixedLength="false" Unicode="true" />
+          <Property Name="Lote" Type="String" MaxLength="30" FixedLength="false" Unicode="true" />
+          <Property Name="Cant" Type="String" MaxLength="30" FixedLength="false" Unicode="true" />
+          <Property Name="Width" Type="Decimal" Precision="5" Scale="2" />
+          <Property Name="Height" Type="Decimal" Precision="5" Scale="2" />
+          <Property Name="Lenght" Type="Decimal" Precision="5" Scale="2" />
+          <Property Name="Weight" Type="Decimal" Precision="5" Scale="2" />
+          <Property Name="LocalizadorEcomm" Type="String" Nullable="false" MaxLength="30" FixedLength="false" Unicode="true" />
+          <Property Name="url_image" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="LocalizadorSPE" Type="String" MaxLength="30" FixedLength="false" Unicode="true" />
+        </EntityType>
       </Schema>
     </edmx:ConceptualModels>
     <!-- C-S mapping content -->
@@ -1377,6 +1579,66 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.PostalCode' no tiene definida n
               <ScalarProperty Name="Id" ColumnName="SupplyOrderId" />
             </EndProperty>
           </AssociationSetMapping>
+          <EntitySetMapping Name="VIEW_IPICK_PRODUCTOS_SAT_KEY">
+            <EntityTypeMapping TypeName="GNCiPickModel.VIEW_IPICK_PRODUCTOS_SAT_KEY">
+              <MappingFragment StoreEntitySet="VIEW_IPICK_PRODUCTOS_SAT_KEY">
+                <ScalarProperty Name="sat_key" ColumnName="sat_key" />
+                <ScalarProperty Name="LocalizadorSPE" ColumnName="LocalizadorSPE" />
+                <ScalarProperty Name="url_image" ColumnName="url_image" />
+                <ScalarProperty Name="LocalizadorEcomm" ColumnName="LocalizadorEcomm" />
+                <ScalarProperty Name="Weight" ColumnName="Weight" />
+                <ScalarProperty Name="Lenght" ColumnName="Lenght" />
+                <ScalarProperty Name="Height" ColumnName="Height" />
+                <ScalarProperty Name="Width" ColumnName="Width" />
+                <ScalarProperty Name="Cant" ColumnName="Cant" />
+                <ScalarProperty Name="Lote" ColumnName="Lote" />
+                <ScalarProperty Name="Localizador" ColumnName="Localizador" />
+                <ScalarProperty Name="Estatus" ColumnName="Estatus" />
+                <ScalarProperty Name="Fecha" ColumnName="Fecha" />
+                <ScalarProperty Name="Descripcion" ColumnName="Descripcion" />
+                <ScalarProperty Name="Sku" ColumnName="Sku" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="VIEW_IPICK_TIENDAS_INV">
+            <EntityTypeMapping TypeName="GNCiPickModel.VIEW_IPICK_TIENDAS_INV">
+              <MappingFragment StoreEntitySet="VIEW_IPICK_TIENDAS_INV">
+                <ScalarProperty Name="contact_number" ColumnName="contact_number" />
+                <ScalarProperty Name="address_email" ColumnName="address_email" />
+                <ScalarProperty Name="address_zip_code" ColumnName="address_zip_code" />
+                <ScalarProperty Name="address_state" ColumnName="address_state" />
+                <ScalarProperty Name="address_city" ColumnName="address_city" />
+                <ScalarProperty Name="address_line2" ColumnName="address_line2" />
+                <ScalarProperty Name="address_line1" ColumnName="address_line1" />
+                <ScalarProperty Name="address_name" ColumnName="address_name" />
+                <ScalarProperty Name="longitude" ColumnName="longitude" />
+                <ScalarProperty Name="latitude" ColumnName="latitude" />
+                <ScalarProperty Name="location_name" ColumnName="location_name" />
+                <ScalarProperty Name="location_code" ColumnName="location_code" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <FunctionImportMapping FunctionImportName="GetnextDayAvailableCarrier" FunctionName="GNCiPickModel.Store.GetnextDayAvailableCarrier" />
+          <EntitySetMapping Name="VIEW_IPICK_PRODUCTOS">
+            <EntityTypeMapping TypeName="GNCiPickModel.VIEW_IPICK_PRODUCTOS">
+              <MappingFragment StoreEntitySet="VIEW_IPICK_PRODUCTOS">
+                <ScalarProperty Name="LocalizadorSPE" ColumnName="LocalizadorSPE" />
+                <ScalarProperty Name="url_image" ColumnName="url_image" />
+                <ScalarProperty Name="LocalizadorEcomm" ColumnName="LocalizadorEcomm" />
+                <ScalarProperty Name="Weight" ColumnName="Weight" />
+                <ScalarProperty Name="Lenght" ColumnName="Lenght" />
+                <ScalarProperty Name="Height" ColumnName="Height" />
+                <ScalarProperty Name="Width" ColumnName="Width" />
+                <ScalarProperty Name="Cant" ColumnName="Cant" />
+                <ScalarProperty Name="Lote" ColumnName="Lote" />
+                <ScalarProperty Name="Localizador" ColumnName="Localizador" />
+                <ScalarProperty Name="Estatus" ColumnName="Estatus" />
+                <ScalarProperty Name="Fecha" ColumnName="Fecha" />
+                <ScalarProperty Name="Descripcion" ColumnName="Descripcion" />
+                <ScalarProperty Name="Sku" ColumnName="Sku" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
         </EntityContainerMapping>
       </Mapping>
     </edmx:Mappings>
