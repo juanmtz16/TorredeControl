@@ -22,20 +22,25 @@
 
     </div>
     <div class="totales-container">
-        <div class="tarjeta-total">
+        <div class="tarjeta-total" onclick="CargarOrdenes()">
             <div class="icono"><i class="fas fa-box-open"></i></div>
             <div class="titulo">Órdenes</div>
             <div id="totalOrdenes" class="valor">--</div>
         </div>
-        <div class="tarjeta-total">
+        <div class="tarjeta-total" onclick="CargarOrdenes('Entrega Express')">
             <div class="icono"><i class="fas fa-motorcycle"></i></div>
             <div class="titulo">Express</div>
             <div id="totalExpress" class="valor">--</div>
         </div>
-        <div class="tarjeta-total">
+        <div class="tarjeta-total" onclick="CargarOrdenes('Entrega Estandar')">
             <div class="icono"><i class="fas fa-truck-moving"></i></div>
             <div class="titulo">Estandar</div>
             <div id="totalEstandar" class="valor">--</div>
+        </div>
+        <div class="tarjeta-total" style="cursor: pointer;" onclick="CargarOrdenes('Pendientes')">
+            <div class="icono"><i class="fas fa-hourglass-half"></i></div>
+            <div class="titulo">Pendientes</div>
+            <div id="totalPendientes" class="valor">--</div>
         </div>
     </div>
 
@@ -56,6 +61,36 @@
         <div id="resultadoDashboard">
             <div class="tabla-scroll">
             </div>
+        </div>
+    </div>
+    <div id="modalEditarOrden" class="modal-overlay" style="display:none;">
+        <div class="modal-contenido">
+            <span class="cerrar-modal" onclick="cerrarModalEditar()">&times;</span>
+            <h2>Editar Orden</h2>
+            <form id="formEditarOrden">
+                <label>Número de Orden:</label>
+                <input type="text" id="editarNumeroOrden" disabled />
+
+                <label>Calle:</label>
+                <input type="text" id="editarCalle" />
+
+                <label>Numero:</label>
+                <input type="text" id="editarNumero" />
+
+                <label>Colonia:</label>
+                <input type="text" id="editarColonia" />
+
+                <label>Ciudad:</label>
+                <input type="text" id="editarCiudad" />
+
+                <label>Estado:</label>
+                <input type="text" id="editarEstado" />
+
+                <label>Código Postal:</label>
+                <input type="text" id="editarCodigoPostal" />
+
+                <button type="button" onclick="guardarCambiosOrden()">Guardar Cambios</button>
+            </form>
         </div>
     </div>
 </body>
@@ -123,96 +158,146 @@
             ('0' + date.getSeconds()).slice(-2);
     }
 
-    function CargarOrdenes() {
+    function CargarOrdenes(filtroMetodoEntrega = null) {
         $.get('@Url.Action("OrdenesNoAsignadas", "Home")', function (response) {
             console.log("Respuesta OrdenesNoAsignadas", response);
             if (response.success && response.ord.length > 0) {
+                document.getElementById('overlay').style.display = 'block';
                 document.getElementById('totalOrdenes').textContent = response.totalOrdenes;
                 document.getElementById('totalExpress').textContent = response.totalEnvioExpress;
                 document.getElementById('totalEstandar').textContent = response.totalEnvioEstandar;
-
-                var ordenes = response.ord.map(function (o) {
-                    return {
-                        numero: o.cust_order_no,
-                        fechaSurtido: o.transaction_date,
-                        metodo: o.metodo
-                    };
-                });
-
-                document.getElementById('overlay').style.display = 'block';
-
-                // Enviar cada orden a ValidarOrden
-                var peticiones = ordenes.map(function (orden) {
-                    return $.get('@Url.Action("ValidarOrden", "Home")', {
-                        no_pedido: orden.numero
-                    });
-                });
-
-                Promise.all(peticiones).then(function (resultados) {
-                    $("#overlay").hide();
-                    console.log("Resultados ValidarOrden", resultados);
-
-                    var ordenesValidas = resultados
-                        .filter(r => r.success && r.order != null)
-                        .map((r, i) => ({
-                            FechaCreacion: r.order.OrderDate,
-                            NumeroOrden: r.order.OrderExternalOrderID,
-                            MetodoCompra: r.order.OrderPaymentType,
-                            TipoOrden: r.order.OrderType,
-                            Nombre: r.order.OrderContact,
-                            CodigoPostal: r.order.OrderShippingZip,
-                            Direccion1: r.order.OrderShippingAddress1,
-                            Direccion2: r.order.OrderShippingAddress2,
-                            Colonia: r.order.OrderShippingCity,
-                            Pais: r.order.OrderShippingCountry,
-                            PaisCode: r.order.OrderShippingCountryCode,
-                            PaisCode2: r.order.OrderShippingStateProvince,
-                            FechaSurtido: response.ord[i].transaction_date,
-                            MetodoEntrega: response.ord[i].metodo
-                    }));
-
+                document.getElementById('totalPendientes').textContent = response.totalOrdenesIpick;
+                var ordipick = response.ordenesIpick;
+                if (filtroMetodoEntrega === 'Pendientes') {
                     $('#titleNoreply').html('<h1>Órdenes no asignadas a ningún carrier</h1>');
 
-                    if (ordenesValidas.length > 0) {
+                    if (ordipick.length > 0) {
                         document.getElementById('busExp').style.display = 'block';
 
                         var html = '<table>';
                         html += '<thead><tr>';
                         html += '<th>Fecha de orden</th>';
                         html += '<th>Orden</th>';
-                        html += '<th>Método de compra</th>';
-                        html += '<th>Método de entrega</th>';
-                        html += '<th>Direccion de entrega</th>';
+                        html += '<th>Calle</th>';
+                        html += '<th>Numero</th>';
+                        html += '<th>Colonia</th>';
+                        html += '<th>Ciudad</th>';
+                        html += '<th>Estado</th>';
                         html += '<th>Codigo Postal</th>';
-                        html += '<th>Fecha de surtido</th>';
-                        html += '<th>Tiempo de espera</th>';
+                        html += '<th>Editar</th>';
                         html += '</tr></thead><tbody>';
 
-                        ordenesValidas.forEach(function (item) {
-                            var horas = getHoursDifference(item.FechaCreacion, new Date().toISOString());
-                            let tiempoFormateado = formatearHorasDecimal(horas);
+                        ordipick.forEach(function (item) {
 
                             html += '<tr>';
-                            html += '<td>' + parseDotNetDate(item.FechaSurtido) + '</td>';
-                            html += `<td class="link"><a onclick="btnDetalleRecuperadasDetail('${item.NumeroOrden}')">${item.NumeroOrden}</a></td>`;
-                            html += '<td>' + item.MetodoCompra + '</td>';
-                            html += '<td>' + item.MetodoEntrega + '</td>';
-                            html += '<td>' + item.Direccion1 + ' ' + item.Direccion2 + ' ' + item.Colonia + ' ' + item.PaisCode2 + ' ' + item.Pais + '</td>';
-                            html += '<td>' + item.CodigoPostal + '</td>';
                             html += '<td>' + parseDotNetDate(item.FechaCreacion) + '</td>';
-                            html += '<td>' + tiempoFormateado + ' </td>';
+                            html += `<td class="link"><a onclick="btnDetalleRecuperadasDetail('${item.NumeroOrden}')">${item.NumeroOrden}</a></td>`;
+                            html += '<td>' + item.Street + '</td>';
+                            html += '<td>' + item.Number + '</td>';
+                            html += '<td>' + item.Suburb + '</td>';
+                            html += '<td>' + item.Ciudad + '</td>';
+                            html += '<td>' + item.Estado + '</td>';
+                            html += '<td>' + item.CodigoPostal + '</td>';
+                            html += '<td><button class="btn-editar" onclick="abrirEditorOrden(' + `'${item.NumeroOrden}'` + ')"><div><i class="fas fa-pencil"></i></div></button></td>';
                             html += '</tr>';
                         });
 
                         html += '</tbody></table>';
                         $('#resultadoDashboard').html(html);
+                        document.getElementById('overlay').style.display = 'none';
                     } else {
                         $('#resultadoDashboard').html('<div class="alert alert-warning">No se encontraron resultados.</div>');
+                        document.getElementById('overlay').style.display = 'none';
                     }
-                }).catch(function (error) {
-                    console.error("Error en alguna petición a ValidarOrden", error);
-                    $("#overlay").hide();
-                });
+                } else {
+                    var ordenes = response.ord.map(function (o) {
+                        return {
+                            numero: o.cust_order_no,
+                            fechaSurtido: o.transaction_date,
+                            metodo: o.metodo
+                        };
+                    });
+
+                    document.getElementById('overlay').style.display = 'block';
+
+                    // Enviar cada orden a ValidarOrden
+                    var peticiones = ordenes.map(function (orden) {
+                        return $.get('@Url.Action("ValidarOrden", "Home")', {
+                            no_pedido: orden.numero
+                        });
+                    });
+
+                    Promise.all(peticiones).then(function (resultados) {
+                        $("#overlay").hide();
+                        console.log("Resultados ValidarOrden", resultados);
+
+                        var ordenesValidas = resultados
+                            .filter(r => r.success && r.order != null)
+                            .map((r, i) => ({
+                                FechaCreacion: r.order.OrderDate,
+                                NumeroOrden: r.order.OrderExternalOrderID,
+                                MetodoCompra: r.order.OrderPaymentType,
+                                TipoOrden: r.order.OrderType,
+                                Nombre: r.order.OrderContact,
+                                CodigoPostal: r.order.OrderShippingZip,
+                                Direccion1: r.order.OrderShippingAddress1,
+                                Direccion2: r.order.OrderShippingAddress2,
+                                Colonia: r.order.OrderShippingCity,
+                                Pais: r.order.OrderShippingCountry,
+                                PaisCode: r.order.OrderShippingCountryCode,
+                                PaisCode2: r.order.OrderShippingStateProvince,
+                                FechaSurtido: response.ord[i].transaction_date,
+                                MetodoEntrega: response.ord[i].metodo
+                        }));
+
+                        if (filtroMetodoEntrega) {
+                            ordenesValidas = ordenesValidas.filter(o => o.MetodoEntrega === filtroMetodoEntrega);
+                        }
+
+                        $('#titleNoreply').html('<h1>Órdenes no asignadas a ningún carrier</h1>');
+
+                        if (ordenesValidas.length > 0) {
+                            document.getElementById('busExp').style.display = 'block';
+
+                            var html = '<table>';
+                            html += '<thead><tr>';
+                            html += '<th>Fecha de orden</th>';
+                            html += '<th>Orden</th>';
+                            html += '<th>Método de compra</th>';
+                            html += '<th>Método de entrega</th>';
+                            html += '<th>Direccion de entrega</th>';
+                            html += '<th>Codigo Postal</th>';
+                            html += '<th>Fecha de surtido</th>';
+                            html += '<th>Tiempo de espera</th>';
+                            html += '</tr></thead><tbody>';
+
+                            ordenesValidas.forEach(function (item) {
+                                var horas = getHoursDifference(item.FechaCreacion, new Date().toISOString());
+                                let tiempoFormateado = formatearHorasDecimal(horas);
+
+                                html += '<tr>';
+                                html += '<td>' + parseDotNetDate(item.FechaSurtido) + '</td>';
+                                html += `<td class="link"><a onclick="btnDetalleRecuperadasDetail('${item.NumeroOrden}')">${item.NumeroOrden}</a></td>`;
+                                html += '<td>' + item.MetodoCompra + '</td>';
+                                html += '<td>' + item.MetodoEntrega + '</td>';
+                                html += '<td>' + item.Direccion1 + ' ' + item.Direccion2 + ' ' + item.Colonia + ' ' + item.PaisCode2 + ' ' + item.Pais + '</td>';
+                                html += '<td>' + item.CodigoPostal + '</td>';
+                                html += '<td>' + parseDotNetDate(item.FechaCreacion) + '</td>';
+                                html += '<td>' + tiempoFormateado + ' </td>';
+                                html += '</tr>';
+                            });
+
+                            html += '</tbody></table>';
+                            $('#resultadoDashboard').html(html);
+                        } else {
+                            $('#resultadoDashboard').html('<div class="alert alert-warning">No se encontraron resultados.</div>');
+                        }
+                    }).catch(function (error) {
+                        console.error("Error en alguna petición a ValidarOrden", error);
+                        $("#overlay").hide();
+                    });
+                }
+
             } else {
                 $('#resultadoDashboard').html('<div class="alert alert-warning">Por el momento, no se encontraron órdenes no asignadas.</div>');
                 document.getElementById('overlay').style.display = 'none';
@@ -357,6 +442,46 @@
 
         XLSX.writeFile(wb, "NoReply.xlsx");
     }
+    // SECCION PARA EDITAR ORDENES *********************
+
+    function abrirEditorOrden(numeroOrden) {
+        const fila = [...document.querySelectorAll("#resultadoDashboard table tbody tr")].find(tr =>
+            tr.querySelector("a")?.textContent === numeroOrden);
+
+        if (!fila) return;
+
+        const celdas = fila.querySelectorAll("td");
+
+        const street = celdas[2].textContent.trim();
+        const number = celdas[3].textContent.trim();
+        const suburb = celdas[4].textContent.trim();
+        const ciudad = celdas[5].textContent.trim();
+        const estado = celdas[6].textContent.trim();
+        const codigopostal = celdas[7].textContent.trim();
+
+        // Llenar los campos del formulario
+        document.getElementById("editarNumeroOrden").value = numeroOrden;
+        document.getElementById("editarCalle").value = street;
+        document.getElementById("editarNumero").value = number;
+        document.getElementById("editarColonia").value = suburb;
+        document.getElementById("editarCiudad").value = ciudad;
+        document.getElementById("editarEstado").value = estado;
+        document.getElementById("editarCodigoPostal").value = codigopostal;
+
+        document.getElementById("modalEditarOrden").style.display = "flex";
+    }
+
+
+    function cerrarModalEditar() {
+        document.getElementById("modalEditarOrden").style.display = "none";
+    }
+
+    function guardarCambiosOrden() {
+        // Aquí podrías hacer un POST/AJAX para guardar cambios reales
+        alert("Cambios guardados para la orden " + document.getElementById("editarNumeroOrden").value);
+        cerrarModalEditar();
+    }
+
     CargarOrdenes();
 </script>
 
@@ -453,7 +578,7 @@
     /* Contenedor principal */
     #resultadoDashboard {
         width: 100%;
-        padding: 0 20px 0 30px;
+        padding: 0 20px 30px 30px;
         overflow-x: hidden;
         font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     }
@@ -560,5 +685,82 @@
             .dropdown-menu-exportar div:last-child {
                 border-bottom: none;
             }
+      /*************** MODAL DE EDITAR **************************/
+    .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 99999;
+    }
 
+    .modal-contenido {
+        position: relative;
+        background: white;
+        padding: 30px;
+        border-radius: 16px;
+        width: 400px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        animation: fadeIn 0.3s ease-in-out;
+    }
+
+    .cerrar-modal {
+        position: absolute;
+        top: 16px;
+        right: 20px;
+        font-size: 30px;
+        cursor: pointer;
+        color: #ff0303;
+    }
+
+    .modal-contenido h2 {
+        margin-top: 0;
+        margin-bottom: 10px;
+    }
+
+    .modal-contenido input {
+        width: 100%;
+        padding: 10px;
+        margin: 3px 0;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        box-sizing: border-box;
+    }
+
+    .modal-contenido button {
+        background-color: #2c3e50;
+        color: white;
+        border: none;
+        padding: 10px 16px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: bold;
+        margin-top: 10px;
+        width: 100%;
+        transition: background-color 0.3s ease;
+    }
+
+        .modal-contenido button:hover {
+            background-color: #1a252f;
+        }
+
+    .btn-editar {
+        background-color: #3498db;
+        color: white;
+        border: none;
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-size: 14px;
+        cursor: pointer;
+        transition: background 0.3s ease;
+    }
+
+        .btn-editar:hover {
+            background-color: #2980b9;
+        }
 </style>

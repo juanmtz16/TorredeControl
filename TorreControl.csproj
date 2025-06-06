@@ -460,6 +460,7 @@
     <Compile Include="Models\VMPickPack.cs" />
     <Compile Include="Models\VMRappi.cs" />
     <Compile Include="Models\VMReporteUTF.cs" />
+    <Compile Include="Models\VMSinGuia.cs" />
     <Compile Include="MotivosRechazos.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
     </Compile>

@@ -4531,6 +4531,120 @@ namespace TorreControl.Controllers
             {
                 using (var db = new iPickEntities())
                 {
+                    string queryOrdenIpick = @"WITH UltimoTSC AS (
+                        SELECT *
+                        FROM (
+                            SELECT *, ROW_NUMBER() OVER (PARTITION BY RequestId ORDER BY CreatedDate DESC) AS rn
+                            FROM TrackShipmentCarrier
+                        ) t
+                        WHERE rn = 1
+                    ),
+                    UltimoTSDHL AS (
+                        SELECT *
+                        FROM (
+                            SELECT *, ROW_NUMBER() OVER (PARTITION BY RequestId ORDER BY CretedDate DESC) AS rn
+                            FROM TrackShipmentDHL
+                        ) d
+                        WHERE rn = 1
+                    ),
+                    ContadorOrdenes AS (
+                        SELECT 
+                            so.ExternalOrderId,
+                            COUNT(*) AS total_registros
+                        FROM SupplyOrder so
+                        GROUP BY so.ExternalOrderId
+                    ),
+                    GuiasAgrupadas AS (
+                        SELECT 
+                            st.RequestId,
+                            STRING_AGG(st.ShipmentIdentificationNumber, ', ') AS GuiasConcatenadas
+                        FROM ShipmentTracking st
+                        GROUP BY st.RequestId
+                    )
+                    SELECT 
+                        so.Id as Id_SupplyOrder,
+                        so.ExternalOrderId as ExternalOrderId,
+                        SUBSTRING(SO.ExternalOrderId, CHARINDEX('|', SO.ExternalOrderId) + 1, 100) AS NumeroOrden,
+                        ss.OrderDate as FechaCreacion,
+                        so.StartDateSupply as FechaInicio,
+                        so.EndDateSupplied as FechaFinal,
+                        sosc.ShortName as EstatusSupplyOrder,
+                        req.SourceId as TiendaVende,
+                        req.OrderSourceId as TiendaSurte,
+                        reqec.ShortName as EstatusSurtido,
+                        (
+                            SELECT TOP 1 g.estatus_gnc
+                            FROM RelServicioEstatusGNC rsg
+                            JOIN EstatusGNC g ON g.Id = rsg.id_estatus_gnc
+                            WHERE rsg.id_servicio = 1 AND (
+                                rsg.id_estatus_servicio = rec2.EventCodeIPick
+                                OR (rec2.EventCodeIPick IS NULL AND rsg.id_estatus_servicio = rec.EventCodeIPick)
+                                OR (
+                                    rec2.EventCodeIPick IS NULL AND rec.EventCodeIPick IS NULL 
+                                    AND ga.GuiasConcatenadas IS NOT NULL 
+                                    AND rsg.id_estatus_servicio = 'Guia generada'
+                                )
+                                OR (
+                                    rec2.EventCodeIPick IS NULL AND rec.EventCodeIPick IS NULL 
+                                    AND ga.GuiasConcatenadas IS NULL
+                                    AND TRY_CAST(rsg.id_estatus_servicio AS INT) = so.StatusId
+                                )
+                            )
+                            ORDER BY 
+                                CASE 
+                                    WHEN rsg.id_estatus_servicio = rec2.EventCodeIPick THEN 1
+                                    WHEN rsg.id_estatus_servicio = rec.EventCodeIPick THEN 2
+                                    WHEN rsg.id_estatus_servicio = 'Guia generada' THEN 3
+                                    ELSE 4
+                                END
+                        ) AS EstatusGNC,
+                        REPLACE(req.Description, 'PEDIDO ', '') AS Correo,
+                        ss.PayMethod AS MetodoPago,
+	                    ed.ExternalId as Correo,
+	                    ed.Name as Cliente,
+	                    ed.Phone as Telefono,
+	                    ed.State as Estado,
+	                    ed.City as Ciudad,
+	                    ed.Street as Street,
+	                    ed.Suburb as Suburb,
+	                    ed.Number as Number,
+	                    ed.PostalCode as CodigoPostal,
+	                    ed.AddressReference as Referencia,
+                        ga.GuiasConcatenadas as Guia,
+                        csla.carrier_name as Carrier,
+                        rec.EventCodeIPick as EventCodeIPick,
+                        rec2.EventCodeIPick as EventCodeIPickDHL
+                    FROM SupplyOrder SO
+                        LEFT JOIN Request req ON req.Id = so.RequestId
+                        LEFT JOIN RequestStatusCatalog reqec ON reqec.Id = req.StatusId
+                        LEFT JOIN EstatusGNC egnc ON egnc.Id = so.StatusId
+                        LEFT JOIN RelServicioEstatusGNC rsegnc ON rsegnc.id = egnc.Id and id_servicio = 1
+                        LEFT JOIN SupplyOrderStatusCatalog sosc ON so.StatusId = sosc.Id
+                        LEFT JOIN SuppliedSheet ss ON ss.RequestId = so.RequestId
+                        LEFT JOIN GuiasAgrupadas ga ON ga.RequestId = so.RequestId
+                        -- Eliminado LEFT JOIN directo a ShipmentTracking para evitar duplicados
+                        LEFT JOIN CarrierSLA csla ON csla.carrier_id = (
+                            SELECT TOP 1 CarrierId 
+                            FROM ShipmentTracking st2 
+                            WHERE st2.RequestId = so.RequestId 
+                            ORDER BY st2.CreatedDate DESC
+                        ) AND csla.service_id = 1
+                        LEFT JOIN UltimoTSC tsc ON tsc.RequestId = so.RequestId
+                        LEFT JOIN UltimoTSDHL tsdhl ON tsdhl.RequestId = so.RequestId
+                        LEFT JOIN RelEventCode rec ON rec.EventCode = tsc.EventCode
+                        LEFT JOIN RelEventCode rec2 ON rec2.EventCode = tsdhl.EventCode
+                        LEFT JOIN ContadorOrdenes contador_ordenes ON contador_ordenes.ExternalOrderId = so.ExternalOrderId
+	                    LEFT JOIN ExternalDestination ed ON ed.SupplyOrderId = so.Id
+                    WHERE 
+                        so.OrderTypeId = 1 
+                        AND (
+                            (contador_ordenes.total_registros > 1 AND so.RequestQtty = so.SuppliedQtty)
+                            OR contador_ordenes.total_registros = 1
+                        )
+                        AND ss.OrderDate >= CAST(DATEFROMPARTS(YEAR(GETDATE()), 1, 1) AS DATE)
+	                    AND ga.GuiasConcatenadas IS NULL
+	                    AND reqec.ShortName not in ('CANCELADA','FINALIZADA')
+                    ";
                     // 1. Obtener órdenes base (de eom_reserve_transaction)
                     string queryOrdenes = @"
                    SELECT DISTINCT cust_order_no, transaction_date
@@ -4546,8 +4660,9 @@ namespace TorreControl.Controllers
                     AND ERT.transaction_cancelled = 0";
 
                     var ordenesMerch = await db.Database.SqlQuery<VMordermerch>(queryOrdenes).ToListAsync();
+                    var ordenesIpick = await db.Database.SqlQuery<VMSinGuia>(queryOrdenIpick).ToListAsync();
 
-                    if (!ordenesMerch.Any())
+                    if (!ordenesMerch.Any() && !ordenesIpick.Any())
                         return Json(new { success = false, mensaje = "No se encontraron órdenes." }, JsonRequestBehavior.AllowGet);
 
                     // 2. Obtener ordenes eom (HeaderPickUp)
@@ -4602,6 +4717,7 @@ namespace TorreControl.Controllers
 
                     // 8. Calcular totales por método
                     var totalOrdenes = ordenes.Count();
+                    var totalOrdenesIpick = ordenesIpick.Count();
                     var totalEnvioExpress = ordenes.Count(o => o.metodo == "Entrega Express");
                     var totalEnvioEstandar = ordenes.Count(o => o.metodo == "Entrega Estandar");
 
@@ -4610,6 +4726,8 @@ namespace TorreControl.Controllers
                     {
                         success = true,
                         ord = ordenes,
+                        totalOrdenesIpick,
+                        ordenesIpick,
                         totalOrdenes,
                         totalEnvioExpress,
                         totalEnvioEstandar
