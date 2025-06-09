@@ -4531,7 +4531,8 @@ namespace TorreControl.Controllers
             {
                 using (var db = new iPickEntities())
                 {
-                    string queryOrdenIpick = @"WITH UltimoTSC AS (
+                    string queryOrdenIpick = @"
+                    WITH UltimoTSC AS (
                         SELECT *
                         FROM (
                             SELECT *, ROW_NUMBER() OVER (PARTITION BY RequestId ORDER BY CreatedDate DESC) AS rn
@@ -4797,36 +4798,39 @@ namespace TorreControl.Controllers
             }
         }
 
+
         [HttpPost]
-        public async Task<JsonResult> NoReply(List<string> ordenes)
+        public JsonResult ActualizarDireccionOrden(int idSupplyOrder, string calle, string numero, string colonia, string ciudad, string estado, string codigoPostal)
         {
             try
             {
-                using (var db = new EOMNotifyEntities())
+                using (var db = new iPickEntities())
                 {
-                    var detalles = await db.EOMNotification_Header
-                        .Where(o => ordenes.Contains(o.orden_number))
-                        .Select(o => new
-                        {
-                            FechaCreacion = o.fecha_creacion,
-                            NumeroOrden = o.orden_number,
-                            TipoOrden = o.order_type,
-                            Estatus = o.OrderStatus,
-                            Nombre = o.customer_firstname + " " + o.customer_lastname,
-                            TiendaSurte = o.affiliate_externalid,
-                            Email = o.customer_email,
+                    var destino = db.ExternalDestination
+                        .FirstOrDefault(x => x.SupplyOrder.Id == idSupplyOrder);
 
-                        })
-                        .ToListAsync();
+                    if (destino == null)
+                    {
+                        return Json(new { success = false, message = "Destino no encontrado para la orden." });
+                    }
 
-                    return Json(new { success = true, data = detalles });
+                    destino.Street = calle;
+                    destino.Number = numero;
+                    destino.Suburb = colonia;
+                    destino.City = ciudad;
+                    destino.State = estado;
+                    destino.PostalCode = codigoPostal;
+
+                    db.SaveChanges();
+                    return Json(new { success = true, message = "Dirección actualizada correctamente." });
                 }
             }
             catch (Exception ex)
             {
-                return Json(new { success = false, mensaje = "Error: " + ex.Message });
+                return Json(new { success = false, message = "Error al actualizar la orden: " + ex.Message });
             }
         }
+
         public ActionResult FlujoOTD(DateTime? fechaIni, DateTime? fechaFin)
         {
             fechaFin = fechaFin ?? DateTime.Today.AddDays(1);
@@ -5062,15 +5066,23 @@ namespace TorreControl.Controllers
                 var queryEOM = @"
                 WITH UltimoEstatusEOM AS (
                     SELECT *,
-                           ROW_NUMBER() OVER (PARTITION BY orden_number ORDER BY fecha_creacion DESC) AS rn
+                           ROW_NUMBER() OVER (
+                               PARTITION BY orden_number
+                               ORDER BY
+                                   CASE 
+                                       WHEN OrderStatus IN ('Order Complete') THEN 1
+                                       ELSE 2
+                                   END,
+                                   fecha_creacion DESC
+                           ) AS rn
                     FROM EOMNotification_Header
                     WHERE order_type = 'pickup'
                 )
 
-                SELECT *
-                FROM UltimoEstatusEOM
-                WHERE rn = 1
-                AND CAST(fecha_creacion AS DATE) BETWEEN @FechaIni AND @FechaFin
+                 SELECT *
+                 FROM UltimoEstatusEOM
+                 WHERE rn = 1
+                 AND CAST(fecha_creacion AS DATE) BETWEEN @FechaIni AND @FechaFin
                 ";
                 // Funciones para construir condiciones
                 Func<string, string, string> construirCondiciones = (string tiendaCol, string carrierCol) =>
@@ -5248,7 +5260,7 @@ namespace TorreControl.Controllers
                 int eomTotal = eomResult.Count;
 
                 int EnSurtidoEOM = eomResult.Count(x => x.OrderStatus == "Ordered");
-                int EnTransitoEOM = eomResult.Count(x => x.OrderStatus == "Partially Complete - Shipping Pending");
+                int EnTransitoEOM = 0;
                 int EntregadasEOM = eomResult.Count(x => x.OrderStatus == "Order Complete");
                 int surtidasEOM = eomResult.Count(x => x.OrderStatus == "Partially Complete - Shipping Pending");
                 int canceladasEOM = eomResult.Count(x => x.OrderStatus == "Order Cancelled");

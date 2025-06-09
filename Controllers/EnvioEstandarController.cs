@@ -754,7 +754,7 @@ namespace TorreControl.Controllers
                         //ViewData["Estatus"] = vlEstatus;
 
 
-                        var lista_pedidos_ipick = db.SpOrdersDetail_Estandar(fechaIni.ToString("s"), fechaFin.ToString("s"), orden, sel_estatus_int).ToList();
+                        var lista_pedidos_ipick = db.SpOrdersDetail_Estandar(fechaIni.ToString("s"), fechaFin.ToString("s"), orden, sel_estatus_int.ToString()).ToList();
 
                         if (lista_pedidos_ipick != null)
                         {
