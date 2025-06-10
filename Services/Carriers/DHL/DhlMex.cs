@@ -712,7 +712,7 @@ namespace TorreControl.Services.Carriers {
                 {
                     try
                     {
-                        db.ShipmentTracking.Add(new ShipmentTracking()
+                        db.ShipmentTrackings.Add(new ShipmentTracking()
                         {
                             RequestId = RequestId,
                             CarrierId = _carrier.Id,

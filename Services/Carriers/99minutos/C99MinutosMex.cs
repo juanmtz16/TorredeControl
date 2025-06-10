@@ -108,7 +108,7 @@ namespace TorreControl.Services.Carriers
 
                         using (var client = new HttpClient())
                         {
-                            var guia_generada = db.ShipmentTracking.Where(s => s.RequestId == RequestId).FirstOrDefault();
+                            var guia_generada = db.ShipmentTrackings.Where(s => s.RequestId == RequestId).FirstOrDefault();
                             if (guia_generada == null)
                             {
                                 client.BaseAddress = new Uri(URLBase);
@@ -146,7 +146,7 @@ namespace TorreControl.Services.Carriers
 
                                         if (carrierShipmentResponse.pdf != "not found")
                                         {
-                                            bool saveShip = CarrierBC.CarrierSaveNewShipmentTracking(carrierGetDocGuideResponse, RequestId, CarrierId);
+                                            bool saveShip = CarrierService.CarrierSaveNewShipmentTracking(carrierGetDocGuideResponse, RequestId, CarrierId);
                                             trackingIds = trackingIds + carrierGetDocGuideResponse.trackingId.ToString() + ", ";
                                             guides_count++;
 
@@ -155,13 +155,13 @@ namespace TorreControl.Services.Carriers
                                         {
                                             _AlertViewModel.Message = d;
                                             _AlertViewModel.Type = "error";
-                                            var saveJsonError = CatalogBC.SaveErrorLogs(d, "ERROR 510 :Ocurrio error al generar guia: " + "no.Orden " + ExternalOrderId);
+                                            var saveJsonError = CarrierService.SaveErrorLogs(d, "ERROR 510 :Ocurrio error al generar guia: " + "no.Orden " + ExternalOrderId);
                                         }
                                         else
                                         {
                                             _AlertViewModel.Message = $"{carrierGetDocGuideResponse.responseCode} - {carrierGetDocGuideResponse.message}";
                                             _AlertViewModel.Type = "error";
-                                            var saveJsonError = CatalogBC.SaveErrorLogs(d, "ERROR 510 :Ocurrio error al generar guia: " + "no.Orden " + ExternalOrderId);
+                                           var saveJsonError = CarrierService.SaveErrorLogs(d, "ERROR 510 :Ocurrio error al generar guia: " + "no.Orden " + ExternalOrderId);
                                         }
                                     }
 
@@ -182,16 +182,16 @@ namespace TorreControl.Services.Carriers
 
                                             //agregar costo de envio
                                             var _pricing = Pricing(size, CarrierId, carrierShipmentResponse);
-                                            bool saveShip = CarrierBC.SaveNewRate(carrierShipmentResponse, RequestId, CarrierId);
+                                            bool saveShip = CarrierService.SaveNewRate(carrierShipmentResponse, RequestId, CarrierId);
 
                                             //agregar detalle de guia
-                                            bool saveShipDetail = CarrierBC.SaveShipmentDetail(package, CarrierId, tracking_list[count]);
+                                            bool saveShipDetail = CarrierService.SaveShipmentDetail(package, CarrierId, tracking_list[count]);
                                             count++;
                                         }
                                     }
                                     else
                                     {
-                                        var saveJsonError = CatalogBC.SaveErrorLogs(d, "ERROR 510: Ocurrio error al generar guia" + "no.Orden " + ExternalOrderId);
+                                        var saveJsonError = CarrierService.SaveErrorLogs(d, "ERROR 510: Ocurrio error al generar guia" + "no.Orden " + ExternalOrderId);
                                         _AlertViewModel.Message = "No fue posible generar la guia de 99 minutos.";
                                         _AlertViewModel.Type = "error";
                                     }
@@ -202,7 +202,7 @@ namespace TorreControl.Services.Carriers
                                     _AlertViewModel.Message = "No fue posible generar la guia de 99 minutos";
                                     _AlertViewModel.Type = "error";
                                     _AlertViewModel.InnerMessage = d;
-                                    var saveJsonError = CatalogBC.SaveErrorLogs(d, "ERROR 510: Ocurrio error al generar guia:" + "no.Orden " + ExternalOrderId + ' ' + this.GetType().Name);
+                                    var saveJsonError = CarrierService.SaveErrorLogs(d, "ERROR 510: Ocurrio error al generar guia:" + "no.Orden " + ExternalOrderId + ' ' + this.GetType().Name);
                                 }
 
                                 return _AlertViewModel;
@@ -211,7 +211,7 @@ namespace TorreControl.Services.Carriers
                             {
                                 _AlertViewModel.Message = $"Guía generada exitosamente " + guia_generada.ShipmentIdentificationNumber + ", ahora puedes realizar su impresion.";
                                 _AlertViewModel.Type = "success";
-                                var saveJsonError = CatalogBC.SaveErrorLogs("Intento de duplicación de guia, orden;" + jsonRequest, "INFO : Intento de generacion de guia doble, Orden: " + ExternalOrderId + ";" + this.GetType().Name);
+                                var saveJsonError = CarrierService.SaveErrorLogs("Intento de duplicación de guia, orden;" + jsonRequest, "INFO : Intento de generacion de guia doble, Orden: " + ExternalOrderId + ";" + this.GetType().Name);
                                 return _AlertViewModel;
                             }
                         }
@@ -220,7 +220,7 @@ namespace TorreControl.Services.Carriers
                     {
                         _AlertViewModel.Message = $"Sin cobertura 99 minutos, excede limite de peso";
                         _AlertViewModel.Type = "error";
-                        var saveJsonError = CatalogBC.SaveErrorLogs("Sin cobertura", "ERROR 510 :No cubre limite de peso 99 minutos:" + "no.Orden " + ExternalOrderId);
+                        var saveJsonError = CarrierService.SaveErrorLogs("Sin cobertura", "ERROR 510 :No cubre limite de peso 99 minutos:" + "no.Orden " + ExternalOrderId);
 
                         return _AlertViewModel;
                     }
@@ -230,7 +230,7 @@ namespace TorreControl.Services.Carriers
 
                     _AlertViewModel.Message = $"La información de los productos a enviar del Pedido no se encuentra disponible";
                     _AlertViewModel.Type = "info";
-                    var saveJsonError = CatalogBC.SaveErrorLogs("Sin cobertura", "ERROR 510 :Sin cobertura 99 minutos:" + "no.Orden " + ExternalOrderId);
+                    var saveJsonError = CarrierService.SaveErrorLogs("Sin cobertura", "ERROR 510 :Sin cobertura 99 minutos:" + "no.Orden " + ExternalOrderId);
 
                     return _AlertViewModel;
                 }
@@ -238,7 +238,7 @@ namespace TorreControl.Services.Carriers
                 {
                     _AlertViewModel.Message = $" Sin cobertura 99 minutos ";
                     _AlertViewModel.Type = "error";
-                    var saveJsonError = CatalogBC.SaveErrorLogs("error", "ERROR 510 :Ocurrio error al generar guia: " + "no.Orden " + ExternalOrderId);
+                    var saveJsonError = CarrierService.SaveErrorLogs("error", "ERROR 510 :Ocurrio error al generar guia: " + "no.Orden " + ExternalOrderId);
 
                     return _AlertViewModel;
                 }
@@ -246,7 +246,7 @@ namespace TorreControl.Services.Carriers
                 {
                     _AlertViewModel.Message = $"No fue posible generar la guia de envio 99 minutos";
                     _AlertViewModel.Type = "error";
-                    var saveJsonError = CatalogBC.SaveErrorLogs("error", "ERROR 510 :Ocurrio error al generar guia: " + "no.Orden " + ExternalOrderId);
+                    var saveJsonError = CarrierService.SaveErrorLogs("error", "ERROR 510 :Ocurrio error al generar guia: " + "no.Orden " + ExternalOrderId);
 
                     return _AlertViewModel;
                 }
@@ -256,7 +256,7 @@ namespace TorreControl.Services.Carriers
                 _AlertViewModel.Message = $"No fue posible generar la guia de envio 99 minutos";
                 _AlertViewModel.Type = "error";
                 _AlertViewModel.InnerMessage = ex.Message;
-                var saveJsonError = CatalogBC.SaveErrorLogs(ex.Message, "ERROR 510: Ocurrio error al generar guia:" + "no.Orden " + ExternalOrderId + " " + this.GetType().Name);
+                var saveJsonError = CarrierService.SaveErrorLogs(ex.Message, "ERROR 510: Ocurrio error al generar guia:" + "no.Orden " + ExternalOrderId + " " + this.GetType().Name);
 
                 return _AlertViewModel;
             }
@@ -269,7 +269,7 @@ namespace TorreControl.Services.Carriers
             {
                 var token = GenerateToken(CarrierId);
                 bool hasCoverage = false;
-                using (var db = Business.DBHelper.GetDatabase())
+                using (var db = DBHelper.GetDatabase())
                 {
                     DataSet ds = Dbsp.getDataCarrierRequest(CarrierId.ToString());
 
@@ -279,7 +279,7 @@ namespace TorreControl.Services.Carriers
                     string endpoint = ds.Tables[0].Rows[0]["Endpoint_Coverage"].ToString();
 
                     //Llena json base 
-                    var jsonRequest = CarrierBC.FillJsonBase_Coverage(CarrierId, CarrierShipmentRequest);
+                    var jsonRequest = CarrierService.FillJsonBase_Coverage(CarrierId, CarrierShipmentRequest);
 
 
 
@@ -306,7 +306,7 @@ namespace TorreControl.Services.Carriers
                         }
                         else
                         {
-                            var saveJsonError = CatalogBC.SaveErrorLogs(d, "ERROR 510 : Ocurrio error al consultar cobertura:" + "Origen: " + CarrierShipmentRequest.trip.shipper_postalcode + " Destino: " + CarrierShipmentRequest.trip.recipient_postalcode);
+                            var saveJsonError = CarrierService.SaveErrorLogs(d, "ERROR 510 : Ocurrio error al consultar cobertura:" + "Origen: " + CarrierShipmentRequest.trip.shipper_postalcode + " Destino: " + CarrierShipmentRequest.trip.recipient_postalcode);
                             coverageResponse.data.deliveryTypes = null;
                             coverageResponse.data.hasCoverage = false;
                         }
@@ -317,7 +317,7 @@ namespace TorreControl.Services.Carriers
             }
             catch (Exception ex)
             {
-                var saveJsonError = CatalogBC.SaveErrorLogs(ex.Message, "Ocurrio error al consultar cobertura:" + this.GetType().Name);
+                var saveJsonError = CarrierService.SaveErrorLogs(ex.Message, "Ocurrio error al consultar cobertura:" + this.GetType().Name);
                 return coverageResponse;
             }
         }
@@ -327,7 +327,7 @@ namespace TorreControl.Services.Carriers
             try
             {
                 var token = GenerateToken(CarrierId);
-                using (var db = Business.DBHelper.GetDatabase())
+                using (var db = DBHelper.GetDatabase())
                 {
                     DataSet ds = Dbsp.getDataCarrierRequest(CarrierId.ToString());
 
@@ -335,7 +335,7 @@ namespace TorreControl.Services.Carriers
                     string endpoint = ds.Tables[0].Rows[0]["Endpoint_DocGuide"].ToString();
 
                     //Llena json base 
-                    var jsonRequest = CarrierBC.FillJsonBase_DocGuide(CarrierId, carrierShipmentResponse);
+                    var jsonRequest = CarrierService.FillJsonBase_DocGuide(CarrierId, carrierShipmentResponse);
 
                     C99MinutosDocumentGuideResponse DocResponse = new C99MinutosDocumentGuideResponse();
                     //CarrierShipmentResponse carrierShipmentDocResponse = new CarrierShipmentResponse();
@@ -364,13 +364,13 @@ namespace TorreControl.Services.Carriers
                         }
                         else
                         {
-                            var saveJsonError = CatalogBC.SaveErrorLogs(d, "ERROR 530 :Ocurrio error al generar documento de guia:" + carrierShipmentResponse.trackingId.ToString());
+                            var saveJsonError = CarrierService.SaveErrorLogs(d, "ERROR 530 :Ocurrio error al generar documento de guia:" + carrierShipmentResponse.trackingId.ToString());
                         }
                     }
 
                     if (String.IsNullOrEmpty(carrierShipmentResponse.pdf))
                     {
-                        var saveJsonError = CatalogBC.SaveErrorLogs("No encuentra documento" + DocResponse.data.Count, "INFO 530 :Ocurrio error al generar documento de guia:" + carrierShipmentResponse.trackingId.ToString());
+                        var saveJsonError = CarrierService.SaveErrorLogs("No encuentra documento" + DocResponse.data.Count, "INFO 530 :Ocurrio error al generar documento de guia:" + carrierShipmentResponse.trackingId.ToString());
                     }
 
                     return carrierShipmentResponse;
@@ -378,7 +378,7 @@ namespace TorreControl.Services.Carriers
             }
             catch (Exception ex)
             {
-                var saveJsonError = CatalogBC.SaveErrorLogs(ex.Message, "ERROR 530 :Ocurrio error al generar documento de guia:" + this.GetType().Name);
+                var saveJsonError = CarrierService.SaveErrorLogs(ex.Message, "ERROR 530 :Ocurrio error al generar documento de guia:" + this.GetType().Name);
 
                 return carrierShipmentResponse;
             }
@@ -390,7 +390,7 @@ namespace TorreControl.Services.Carriers
             try
             {
                 var token = GenerateToken(carrierId);
-                using (var db = Business.DBHelper.GetDatabase())
+                using (var db = DBHelper.GetDatabase())
                 {
                     DataSet ds = Dbsp.getDataCarrierRequest(carrierId.ToString());
 
@@ -398,7 +398,7 @@ namespace TorreControl.Services.Carriers
                     string endpoint = ds.Tables[0].Rows[0]["Endpoint_Pricing"].ToString();
 
                     //Llena json base 
-                    var jsonRequest = CarrierBC.FillJsonBase_Pricing(size, carrierShipmentResponse.deliveryType, carrierId);
+                    var jsonRequest = CarrierService.FillJsonBase_Pricing(size, carrierShipmentResponse.deliveryType, carrierId);
 
                     C99MinutosPricingResponse pricingResponse = new C99MinutosPricingResponse();
 
@@ -427,7 +427,7 @@ namespace TorreControl.Services.Carriers
                         }
                         else
                         {
-                            var saveJsonError = CatalogBC.SaveErrorLogs(d, "ERROR 540 :Ocurrio error al obtener rate de envio:" + this.GetType().Name);
+                            var saveJsonError = CarrierService.SaveErrorLogs(d, "ERROR 540 :Ocurrio error al obtener rate de envio:" + this.GetType().Name);
                         }
 
                     }
@@ -437,7 +437,7 @@ namespace TorreControl.Services.Carriers
             }
             catch (Exception ex)
             {
-                var saveJsonError = CatalogBC.SaveErrorLogs(ex.Message, "ERROR 540: Ocurrio error al obtener costo de envio:" + this.GetType().Name);
+                var saveJsonError = CarrierService.SaveErrorLogs(ex.Message, "ERROR 540: Ocurrio error al obtener costo de envio:" + this.GetType().Name);
 
                 return carrierShipmentResponse;
             }

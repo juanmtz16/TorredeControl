@@ -15,7 +15,9 @@ namespace TorreControl
     public partial class CarrierRate
     {
         public int Id { get; set; }
+        public int RequestId { get; set; }
         public Nullable<System.DateTime> CreatedDate { get; set; }
+        public Nullable<int> CarrierId { get; set; }
         public string ServiceType { get; set; }
         public string Currency { get; set; }
         public string ChargeCode { get; set; }

@@ -6,26 +6,11 @@
     <edmx:Diagrams>
       <Diagram DiagramId="1fbeb21229ce46e297d17db7efc29255" Name="Diagram1" ZoomLevel="64">
         <EntityTypeShape EntityType="GNCiPickModel.EstatusGNC" Width="1.5" PointX="5.75" PointY="0.75" IsExpanded="true" />
-        <EntityTypeShape EntityType="GNCiPickModel.SuppliedSheet" Width="1.5" PointX="5.75" PointY="3.75" IsExpanded="true" />
         <EntityTypeShape EntityType="GNCiPickModel.SupplyOrder" Width="1.5" PointX="0.75" PointY="3.25" IsExpanded="true" />
         <EntityTypeShape EntityType="GNCiPickModel.SupplyOrderDetail" Width="1.5" PointX="3" PointY="5.5" IsExpanded="true" />
         <AssociationConnector Association="GNCiPickModel.FK__SupplyOrd__Suppl__55F4C372" ManuallyRouted="false" />
-        <EntityTypeShape EntityType="GNCiPickModel.TrackShipmentCarrier" Width="1.5" PointX="5.375" PointY="7.75" />
-        <EntityTypeShape EntityType="GNCiPickModel.TrackShipmentDHL" Width="1.5" PointX="7.375" PointY="7.75" />
         <EntityTypeShape EntityType="GNCiPickModel.CarrierSLA" Width="1.5" PointX="8.375" PointY="0.75" />
         <EntityTypeShape EntityType="GNCiPickModel.CarriersCatalog" Width="1.5" PointX="0.75" PointY="7.875" />
-        <AssociationConnector Association="GNCiPickModel.FK_TrackShipmentCarrier_CarrierId" />
-        <AssociationConnector Association="GNCiPickModel.FK_TrackShipmentDHL_CarrierId" />
-        <EntityTypeShape EntityType="GNCiPickModel.Request" Width="1.5" PointX="3" PointY="1.25" />
-        <EntityTypeShape EntityType="GNCiPickModel.ShipmentTracking" Width="1.5" PointX="7.5" PointY="5.625" />
-        <AssociationConnector Association="GNCiPickModel.FK_ShipmentTracking_CarrierId" />
-        <AssociationConnector Association="GNCiPickModel.FK__SuppliedS__Reque__4E53A1AA" />
-        <AssociationConnector Association="GNCiPickModel.FK__SupplyOrd__Reque__503BEA1C" />
-        <AssociationConnector Association="GNCiPickModel.FK_ShipmentTracking_RequestId" />
-        <AssociationConnector Association="GNCiPickModel.FK_TrackShipment99Minutos_RequestId" />
-        <AssociationConnector Association="GNCiPickModel.FK_TrackShipmentDHL_RequestId" />
-        <AssociationConnector Association="GNCiPickModel.FK_TrackShipment99Minutos_ShipmentTrackingId" />
-        <AssociationConnector Association="GNCiPickModel.FK_TrackShipmentDHL_ShipmentTrackingId" />
         <EntityTypeShape EntityType="GNCiPickModel.PostalCodeAndStore" Width="1.5" PointX="3" PointY="10.5" />
         <EntityTypeShape EntityType="GNCiPickModel.PostalCode" Width="1.5" PointX="3" PointY="13.25" />
         <AssociationConnector Association="GNCiPickModel.FK_PostalCode_CarrierId" />
@@ -35,9 +20,23 @@
         <EntityTypeShape EntityType="GNCiPickModel.VIEW_IPICK_PRODUCTOS_SAT_KEY" Width="1.5" PointX="9.375" PointY="9.75" />
         <EntityTypeShape EntityType="GNCiPickModel.VIEW_IPICK_TIENDAS_INV" Width="1.5" PointX="10.375" PointY="0.75" />
         <EntityTypeShape EntityType="GNCiPickModel.VIEW_IPICK_PRODUCTOS" Width="1.5" PointX="11.375" PointY="5.75" />
-        <EntityTypeShape EntityType="GNCiPickModel.CarrierRate" Width="1.5" PointX="5.25" PointY="13" />
+        <EntityTypeShape EntityType="GNCiPickModel.ShipmentDetail" Width="1.5" PointX="11.375" PointY="10.75" />
+        <EntityTypeShape EntityType="GNCiPickModel.CarrierRate" Width="1.5" PointX="5.25" PointY="12.75" />
         <AssociationConnector Association="GNCiPickModel.FK_CarrierRates_CarrierId" />
+        <EntityTypeShape EntityType="GNCiPickModel.ShipmentTracking" Width="1.5" PointX="12.25" PointY="13.875" />
+        <AssociationConnector Association="GNCiPickModel.FK_ShipmentTracking_CarrierId" />
+        <EntityTypeShape EntityType="GNCiPickModel.TrackShipmentDHL" Width="1.5" PointX="14.5" PointY="7.375" />
+        <AssociationConnector Association="GNCiPickModel.FK_TrackShipmentDHL_CarrierId" />
+        <AssociationConnector Association="GNCiPickModel.FK_TrackShipmentDHL_ShipmentTrackingId" />
+        <EntityTypeShape EntityType="GNCiPickModel.TrackShipmentCarrier" Width="1.5" PointX="17.5" PointY="7.625" />
+        <AssociationConnector Association="GNCiPickModel.FK_TrackShipmentCarrier_CarrierId" />
+        <AssociationConnector Association="GNCiPickModel.FK_TrackShipment99Minutos_ShipmentTrackingId" />
+        <EntityTypeShape EntityType="GNCiPickModel.Request" Width="1.5" PointX="0.75" PointY="8.5" />
         <AssociationConnector Association="GNCiPickModel.FK_CarrierRates_RequestId" />
+        <AssociationConnector Association="GNCiPickModel.FK__SupplyOrd__Reque__503BEA1C" />
+        <AssociationConnector Association="GNCiPickModel.FK_ShipmentTracking_RequestId" />
+        <AssociationConnector Association="GNCiPickModel.FK_TrackShipment99Minutos_RequestId" />
+        <AssociationConnector Association="GNCiPickModel.FK_TrackShipmentDHL_RequestId" />
       </Diagram>
     </edmx:Diagrams>
   </edmx:Designer>

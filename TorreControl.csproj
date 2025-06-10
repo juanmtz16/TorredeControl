@@ -439,6 +439,10 @@
       <DesignTime>True</DesignTime>
       <DependentUpon>Merch.edmx</DependentUpon>
     </Compile>
+    <Compile Include="Models\Carrier\MoovaShipmentResponse.cs" />
+    <Compile Include="Models\Carrier\MoovaCoverageResponse.cs" />
+    <Compile Include="Models\Carrier\TeikerCoverageResponse.cs" />
+    <Compile Include="Models\Carrier\TeikerShipmentResponse.cs" />
     <Compile Include="Models\Carrier\CarrierShipmentRequest.cs" />
     <Compile Include="Models\Carrier\CarrierGenericResponse.cs" />
     <Compile Include="Models\Carrier\C99MinutosTokenResponse.cs" />
@@ -550,9 +554,13 @@
     <Compile Include="Services\Carriers\DBHelper.cs" />
     <Compile Include="Services\Carriers\DHL\DHLConstants.cs" />
     <Compile Include="Services\Carriers\DHL\DhlMex.cs" />
+    <Compile Include="Services\Carriers\DHL\SoapClient.cs" />
+    <Compile Include="Services\Carriers\DHL\NativeMessageHandler.cs" />
     <Compile Include="Services\Carriers\DHL\SoapServiceDHL.cs" />
     <Compile Include="Services\Carriers\DHL\SoapError.cs" />
     <Compile Include="Services\Carriers\GenerateXML.cs" />
+    <Compile Include="Services\Carriers\Moova\MoovaMex.cs" />
+    <Compile Include="Services\Carriers\Teiker\TeikerMex.cs" />
     <Compile Include="Services\EmailService.cs" />
     <Compile Include="Services\GetConfiguration.cs" />
     <Compile Include="Services\GetData.cs" />
@@ -563,6 +571,9 @@
     <Compile Include="Services\SaveData.cs" />
     <Compile Include="Services\ShippingOrderModel.cs" />
     <Compile Include="Services\VentasService.cs" />
+    <Compile Include="ShipmentDetail.cs">
+      <DependentUpon>iPick.tt</DependentUpon>
+    </Compile>
     <Compile Include="ShipmentTracking.cs">
       <DependentUpon>iPick.tt</DependentUpon>
     </Compile>
@@ -613,9 +624,6 @@
     </Compile>
     <Compile Include="Subcategoria.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
-    </Compile>
-    <Compile Include="SuppliedSheet.cs">
-      <DependentUpon>iPick.tt</DependentUpon>
     </Compile>
     <Compile Include="SupplyOrder.cs">
       <DependentUpon>iPick.tt</DependentUpon>

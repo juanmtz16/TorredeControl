@@ -11,6 +11,7 @@ namespace TorreControl.Models.Carrier
         public string token { get; set; }
         public string user { get; set; }
         public string password { get; set; }
+        public string appId { get; set; }
         public CarrierTrip trip { get; set; }
     }
 
@@ -18,6 +19,7 @@ namespace TorreControl.Models.Carrier
     {
         public string comments { get; set; }
         public string orderFolio { get; set; }
+        public string order_number { get; set; }
         //public DateTime order_timestamp_d { get; set; }
         //public DateTime order_timestamp_interval_e { get; set; }
         //public DateTime order_timestamp_interval_s { get; set; }
@@ -82,7 +84,10 @@ namespace TorreControl.Models.Carrier
         public string shipper_phone { get; set; }
         public string shipper_postalcode { get; set; }
         public string shipper_street { get; set; }
+        public string shipper_address { get; set; }
         public string shipper_state { get; set; }
+        public string shipper_latitude { get; set; }
+        public string shipper_longitude { get; set; }
 
         public string shipper_reference { get; set; }
 
@@ -127,6 +132,10 @@ namespace TorreControl.Models.Carrier
         public int pieces { get; set; }
         public string size { get; set; }
         public string SKU { get; set; }
+        public string item_weigth { get; set; }
+        public string item_width { get; set; }
+        public string item_length { get; set; }
+        public string item_height { get; set; }
         public string product_service_code { get; set; }
     }
 

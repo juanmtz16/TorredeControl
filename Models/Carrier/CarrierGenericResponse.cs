@@ -46,8 +46,13 @@ namespace TorreControl.Models.Carrier
 
         //spidy
         public int package_id { get; set; }
-        public int tracking_number { get; set; }
+        public string tracking_number { get; set; }
         public string label_image_url { get; set; }
+
+        //moova
+        public string appId { get; set; }
+        public string url_pdf { get; set; }
+        public string package_size { get; set; }
     }
 
     public class CarrierDataShipmentResponse
@@ -69,6 +74,12 @@ namespace TorreControl.Models.Carrier
         public string pdf { get; set; }
     }
 
+    public class PackageShipmentResponse
+    {
+        public int package_id { get; set; }
+        public int tracking_number { get; set; }
+        public string label_image_url { get; set; }
+    }
     public class ShipmentResponse
     {
         public string id { get; set; }
@@ -85,7 +96,6 @@ namespace TorreControl.Models.Carrier
         public int tracking_number { get; set; }
         public string label_image_url { get; set; }
     }
-
 
 
 }

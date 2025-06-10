@@ -17,12 +17,11 @@ namespace TorreControl
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2214:DoNotCallOverridableMethodsInConstructors")]
         public Request()
         {
-            this.SuppliedSheet = new HashSet<SuppliedSheet>();
+            this.CarrierRates = new HashSet<CarrierRate>();
             this.SupplyOrder = new HashSet<SupplyOrder>();
             this.ShipmentTracking = new HashSet<ShipmentTracking>();
             this.TrackShipmentCarrier = new HashSet<TrackShipmentCarrier>();
             this.TrackShipmentDHL = new HashSet<TrackShipmentDHL>();
-            this.CarrierRates = new HashSet<CarrierRate>();
         }
     
         public int Id { get; set; }
@@ -36,7 +35,7 @@ namespace TorreControl
         public string OrderSourceId { get; set; }
     
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
-        public virtual ICollection<SuppliedSheet> SuppliedSheet { get; set; }
+        public virtual ICollection<CarrierRate> CarrierRates { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<SupplyOrder> SupplyOrder { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
@@ -45,7 +44,5 @@ namespace TorreControl
         public virtual ICollection<TrackShipmentCarrier> TrackShipmentCarrier { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<TrackShipmentDHL> TrackShipmentDHL { get; set; }
-        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
-        public virtual ICollection<CarrierRate> CarrierRates { get; set; }
     }
 }

@@ -131,6 +131,18 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.PostalCode' no tiene definida n
           <Property Name="CreatedDate" Type="datetime" />
           <Property Name="OrderSourceId" Type="nvarchar" MaxLength="10" />
         </EntityType>
+        <EntityType Name="ShipmentDetail">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="CarrierId" Type="int" Nullable="false" />
+          <Property Name="ShipmentIdentificationNumber" Type="nvarchar" MaxLength="200" Nullable="false" />
+          <Property Name="Package_weight" Type="nvarchar" MaxLength="150" />
+          <Property Name="SKU" Type="nvarchar" MaxLength="100" />
+          <Property Name="Descripcion" Type="nvarchar(max)" />
+          <Property Name="SuppliedQtty" Type="int" Nullable="false" />
+        </EntityType>
         <EntityType Name="ShipmentTracking">
           <Key>
             <PropertyRef Name="Id" />
@@ -144,22 +156,6 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.PostalCode' no tiene definida n
           <Property Name="GraphicImage" Type="nvarchar(max)" />
           <Property Name="ShipmentIdentificationNumber" Type="nvarchar" MaxLength="200" />
           <Property Name="url_trackinglabel" Type="varchar(max)" />
-        </EntityType>
-        <EntityType Name="SuppliedSheet">
-          <Key>
-            <PropertyRef Name="Id" />
-          </Key>
-          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
-          <Property Name="RequestId" Type="int" Nullable="false" />
-          <Property Name="Barcode" Type="nvarchar" MaxLength="32" />
-          <Property Name="OrderDate" Type="datetime" />
-          <Property Name="PayMethod" Type="nvarchar" MaxLength="32" />
-          <Property Name="Subtotal" Type="decimal" Precision="10" Scale="2" />
-          <Property Name="Discount" Type="decimal" Precision="10" Scale="2" />
-          <Property Name="ShippingCosts" Type="decimal" Precision="10" Scale="2" />
-          <Property Name="IVA" Type="decimal" Precision="10" Scale="2" />
-          <Property Name="Total" Type="decimal" Precision="10" Scale="2" />
-          <Property Name="CreatedDate" Type="datetime" />
         </EntityType>
         <EntityType Name="SupplyOrder">
           <Key>
@@ -309,18 +305,6 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
             </Principal>
             <Dependent Role="ExternalDestination">
               <PropertyRef Name="SupplyOrderId" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
-        <Association Name="FK__SuppliedS__Reque__4E53A1AA">
-          <End Role="Request" Type="Self.Request" Multiplicity="1" />
-          <End Role="SuppliedSheet" Type="Self.SuppliedSheet" Multiplicity="*" />
-          <ReferentialConstraint>
-            <Principal Role="Request">
-              <PropertyRef Name="Id" />
-            </Principal>
-            <Dependent Role="SuppliedSheet">
-              <PropertyRef Name="RequestId" />
             </Dependent>
           </ReferentialConstraint>
         </Association>
@@ -524,8 +508,8 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
           <EntitySet Name="ExternalDestination" EntityType="Self.ExternalDestination" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="PostalCodeAndStore" EntityType="Self.PostalCodeAndStore" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Request" EntityType="Self.Request" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="ShipmentDetail" EntityType="Self.ShipmentDetail" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="ShipmentTracking" EntityType="Self.ShipmentTracking" Schema="dbo" store:Type="Tables" />
-          <EntitySet Name="SuppliedSheet" EntityType="Self.SuppliedSheet" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="SupplyOrder" EntityType="Self.SupplyOrder" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="SupplyOrderDetail" EntityType="Self.SupplyOrderDetail" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="TrackShipmentCarrier" EntityType="Self.TrackShipmentCarrier" Schema="dbo" store:Type="Tables" />
@@ -596,10 +580,6 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
             <End Role="SupplyOrder" EntitySet="SupplyOrder" />
             <End Role="ExternalDestination" EntitySet="ExternalDestination" />
           </AssociationSet>
-          <AssociationSet Name="FK__SuppliedS__Reque__4E53A1AA" Association="Self.FK__SuppliedS__Reque__4E53A1AA">
-            <End Role="Request" EntitySet="Request" />
-            <End Role="SuppliedSheet" EntitySet="SuppliedSheet" />
-          </AssociationSet>
           <AssociationSet Name="FK__SupplyOrd__Reque__503BEA1C" Association="Self.FK__SupplyOrd__Reque__503BEA1C">
             <End Role="Request" EntitySet="Request" />
             <End Role="SupplyOrder" EntitySet="SupplyOrder" />
@@ -668,23 +648,6 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
           <Property Name="Id" Type="Int32" Nullable="false" />
           <Property Name="estatus_gnc" Type="String" MaxLength="100" FixedLength="false" Unicode="false" Nullable="false" />
         </EntityType>
-        <EntityType Name="SuppliedSheet">
-          <Key>
-            <PropertyRef Name="Id" />
-          </Key>
-          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
-          <Property Name="RequestId" Type="Int32" Nullable="false" />
-          <Property Name="Barcode" Type="String" MaxLength="32" FixedLength="false" Unicode="true" />
-          <Property Name="OrderDate" Type="DateTime" Precision="3" />
-          <Property Name="PayMethod" Type="String" MaxLength="32" FixedLength="false" Unicode="true" />
-          <Property Name="Subtotal" Type="Decimal" Precision="10" Scale="2" />
-          <Property Name="Discount" Type="Decimal" Precision="10" Scale="2" />
-          <Property Name="ShippingCosts" Type="Decimal" Precision="10" Scale="2" />
-          <Property Name="IVA" Type="Decimal" Precision="10" Scale="2" />
-          <Property Name="Total" Type="Decimal" Precision="10" Scale="2" />
-          <Property Name="CreatedDate" Type="DateTime" Precision="3" />
-          <NavigationProperty Name="Request" Relationship="GNCiPickModel.FK__SuppliedS__Reque__4E53A1AA" FromRole="SuppliedSheet" ToRole="Request" />
-        </EntityType>
         <EntityType Name="SupplyOrder">
           <Key>
             <PropertyRef Name="Id" />
@@ -702,8 +665,8 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
           <Property Name="CreatedDate" Type="DateTime" Precision="3" />
           <Property Name="OrderTypeId" Type="Int32" />
           <NavigationProperty Name="SupplyOrderDetail" Relationship="Self.FK__SupplyOrd__Suppl__55F4C372" FromRole="SupplyOrder" ToRole="SupplyOrderDetail" />
-          <NavigationProperty Name="Request" Relationship="GNCiPickModel.FK__SupplyOrd__Reque__503BEA1C" FromRole="SupplyOrder" ToRole="Request" />
           <NavigationProperty Name="ExternalDestinations" Relationship="GNCiPickModel.FK__ExternalD__Suppl__46B27FE2" FromRole="SupplyOrder" ToRole="ExternalDestination" />
+          <NavigationProperty Name="Request" Relationship="GNCiPickModel.FK__SupplyOrd__Reque__503BEA1C" FromRole="SupplyOrder" ToRole="Request" />
         </EntityType>
         <EntityType Name="SupplyOrderDetail">
           <Key>
@@ -729,7 +692,6 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
         </Association>
         <EntityContainer Name="iPickEntities" annotation:LazyLoadingEnabled="true">
           <EntitySet Name="EstatusGNC" EntityType="Self.EstatusGNC" />
-          <EntitySet Name="SuppliedSheet" EntityType="Self.SuppliedSheet" />
           <EntitySet Name="SupplyOrder" EntityType="Self.SupplyOrder" />
           <EntitySet Name="SupplyOrderDetail" EntityType="Self.SupplyOrderDetail" />
           <AssociationSet Name="FK__SupplyOrd__Suppl__55F4C372" Association="Self.FK__SupplyOrd__Suppl__55F4C372">
@@ -755,52 +717,8 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
             <Parameter Name="no_pedido" Mode="In" Type="String" />
             <Parameter Name="status" Mode="In" Type="Int32" />
           </FunctionImport>
-          <EntitySet Name="TrackShipmentCarrier" EntityType="GNCiPickModel.TrackShipmentCarrier" />
-          <EntitySet Name="TrackShipmentDHL" EntityType="GNCiPickModel.TrackShipmentDHL" />
           <EntitySet Name="CarrierSLA" EntityType="GNCiPickModel.CarrierSLA" />
           <EntitySet Name="CarriersCatalog" EntityType="GNCiPickModel.CarriersCatalog" />
-          <AssociationSet Name="FK_TrackShipmentCarrier_CarrierId" Association="GNCiPickModel.FK_TrackShipmentCarrier_CarrierId">
-            <End Role="CarriersCatalog" EntitySet="CarriersCatalog" />
-            <End Role="TrackShipmentCarrier" EntitySet="TrackShipmentCarrier" />
-          </AssociationSet>
-          <AssociationSet Name="FK_TrackShipmentDHL_CarrierId" Association="GNCiPickModel.FK_TrackShipmentDHL_CarrierId">
-            <End Role="CarriersCatalog" EntitySet="CarriersCatalog" />
-            <End Role="TrackShipmentDHL" EntitySet="TrackShipmentDHL" />
-          </AssociationSet>
-          <EntitySet Name="Request" EntityType="GNCiPickModel.Request" />
-          <EntitySet Name="ShipmentTracking" EntityType="GNCiPickModel.ShipmentTracking" />
-          <AssociationSet Name="FK_ShipmentTracking_CarrierId" Association="GNCiPickModel.FK_ShipmentTracking_CarrierId">
-            <End Role="CarriersCatalog" EntitySet="CarriersCatalog" />
-            <End Role="ShipmentTracking" EntitySet="ShipmentTracking" />
-          </AssociationSet>
-          <AssociationSet Name="FK__SuppliedS__Reque__4E53A1AA" Association="GNCiPickModel.FK__SuppliedS__Reque__4E53A1AA">
-            <End Role="Request" EntitySet="Request" />
-            <End Role="SuppliedSheet" EntitySet="SuppliedSheet" />
-          </AssociationSet>
-          <AssociationSet Name="FK__SupplyOrd__Reque__503BEA1C" Association="GNCiPickModel.FK__SupplyOrd__Reque__503BEA1C">
-            <End Role="Request" EntitySet="Request" />
-            <End Role="SupplyOrder" EntitySet="SupplyOrder" />
-          </AssociationSet>
-          <AssociationSet Name="FK_ShipmentTracking_RequestId" Association="GNCiPickModel.FK_ShipmentTracking_RequestId">
-            <End Role="Request" EntitySet="Request" />
-            <End Role="ShipmentTracking" EntitySet="ShipmentTracking" />
-          </AssociationSet>
-          <AssociationSet Name="FK_TrackShipment99Minutos_RequestId" Association="GNCiPickModel.FK_TrackShipment99Minutos_RequestId">
-            <End Role="Request" EntitySet="Request" />
-            <End Role="TrackShipmentCarrier" EntitySet="TrackShipmentCarrier" />
-          </AssociationSet>
-          <AssociationSet Name="FK_TrackShipmentDHL_RequestId" Association="GNCiPickModel.FK_TrackShipmentDHL_RequestId">
-            <End Role="Request" EntitySet="Request" />
-            <End Role="TrackShipmentDHL" EntitySet="TrackShipmentDHL" />
-          </AssociationSet>
-          <AssociationSet Name="FK_TrackShipment99Minutos_ShipmentTrackingId" Association="GNCiPickModel.FK_TrackShipment99Minutos_ShipmentTrackingId">
-            <End Role="ShipmentTracking" EntitySet="ShipmentTracking" />
-            <End Role="TrackShipmentCarrier" EntitySet="TrackShipmentCarrier" />
-          </AssociationSet>
-          <AssociationSet Name="FK_TrackShipmentDHL_ShipmentTrackingId" Association="GNCiPickModel.FK_TrackShipmentDHL_ShipmentTrackingId">
-            <End Role="ShipmentTracking" EntitySet="ShipmentTracking" />
-            <End Role="TrackShipmentDHL" EntitySet="TrackShipmentDHL" />
-          </AssociationSet>
           <EntitySet Name="PostalCodeAndStore" EntityType="GNCiPickModel.PostalCodeAndStore" />
           <EntitySet Name="PostalCode" EntityType="GNCiPickModel.PostalCode" />
           <AssociationSet Name="FK_PostalCode_CarrierId" Association="GNCiPickModel.FK_PostalCode_CarrierId">
@@ -823,16 +741,57 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
             <Parameter Name="ownerID" Mode="In" Type="Int32" />
           </FunctionImport>
           <EntitySet Name="VIEW_IPICK_PRODUCTOS" EntityType="GNCiPickModel.VIEW_IPICK_PRODUCTOS" />
+          <FunctionImport Name="GetConfigParameter" ReturnType="Collection(GNCiPickModel.GetConfigParameter_Result)" />
+          <EntitySet Name="ShipmentDetails" EntityType="GNCiPickModel.ShipmentDetail" />
           <EntitySet Name="CarrierRates" EntityType="GNCiPickModel.CarrierRate" />
           <AssociationSet Name="FK_CarrierRates_CarrierId" Association="GNCiPickModel.FK_CarrierRates_CarrierId">
             <End Role="CarriersCatalog" EntitySet="CarriersCatalog" />
             <End Role="CarrierRate" EntitySet="CarrierRates" />
           </AssociationSet>
+          <EntitySet Name="ShipmentTrackings" EntityType="GNCiPickModel.ShipmentTracking" />
+          <AssociationSet Name="FK_ShipmentTracking_CarrierId" Association="GNCiPickModel.FK_ShipmentTracking_CarrierId">
+            <End Role="CarriersCatalog" EntitySet="CarriersCatalog" />
+            <End Role="ShipmentTracking" EntitySet="ShipmentTrackings" />
+          </AssociationSet>
+          <EntitySet Name="TrackShipmentDHLs" EntityType="GNCiPickModel.TrackShipmentDHL" />
+          <AssociationSet Name="FK_TrackShipmentDHL_CarrierId" Association="GNCiPickModel.FK_TrackShipmentDHL_CarrierId">
+            <End Role="CarriersCatalog" EntitySet="CarriersCatalog" />
+            <End Role="TrackShipmentDHL" EntitySet="TrackShipmentDHLs" />
+          </AssociationSet>
+          <AssociationSet Name="FK_TrackShipmentDHL_ShipmentTrackingId" Association="GNCiPickModel.FK_TrackShipmentDHL_ShipmentTrackingId">
+            <End Role="ShipmentTracking" EntitySet="ShipmentTrackings" />
+            <End Role="TrackShipmentDHL" EntitySet="TrackShipmentDHLs" />
+          </AssociationSet>
+          <EntitySet Name="TrackShipmentCarrier" EntityType="GNCiPickModel.TrackShipmentCarrier" />
+          <AssociationSet Name="FK_TrackShipmentCarrier_CarrierId" Association="GNCiPickModel.FK_TrackShipmentCarrier_CarrierId">
+            <End Role="CarriersCatalog" EntitySet="CarriersCatalog" />
+            <End Role="TrackShipmentCarrier" EntitySet="TrackShipmentCarrier" />
+          </AssociationSet>
+          <AssociationSet Name="FK_TrackShipment99Minutos_ShipmentTrackingId" Association="GNCiPickModel.FK_TrackShipment99Minutos_ShipmentTrackingId">
+            <End Role="ShipmentTracking" EntitySet="ShipmentTrackings" />
+            <End Role="TrackShipmentCarrier" EntitySet="TrackShipmentCarrier" />
+          </AssociationSet>
+          <EntitySet Name="Request" EntityType="GNCiPickModel.Request" />
           <AssociationSet Name="FK_CarrierRates_RequestId" Association="GNCiPickModel.FK_CarrierRates_RequestId">
             <End Role="Request" EntitySet="Request" />
             <End Role="CarrierRate" EntitySet="CarrierRates" />
           </AssociationSet>
-          <FunctionImport Name="GetConfigParameter" ReturnType="Collection(GNCiPickModel.GetConfigParameter_Result)" />
+          <AssociationSet Name="FK__SupplyOrd__Reque__503BEA1C" Association="GNCiPickModel.FK__SupplyOrd__Reque__503BEA1C">
+            <End Role="Request" EntitySet="Request" />
+            <End Role="SupplyOrder" EntitySet="SupplyOrder" />
+          </AssociationSet>
+          <AssociationSet Name="FK_ShipmentTracking_RequestId" Association="GNCiPickModel.FK_ShipmentTracking_RequestId">
+            <End Role="Request" EntitySet="Request" />
+            <End Role="ShipmentTracking" EntitySet="ShipmentTrackings" />
+          </AssociationSet>
+          <AssociationSet Name="FK_TrackShipment99Minutos_RequestId" Association="GNCiPickModel.FK_TrackShipment99Minutos_RequestId">
+            <End Role="Request" EntitySet="Request" />
+            <End Role="TrackShipmentCarrier" EntitySet="TrackShipmentCarrier" />
+          </AssociationSet>
+          <AssociationSet Name="FK_TrackShipmentDHL_RequestId" Association="GNCiPickModel.FK_TrackShipmentDHL_RequestId">
+            <End Role="Request" EntitySet="Request" />
+            <End Role="TrackShipmentDHL" EntitySet="TrackShipmentDHLs" />
+          </AssociationSet>
         </EntityContainer>
         <ComplexType Name="getEOMSupplyHistory_Result">
           <Property Type="String" Name="pedido" Nullable="true" MaxLength="255" />
@@ -928,44 +887,6 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
           <Property Type="Int32" Name="entregados_a_tiempo_carrier" Nullable="false" />
           <Property Type="Int32" Name="entregados_a_tiempo_gnc" Nullable="false" />
         </ComplexType>
-        <EntityType Name="TrackShipmentCarrier">
-          <Key>
-            <PropertyRef Name="Id" />
-          </Key>
-          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
-          <Property Name="CarrierId" Type="Int32" Nullable="false" />
-          <Property Name="ShipmentTrackingId" Type="Int32" Nullable="false" />
-          <Property Name="RequestId" Type="Int32" Nullable="false" />
-          <Property Name="CreatedDate" Type="DateTime" Nullable="false" Precision="3" />
-          <Property Name="EventCode" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
-          <Property Name="Event_Description" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
-          <Property Name="RetryNumber" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
-          <Property Name="ImageFormat" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
-          <Property Name="GraphicImage" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
-          <NavigationProperty Name="CarriersCatalog" Relationship="GNCiPickModel.FK_TrackShipmentCarrier_CarrierId" FromRole="TrackShipmentCarrier" ToRole="CarriersCatalog" />
-          <NavigationProperty Name="Request" Relationship="GNCiPickModel.FK_TrackShipment99Minutos_RequestId" FromRole="TrackShipmentCarrier" ToRole="Request" />
-          <NavigationProperty Name="ShipmentTracking" Relationship="GNCiPickModel.FK_TrackShipment99Minutos_ShipmentTrackingId" FromRole="TrackShipmentCarrier" ToRole="ShipmentTracking" />
-        </EntityType>
-        <EntityType Name="TrackShipmentDHL">
-          <Key>
-            <PropertyRef Name="Id" />
-          </Key>
-          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
-          <Property Name="CarrierId" Type="Int32" Nullable="false" />
-          <Property Name="ShipmentTrackingId" Type="Int32" Nullable="false" />
-          <Property Name="RequestId" Type="Int32" Nullable="false" />
-          <Property Name="CretedDate" Type="DateTime" Nullable="false" Precision="3" />
-          <Property Name="EventItem_Date" Type="DateTime" Precision="0" />
-          <Property Name="EventItem_Time" Type="Time" Precision="7" />
-          <Property Name="EventItem_Signatory" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
-          <Property Name="EventCode" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
-          <Property Name="EventCode_Description" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
-          <Property Name="ServiceAreaCode" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
-          <Property Name="ServiceAreaCode_Description" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
-          <NavigationProperty Name="CarriersCatalog" Relationship="GNCiPickModel.FK_TrackShipmentDHL_CarrierId" FromRole="TrackShipmentDHL" ToRole="CarriersCatalog" />
-          <NavigationProperty Name="Request" Relationship="GNCiPickModel.FK_TrackShipmentDHL_RequestId" FromRole="TrackShipmentDHL" ToRole="Request" />
-          <NavigationProperty Name="ShipmentTracking" Relationship="GNCiPickModel.FK_TrackShipmentDHL_ShipmentTrackingId" FromRole="TrackShipmentDHL" ToRole="ShipmentTracking" />
-        </EntityType>
         <EntityType Name="CarrierSLA">
           <Key>
             <PropertyRef Name="Id" />
@@ -1012,89 +933,13 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
           <Property Name="BaseJson_Locations" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
           <Property Name="Endpoint_Coverage_Coordinates" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
           <Property Name="BaseJson_Coverage_Coordinates" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
-          <NavigationProperty Name="TrackShipmentCarrier" Relationship="GNCiPickModel.FK_TrackShipmentCarrier_CarrierId" FromRole="CarriersCatalog" ToRole="TrackShipmentCarrier" />
-          <NavigationProperty Name="TrackShipmentDHL" Relationship="GNCiPickModel.FK_TrackShipmentDHL_CarrierId" FromRole="CarriersCatalog" ToRole="TrackShipmentDHL" />
-          <NavigationProperty Name="ShipmentTracking" Relationship="GNCiPickModel.FK_ShipmentTracking_CarrierId" FromRole="CarriersCatalog" ToRole="ShipmentTracking" />
           <NavigationProperty Name="PostalCode" Relationship="GNCiPickModel.FK_PostalCode_CarrierId" FromRole="CarriersCatalog" ToRole="PostalCode" />
           <NavigationProperty Name="PostalCodeAndStore" Relationship="GNCiPickModel.FK_PostalCodeAndStore_CarrierId" FromRole="CarriersCatalog" ToRole="PostalCodeAndStore" />
           <NavigationProperty Name="CarrierRates" Relationship="GNCiPickModel.FK_CarrierRates_CarrierId" FromRole="CarriersCatalog" ToRole="CarrierRate" />
+          <NavigationProperty Name="ShipmentTrackings" Relationship="GNCiPickModel.FK_ShipmentTracking_CarrierId" FromRole="CarriersCatalog" ToRole="ShipmentTracking" />
+          <NavigationProperty Name="TrackShipmentDHLs" Relationship="GNCiPickModel.FK_TrackShipmentDHL_CarrierId" FromRole="CarriersCatalog" ToRole="TrackShipmentDHL" />
+          <NavigationProperty Name="TrackShipmentCarrier" Relationship="GNCiPickModel.FK_TrackShipmentCarrier_CarrierId" FromRole="CarriersCatalog" ToRole="TrackShipmentCarrier" />
         </EntityType>
-        <Association Name="FK_TrackShipmentCarrier_CarrierId">
-          <End Type="GNCiPickModel.CarriersCatalog" Role="CarriersCatalog" Multiplicity="1" />
-          <End Type="GNCiPickModel.TrackShipmentCarrier" Role="TrackShipmentCarrier" Multiplicity="*" />
-        </Association>
-        <Association Name="FK_TrackShipmentDHL_CarrierId">
-          <End Type="GNCiPickModel.CarriersCatalog" Role="CarriersCatalog" Multiplicity="1" />
-          <End Type="GNCiPickModel.TrackShipmentDHL" Role="TrackShipmentDHL" Multiplicity="*" />
-        </Association>
-        <EntityType Name="Request">
-          <Key>
-            <PropertyRef Name="Id" />
-          </Key>
-          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
-          <Property Name="SourceId" Type="String" Nullable="false" MaxLength="10" FixedLength="false" Unicode="true" />
-          <Property Name="Description" Type="String" Nullable="false" MaxLength="512" FixedLength="false" Unicode="false" />
-          <Property Name="OrdersCount" Type="Int32" Nullable="false" />
-          <Property Name="StatusId" Type="Int32" Nullable="false" />
-          <Property Name="DestinationId" Type="Int32" Nullable="false" />
-          <Property Name="IsActive" Type="Boolean" />
-          <Property Name="CreatedDate" Type="DateTime" Precision="3" />
-          <Property Name="OrderSourceId" Type="String" MaxLength="10" FixedLength="false" Unicode="true" />
-          <NavigationProperty Name="SuppliedSheet" Relationship="GNCiPickModel.FK__SuppliedS__Reque__4E53A1AA" FromRole="Request" ToRole="SuppliedSheet" />
-          <NavigationProperty Name="SupplyOrder" Relationship="GNCiPickModel.FK__SupplyOrd__Reque__503BEA1C" FromRole="Request" ToRole="SupplyOrder" />
-          <NavigationProperty Name="ShipmentTracking" Relationship="GNCiPickModel.FK_ShipmentTracking_RequestId" FromRole="Request" ToRole="ShipmentTracking" />
-          <NavigationProperty Name="TrackShipmentCarrier" Relationship="GNCiPickModel.FK_TrackShipment99Minutos_RequestId" FromRole="Request" ToRole="TrackShipmentCarrier" />
-          <NavigationProperty Name="TrackShipmentDHL" Relationship="GNCiPickModel.FK_TrackShipmentDHL_RequestId" FromRole="Request" ToRole="TrackShipmentDHL" />
-          <NavigationProperty Name="CarrierRates" Relationship="GNCiPickModel.FK_CarrierRates_RequestId" FromRole="Request" ToRole="CarrierRate" />
-        </EntityType>
-        <EntityType Name="ShipmentTracking">
-          <Key>
-            <PropertyRef Name="Id" />
-          </Key>
-          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
-          <Property Name="CreatedDate" Type="DateTime" Precision="3" />
-          <Property Name="TrackingNumber" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
-          <Property Name="ImageFormat" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
-          <Property Name="GraphicImage" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
-          <Property Name="ShipmentIdentificationNumber" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
-          <Property Name="url_trackinglabel" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
-          <NavigationProperty Name="CarriersCatalog" Relationship="GNCiPickModel.FK_ShipmentTracking_CarrierId" FromRole="ShipmentTracking" ToRole="CarriersCatalog" />
-          <NavigationProperty Name="Request" Relationship="GNCiPickModel.FK_ShipmentTracking_RequestId" FromRole="ShipmentTracking" ToRole="Request" />
-          <NavigationProperty Name="TrackShipmentCarrier" Relationship="GNCiPickModel.FK_TrackShipment99Minutos_ShipmentTrackingId" FromRole="ShipmentTracking" ToRole="TrackShipmentCarrier" />
-          <NavigationProperty Name="TrackShipmentDHL" Relationship="GNCiPickModel.FK_TrackShipmentDHL_ShipmentTrackingId" FromRole="ShipmentTracking" ToRole="TrackShipmentDHL" />
-        </EntityType>
-        <Association Name="FK_ShipmentTracking_CarrierId">
-          <End Type="GNCiPickModel.CarriersCatalog" Role="CarriersCatalog" Multiplicity="1" />
-          <End Type="GNCiPickModel.ShipmentTracking" Role="ShipmentTracking" Multiplicity="*" />
-        </Association>
-        <Association Name="FK__SuppliedS__Reque__4E53A1AA">
-          <End Type="GNCiPickModel.Request" Role="Request" Multiplicity="1" />
-          <End Type="GNCiPickModel.SuppliedSheet" Role="SuppliedSheet" Multiplicity="*" />
-        </Association>
-        <Association Name="FK__SupplyOrd__Reque__503BEA1C">
-          <End Type="GNCiPickModel.Request" Role="Request" Multiplicity="1" />
-          <End Type="GNCiPickModel.SupplyOrder" Role="SupplyOrder" Multiplicity="*" />
-        </Association>
-        <Association Name="FK_ShipmentTracking_RequestId">
-          <End Type="GNCiPickModel.Request" Role="Request" Multiplicity="1" />
-          <End Type="GNCiPickModel.ShipmentTracking" Role="ShipmentTracking" Multiplicity="*" />
-        </Association>
-        <Association Name="FK_TrackShipment99Minutos_RequestId">
-          <End Type="GNCiPickModel.Request" Role="Request" Multiplicity="1" />
-          <End Type="GNCiPickModel.TrackShipmentCarrier" Role="TrackShipmentCarrier" Multiplicity="*" />
-        </Association>
-        <Association Name="FK_TrackShipmentDHL_RequestId">
-          <End Type="GNCiPickModel.Request" Role="Request" Multiplicity="1" />
-          <End Type="GNCiPickModel.TrackShipmentDHL" Role="TrackShipmentDHL" Multiplicity="*" />
-        </Association>
-        <Association Name="FK_TrackShipment99Minutos_ShipmentTrackingId">
-          <End Type="GNCiPickModel.ShipmentTracking" Role="ShipmentTracking" Multiplicity="1" />
-          <End Type="GNCiPickModel.TrackShipmentCarrier" Role="TrackShipmentCarrier" Multiplicity="*" />
-        </Association>
-        <Association Name="FK_TrackShipmentDHL_ShipmentTrackingId">
-          <End Type="GNCiPickModel.ShipmentTracking" Role="ShipmentTracking" Multiplicity="1" />
-          <End Type="GNCiPickModel.TrackShipmentDHL" Role="TrackShipmentDHL" Multiplicity="*" />
-        </Association>
         <EntityType Name="PostalCodeAndStore">
           <Key>
             <PropertyRef Name="Code" />
@@ -1221,12 +1066,31 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
           <Property Name="url_image" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
           <Property Name="LocalizadorSPE" Type="String" MaxLength="30" FixedLength="false" Unicode="true" />
         </EntityType>
+        <ComplexType Name="GetConfigParameter_Result">
+          <Property Type="Int32" Name="Id" Nullable="false" />
+          <Property Type="String" Name="Name" Nullable="false" MaxLength="30" />
+          <Property Type="String" Name="Value" Nullable="false" MaxLength="200" />
+        </ComplexType>
+        <EntityType Name="ShipmentDetail">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="CarrierId" Type="Int32" Nullable="false" />
+          <Property Name="ShipmentIdentificationNumber" Type="String" Nullable="false" MaxLength="200" FixedLength="false" Unicode="true" />
+          <Property Name="Package_weight" Type="String" MaxLength="150" FixedLength="false" Unicode="true" />
+          <Property Name="SKU" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="Descripcion" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="SuppliedQtty" Type="Int32" Nullable="false" />
+        </EntityType>
         <EntityType Name="CarrierRate">
           <Key>
             <PropertyRef Name="Id" />
           </Key>
           <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="RequestId" Type="Int32" Nullable="false" />
           <Property Name="CreatedDate" Type="DateTime" Precision="3" />
+          <Property Name="CarrierId" Type="Int32" />
           <Property Name="ServiceType" Type="String" MaxLength="10" FixedLength="false" Unicode="true" />
           <Property Name="Currency" Type="String" MaxLength="10" FixedLength="false" Unicode="true" />
           <Property Name="ChargeCode" Type="String" MaxLength="10" FixedLength="false" Unicode="true" />
@@ -1241,16 +1105,210 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
         <Association Name="FK_CarrierRates_CarrierId">
           <End Type="GNCiPickModel.CarriersCatalog" Role="CarriersCatalog" Multiplicity="0..1" />
           <End Type="GNCiPickModel.CarrierRate" Role="CarrierRate" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="CarriersCatalog">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="CarrierRate">
+              <PropertyRef Name="CarrierId" />
+            </Dependent>
+          </ReferentialConstraint>
         </Association>
+        <EntityType Name="ShipmentTracking">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="RequestId" Type="Int32" Nullable="false" />
+          <Property Name="CarrierId" Type="Int32" Nullable="false" />
+          <Property Name="CreatedDate" Type="DateTime" Precision="3" />
+          <Property Name="TrackingNumber" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+          <Property Name="ImageFormat" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+          <Property Name="GraphicImage" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="ShipmentIdentificationNumber" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+          <Property Name="url_trackinglabel" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <NavigationProperty Name="CarriersCatalog" Relationship="GNCiPickModel.FK_ShipmentTracking_CarrierId" FromRole="ShipmentTracking" ToRole="CarriersCatalog" />
+          <NavigationProperty Name="TrackShipmentDHLs" Relationship="GNCiPickModel.FK_TrackShipmentDHL_ShipmentTrackingId" FromRole="ShipmentTracking" ToRole="TrackShipmentDHL" />
+          <NavigationProperty Name="TrackShipmentCarrier" Relationship="GNCiPickModel.FK_TrackShipment99Minutos_ShipmentTrackingId" FromRole="ShipmentTracking" ToRole="TrackShipmentCarrier" />
+          <NavigationProperty Name="Request" Relationship="GNCiPickModel.FK_ShipmentTracking_RequestId" FromRole="ShipmentTracking" ToRole="Request" />
+        </EntityType>
+        <Association Name="FK_ShipmentTracking_CarrierId">
+          <End Type="GNCiPickModel.CarriersCatalog" Role="CarriersCatalog" Multiplicity="1" />
+          <End Type="GNCiPickModel.ShipmentTracking" Role="ShipmentTracking" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="CarriersCatalog">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="ShipmentTracking">
+              <PropertyRef Name="CarrierId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityType Name="TrackShipmentDHL">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="CarrierId" Type="Int32" Nullable="false" />
+          <Property Name="ShipmentTrackingId" Type="Int32" Nullable="false" />
+          <Property Name="RequestId" Type="Int32" Nullable="false" />
+          <Property Name="CretedDate" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="EventItem_Date" Type="DateTime" Precision="0" />
+          <Property Name="EventItem_Time" Type="Time" Precision="7" />
+          <Property Name="EventItem_Signatory" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+          <Property Name="EventCode" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="EventCode_Description" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+          <Property Name="ServiceAreaCode" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="ServiceAreaCode_Description" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+          <NavigationProperty Name="CarriersCatalog" Relationship="GNCiPickModel.FK_TrackShipmentDHL_CarrierId" FromRole="TrackShipmentDHL" ToRole="CarriersCatalog" />
+          <NavigationProperty Name="ShipmentTracking" Relationship="GNCiPickModel.FK_TrackShipmentDHL_ShipmentTrackingId" FromRole="TrackShipmentDHL" ToRole="ShipmentTracking" />
+          <NavigationProperty Name="Request" Relationship="GNCiPickModel.FK_TrackShipmentDHL_RequestId" FromRole="TrackShipmentDHL" ToRole="Request" />
+        </EntityType>
+        <Association Name="FK_TrackShipmentDHL_CarrierId">
+          <End Type="GNCiPickModel.CarriersCatalog" Role="CarriersCatalog" Multiplicity="1" />
+          <End Type="GNCiPickModel.TrackShipmentDHL" Role="TrackShipmentDHL" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="CarriersCatalog">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="TrackShipmentDHL">
+              <PropertyRef Name="CarrierId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_TrackShipmentDHL_ShipmentTrackingId">
+          <End Type="GNCiPickModel.ShipmentTracking" Role="ShipmentTracking" Multiplicity="1" />
+          <End Type="GNCiPickModel.TrackShipmentDHL" Role="TrackShipmentDHL" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="ShipmentTracking">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="TrackShipmentDHL">
+              <PropertyRef Name="ShipmentTrackingId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityType Name="TrackShipmentCarrier">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="CarrierId" Type="Int32" Nullable="false" />
+          <Property Name="ShipmentTrackingId" Type="Int32" Nullable="false" />
+          <Property Name="RequestId" Type="Int32" Nullable="false" />
+          <Property Name="CreatedDate" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="EventCode" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="Event_Description" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+          <Property Name="RetryNumber" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+          <Property Name="ImageFormat" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+          <Property Name="GraphicImage" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <NavigationProperty Name="CarriersCatalog" Relationship="GNCiPickModel.FK_TrackShipmentCarrier_CarrierId" FromRole="TrackShipmentCarrier" ToRole="CarriersCatalog" />
+          <NavigationProperty Name="ShipmentTracking" Relationship="GNCiPickModel.FK_TrackShipment99Minutos_ShipmentTrackingId" FromRole="TrackShipmentCarrier" ToRole="ShipmentTracking" />
+          <NavigationProperty Name="Request" Relationship="GNCiPickModel.FK_TrackShipment99Minutos_RequestId" FromRole="TrackShipmentCarrier" ToRole="Request" />
+        </EntityType>
+        <Association Name="FK_TrackShipmentCarrier_CarrierId">
+          <End Type="GNCiPickModel.CarriersCatalog" Role="CarriersCatalog" Multiplicity="1" />
+          <End Type="GNCiPickModel.TrackShipmentCarrier" Role="TrackShipmentCarrier" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="CarriersCatalog">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="TrackShipmentCarrier">
+              <PropertyRef Name="CarrierId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_TrackShipment99Minutos_ShipmentTrackingId">
+          <End Type="GNCiPickModel.ShipmentTracking" Role="ShipmentTracking" Multiplicity="1" />
+          <End Type="GNCiPickModel.TrackShipmentCarrier" Role="TrackShipmentCarrier" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="ShipmentTracking">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="TrackShipmentCarrier">
+              <PropertyRef Name="ShipmentTrackingId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityType Name="Request">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="SourceId" Type="String" Nullable="false" MaxLength="10" FixedLength="false" Unicode="true" />
+          <Property Name="Description" Type="String" Nullable="false" MaxLength="512" FixedLength="false" Unicode="false" />
+          <Property Name="OrdersCount" Type="Int32" Nullable="false" />
+          <Property Name="StatusId" Type="Int32" Nullable="false" />
+          <Property Name="DestinationId" Type="Int32" Nullable="false" />
+          <Property Name="IsActive" Type="Boolean" />
+          <Property Name="CreatedDate" Type="DateTime" Precision="3" />
+          <Property Name="OrderSourceId" Type="String" MaxLength="10" FixedLength="false" Unicode="true" />
+          <NavigationProperty Name="CarrierRates" Relationship="GNCiPickModel.FK_CarrierRates_RequestId" FromRole="Request" ToRole="CarrierRate" />
+          <NavigationProperty Name="SupplyOrder" Relationship="GNCiPickModel.FK__SupplyOrd__Reque__503BEA1C" FromRole="Request" ToRole="SupplyOrder" />
+          <NavigationProperty Name="ShipmentTracking" Relationship="GNCiPickModel.FK_ShipmentTracking_RequestId" FromRole="Request" ToRole="ShipmentTracking" />
+          <NavigationProperty Name="TrackShipmentCarrier" Relationship="GNCiPickModel.FK_TrackShipment99Minutos_RequestId" FromRole="Request" ToRole="TrackShipmentCarrier" />
+          <NavigationProperty Name="TrackShipmentDHL" Relationship="GNCiPickModel.FK_TrackShipmentDHL_RequestId" FromRole="Request" ToRole="TrackShipmentDHL" />
+        </EntityType>
         <Association Name="FK_CarrierRates_RequestId">
           <End Type="GNCiPickModel.Request" Role="Request" Multiplicity="1" />
           <End Type="GNCiPickModel.CarrierRate" Role="CarrierRate" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Request">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="CarrierRate">
+              <PropertyRef Name="RequestId" />
+            </Dependent>
+          </ReferentialConstraint>
         </Association>
-        <ComplexType Name="GetConfigParameter_Result">
-          <Property Type="Int32" Name="Id" Nullable="false" />
-          <Property Type="String" Name="Name" Nullable="false" MaxLength="30" />
-          <Property Type="String" Name="Value" Nullable="false" MaxLength="200" />
-        </ComplexType>
+        <Association Name="FK__SupplyOrd__Reque__503BEA1C">
+          <End Type="GNCiPickModel.Request" Role="Request" Multiplicity="1" />
+          <End Type="GNCiPickModel.SupplyOrder" Role="SupplyOrder" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Request">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="SupplyOrder">
+              <PropertyRef Name="RequestId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_ShipmentTracking_RequestId">
+          <End Type="GNCiPickModel.Request" Role="Request" Multiplicity="1" />
+          <End Type="GNCiPickModel.ShipmentTracking" Role="ShipmentTracking" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Request">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="ShipmentTracking">
+              <PropertyRef Name="RequestId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_TrackShipment99Minutos_RequestId">
+          <End Type="GNCiPickModel.Request" Role="Request" Multiplicity="1" />
+          <End Type="GNCiPickModel.TrackShipmentCarrier" Role="TrackShipmentCarrier" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Request">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="TrackShipmentCarrier">
+              <PropertyRef Name="RequestId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_TrackShipmentDHL_RequestId">
+          <End Type="GNCiPickModel.Request" Role="Request" Multiplicity="1" />
+          <End Type="GNCiPickModel.TrackShipmentDHL" Role="TrackShipmentDHL" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Request">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="TrackShipmentDHL">
+              <PropertyRef Name="RequestId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
       </Schema>
     </edmx:ConceptualModels>
     <!-- C-S mapping content -->
@@ -1262,23 +1320,6 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
               <MappingFragment StoreEntitySet="EstatusGNC">
                 <ScalarProperty Name="Id" ColumnName="Id" />
                 <ScalarProperty Name="estatus_gnc" ColumnName="estatus_gnc" />
-              </MappingFragment>
-            </EntityTypeMapping>
-          </EntitySetMapping>
-          <EntitySetMapping Name="SuppliedSheet">
-            <EntityTypeMapping TypeName="GNCiPickModel.SuppliedSheet">
-              <MappingFragment StoreEntitySet="SuppliedSheet">
-                <ScalarProperty Name="Id" ColumnName="Id" />
-                <ScalarProperty Name="RequestId" ColumnName="RequestId" />
-                <ScalarProperty Name="Barcode" ColumnName="Barcode" />
-                <ScalarProperty Name="OrderDate" ColumnName="OrderDate" />
-                <ScalarProperty Name="PayMethod" ColumnName="PayMethod" />
-                <ScalarProperty Name="Subtotal" ColumnName="Subtotal" />
-                <ScalarProperty Name="Discount" ColumnName="Discount" />
-                <ScalarProperty Name="ShippingCosts" ColumnName="ShippingCosts" />
-                <ScalarProperty Name="IVA" ColumnName="IVA" />
-                <ScalarProperty Name="Total" ColumnName="Total" />
-                <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
@@ -1426,40 +1467,6 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
               </ComplexTypeMapping>
             </ResultMapping>
           </FunctionImportMapping>
-          <EntitySetMapping Name="TrackShipmentCarrier">
-            <EntityTypeMapping TypeName="GNCiPickModel.TrackShipmentCarrier">
-              <MappingFragment StoreEntitySet="TrackShipmentCarrier">
-                <ScalarProperty Name="GraphicImage" ColumnName="GraphicImage" />
-                <ScalarProperty Name="ImageFormat" ColumnName="ImageFormat" />
-                <ScalarProperty Name="RetryNumber" ColumnName="RetryNumber" />
-                <ScalarProperty Name="Event_Description" ColumnName="Event_Description" />
-                <ScalarProperty Name="EventCode" ColumnName="EventCode" />
-                <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
-                <ScalarProperty Name="RequestId" ColumnName="RequestId" />
-                <ScalarProperty Name="ShipmentTrackingId" ColumnName="ShipmentTrackingId" />
-                <ScalarProperty Name="CarrierId" ColumnName="CarrierId" />
-                <ScalarProperty Name="Id" ColumnName="Id" />
-              </MappingFragment>
-            </EntityTypeMapping>
-          </EntitySetMapping>
-          <EntitySetMapping Name="TrackShipmentDHL">
-            <EntityTypeMapping TypeName="GNCiPickModel.TrackShipmentDHL">
-              <MappingFragment StoreEntitySet="TrackShipmentDHL">
-                <ScalarProperty Name="ServiceAreaCode_Description" ColumnName="ServiceAreaCode_Description" />
-                <ScalarProperty Name="ServiceAreaCode" ColumnName="ServiceAreaCode" />
-                <ScalarProperty Name="EventCode_Description" ColumnName="EventCode_Description" />
-                <ScalarProperty Name="EventCode" ColumnName="EventCode" />
-                <ScalarProperty Name="EventItem_Signatory" ColumnName="EventItem_Signatory" />
-                <ScalarProperty Name="EventItem_Time" ColumnName="EventItem_Time" />
-                <ScalarProperty Name="EventItem_Date" ColumnName="EventItem_Date" />
-                <ScalarProperty Name="CretedDate" ColumnName="CretedDate" />
-                <ScalarProperty Name="RequestId" ColumnName="RequestId" />
-                <ScalarProperty Name="ShipmentTrackingId" ColumnName="ShipmentTrackingId" />
-                <ScalarProperty Name="CarrierId" ColumnName="CarrierId" />
-                <ScalarProperty Name="Id" ColumnName="Id" />
-              </MappingFragment>
-            </EntityTypeMapping>
-          </EntitySetMapping>
           <EntitySetMapping Name="CarrierSLA">
             <EntityTypeMapping TypeName="GNCiPickModel.CarrierSLA">
               <MappingFragment StoreEntitySet="CarrierSLA">
@@ -1509,114 +1516,6 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
-          <AssociationSetMapping Name="FK_TrackShipmentCarrier_CarrierId" TypeName="GNCiPickModel.FK_TrackShipmentCarrier_CarrierId" StoreEntitySet="TrackShipmentCarrier">
-            <EndProperty Name="TrackShipmentCarrier">
-              <ScalarProperty Name="Id" ColumnName="Id" />
-            </EndProperty>
-            <EndProperty Name="CarriersCatalog">
-              <ScalarProperty Name="Id" ColumnName="CarrierId" />
-            </EndProperty>
-          </AssociationSetMapping>
-          <AssociationSetMapping Name="FK_TrackShipmentDHL_CarrierId" TypeName="GNCiPickModel.FK_TrackShipmentDHL_CarrierId" StoreEntitySet="TrackShipmentDHL">
-            <EndProperty Name="TrackShipmentDHL">
-              <ScalarProperty Name="Id" ColumnName="Id" />
-            </EndProperty>
-            <EndProperty Name="CarriersCatalog">
-              <ScalarProperty Name="Id" ColumnName="CarrierId" />
-            </EndProperty>
-          </AssociationSetMapping>
-          <EntitySetMapping Name="Request">
-            <EntityTypeMapping TypeName="GNCiPickModel.Request">
-              <MappingFragment StoreEntitySet="Request">
-                <ScalarProperty Name="OrderSourceId" ColumnName="OrderSourceId" />
-                <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
-                <ScalarProperty Name="IsActive" ColumnName="IsActive" />
-                <ScalarProperty Name="DestinationId" ColumnName="DestinationId" />
-                <ScalarProperty Name="StatusId" ColumnName="StatusId" />
-                <ScalarProperty Name="OrdersCount" ColumnName="OrdersCount" />
-                <ScalarProperty Name="Description" ColumnName="Description" />
-                <ScalarProperty Name="SourceId" ColumnName="SourceId" />
-                <ScalarProperty Name="Id" ColumnName="Id" />
-              </MappingFragment>
-            </EntityTypeMapping>
-          </EntitySetMapping>
-          <EntitySetMapping Name="ShipmentTracking">
-            <EntityTypeMapping TypeName="GNCiPickModel.ShipmentTracking">
-              <MappingFragment StoreEntitySet="ShipmentTracking">
-                <ScalarProperty Name="url_trackinglabel" ColumnName="url_trackinglabel" />
-                <ScalarProperty Name="ShipmentIdentificationNumber" ColumnName="ShipmentIdentificationNumber" />
-                <ScalarProperty Name="GraphicImage" ColumnName="GraphicImage" />
-                <ScalarProperty Name="ImageFormat" ColumnName="ImageFormat" />
-                <ScalarProperty Name="TrackingNumber" ColumnName="TrackingNumber" />
-                <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
-                <ScalarProperty Name="Id" ColumnName="Id" />
-              </MappingFragment>
-            </EntityTypeMapping>
-          </EntitySetMapping>
-          <AssociationSetMapping Name="FK_ShipmentTracking_CarrierId" TypeName="GNCiPickModel.FK_ShipmentTracking_CarrierId" StoreEntitySet="ShipmentTracking">
-            <EndProperty Name="ShipmentTracking">
-              <ScalarProperty Name="Id" ColumnName="Id" />
-            </EndProperty>
-            <EndProperty Name="CarriersCatalog">
-              <ScalarProperty Name="Id" ColumnName="CarrierId" />
-            </EndProperty>
-          </AssociationSetMapping>
-          <AssociationSetMapping Name="FK__SuppliedS__Reque__4E53A1AA" TypeName="GNCiPickModel.FK__SuppliedS__Reque__4E53A1AA" StoreEntitySet="SuppliedSheet">
-            <EndProperty Name="SuppliedSheet">
-              <ScalarProperty Name="Id" ColumnName="Id" />
-            </EndProperty>
-            <EndProperty Name="Request">
-              <ScalarProperty Name="Id" ColumnName="RequestId" />
-            </EndProperty>
-          </AssociationSetMapping>
-          <AssociationSetMapping Name="FK__SupplyOrd__Reque__503BEA1C" TypeName="GNCiPickModel.FK__SupplyOrd__Reque__503BEA1C" StoreEntitySet="SupplyOrder">
-            <EndProperty Name="SupplyOrder">
-              <ScalarProperty Name="Id" ColumnName="Id" />
-            </EndProperty>
-            <EndProperty Name="Request">
-              <ScalarProperty Name="Id" ColumnName="RequestId" />
-            </EndProperty>
-          </AssociationSetMapping>
-          <AssociationSetMapping Name="FK_ShipmentTracking_RequestId" TypeName="GNCiPickModel.FK_ShipmentTracking_RequestId" StoreEntitySet="ShipmentTracking">
-            <EndProperty Name="ShipmentTracking">
-              <ScalarProperty Name="Id" ColumnName="Id" />
-            </EndProperty>
-            <EndProperty Name="Request">
-              <ScalarProperty Name="Id" ColumnName="RequestId" />
-            </EndProperty>
-          </AssociationSetMapping>
-          <AssociationSetMapping Name="FK_TrackShipment99Minutos_RequestId" TypeName="GNCiPickModel.FK_TrackShipment99Minutos_RequestId" StoreEntitySet="TrackShipmentCarrier">
-            <EndProperty Name="TrackShipmentCarrier">
-              <ScalarProperty Name="Id" ColumnName="Id" />
-            </EndProperty>
-            <EndProperty Name="Request">
-              <ScalarProperty Name="Id" ColumnName="RequestId" />
-            </EndProperty>
-          </AssociationSetMapping>
-          <AssociationSetMapping Name="FK_TrackShipmentDHL_RequestId" TypeName="GNCiPickModel.FK_TrackShipmentDHL_RequestId" StoreEntitySet="TrackShipmentDHL">
-            <EndProperty Name="TrackShipmentDHL">
-              <ScalarProperty Name="Id" ColumnName="Id" />
-            </EndProperty>
-            <EndProperty Name="Request">
-              <ScalarProperty Name="Id" ColumnName="RequestId" />
-            </EndProperty>
-          </AssociationSetMapping>
-          <AssociationSetMapping Name="FK_TrackShipment99Minutos_ShipmentTrackingId" TypeName="GNCiPickModel.FK_TrackShipment99Minutos_ShipmentTrackingId" StoreEntitySet="TrackShipmentCarrier">
-            <EndProperty Name="TrackShipmentCarrier">
-              <ScalarProperty Name="Id" ColumnName="Id" />
-            </EndProperty>
-            <EndProperty Name="ShipmentTracking">
-              <ScalarProperty Name="Id" ColumnName="ShipmentTrackingId" />
-            </EndProperty>
-          </AssociationSetMapping>
-          <AssociationSetMapping Name="FK_TrackShipmentDHL_ShipmentTrackingId" TypeName="GNCiPickModel.FK_TrackShipmentDHL_ShipmentTrackingId" StoreEntitySet="TrackShipmentDHL">
-            <EndProperty Name="TrackShipmentDHL">
-              <ScalarProperty Name="Id" ColumnName="Id" />
-            </EndProperty>
-            <EndProperty Name="ShipmentTracking">
-              <ScalarProperty Name="Id" ColumnName="ShipmentTrackingId" />
-            </EndProperty>
-          </AssociationSetMapping>
           <EntitySetMapping Name="PostalCodeAndStore">
             <EntityTypeMapping TypeName="GNCiPickModel.PostalCodeAndStore">
               <MappingFragment StoreEntitySet="PostalCodeAndStore">
@@ -1732,6 +1631,28 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
+          <FunctionImportMapping FunctionImportName="GetConfigParameter" FunctionName="GNCiPickModel.Store.GetConfigParameter">
+            <ResultMapping>
+              <ComplexTypeMapping TypeName="GNCiPickModel.GetConfigParameter_Result">
+                <ScalarProperty Name="Id" ColumnName="Id" />
+                <ScalarProperty Name="Name" ColumnName="Name" />
+                <ScalarProperty Name="Value" ColumnName="Value" />
+              </ComplexTypeMapping>
+            </ResultMapping>
+          </FunctionImportMapping>
+          <EntitySetMapping Name="ShipmentDetails">
+            <EntityTypeMapping TypeName="GNCiPickModel.ShipmentDetail">
+              <MappingFragment StoreEntitySet="ShipmentDetail">
+                <ScalarProperty Name="SuppliedQtty" ColumnName="SuppliedQtty" />
+                <ScalarProperty Name="Descripcion" ColumnName="Descripcion" />
+                <ScalarProperty Name="SKU" ColumnName="SKU" />
+                <ScalarProperty Name="Package_weight" ColumnName="Package_weight" />
+                <ScalarProperty Name="ShipmentIdentificationNumber" ColumnName="ShipmentIdentificationNumber" />
+                <ScalarProperty Name="CarrierId" ColumnName="CarrierId" />
+                <ScalarProperty Name="Id" ColumnName="Id" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
           <EntitySetMapping Name="CarrierRates">
             <EntityTypeMapping TypeName="GNCiPickModel.CarrierRate">
               <MappingFragment StoreEntitySet="CarrierRates">
@@ -1743,37 +1664,77 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
                 <ScalarProperty Name="ChargeCode" ColumnName="ChargeCode" />
                 <ScalarProperty Name="Currency" ColumnName="Currency" />
                 <ScalarProperty Name="ServiceType" ColumnName="ServiceType" />
+                <ScalarProperty Name="CarrierId" ColumnName="CarrierId" />
                 <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
+                <ScalarProperty Name="RequestId" ColumnName="RequestId" />
                 <ScalarProperty Name="Id" ColumnName="Id" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
-          <AssociationSetMapping Name="FK_CarrierRates_CarrierId" TypeName="GNCiPickModel.FK_CarrierRates_CarrierId" StoreEntitySet="CarrierRates">
-            <EndProperty Name="CarrierRate">
-              <ScalarProperty Name="Id" ColumnName="Id" />
-            </EndProperty>
-            <EndProperty Name="CarriersCatalog">
-              <ScalarProperty Name="Id" ColumnName="CarrierId" />
-            </EndProperty>
-            <Condition ColumnName="CarrierId" IsNull="false" />
-          </AssociationSetMapping>
-          <AssociationSetMapping Name="FK_CarrierRates_RequestId" TypeName="GNCiPickModel.FK_CarrierRates_RequestId" StoreEntitySet="CarrierRates">
-            <EndProperty Name="CarrierRate">
-              <ScalarProperty Name="Id" ColumnName="Id" />
-            </EndProperty>
-            <EndProperty Name="Request">
-              <ScalarProperty Name="Id" ColumnName="RequestId" />
-            </EndProperty>
-          </AssociationSetMapping>
-          <FunctionImportMapping FunctionImportName="GetConfigParameter" FunctionName="GNCiPickModel.Store.GetConfigParameter">
-            <ResultMapping>
-              <ComplexTypeMapping TypeName="GNCiPickModel.GetConfigParameter_Result">
+          <EntitySetMapping Name="ShipmentTrackings">
+            <EntityTypeMapping TypeName="GNCiPickModel.ShipmentTracking">
+              <MappingFragment StoreEntitySet="ShipmentTracking">
+                <ScalarProperty Name="url_trackinglabel" ColumnName="url_trackinglabel" />
+                <ScalarProperty Name="ShipmentIdentificationNumber" ColumnName="ShipmentIdentificationNumber" />
+                <ScalarProperty Name="GraphicImage" ColumnName="GraphicImage" />
+                <ScalarProperty Name="ImageFormat" ColumnName="ImageFormat" />
+                <ScalarProperty Name="TrackingNumber" ColumnName="TrackingNumber" />
+                <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
+                <ScalarProperty Name="CarrierId" ColumnName="CarrierId" />
+                <ScalarProperty Name="RequestId" ColumnName="RequestId" />
                 <ScalarProperty Name="Id" ColumnName="Id" />
-                <ScalarProperty Name="Name" ColumnName="Name" />
-                <ScalarProperty Name="Value" ColumnName="Value" />
-              </ComplexTypeMapping>
-            </ResultMapping>
-          </FunctionImportMapping>
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="TrackShipmentDHLs">
+            <EntityTypeMapping TypeName="GNCiPickModel.TrackShipmentDHL">
+              <MappingFragment StoreEntitySet="TrackShipmentDHL">
+                <ScalarProperty Name="ServiceAreaCode_Description" ColumnName="ServiceAreaCode_Description" />
+                <ScalarProperty Name="ServiceAreaCode" ColumnName="ServiceAreaCode" />
+                <ScalarProperty Name="EventCode_Description" ColumnName="EventCode_Description" />
+                <ScalarProperty Name="EventCode" ColumnName="EventCode" />
+                <ScalarProperty Name="EventItem_Signatory" ColumnName="EventItem_Signatory" />
+                <ScalarProperty Name="EventItem_Time" ColumnName="EventItem_Time" />
+                <ScalarProperty Name="EventItem_Date" ColumnName="EventItem_Date" />
+                <ScalarProperty Name="CretedDate" ColumnName="CretedDate" />
+                <ScalarProperty Name="RequestId" ColumnName="RequestId" />
+                <ScalarProperty Name="ShipmentTrackingId" ColumnName="ShipmentTrackingId" />
+                <ScalarProperty Name="CarrierId" ColumnName="CarrierId" />
+                <ScalarProperty Name="Id" ColumnName="Id" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="TrackShipmentCarrier">
+            <EntityTypeMapping TypeName="GNCiPickModel.TrackShipmentCarrier">
+              <MappingFragment StoreEntitySet="TrackShipmentCarrier">
+                <ScalarProperty Name="GraphicImage" ColumnName="GraphicImage" />
+                <ScalarProperty Name="ImageFormat" ColumnName="ImageFormat" />
+                <ScalarProperty Name="RetryNumber" ColumnName="RetryNumber" />
+                <ScalarProperty Name="Event_Description" ColumnName="Event_Description" />
+                <ScalarProperty Name="EventCode" ColumnName="EventCode" />
+                <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
+                <ScalarProperty Name="RequestId" ColumnName="RequestId" />
+                <ScalarProperty Name="ShipmentTrackingId" ColumnName="ShipmentTrackingId" />
+                <ScalarProperty Name="CarrierId" ColumnName="CarrierId" />
+                <ScalarProperty Name="Id" ColumnName="Id" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Request">
+            <EntityTypeMapping TypeName="GNCiPickModel.Request">
+              <MappingFragment StoreEntitySet="Request">
+                <ScalarProperty Name="OrderSourceId" ColumnName="OrderSourceId" />
+                <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
+                <ScalarProperty Name="IsActive" ColumnName="IsActive" />
+                <ScalarProperty Name="DestinationId" ColumnName="DestinationId" />
+                <ScalarProperty Name="StatusId" ColumnName="StatusId" />
+                <ScalarProperty Name="OrdersCount" ColumnName="OrdersCount" />
+                <ScalarProperty Name="Description" ColumnName="Description" />
+                <ScalarProperty Name="SourceId" ColumnName="SourceId" />
+                <ScalarProperty Name="Id" ColumnName="Id" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
         </EntityContainerMapping>
       </Mapping>
     </edmx:Mappings>
@@ -1788,8 +1749,8 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
     <Options>
       <DesignerInfoPropertySet>
         <DesignerProperty Name="ValidateOnBuild" Value="true" />
-        <DesignerProperty Name="EnablePluralization" Value="True" />
-        <DesignerProperty Name="IncludeForeignKeysInModel" Value="false" />
+        <DesignerProperty Name="EnablePluralization" Value="False" />
+        <DesignerProperty Name="IncludeForeignKeysInModel" Value="True" />
         <DesignerProperty Name="UseLegacyProvider" Value="false" />
         <DesignerProperty Name="CodeGenerationStrategy" Value="Ninguno" />
       </DesignerInfoPropertySet>

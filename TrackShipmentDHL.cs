@@ -28,7 +28,7 @@ namespace TorreControl
         public string ServiceAreaCode_Description { get; set; }
     
         public virtual CarriersCatalog CarriersCatalog { get; set; }
-        public virtual Request Request { get; set; }
         public virtual ShipmentTracking ShipmentTracking { get; set; }
+        public virtual Request Request { get; set; }
     }
 }

@@ -28,22 +28,22 @@ namespace TorreControl
         }
     
         public virtual DbSet<EstatusGNC> EstatusGNC { get; set; }
-        public virtual DbSet<SuppliedSheet> SuppliedSheet { get; set; }
         public virtual DbSet<SupplyOrder> SupplyOrder { get; set; }
         public virtual DbSet<SupplyOrderDetail> SupplyOrderDetail { get; set; }
-        public virtual DbSet<TrackShipmentCarrier> TrackShipmentCarrier { get; set; }
-        public virtual DbSet<TrackShipmentDHL> TrackShipmentDHL { get; set; }
         public virtual DbSet<CarrierSLA> CarrierSLA { get; set; }
         public virtual DbSet<CarriersCatalog> CarriersCatalog { get; set; }
-        public virtual DbSet<Request> Request { get; set; }
-        public virtual DbSet<ShipmentTracking> ShipmentTracking { get; set; }
         public virtual DbSet<PostalCodeAndStore> PostalCodeAndStore { get; set; }
         public virtual DbSet<PostalCode> PostalCode { get; set; }
         public virtual DbSet<ExternalDestination_alias> ExternalDestination_alias { get; set; }
         public virtual DbSet<VIEW_IPICK_PRODUCTOS_SAT_KEY> VIEW_IPICK_PRODUCTOS_SAT_KEY { get; set; }
         public virtual DbSet<VIEW_IPICK_TIENDAS_INV> VIEW_IPICK_TIENDAS_INV { get; set; }
         public virtual DbSet<VIEW_IPICK_PRODUCTOS> VIEW_IPICK_PRODUCTOS { get; set; }
+        public virtual DbSet<ShipmentDetail> ShipmentDetails { get; set; }
         public virtual DbSet<CarrierRate> CarrierRates { get; set; }
+        public virtual DbSet<ShipmentTracking> ShipmentTrackings { get; set; }
+        public virtual DbSet<TrackShipmentDHL> TrackShipmentDHLs { get; set; }
+        public virtual DbSet<TrackShipmentCarrier> TrackShipmentCarrier { get; set; }
+        public virtual DbSet<Request> Request { get; set; }
     
         public virtual ObjectResult<getEOMSupplyHistory_Result> getEOMSupplyHistory(string eom_order)
         {

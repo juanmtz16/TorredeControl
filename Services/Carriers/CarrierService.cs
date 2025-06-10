@@ -7,6 +7,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Threading.Tasks;
 using TorreControl.Models;
 using TorreControl.Models.Carrier;
 using TorreControl.Services.Carriers;
@@ -542,39 +543,11 @@ namespace TorreControl.Services
                     {
                         com.Rollback();
 
-                        var saveJsonError = CatalogBC.SaveErrorLogs(ex.Message, "Ocurrio error al guardar datos de envío: RequestId" + RequestId);
+                       // var saveJsonError = CatalogBC.SaveErrorLogs(ex.Message, "Ocurrio error al guardar datos de envío: RequestId" + RequestId);
 
                         return false;
                     }
                 }
-            }
-        }
-
-        private static void GetOrdersGeneric(int SupplyOrderId, ref SupplyOrder data_supply_orders, ref VIEW_IPICK_TIENDAS_INV shipper, ref ExternalDestination recipient)
-        {
-            try
-            {
-                var db = DBHelper.GetDatabase();
-
-                data_supply_orders = db.SupplyOrders
-                                        .Where(w => w.Id == SupplyOrderId)
-                                        .Include(j => j.SupplyOrderDetails)
-                                        .Include(j => j.ExternalDestinations)
-                                        .Include(j => j.Request).FirstOrDefault();
-
-
-                string location_code = data_supply_orders.Request.SourceId;
-
-                shipper = db.VIEW_IPICK_TIENDAS_INV
-                                .Where(w => w.location_code == location_code)
-                                .FirstOrDefault();
-
-                recipient = data_supply_orders.ExternalDestinations.FirstOrDefault();
-
-            }
-            catch (Exception ex)
-            {
-
             }
         }
 
@@ -584,11 +557,11 @@ namespace TorreControl.Services
             {
                 using (var db = DBHelper.GetDatabase())
                 {
-                    var graph = db.SupplyOrders
-                                .Include(i => i.Request.ShipmentTrackings)
+                    var graph = db.SupplyOrder
+                                .Include(i => i.Request.ShipmentTracking)
                                 .Where(w => w.Id == OrderId).FirstOrDefault();
 
-                    return graph.Request.ShipmentTrackings.Select(x => x.GraphicImage).ToList();
+                    return graph.Request.ShipmentTracking.Select(x => x.GraphicImage).ToList();
                     // return graph.Request.ShipmentTrackings.Select(x => x.GraphicImage).FirstOrDefault();
                 }
             }
@@ -843,6 +816,212 @@ namespace TorreControl.Services
             return jsonRequestShipment;
         }
 
+        public static string FillJsonBase_DocGuide(int carrierId, CarrierShipmentResponse carrierShipmentResponse)
+        {
+            CommonMethod obj = new CommonMethod();
+            DataSet ds = Dbsp.getDataCarrierRequest(carrierId.ToString());
+            string jsonBase = ds.Tables[0].Rows[0]["BaseJson_DocGuide"].ToString();
+
+            var characters = new Dictionary<string, string>(){
+                    {"{identifier}", carrierShipmentResponse.trackingId},
+                    {"{size}", "zebra"}
+             };
+
+            var jsonRequestShipment = obj.replaceMultipleString(jsonBase, characters);
+            return jsonRequestShipment;
+        }
+
+        public static string FillJsonBase_Pricing(string size, string deliveryType, int carrierId)
+        {
+            CommonMethod obj = new CommonMethod();
+            DataSet ds = Dbsp.getDataCarrierRequest(carrierId.ToString());
+            string jsonBase = ds.Tables[0].Rows[0]["BaseJson_Pricing"].ToString();
+
+            var characters = new Dictionary<string, string>(){
+                    {"{{size}}", size},
+                    {"{{delivery_type}}", deliveryType}
+             };
+
+            var jsonRequestShipment = obj.replaceMultipleString(jsonBase, characters);
+            return jsonRequestShipment;
+        }
+        public static string FillJsonBase_Coverage(int carrierId, CarrierShipmentRequest carrierShipmentResponse)
+        {
+            CommonMethod obj = new CommonMethod();
+            DataSet ds = Dbsp.getDataCarrierRequest(carrierId.ToString());
+            string jsonBase = ds.Tables[0].Rows[0]["BaseJson_Coverage"].ToString();
+
+            var characters = new Dictionary<string, string>(){
+                    {"{{Usuario}}",carrierShipmentResponse.user},
+                    {"{{Password}}",carrierShipmentResponse.password},
+                    {"{{origin_zipcode}}", carrierShipmentResponse.trip.shipper_postalcode},
+                    {"{{dest_zipcode}}", carrierShipmentResponse.trip.recipient_postalcode},
+                    {"{{package_height}}", carrierShipmentResponse.trip.packages[0].package_height},
+                    {"{{package_length}}", carrierShipmentResponse.trip.packages[0].package_length},
+                    {"{{package_weigth}}", carrierShipmentResponse.trip.packages[0].package_weigth},
+                    {"{{package_width}}", carrierShipmentResponse.trip.packages[0].package_width}
+                };
+
+            var jsonRequestShipment = obj.replaceMultipleString(jsonBase, characters);
+            return jsonRequestShipment;
+        }
+
+        public static string FillJsonBase_CreateSingleGuide(int carrierId, CarrierShipmentRequest _carrierGetOrderShipment)
+        {
+            DataSet ds = Dbsp.getDataCarrierRequest(carrierId.ToString());
+            string jsonRequest = ds.Tables[0].Rows[0]["BaseJson_CreateGuide"].ToString();
+            string jsonItem = ds.Tables[0].Rows[0]["BaseJson_CreateGuide_Item"].ToString();
+            string jsonPackage = ds.Tables[0].Rows[0]["BaseJson_CreateGuide_Package"].ToString();
+            string fillPackage = string.Empty;
+            string fillitemPackage = string.Empty;
+            string jsonPackage_loop = jsonPackage;
+            //int contador_item = 0;
+
+            CommonMethod obj = new CommonMethod();
+
+            if (String.IsNullOrEmpty(jsonItem) == false)
+            {
+                var items_d = new Dictionary<string, string>();
+                string fillitem = string.Empty;
+                foreach (var pack in _carrierGetOrderShipment.trip.packages)
+                {
+                    foreach (var item in pack.items)
+                    {
+                        var total_items = pack.items.Count();
+                        items_d.Add("{{item_size}}", item.size);
+                        items_d.Add("{{item_description}}", item.description);
+                        items_d.Add("{{item_weight}}", Math.Round(Convert.ToDecimal(pack.package_weigth)).ToString());
+                        items_d.Add("{{item_length}}", Math.Round(Convert.ToDecimal(pack.package_length)).ToString());
+                        items_d.Add("{{item_width}}", Math.Round(Convert.ToDecimal(pack.package_width)).ToString());
+                        items_d.Add("{{item_height}}", Math.Round(Convert.ToDecimal(pack.package_height)).ToString());
+                        fillitem = fillitem + obj.replaceMultipleString(jsonItem, items_d) + ",";
+                        items_d.Clear();
+                    }
+                }
+                jsonItem = fillitem.TrimEnd(',', ' ');
+            }
+
+            if (String.IsNullOrEmpty(jsonPackage) == false)
+            {
+                var package_d = new Dictionary<string, string>();
+                var items_dpack = new Dictionary<string, string>();
+
+
+                foreach (var pack in _carrierGetOrderShipment.trip.packages)
+                {
+                    foreach (var item in pack.items)
+                    {
+                        items_dpack.Add("{{item_size}}", item.size);
+                        items_dpack.Add("{{item_description}}", item.description);
+                        items_dpack.Add("{{item_weight}}", Math.Round(Convert.ToDecimal(pack.package_weigth)).ToString());
+                        items_dpack.Add("{{item_length}}", Math.Round(Convert.ToDecimal(pack.package_length)).ToString());
+                        items_dpack.Add("{{item_width}}", Math.Round(Convert.ToDecimal(pack.package_width)).ToString());
+                        items_dpack.Add("{{item_height}}", Math.Round(Convert.ToDecimal(pack.package_height)).ToString());
+                        items_dpack.Add("{{item_SKU}}", item.SKU);
+                        items_dpack.Add("{{item_pieces}}", item.pieces.ToString());
+                        fillitemPackage = fillitemPackage + obj.replaceMultipleString(jsonItem, items_dpack) + ",";
+                        items_dpack.Clear();
+                    }
+
+                    package_d.Add("{{item_height_float}}", pack.package_height);
+                    package_d.Add("{{item_length_float}}", pack.package_length);
+                    package_d.Add("{{item_weight_float}}", pack.package_weigth);
+                    package_d.Add("{{item_width_float}}", pack.package_width);
+                    package_d.Add("{{item_weight}}", Math.Ceiling(Convert.ToDecimal(pack.package_weigth)).ToString());
+                    package_d.Add("{{item_length}}", Math.Ceiling(Convert.ToDecimal(pack.package_length)).ToString());
+                    package_d.Add("{{item_width}}", Math.Ceiling(Convert.ToDecimal(pack.package_width)).ToString());
+                    package_d.Add("{{item_height}}", Math.Ceiling(Convert.ToDecimal(pack.package_height)).ToString());
+                    package_d.Add("{{items}}", fillitemPackage.TrimEnd(',', ' '));
+                    jsonPackage_loop = fillPackage + obj.replaceMultipleString(jsonPackage_loop, package_d) + ",";
+                    fillPackage = jsonPackage_loop;
+                    jsonPackage_loop = jsonPackage;
+                    package_d.Clear();
+                    //jsonPackage = fillPackage + obj.replaceMultipleString(jsonPackage, package_d) + ",";
+                }
+                fillPackage = fillPackage.TrimEnd(',', ' ');
+            }
+
+            var characters = new Dictionary<string, string>(){
+                        //Datos de origen
+                        {"{{sender_name}}", Regex.Replace(_carrierGetOrderShipment.trip.shipper_companyname.Normalize(NormalizationForm.FormD), @"[^a-zA-z0-9 ]+", "")},
+                        {"{{sender_lastname}}", " "},
+                        //{"{{sender_lastname}}", _carrierGetOrderShipment.trip.shipper_companyname},
+                        {"{{sender_phone}}",  Regex.Replace("+"+_carrierGetOrderShipment.trip.shipper_phone, @"\s+", "")},
+                        {"{{sender_phone_sp}}", _carrierGetOrderShipment.trip.shipper_phone},
+                        {"{{sender_phone_sf}}", Regex.Replace((_carrierGetOrderShipment.trip.shipper_phone.Replace( " ", "" )).Normalize(NormalizationForm.FormD), @"[^a-zA-z0-9 ]+", "")},
+                        {"{{sender_email}}", _carrierGetOrderShipment.trip.shipper_email },
+                        {"{{sender_adressline1}}", Regex.Replace(_carrierGetOrderShipment.trip.shipper_name.Normalize(NormalizationForm.FormD), @"[^a-zA-z0-9 ]+", "")},
+                        {"{{sender_street}}",  Regex.Replace(_carrierGetOrderShipment.trip.shipper_street.Normalize(NormalizationForm.FormD), @"[^a-zA-z0-9 ]+", "")},
+                        {"{{sender_suburb}}", Regex.Replace(_carrierGetOrderShipment.trip.shipper_street.Normalize(NormalizationForm.FormD), @"[^a-zA-z0-9 ]+", "")},
+                        {"{{sender_city}}", Regex.Replace(_carrierGetOrderShipment.trip.shipper_city.Normalize(NormalizationForm.FormD), @"[^a-zA-z0-9 ]+", "") },
+                        {"{{sender_state}}", Regex.Replace(_carrierGetOrderShipment.trip.shipper_state.Normalize(NormalizationForm.FormD), @"[^a-zA-z0-9 ]+", "") },
+                        {"{{origin_address}}", _carrierGetOrderShipment.trip.shipper_name +' '+ _carrierGetOrderShipment.trip.shipper_street +' '+ _carrierGetOrderShipment.trip.shipper_city +' '+ _carrierGetOrderShipment.trip.shipper_state },
+                        {"{{origin_reference}}", " "},
+                        {"{{origin_zipcode}}", _carrierGetOrderShipment.trip.shipper_postalcode },
+                        //Datos destino
+                        {"{{recipent_name}}", Regex.Replace((_carrierGetOrderShipment.trip.recipient_name.Replace("  "," ")).Normalize(NormalizationForm.FormD),@"[^a-zA-z0-9 ]+","" )},
+                        {"{{recipent_lastname}}", " "},
+                        //{"{{recipent_lastname}}", _carrierGetOrderShipment.trip.recipient_name},
+                        {"{{recipent_phone}}", Regex.Replace("+"+_carrierGetOrderShipment.trip.recipient_phone, @"\s+", "")},
+                        {"{{recipent_phone_sp}}", _carrierGetOrderShipment.trip.recipient_phone},
+                        {"{{recipent_phone_sf}}", Regex.Replace((_carrierGetOrderShipment.trip.recipient_phone.Replace(" ", "" )).Normalize(NormalizationForm.FormD), @"[^a-zA-z0-9 ]+", "")},
+                        {"{{recipent_email}}", _carrierGetOrderShipment.trip.recipient_email},
+                        {"{{recipient_city}}", Regex.Replace(_carrierGetOrderShipment.trip.recipient_city.Normalize(NormalizationForm.FormD), @"[^a-zA-z0-9 ]+", "")},
+                        {"{{dest_address}}",  Regex.Replace(( _carrierGetOrderShipment.trip.recipient_address.Replace(@"\", "")).Normalize(NormalizationForm.FormD), @"[^a-zA-z0-9 ]+", "") },
+                        {"{{dest_street}}", Regex.Replace((_carrierGetOrderShipment.trip.recipient_street.Replace(@"\", "")).Normalize(NormalizationForm.FormD), @"[^a-zA-z0-9 ]+", "")},
+                        {"{{dest_street&number}}", Regex.Replace((_carrierGetOrderShipment.trip.recipient_street.Replace(@"\", "")).Normalize(NormalizationForm.FormD), @"[^a-zA-z0-9 ]+", "") + " " + Regex.Replace((_carrierGetOrderShipment.trip.recipient_number.Replace(@"\", "")).Normalize(NormalizationForm.FormD), @"[^a-zA-z0-9 ]+", "")},
+                        {"{{dest_reference}}", Regex.Replace((_carrierGetOrderShipment.trip.comments.Replace(@"\", "")).Normalize(NormalizationForm.FormD), @"[^a-zA-z0-9 ]+", "")},
+                        {"{{dest_zipcode}}",   Regex.Replace((_carrierGetOrderShipment.trip.recipient_postalcode.Replace(@"\", "")).Normalize(NormalizationForm.FormD), @"[^a-zA-z0-9 ]+", "")},
+                        {"{{dest_suburb}}",  Regex.Replace((_carrierGetOrderShipment.trip.recipient_suburb.Replace(@"\", "")).Normalize(NormalizationForm.FormD), @"[^a-zA-z0-9 ]+", "")},
+                        {"{{dest_state}}", Regex.Replace((_carrierGetOrderShipment.trip.recipient_state.Replace(@"\", "")).Normalize(NormalizationForm.FormD), @"[^a-zA-z0-9 ]+", "")},
+                        {"{{dest_exnumber}}", Regex.Replace((_carrierGetOrderShipment.trip.recipient_number.Replace(@"\", "")).Normalize(NormalizationForm.FormD), @"[^a-zA-z0-9 ]+", "") },
+                        {"{{dest_city}}", Regex.Replace((_carrierGetOrderShipment.trip.recipient_city.Replace(@"\", "")).Normalize(NormalizationForm.FormD), @"[^a-zA-z0-9 ]+", "")},
+
+                        {"{{items}}", fillitemPackage },
+                        {"{{packages}}", fillPackage },
+                        {"{{deliveryType}}", _carrierGetOrderShipment.trip.deliveryType}, // para prueba, package.package_99min_deliveryType  definir por paquete individual o por por orden.
+                        {"{{order_folio}}", _carrierGetOrderShipment.trip.orderFolio},
+                        {"{{order_timestamp_d}}", _carrierGetOrderShipment.trip.order_timestamp_d},
+                        {"{{order_timestamp_interval_e}}", _carrierGetOrderShipment.trip.order_timestamp_d},
+                        {"{{order_timestamp_interval_s}}", _carrierGetOrderShipment.trip.order_timestamp_d},
+                        {"{{order_timestamp_o}}", _carrierGetOrderShipment.trip.order_timestamp_d},
+                        {"{{token}}", _carrierGetOrderShipment.token},
+                        {"{{User}}", _carrierGetOrderShipment.user},
+                        {"{{Password}}", _carrierGetOrderShipment.password},
+                        {"{{TipoTarifa}}", _carrierGetOrderShipment.trip.tipoTarifa}
+
+                    };
+
+            switch (carrierId)
+            {
+                case 5:
+                    characters["{{sender_name}}"] = GetStringLength(characters["{{sender_name}}"], 30);
+                    characters["{{sender_phone_sf}}"] = GetStringLength(characters["{{sender_phone_sf}}"].TrimStart('0', ' '), 10);
+                    characters["{{sender_email}}"] = GetStringLength(characters["{{sender_email}}"], 50);
+                    characters["{{sender_state}}"] = GetStringLength(characters["{{sender_state}}"], 50);
+                    characters["{{sender_city}}"] = GetStringLength(characters["{{sender_city}}"], 50);
+                    characters["{{sender_suburb}}"] = GetStringLength(characters["{{sender_suburb}}"], 50);
+                    characters["{{origin_zipcode}}"] = GetStringLength(characters["{{origin_zipcode}}"], 5);
+                    characters["{{sender_adressline1}}"] = GetStringLength(characters["{{sender_adressline1}}"], 25);
+                    characters["{{recipent_name}}"] = GetStringLength(characters["{{recipent_name}}"], 30);
+                    characters["{{recipent_phone_sf}}"] = GetStringLength(characters["{{recipent_phone_sf}}"], 10);
+                    characters["{{dest_state}}"] = GetStringLength(characters["{{dest_state}}"], 50);
+                    characters["{{dest_city}}"] = GetStringLength(characters["{{dest_city}}"], 50);
+                    characters["{{dest_suburb}}"] = GetStringLength(characters["{{dest_suburb}}"], 50);
+                    characters["{{dest_zipcode}}"] = GetStringLength(characters["{{dest_zipcode}}"], 50);
+                    characters["{{dest_street}}"] = GetStringLength(characters["{{dest_street}}"], 25);
+                    characters["{{dest_exnumber}}"] = GetStringLength(characters["{{dest_exnumber}}"], 5);
+                    characters["{{dest_street}}"] = GetStringLength(characters["{{dest_street}}"], 25);
+                    characters["{{dest_reference}}"] = GetStringLength(characters["{{dest_reference}}"], 25);
+                    break;
+            }
+
+            var jsonRequestShipment = obj.replaceMultipleString(jsonRequest, characters);
+            return jsonRequestShipment;
+
+        }
+
+
         #endregion
 
         public static string GetStringLength(string text, int length)
@@ -870,6 +1049,30 @@ namespace TorreControl.Services
                 }
             }
         }
+
+        public async static Task<bool> SaveErrorLogs(string ErrorMessage, string UserMessage)
+        {
+            var db = DBHelper.GetDatabase();
+            try
+            {
+                //LogEvent log = new LogEvent
+                //{
+                //    LogDate = DateTime.Now,
+                //    LogErrorMessage = ErrorMessage,
+                //    LogMessageUser = UserMessage
+                //};
+                //db.LogEvents.Add(log);
+
+                return db.SaveChanges() > 0;
+            }
+            catch (Exception ex)
+            {
+
+                return false;
+            }
+
+        }
+
 
     }
 }

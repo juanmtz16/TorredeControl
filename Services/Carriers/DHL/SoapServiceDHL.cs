@@ -1,5 +1,6 @@
 ﻿
 
+using System;
 using System.Threading.Tasks;
 using System.Web.Configuration;
 using TorreControl.Models.Carrier;
@@ -79,8 +80,6 @@ public class SoapService
             return null;
         }
     }
-
-
 
     public SoapError GetLastError()
     {

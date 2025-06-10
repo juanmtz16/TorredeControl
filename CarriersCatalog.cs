@@ -17,12 +17,12 @@ namespace TorreControl
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2214:DoNotCallOverridableMethodsInConstructors")]
         public CarriersCatalog()
         {
-            this.TrackShipmentCarrier = new HashSet<TrackShipmentCarrier>();
-            this.TrackShipmentDHL = new HashSet<TrackShipmentDHL>();
-            this.ShipmentTracking = new HashSet<ShipmentTracking>();
             this.PostalCode = new HashSet<PostalCode>();
             this.PostalCodeAndStore = new HashSet<PostalCodeAndStore>();
             this.CarrierRates = new HashSet<CarrierRate>();
+            this.ShipmentTrackings = new HashSet<ShipmentTracking>();
+            this.TrackShipmentDHLs = new HashSet<TrackShipmentDHL>();
+            this.TrackShipmentCarrier = new HashSet<TrackShipmentCarrier>();
         }
     
         public int Id { get; set; }
@@ -58,16 +58,16 @@ namespace TorreControl
         public string BaseJson_Coverage_Coordinates { get; set; }
     
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
-        public virtual ICollection<TrackShipmentCarrier> TrackShipmentCarrier { get; set; }
-        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
-        public virtual ICollection<TrackShipmentDHL> TrackShipmentDHL { get; set; }
-        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
-        public virtual ICollection<ShipmentTracking> ShipmentTracking { get; set; }
-        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<PostalCode> PostalCode { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<PostalCodeAndStore> PostalCodeAndStore { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<CarrierRate> CarrierRates { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<ShipmentTracking> ShipmentTrackings { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<TrackShipmentDHL> TrackShipmentDHLs { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<TrackShipmentCarrier> TrackShipmentCarrier { get; set; }
     }
 }

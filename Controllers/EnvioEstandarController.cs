@@ -1497,7 +1497,7 @@ GROUP BY so.ID, SOD.sku,VI.descripcion,SO.RequestQtty,SO.SuppliedQtty,INV.balanc
                         //estatusRappis = db.HistoricoEstatusRappi.Where(w => w.no_pedido == no_pedido).ToList();
 
                         if (paqueteria == "DHL") {
-                            track_estatus_dhl = dbipick.TrackShipmentDHL.Where(w => w.RequestId == vlrequestId).ToList();
+                            track_estatus_dhl = dbipick.TrackShipmentDHLs.Where(w => w.RequestId == vlrequestId).ToList();
                             foreach (var reg in track_estatus_dhl)
                             {
                                 // var estatusrappiId = Convert.ToInt32(reg.EventCode_Description);
@@ -1577,9 +1577,9 @@ GROUP BY so.ID, SOD.sku,VI.descripcion,SO.RequestQtty,SO.SuppliedQtty,INV.balanc
                                 break;
                             }
                         }
-                        else if (CarrierBC.GetCarrier(item.CarrierId) == "Teiker")
+                        else if (CarrierService.GetCarrier(item.CarrierId) == "Teiker")
                         {
-                            TeikerMexi _TeikerMex = new TeikerMexi();
+                            MoovaMex _TeikerMex = new MoovaMex();
                             avm = _TeikerMex.CarrierShipment(OrderId, ExternalOrderId, RequestId, item.CarrierId);
                             //agregar intento
                             item.intento = 1;
@@ -1590,9 +1590,9 @@ GROUP BY so.ID, SOD.sku,VI.descripcion,SO.RequestQtty,SO.SuppliedQtty,INV.balanc
                                 break;
                             }
                         }
-                        else if (CarrierBC.GetCarrier(item.CarrierId) == "Moova")
+                        else if (CarrierService.GetCarrier(item.CarrierId) == "Moova")
                         {
-                            MoovaMexi _MoovaMex = new MoovaMexi();
+                            MoovaMex _MoovaMex = new MoovaMex();
                             avm = _MoovaMex.CarrierShipment(OrderId, ExternalOrderId, RequestId, item.CarrierId);
                             //agregar intento
                             item.intento = 1;
@@ -1612,8 +1612,8 @@ GROUP BY so.ID, SOD.sku,VI.descripcion,SO.RequestQtty,SO.SuppliedQtty,INV.balanc
                     if (avm.Type == "error")
                     {
                         //envio de correo error log
-                        IPickWeb.IPickServices.EmailService email = new IPickWeb.IPickServices.EmailService();
-                        var result = email.SendErrorLogNotification(email.ErrorLogNotificationTemplate(ExternalOrderId, CarrierId, avm.Message, avm.InnerMessage));
+                        //IPickWeb.IPickServices.EmailService email = new IPickWeb.IPickServices.EmailService();
+                        //var result = email.SendErrorLogNotification(email.ErrorLogNotificationTemplate(ExternalOrderId, CarrierId, avm.Message, avm.InnerMessage));
                     }
                 }
 
