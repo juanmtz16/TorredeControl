@@ -61,7 +61,7 @@
                             <div onclick="exportarTabla('xlsx')">Exportar como Excel</div>
                         </div>
                     </div>
-                    <input type="text" id="buscadorTabla" class="form-control" placeholder="Buscar en resultados..." onkeyup="filtrarTabla()" style="width: 300px; max-width: 500px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);" />
+                    <input type="text" id="buscadorTabla" class="form-control" placeholder="Buscar en resultados..." onkeyup="filtrarTabla()" style="width: 100%; max-width: 350px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);" />
                 </div>
             </div>
             <div id="resultadoDashboard">
@@ -387,7 +387,7 @@
     function createAndShowPopup3() {
         $("#windowForAssign3").kendoWindow({
             width: "70%",
-            height: "60%",
+            height: "70%",
             modal: true,
             iframe: true,
             resizable: false,
@@ -597,6 +597,11 @@
     /* CONTENEDORES DE COLUMNAS */
     .columna-izquierda {
         width: 10%;
+        position: sticky;
+        top: 0;
+        align-self: flex-start;
+        overflow-y: auto; /* Scroll interno si es necesario */
+        z-index: 1; /* Para que esté por encima si hay solapamiento */
     }
 
     .columna-derecha {
