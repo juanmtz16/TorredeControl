@@ -39,6 +39,7 @@ using DocumentFormat.OpenXml.Drawing.Charts;
 using DataTable = System.Data.DataTable;
 using System.Data.Entity;
 using TorreControl.Services.Carriers;
+using Microsoft.Ajax.Utilities;
 
 namespace TorreControl.Controllers
 {
@@ -1374,6 +1375,7 @@ GROUP BY so.ID, SOD.sku,VI.descripcion,SO.RequestQtty,SO.SuppliedQtty,INV.balanc
                             //identificar si se generó guia correctamente para salir de iteración;
                             if (avm.Type != "error")
                             {
+                                avm.success = true;
                                 break;
                             }
                         }
@@ -1419,12 +1421,14 @@ GROUP BY so.ID, SOD.sku,VI.descripcion,SO.RequestQtty,SO.SuppliedQtty,INV.balanc
                         }
                         else
                         {
+                            avm.success = false;
                             avm.Message = "No se encuentra disponible el Transportista";
                             break;
                         }
                     }
                     if (avm.Type == "error")
                     {
+                        avm.success = false;
                         //envio de correo error log
                         //IPickWeb.IPickServices.EmailService email = new IPickWeb.IPickServices.EmailService();
                         //var result = email.SendErrorLogNotification(email.ErrorLogNotificationTemplate(ExternalOrderId, CarrierId, avm.Message, avm.InnerMessage));
@@ -1436,6 +1440,74 @@ GROUP BY so.ID, SOD.sku,VI.descripcion,SO.RequestQtty,SO.SuppliedQtty,INV.balanc
             return Json(avm);
         }
 
+        [HttpGet]
+        public JsonResult HistorialGuias(int RequestId)
+        {
+            try
+            {
+                // Get active shipment trackings with proper join
+                var lista_guias_activas = _contextiPick.ShipmentTrackings
+                    .Where(w => w.RequestId == RequestId)
+                    .Join(_contextiPick.CarriersCatalog,
+                          st => st.CarrierId,
+                          cc => cc.Id,
+                          (st, cc) => new VMLabels
+                          {
+                              carrier = cc.ShortName,
+                              fecha = st.CreatedDate,
+                              label = st.ShipmentIdentificationNumber,
+                              pdfbase = st.GraphicImage,
+                              activa = true
+                          })
+                    .ToList();
+
+                // Get archived labels with proper join
+                var lista_guias_archivadas = _contextiPick.ArchivedLabels
+                    .Where(w => w.RequestId == RequestId)
+                    .Join(_contextiPick.CarriersCatalog,
+                          al => al.CarrierId,
+                          cc => cc.Id,
+                          (al, cc) => new VMLabels
+                          {
+                              carrier = cc.ShortName,
+                              fecha = al.CreatedDate,
+                              label = al.ShipmentIdentificationNumber,
+                              pdfbase = al.GraphicImage,
+                              activa = false
+                          })
+                    .ToList();
+
+                // Combine both lists
+                var lista_guias_completa = lista_guias_activas.Concat(lista_guias_archivadas)
+                    .OrderByDescending(x => x.fecha) // Order by date, newest first
+                    .ToList();
+
+                return Json(new
+                {
+                    success = true,
+                    data = lista_guias_completa,
+                    message = "Historial de guías obtenido exitosamente",
+                    count = lista_guias_completa.Count,
+                    activeCount = lista_guias_activas.Count,
+                    archivedCount = lista_guias_archivadas.Count
+                }, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                // Log the exception (implement logging as needed)
+                // _logger.LogError(ex, "Error retrieving historial guías for RequestId: {RequestId}", RequestId);
+
+                return Json(new
+                {
+                    success = false,
+                    data = new List<VMLabels>(),
+                    message = "Error al obtener el historial de guías: " + ex.Message,
+                    count = 0,
+                    activeCount = 0,
+                    archivedCount = 0
+                }, JsonRequestBehavior.AllowGet);
+            }
+        }
 
         [HttpGet]
         public JsonResult ObtenerOrdenes(string orden = null, DateTime? prmFechaIni = null, DateTime? prmFechaFin = null, string sel_estatus = "all", string sel_metodo = "all")

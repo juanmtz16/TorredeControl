@@ -684,7 +684,7 @@ namespace TorreControl.Services
             }
         }
 
-        private static int GetNextAttemptNumber(int requestId, iPickEntities db)
+        public static int GetNextAttemptNumber(int requestId, iPickEntities db)
         {
             var maxAttempt = db.ArchivedLabels
                 .Where(x => x.RequestId == requestId)
@@ -748,7 +748,7 @@ namespace TorreControl.Services
                     {
                         com.Rollback();
 
-                        //var saveJsonError = CatalogBC.SaveErrorLogs(ex.Message, "ERROR 540 :Ocurrio error al guardar costo de envio: " + "RequestId: " + RequestId);
+                        var saveJsonError = SaveErrorLogs(ex.Message, "ERROR 540 :Ocurrio error al guardar costo de envio: " + "RequestId: " + RequestId);
 
                         return false;
                     }
@@ -790,7 +790,7 @@ namespace TorreControl.Services
                     }
                     catch (Exception ex)
                     {
-                        //var saveJsonError = CatalogBC.SaveErrorLogs(ex.Message, "ERROR 540 :Ocurrio error al guardar detalle de pedido: " + "guia: " + guide);
+                        var saveJsonError = SaveErrorLogs(ex.Message, "ERROR 540 :Ocurrio error al guardar detalle de pedido: " + "guia: " + guide);
                         com.Rollback();
 
                         return false;

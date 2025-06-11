@@ -74,9 +74,9 @@ namespace TorreControl.Services.Carriers
 
                         using (var client = new HttpClient())
                         {
-                            var guia_generada = db.ShipmentTrackings.Where(s => s.RequestId == RequestId).FirstOrDefault();
-                            if (guia_generada == null)
-                            {
+                            //var guia_generada = db.ShipmentTrackings.Where(s => s.RequestId == RequestId).FirstOrDefault();
+                            //if (guia_generada == null)
+                            //{
                                 client.BaseAddress = new Uri(URLBase);
 
                                 client.DefaultRequestHeaders.Clear();
@@ -158,19 +158,19 @@ namespace TorreControl.Services.Carriers
                                     var saveJsonError = CarrierService.SaveErrorLogs(d, "ERROR 510 :Ocurrio error al generar guia: " + "no.Orden " + ExternalOrderId);
                                 }
                                 return _AlertViewModel;
-                            }
-                            else
-                            {
-                                _AlertViewModel.Message = $"Guía generada exitosamente " + guia_generada.ShipmentIdentificationNumber + ", ahora puedes realizar su impresion.";
-                                _AlertViewModel.Type = "success";
-                                _AlertViewModel.InnerMessage = "INFO : Intento de generacion de guia doble, Orden: " + ExternalOrderId + ";" + "Intento de duplicación de guia " + jsonRequest + this.GetType().Name;
+                            //}
+                            //else
+                            //{
+                            //    _AlertViewModel.Message = $"Guía generada exitosamente " + guia_generada.ShipmentIdentificationNumber + ", ahora puedes realizar su impresion.";
+                            //    _AlertViewModel.Type = "success";
+                            //    _AlertViewModel.InnerMessage = "INFO : Intento de generacion de guia doble, Orden: " + ExternalOrderId + ";" + "Intento de duplicación de guia " + jsonRequest + this.GetType().Name;
 
-                                var saveJsonError = CarrierService.SaveErrorLogs("Intento de duplicación de guia" + jsonRequest, "INFO : Intento de generacion de guia doble, Orden: " + ExternalOrderId + ";" + this.GetType().Name);
+                            //    var saveJsonError = CarrierService.SaveErrorLogs("Intento de duplicación de guia" + jsonRequest, "INFO : Intento de generacion de guia doble, Orden: " + ExternalOrderId + ";" + this.GetType().Name);
 
-                                //EmailService email = new EmailService();
-                                //var result = email.SendErrorLogNotification(email.ErrorLogNotificationTemplate(ExternalOrderId, CarrierId, _AlertViewModel.Message, _AlertViewModel.InnerMessage));
-                                return _AlertViewModel;
-                            }
+                            //    //EmailService email = new EmailService();
+                            //    //var result = email.SendErrorLogNotification(email.ErrorLogNotificationTemplate(ExternalOrderId, CarrierId, _AlertViewModel.Message, _AlertViewModel.InnerMessage));
+                            //    return _AlertViewModel;
+                            //}
                         }
                     }
                     else

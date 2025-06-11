@@ -35,7 +35,7 @@
     <div class="modal-contenido">
         <span class="cerrar-modal" onclick="cerrarModalRCarrier()">&times;</span>
         <h2>Reasignar Carrier</h2>
-        <form id="formEditarOrden">
+        <form id="formReasignarGuia">
             <input type="hidden" id="editarIdSupplyOrder" />
 
             <label>Guia actual:</label>
@@ -44,6 +44,21 @@
             <button id="btn_generacr" type="button" onclick="guardarNuevoCarrier(@Model.requestId)">
                 <span class="btngenera-text">Generar guia</span>
             </button>
+
+            <table id="dataTable" class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Numero de guia</th>
+                        <th>Carrier</th>
+                        <th>Estatus</th>
+                        <th>Descargar</th>
+                    </tr>
+                </thead>
+                <tbody id="table_historial">
+                </tbody>
+            </table>
+            
         </form>
     </div>
 </div>
@@ -852,7 +867,7 @@
         background: white;
         padding: 30px;
         border-radius: 16px;
-        width: 400px;
+        width: 700px;
         box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
         animation: fadeIn 0.3s ease-in-out;
     }
@@ -985,62 +1000,129 @@
     }
 
 
-    function GenerateCarrierGuide(Id, ExternalOrderId, OrderId, RequestId) {
-            $("#titleModalMsg").text("En proceso....");
-            $("#h2MsgModalMsg").text("");
-            $("#imgProcessModalMsg").attr("src", "@Url.Content("~/Content/icons/ProgressCarrier.gif")");
-            $("#imgProcessModalMsg").show();
-            $("#btnModalMsg").hide();
-            $("#ModalMsg").show();
+   function abrirRCarrier(guia, RequestId) {
+    const data = {
+        RequestId: RequestId
+    };
 
-            $.ajax({
-                url: '@Url.Action("GenerateCarrierGuide", "EnvioEstandar")',
-                type: 'POST',
-                dataType: 'html',
-                data: { CarrierId: Id, ExternalOrderId: ExternalOrderId, OrderId: OrderId, RequestId: RequestId },
-                success: function (data) {
-                    debugger
-                    var dataDeserialize = JSON.parse(data);
+    // Fill form fields
+    document.getElementById("textGuia").value = guia;
 
-                    $("#titleModalMsg").text("Mensaje");
-                    $("#h2MsgModalMsg").text(dataDeserialize.Message);
-                    $("#imgProcessModalMsg").hide();
-                    $("#btnModalMsg").show();
+    // Show loading state (optional)
+    $('#table_historial').html('<tr><td colspan="4"><i class="fa fa-spinner fa-spin"></i> Cargando...</td></tr>');
 
-                    $("#ModalMsg").show();
-                },
-                error: function (e) {
-                    console.log(e);
-                }
+    $.ajax({
+        url: '@Url.Action("HistorialGuias", "EnvioEstandar")',
+        method: 'GET',
+        dataType: 'json',
+        data: data,
+        success: function (response) {
+            let tableBody = $('#table_historial');
+            tableBody.empty(); // Clear existing rows
+
+            // Handle different response structures
+            let dataArray = response;
+
+            // If response is wrapped in an object
+            if (response.data) {
+                dataArray = response.data;
+            } else if (response.results) {
+                dataArray = response.results;
+            } else if (response.historialGuias) {
+                dataArray = response.historialGuias;
+            }
+
+            if (!dataArray || dataArray.length === 0) {
+                tableBody.html('<tr><td colspan="4">No se encontró información</td></tr>');
+                return;
+            }
+
+            // Build table rows
+            dataArray.forEach(function (item, index) {
+                const row = $('<tr></tr>');
+
+                // Add cells based on your data structure
+                row.append(`<td>${formatDotNetDate(item.fecha || item.Date || item.CreatedDate)}</td>`);
+                row.append(`<td>${escapeHtml(item.label || item.TrackingNumber || item.GuiaNumber || 'N/A')}</td>`);
+                row.append(`<td>${escapeHtml(item.carrier || item.CarrierName || 'NA')}</td>`);
+                
+                // Status cell with styling
+                const isActive = item.activa === true || item.Status === 'Active' || item.IsActive === true;
+                const statusClass = isActive ? 'status-active' : 'status-inactive';
+                const statusText = isActive ? 'Activa' : 'Inactiva';
+                row.append(`<td><span class="${statusClass}">${statusText}</span></td>`);
+
+                row.append(`<td><button type="button" onclick="descargarGuia('${item.pdfbase}','guia',false)" class="btn btn-primary">
+                <span class="fa fa-download"></span></button></td>`);
+
+                tableBody.append(row);
             });
-    }
 
-    function abrirRCarrier(guia,RequestId) {
-        //const fila = [...document.querySelectorAll("#resultadoDashboard table tbody tr")].find(tr =>
-        //    tr.querySelector("a")?.textContent === numeroOrden);
+            console.log('Table populated with', dataArray.length, 'records');
+        },
+        error: function (xhr, status, error) {
+            console.error('AJAX Error:', xhr.responseText);
+            $('#table_historial').html(`<tr><td colspan="4" class="text-danger">Error: ${xhr.status} - ${error}</td></tr>`);
+        }
+    });
 
-        //if (!fila) return;
+    // Show modal
+    document.getElementById("modalRCarrier").style.display = "flex";
+}
 
-        //const celdas = fila.querySelectorAll("td");
+        function descargarGuia(base64String, fileName, isDataURI = false) {
+            try {
+                // Remove Data URI prefix if present
+                let base64Data = base64String;
+                if (isDataURI && base64String.includes(',')) {
+                    base64Data = base64String.split(',')[1];
+                }
 
-       // const guia = celdas[2].textContent.trim();
-        //const number = celdas[3].textContent.trim();
-        //const suburb = celdas[4].textContent.trim();
-        //const ciudad = celdas[5].textContent.trim();
-        //const estado = celdas[6].textContent.trim();
-        //const codigopostal = celdas[7].textContent.trim();
+                // Convert Base64 to binary
+                const binaryString = atob(base64Data);
+                const bytes = new Uint8Array(binaryString.length);
 
-        //// Llenar los campos del formulario
-        document.getElementById("textGuia").value = guia;
-        //document.getElementById("editarNumeroOrden").value = numeroOrden;
-        //document.getElementById("editarCalle").value = street;
-        //document.getElementById("editarNumero").value = number;
-        //document.getElementById("editarColonia").value = suburb;
-        //document.getElementById("editarCiudad").value = ciudad;
-        //document.getElementById("editarEstado").value = estado;
-        //document.getElementById("editarCodigoPostal").value = codigopostal;
+                for (let i = 0; i < binaryString.length; i++) {
+                    bytes[i] = binaryString.charCodeAt(i);
+                }
 
-        document.getElementById("modalRCarrier").style.display = "flex";
+                // Create blob
+                const blob = new Blob([bytes], { type: 'application/pdf' });
+
+                // Create download link
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = `${fileName}.pdf`;
+
+                // Trigger download
+                document.body.appendChild(link);
+                link.click();
+
+                // Clean up
+                setTimeout(() => {
+                    document.body.removeChild(link);
+                    URL.revokeObjectURL(link.href);
+                }, 100);
+            } catch (error) {
+                console.error('Error converting Base64 to PDF:', error);
+                throw error;
+            }
+        }
+// Helper functions
+function escapeHtml(text) {
+    if (!text) return '';
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+    function formatDotNetDate(dateString) {
+        // Extract the timestamp from /Date(1749620551530)/
+        const timestamp = parseInt(dateString.match(/\d+/)[0]);
+        const date = new Date(timestamp);
+
+        // Format as needed
+        return date.toISOString(); // or any other format you prefer
     }
 
     function cerrarModalRCarrier() {
@@ -1056,7 +1138,7 @@
         const btnText = btn.querySelector('.btngenera-text');
         const originalText = btnText.textContent;
         // Change button text and disable
-        btnText.textContent = 'Processing...';
+        btnText.textContent = 'En proceso...';
         btn.disabled = true;
 
         $.ajax({
@@ -1065,50 +1147,53 @@
             data: data,
             success: function (response) {
                 if (response.success) {
-                    Swal.fire({
-                        icon: 'success',
-                        title: '¡Actualizado!',
-                        text: 'Se generó una nueva guia correctamente.',
-                        toast: true,
-                        position: 'top-end',
-                        showConfirmButton: false,
-                        timer: 2500,
-                        timerProgressBar: true
-                    });
+                    alert(response.Message);  // Muestra la respuesta del servidor
+                    //Swal.fire({
+                    //    icon: 'success',
+                    //    title: '¡Actualizado!',
+                    //    text: 'Se generó una nueva guia correctamente.',
+                    //    toast: true,
+                    //    position: 'top-end',
+                    //    showConfirmButton: false,
+                    //    timer: 2500,
+                    //    timerProgressBar: true
+                    //});
                     // Restore button
                     btnText.textContent = originalText;
                     btn.disabled = false;
-                    cerrarModalEditar();
+                    cerrarModalRCarrier();
+                    location.reload();
                     //CargarOrdenes('Pendientes');
                 } else {
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Error',
-                        text: response.message,
-                        toast: true,
-                        position: 'top-end',
-                        showConfirmButton: false,
-                        timer: 3000,
-                        timerProgressBar: true
-                    });
-
-                    // Restore button
+                    alert(response.Message);
+                    //Swal.fire({
+                    //    icon: 'error',
+                    //    title: 'Error',
+                    //    text: response.message,
+                    //    toast: true,
+                    //    position: 'top-end',
+                    //    showConfirmButton: false,
+                    //    timer: 3000,
+                    //    timerProgressBar: true
+                    //});
                     btnText.textContent = originalText;
                     btn.disabled = false;
+                    cerrarModalRCarrier();
+                    location.reload();
                 }
             },
-            error: function (xhr, status, error) {
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Oops...',
-                    text: 'Ocurrió un error al guardar los cambios.',
-                    toast: true,
-                    position: 'top-end',
-                    showConfirmButton: false,
-                    timer: 3000,
-                    timerProgressBar: true
-                });
-
+            error: function (response) {
+                //Swal.fire({
+                //    icon: 'error',
+                //    title: 'Oops...',
+                //    text: 'Ocurrió un error al guardar los cambios.',
+                //    toast: true,
+                //    position: 'top-end',
+                //    showConfirmButton: false,
+                //    timer: 3000,
+                //    timerProgressBar: true
+                //});
+                console.log("Respuesta del servidor:", response.Message);
                 // Restore button
                 btnText.textContent = originalText;
                 btn.disabled = false;
@@ -1116,4 +1201,6 @@
             }
         });
     }
+
+
 </script>

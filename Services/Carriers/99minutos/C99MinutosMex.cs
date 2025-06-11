@@ -108,9 +108,9 @@ namespace TorreControl.Services.Carriers
 
                         using (var client = new HttpClient())
                         {
-                            var guia_generada = db.ShipmentTrackings.Where(s => s.RequestId == RequestId).FirstOrDefault();
-                            if (guia_generada == null)
-                            {
+                            //var guia_generada = db.ShipmentTrackings.Where(s => s.RequestId == RequestId).FirstOrDefault();
+                            //if (guia_generada == null)
+                            //{
                                 client.BaseAddress = new Uri(URLBase);
 
                                 client.DefaultRequestHeaders.Clear();
@@ -206,14 +206,14 @@ namespace TorreControl.Services.Carriers
                                 }
 
                                 return _AlertViewModel;
-                            }
-                            else
-                            {
-                                _AlertViewModel.Message = $"Guía generada exitosamente " + guia_generada.ShipmentIdentificationNumber + ", ahora puedes realizar su impresion.";
-                                _AlertViewModel.Type = "success";
-                                var saveJsonError = CarrierService.SaveErrorLogs("Intento de duplicación de guia, orden;" + jsonRequest, "INFO : Intento de generacion de guia doble, Orden: " + ExternalOrderId + ";" + this.GetType().Name);
-                                return _AlertViewModel;
-                            }
+                            //}
+                            //else
+                            //{
+                            //    _AlertViewModel.Message = $"Guía generada exitosamente " + guia_generada.ShipmentIdentificationNumber + ", ahora puedes realizar su impresion.";
+                            //    _AlertViewModel.Type = "success";
+                            //    var saveJsonError = CarrierService.SaveErrorLogs("Intento de duplicación de guia, orden;" + jsonRequest, "INFO : Intento de generacion de guia doble, Orden: " + ExternalOrderId + ";" + this.GetType().Name);
+                            //    return _AlertViewModel;
+                            //}
                         }
                     }
                     else

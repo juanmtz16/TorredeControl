@@ -11,5 +11,7 @@ namespace TorreControl.Models
         public string Message { get; set; }
         public string InnerMessage { get; set; }
         public string Type { get; set; }
+
+        public bool success { get;set; }
     }
 }

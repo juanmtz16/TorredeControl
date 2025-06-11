@@ -708,12 +708,38 @@ namespace TorreControl.Services.Carriers {
                 var _carrier = db.CarriersCatalog
                                 .Where(w => w.ShortName.Trim() == "DHL").FirstOrDefault();
 
+                // Obtener guias anterirores
+                var guias_anteriores = db.ShipmentTrackings.Where(x => x.RequestId == RequestId).ToList();
+
+
                 using (var com = db.Database.BeginTransaction())
                 {
                     try
                     {
-                        db.ShipmentTrackings.Add(new ShipmentTracking()
+                        if (guias_anteriores.Any())
                         {
+                            foreach (var item in guias_anteriores)
+                            {
+                                db.ArchivedLabels.Add(new ArchivedLabels()
+                                {
+                                    RequestId = item.RequestId,
+                                    CarrierId = item.CarrierId,
+                                    CreatedDate = item.CreatedDate,
+                                    TrackingNumber = item.TrackingNumber,
+                                    ImageFormat = item.ImageFormat,
+                                    GraphicImage = item.GraphicImage,
+                                    ShipmentIdentificationNumber = item.ShipmentIdentificationNumber,
+                                    url_tracking = item.url_trackinglabel,
+                                    ExpirationDate = DateTime.Now,
+                                    Attempt = CarrierService.GetNextAttemptNumber(RequestId, db)
+                                });
+                            }
+                            // Eliminar guias existentes despues de respaldar info
+                            db.ShipmentTrackings.RemoveRange(guias_anteriores);
+                        }
+                        
+                        db.ShipmentTrackings.Add(new ShipmentTracking()
+                            {
                             RequestId = RequestId,
                             CarrierId = _carrier.Id,
                             CreatedDate = DateTime.Now,
@@ -732,6 +758,11 @@ namespace TorreControl.Services.Carriers {
                     catch (Exception ex)
                     {
                         com.Rollback();
+
+                        var errorMessage = $"Error al insertar RequestId: {RequestId}, nueva guía: {_DHLShipmentResponse.ShipmentIdentificationNumber.ToString()}";
+                        var saveJsonError = CarrierService.SaveErrorLogs(ex.Message, errorMessage);
+
+                        System.Diagnostics.Debug.WriteLine($"CarrierSaveNewShipmentTracking Error: {ex}");
 
                         return false;
                     }
