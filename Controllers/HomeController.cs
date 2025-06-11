@@ -4321,11 +4321,11 @@ namespace TorreControl.Controllers
                         .ToList();
                 }
 
-                return Json(new
+                return JsonLarge(new
                 {
                     success = true,
                     inventario = inventario
-                }, JsonRequestBehavior.AllowGet);
+                });
             }
             catch (Exception ex)
             {
@@ -4494,7 +4494,7 @@ namespace TorreControl.Controllers
                 var artAgo = inventario.Count(x => x.disponible <= 0);
                 var artRiesgo = inventario.Count(x => x.disponible > 0 && x.disponible < 5);
 
-                return Json(new
+                return JsonLarge(new
                 {
                     success = true,
                     inventario = inventario,
@@ -4510,16 +4510,23 @@ namespace TorreControl.Controllers
                         artTran,
                         artAgo,
                         artRiesgo
-
                     }
-                }, JsonRequestBehavior.AllowGet);
+                });
             }
             catch (Exception ex)
             {
                 return Json(new { success = false, mensaje = "Error: " + ex.Message }, JsonRequestBehavior.AllowGet);
             }
         }
-
+        protected JsonResult JsonLarge(object data)
+        {
+            return new JsonResult
+            {
+                Data = data,
+                JsonRequestBehavior = JsonRequestBehavior.AllowGet,
+                MaxJsonLength = int.MaxValue
+            };
+        }
         public ActionResult NoReply()
         {
             return View();
