@@ -13,7 +13,7 @@
 </head>
 <body>
     <nav>
-        <div id="titleNoreply"></div>
+        <div id="titleNoreply"><h1>Órdenes no asignadas a ningún carrier</h1></div>
     </nav>
     <!-- Loader (spinner) -->
     <div id="overlay" class="overlay">
@@ -22,45 +22,51 @@
     <div id="windowForAssign3">
 
     </div>
-    <div class="totales-container">
-        <div class="tarjeta-total" onclick="CargarOrdenes()">
-            <div class="icono"><i class="fas fa-box-open"></i></div>
-            <div class="titulo">Órdenes</div>
-            <div id="totalOrdenes" class="valor">--</div>
-        </div>
-        <div class="tarjeta-total" onclick="CargarOrdenes('Entrega Express')">
-            <div class="icono"><i class="fas fa-motorcycle"></i></div>
-            <div class="titulo">Express</div>
-            <div id="totalExpress" class="valor">--</div>
-        </div>
-        <div class="tarjeta-total" onclick="CargarOrdenes('Entrega Estandar')">
-            <div class="icono"><i class="fas fa-truck-moving"></i></div>
-            <div class="titulo">Estandar</div>
-            <div id="totalEstandar" class="valor">--</div>
-        </div>
-        <div class="tarjeta-total" style="margin-left: 100px;" onclick="CargarOrdenes('Pendientes')">
-            <div class="icono"><i class="fas fa-hourglass-half"></i></div>
-            <div class="titulo">Pendientes</div>
-            <div id="totalPendientes" class="valor">--</div>
-        </div>
-    </div>
-
-    <div style="margin: 0 0 0 0">
-        <div id="busExp" style="display: flex; justify-content: flex-end; margin: 0 30px 0 0;">
-            <div style="display: flex; justify-content: flex-end; align-items: center; margin: 0 0 0 0;">
-                <button class="btn-exportar" onclick="refrescarPantalla()"><i class="fas fa-refresh"></i></button>
-                <div id="exportDropdownContainer" style="position: relative;">
-                    <button id="btnExportarDropdown" class="btn-exportar" onclick="toggleExportDropdown()"><i class="fas fa-download"></i></button>
-                    <div id="exportDropdownMenu" class="dropdown-menu-exportar" style="display: none;">
-                        <div onclick="exportarTabla('csv')">Exportar como CSV</div>
-                        <div onclick="exportarTabla('xlsx')">Exportar como Excel</div>
-                    </div>
+    <div style="display: flex; padding: 20px;">
+        <!-- Columna izquierda: tarjetas -->
+        <div class="columna-izquierda">
+            <div class="totales-container">
+                <div class="tarjeta-total" onclick="CargarOrdenes()">
+                    <div class="icono"><i class="fas fa-box-open"></i></div>
+                    <div class="titulo">Órdenes</div>
+                    <div id="totalOrdenes" class="valor">--</div>
                 </div>
-                <input type="text" id="buscadorTabla" class="form-control" placeholder="Buscar en resultados..." onkeyup="filtrarTabla()" style="width: 250px; max-width: 500px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2); " />
+                <div class="tarjeta-total" onclick="CargarOrdenes('Entrega Express')">
+                    <div class="icono"><i class="fas fa-motorcycle"></i></div>
+                    <div class="titulo">Express</div>
+                    <div id="totalExpress" class="valor">--</div>
+                </div>
+                <div class="tarjeta-total" onclick="CargarOrdenes('Entrega Estandar')">
+                    <div class="icono"><i class="fas fa-truck-moving"></i></div>
+                    <div class="titulo">Estandar</div>
+                    <div id="totalEstandar" class="valor">--</div>
+                </div>
+                <div class="tarjeta-total" onclick="CargarOrdenes('Pendientes')">
+                    <div class="icono"><i class="fas fa-hourglass-half"></i></div>
+                    <div class="titulo">Pendientes</div>
+                    <div id="totalPendientes" class="valor">--</div>
+                </div>
             </div>
         </div>
-        <div id="resultadoDashboard">
-            <div class="tabla-scroll">
+
+        <!-- Columna derecha: tabla y botones -->
+        <div class="columna-derecha">
+            <div id="busExp" style="display: flex; justify-content: flex-end; margin: 0 30px 0 0;">
+                <div style="display: flex; justify-content: flex-end; align-items: center; margin: 0 0 0 0;">
+                    <button class="btn-exportar" onclick="refrescarPantalla()"><i class="fas fa-refresh"></i></button>
+                    <div id="exportDropdownContainer" style="position: relative;">
+                        <button id="btnExportarDropdown" class="btn-exportar" onclick="toggleExportDropdown()"><i class="fas fa-download"></i></button>
+                        <div id="exportDropdownMenu" class="dropdown-menu-exportar" style="display: none;">
+                            <div onclick="exportarTabla('csv')">Exportar como CSV</div>
+                            <div onclick="exportarTabla('xlsx')">Exportar como Excel</div>
+                        </div>
+                    </div>
+                    <input type="text" id="buscadorTabla" class="form-control" placeholder="Buscar en resultados..." onkeyup="filtrarTabla()" style="width: 300px; max-width: 500px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);" />
+                </div>
+            </div>
+            <div id="resultadoDashboard">
+                <div class="tabla-scroll">
+                </div>
             </div>
         </div>
     </div>
@@ -91,7 +97,9 @@
 
                 <label>Código Postal:</label>
                 <input type="text" id="editarCodigoPostal" />
-
+                <div id="mensajeErrorCampos" style="color: red; margin-top: 10px; display: none;">
+                    Por favor completa todos los campos antes de guardar.
+                </div>
                 <button type="button" onclick="guardarCambiosOrden()">Guardar Cambios</button>
             </form>
         </div>
@@ -172,7 +180,6 @@
                 document.getElementById('totalPendientes').textContent = response.totalOrdenesIpick;
                 var ordipick = response.ordenesIpick;
                 if (filtroMetodoEntrega === 'Pendientes') {
-                    $('#titleNoreply').html('<h1>Órdenes no asignadas a ningún carrier</h1>');
 
                     if (ordipick.length > 0) {
                         document.getElementById('busExp').style.display = 'block';
@@ -256,8 +263,6 @@
                         if (filtroMetodoEntrega) {
                             ordenesValidas = ordenesValidas.filter(o => o.MetodoEntrega === filtroMetodoEntrega);
                         }
-
-                        $('#titleNoreply').html('<h1>Órdenes no asignadas a ningún carrier</h1>');
 
                         if (ordenesValidas.length > 0) {
                             document.getElementById('busExp').style.display = 'block';
@@ -482,21 +487,45 @@
 
     function guardarCambiosOrden() {
         const data = {
-            idSupplyOrder: document.getElementById("editarIdSupplyOrder").value,
-            calle: document.getElementById("editarCalle").value,
-            numero: document.getElementById("editarNumero").value,
-            colonia: document.getElementById("editarColonia").value,
-            ciudad: document.getElementById("editarCiudad").value,
-            estado: document.getElementById("editarEstado").value,
-            codigoPostal: document.getElementById("editarCodigoPostal").value
+            idSupplyOrder: document.getElementById("editarIdSupplyOrder").value.trim(),
+            calle: document.getElementById("editarCalle").value.trim(),
+            numero: document.getElementById("editarNumero").value.trim(),
+            colonia: document.getElementById("editarColonia").value.trim(),
+            ciudad: document.getElementById("editarCiudad").value.trim(),
+            estado: document.getElementById("editarEstado").value.trim(),
+            codigoPostal: document.getElementById("editarCodigoPostal").value.trim()
         };
 
+        const mensajeError = document.getElementById("mensajeErrorCampos");
+        // Validar campos vacíos
+        if (!data.calle || !data.numero || !data.colonia || !data.ciudad || !data.estado || !data.codigoPostal) {
+            mensajeError.style.display = "block";
+            Swal.fire({
+                icon: 'error',
+                title: '¡Campos Vacíos!',
+                text: 'Te falta llenar algunos campos',
+                toast: true,
+                position: 'top-end',
+                showConfirmButton: false,
+                timer: 2500,
+                timerProgressBar: true,
+                customClass: {
+                    popup: 'swal-por-encima'
+                }
+            });
+            return;
+        } else {
+            mensajeError.style.display = "none";
+        }
+
+        // Si todos los campos están completos, continúa con el envío AJAX
         $.ajax({
             type: "POST",
             url: '@Url.Action("ActualizarDireccionOrden", "Home")',
             data: data,
             success: function (response) {
                 if (response.success) {
+                    cerrarModalEditar();
                     Swal.fire({
                         icon: 'success',
                         title: '¡Actualizado!',
@@ -508,7 +537,6 @@
                         timerProgressBar: true
                     });
 
-                    cerrarModalEditar();
                     CargarOrdenes('Pendientes');
                 } else {
                     Swal.fire({
@@ -541,6 +569,7 @@
 
 
 
+
     CargarOrdenes();
 </script>
 
@@ -563,13 +592,22 @@
         margin-right: 20px;
         font-size: 24px;
     }
+    /* CONTENEDORES DE COLUMNAS */
+    .columna-izquierda {
+        width: 10%;
+    }
+
+    .columna-derecha {
+        flex: 1;
+        display: flex;
+        width: 80%;
+        flex-direction: column;
+    }
     /************** TOTALES ***************/
     .totales-container {
         display: flex;
-        margin: 10px 0 0 40px;
+        flex-direction: column;
         gap: 20px;
-        justify-content: start;
-        flex-wrap: wrap;
     }
 
     .tarjeta-total {
@@ -577,7 +615,7 @@
         border-radius: 12px;
         box-shadow: 0 8px 20px rgb(0 0 0 / 0.08);
         padding: 0px;
-        width: 200px;
+        width: 100%;
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -822,4 +860,8 @@
         .btn-editar:hover {
             background-color: #2980b9;
         }
+
+    .swal-por-encima {
+        z-index: 99999 !important;
+    }
 </style>
