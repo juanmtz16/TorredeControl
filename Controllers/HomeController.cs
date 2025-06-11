@@ -583,6 +583,7 @@ namespace TorreControl.Controllers
 
                 PedidoHeader header = db.PedidoHeader.Where(w => w.no_pedido == no_pedido).FirstOrDefault();
                 Models.Orders oredn = S.SerializeXMLtoObject(header.file_xml);
+                var nuevo_no_pedido = "9" + no_pedido.Substring(1);
                 header.no_pedido_nuevo = "9" + no_pedido.Substring(1);
                 header.last_update = DateTime.Now;
                 header.status_id = 7;
@@ -591,10 +592,13 @@ namespace TorreControl.Controllers
 
 
                 DateTime t = DateTime.Now;
-                bo.GuardarXML_OUT_Shipping(shippingxml, String.Format("{0}_{1}{2}{3}{4}{5}{6}_OUT.xml", header.no_pedido_nuevo, t.Year, t.Month, t.Day, t.Hour, t.Minute, t.Second));
-                db.SaveChanges();
-
-                return Json(1, JsonRequestBehavior.AllowGet);
+                int saved = bo.GuardarXML_OUT_Shipping(nuevo_no_pedido, shippingxml, String.Format("{0}_{1}{2}{3}{4}{5}{6}_OUT.xml", header.no_pedido_nuevo, t.Year, t.Month, t.Day, t.Hour, t.Minute, t.Second));
+                if (saved != 1)
+                {
+                    return Json("Hubo un problema al recuperar la orden.", JsonRequestBehavior.AllowGet);
+                }
+                    db.SaveChanges();
+                    return Json("Se recupero la orden correctamente.", JsonRequestBehavior.AllowGet);
             }
             catch (Exception ex)
             {

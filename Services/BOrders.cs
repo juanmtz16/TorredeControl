@@ -165,8 +165,9 @@ namespace TorreControl.Services
             }
         }
 
-        public int GuardarXML_OUT_Shipping(string xml, string filename)
+        public int GuardarXML_OUT_Shipping(string nuevo_no_pedido, string xml, string filename)
         {
+            EnvioEstandarService _envioEstandarService = new EnvioEstandarService();
             string pathLocal = @"C://GNCMexico/EOM OUT Shipping/";
             int minutosSession = 10;
 
@@ -211,7 +212,15 @@ namespace TorreControl.Services
                     }
                     //Loggs.File_errors($"Se genero el siguiente archivo en el SFTP {remotePath + "/iRoute/OUT/" + filename}", 17);
 
-                    return 1;
+                    Boolean responseValidate = _envioEstandarService.EsOrdenValida(nuevo_no_pedido);
+                    if (responseValidate)
+                    {
+                        return 1;
+                    }
+                    else
+                    {
+                        return 0;
+                    }
                 }
                 catch (Exception ex)
                 {

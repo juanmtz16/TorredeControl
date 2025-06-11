@@ -528,6 +528,7 @@
     </Compile>
     <Compile Include="Services\BOrders.cs" />
     <Compile Include="Services\EmailService.cs" />
+    <Compile Include="Services\EnvioEstandarService.cs" />
     <Compile Include="Services\GetConfiguration.cs" />
     <Compile Include="Services\GetData.cs" />
     <Compile Include="Services\GetXMLFile.cs" />

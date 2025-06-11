@@ -50,9 +50,11 @@ namespace TorreControl.Controllers
         private readonly string basicUser = "srvgncops"; // Usuario
         private readonly string basicPassword = "j16pLfqk23pk"; // Contraseña
         private readonly CRMEntities _contextCRM;
-        public EnvioEstandarController(CRMEntities cRMEntities)
+        private readonly EnvioEstandarService _envioEstandarService;
+        public EnvioEstandarController(CRMEntities cRMEntities, EnvioEstandarService envioEstandarService)
         {
             _contextCRM = cRMEntities;
+            _envioEstandarService = envioEstandarService;
         }
 
         public ActionResult Dashboard()
@@ -324,106 +326,8 @@ namespace TorreControl.Controllers
 
         public JsonResult ValidarOrden(string no_pedido)
         {
-            bool existe = false;
-            try
-            {
-
-                // Validar si la orden se encuentra en proceso de Dia Siguiente (estatus = 9 "En conversion")
-                using (var db = new iRouteEntities())
-                {
-                    var pedidodet = db.PedidoHeader_Alterno
-                        .Where(w => w.no_pedido == no_pedido && w.status_id == 9)
-                        .FirstOrDefault();
-
-                    if (pedidodet != null)
-                    {
-                        existe = true;  // Orden válida - Dia Siguiente
-                        return Json(new { result = existe }, JsonRequestBehavior.AllowGet);
-                    }
-                }
-
-
-                OrderServ.GetConfiguration conf = new OrderServ.GetConfiguration();
-                var client_name = conf.GetClientName_EOM();
-                var guid_soap = conf.GetGUID_EOM();
-
-                OrderServ.Orders result;
-                OrderServiceSoapClient client = new OrderServiceSoapClient();
-
-                if (client.InnerChannel.State != System.ServiceModel.CommunicationState.Faulted)
-                {
-                    var exist = client.GetOrderByOrderNumber(client_name, guid_soap, no_pedido, "");
-                    string xml = exist.OuterXml;
-
-                    var serializer = new XmlSerializer(typeof(OrderServ.Orders));
-
-                    using (TextReader reader = new StringReader(xml))
-                    {
-                        result = (OrderServ.Orders)serializer.Deserialize(reader);
-                    }
-
-                }
-                else
-                {
-                    // Fallo - intenta de nuevo 
-                    OrderServiceSoapClient client1 = new OrderServiceSoapClient();
-                    var exist = client.GetOrderByOrderNumber(client_name, guid_soap, no_pedido, "");
-                    string xml = exist.OuterXml;
-
-                    var serializer = new XmlSerializer(typeof(OrderServ.Orders));
-
-                    using (TextReader reader = new StringReader(xml))
-                    {
-                        result = (OrderServ.Orders)serializer.Deserialize(reader);
-                    }
-                }
-
-                if (result.order != null)
-                {
-                    existe = true;  // Orden válida
-                }
-                else
-                {
-                    existe = false; // Orden no válida
-                }
-                return Json(new { result = existe }, JsonRequestBehavior.AllowGet);
-            }
-            catch (SoapException se)
-            {
-                existe = false;
-                return Json(new { result = existe }, JsonRequestBehavior.AllowGet);
-
-            }
-            catch (Exception ex)
-            {
-                existe = false;
-                return Json(new { result = existe }, JsonRequestBehavior.AllowGet);
-
-            }
-
-            // Validacion anterior
-            //var dbdatalake = new EOMNotifyEntities();
-            //var info1 = (dbdatalake.EOMNotification_Header.Where(w => w.orden_number == no_pedido).Select(s => s.orden_number).ToList());
-            //Console.WriteLine("Contenido de info1: " + string.Join(", ", info1)); // Esto lo imprime en la consola del servidor
-            //if (info1 != null)
-            //{
-            //    if (info1.Count() > 0)
-            //    {
-            //        return Json(new { result = true, info1 }, JsonRequestBehavior.AllowGet); // Orden válida
-            //    }
-            //    else
-            //    {
-            //        return Json(new { result = false, info1 }, JsonRequestBehavior.AllowGet); // Orden no válida
-            //    }
-            //}
-            //else
-            //{
-            //    return Json(new { result = false, info1 }, JsonRequestBehavior.AllowGet);
-            //}
-            //// using (var db = new GNCiPickEntities()) {
-            ////var info = db.getEOMSupplyHistory(no_pedido).ToList();
-            //// }
-
+            var existe = _envioEstandarService.EsOrdenValida(no_pedido);
+            return Json(new { result = existe }, JsonRequestBehavior.AllowGet);
         }
 
         public ActionResult ConsultaOrdenes()
