@@ -47,7 +47,5 @@ namespace TorreControl
         public Nullable<decimal> Tiempo_Real { get; set; }
         public int entregados_a_tiempo_carrier { get; set; }
         public int entregados_a_tiempo_gnc { get; set; }
-        public string membresia { get; set; }
-        public string tienda_ubicacion { get; set; }
     }
 }

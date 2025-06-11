@@ -37,6 +37,7 @@
         <AssociationConnector Association="GNCiPickModel.FK_ShipmentTracking_RequestId" />
         <AssociationConnector Association="GNCiPickModel.FK_TrackShipment99Minutos_RequestId" />
         <AssociationConnector Association="GNCiPickModel.FK_TrackShipmentDHL_RequestId" />
+        <EntityTypeShape EntityType="GNCiPickModel.ArchivedLabels" Width="1.5" PointX="5.375" PointY="3.75" />
       </Diagram>
     </edmx:Diagrams>
   </edmx:Designer>

@@ -5,6 +5,22 @@
     <!-- SSDL content -->
     <edmx:StorageModels>
     <Schema Namespace="GNCiPickModel.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+        <EntityType Name="ArchivedLabels">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="RequestId" Type="int" Nullable="false" />
+          <Property Name="CarrierId" Type="int" Nullable="false" />
+          <Property Name="CreatedDate" Type="datetime" />
+          <Property Name="TrackingNumber" Type="nvarchar" MaxLength="200" />
+          <Property Name="ImageFormat" Type="nvarchar" MaxLength="200" />
+          <Property Name="GraphicImage" Type="text" />
+          <Property Name="ShipmentIdentificationNumber" Type="nvarchar" MaxLength="200" />
+          <Property Name="url_tracking" Type="varchar(max)" />
+          <Property Name="ExpirationDate" Type="datetime" />
+          <Property Name="Attempt" Type="int" />
+        </EntityType>
         <EntityType Name="CarrierRates">
           <Key>
             <PropertyRef Name="Id" />
@@ -501,6 +517,7 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
           <Parameter Name="status" Type="varchar" Mode="In" />
         </Function>
         <EntityContainer Name="GNCiPickModelStoreContainer">
+          <EntitySet Name="ArchivedLabels" EntityType="Self.ArchivedLabels" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="CarrierRates" EntityType="Self.CarrierRates" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="CarriersCatalog" EntityType="Self.CarriersCatalog" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="CarrierSLA" EntityType="Self.CarrierSLA" Schema="dbo" store:Type="Tables" />
@@ -792,6 +809,7 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
             <End Role="Request" EntitySet="Request" />
             <End Role="TrackShipmentDHL" EntitySet="TrackShipmentDHLs" />
           </AssociationSet>
+          <EntitySet Name="ArchivedLabels" EntityType="GNCiPickModel.ArchivedLabels" />
         </EntityContainer>
         <ComplexType Name="getEOMSupplyHistory_Result">
           <Property Type="String" Name="pedido" Nullable="true" MaxLength="255" />
@@ -1311,6 +1329,22 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
             </Dependent>
           </ReferentialConstraint>
         </Association>
+        <EntityType Name="ArchivedLabels">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="RequestId" Type="Int32" Nullable="false" />
+          <Property Name="CarrierId" Type="Int32" Nullable="false" />
+          <Property Name="CreatedDate" Type="DateTime" Precision="3" />
+          <Property Name="TrackingNumber" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+          <Property Name="ImageFormat" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+          <Property Name="GraphicImage" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="ShipmentIdentificationNumber" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+          <Property Name="url_tracking" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="ExpirationDate" Type="DateTime" Precision="3" />
+          <Property Name="Attempt" Type="Int32" />
+        </EntityType>
       </Schema>
     </edmx:ConceptualModels>
     <!-- C-S mapping content -->
@@ -1733,6 +1767,23 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
                 <ScalarProperty Name="OrdersCount" ColumnName="OrdersCount" />
                 <ScalarProperty Name="Description" ColumnName="Description" />
                 <ScalarProperty Name="SourceId" ColumnName="SourceId" />
+                <ScalarProperty Name="Id" ColumnName="Id" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="ArchivedLabels">
+            <EntityTypeMapping TypeName="GNCiPickModel.ArchivedLabels">
+              <MappingFragment StoreEntitySet="ArchivedLabels">
+                <ScalarProperty Name="Attempt" ColumnName="Attempt" />
+                <ScalarProperty Name="ExpirationDate" ColumnName="ExpirationDate" />
+                <ScalarProperty Name="url_tracking" ColumnName="url_tracking" />
+                <ScalarProperty Name="ShipmentIdentificationNumber" ColumnName="ShipmentIdentificationNumber" />
+                <ScalarProperty Name="GraphicImage" ColumnName="GraphicImage" />
+                <ScalarProperty Name="ImageFormat" ColumnName="ImageFormat" />
+                <ScalarProperty Name="TrackingNumber" ColumnName="TrackingNumber" />
+                <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
+                <ScalarProperty Name="CarrierId" ColumnName="CarrierId" />
+                <ScalarProperty Name="RequestId" ColumnName="RequestId" />
                 <ScalarProperty Name="Id" ColumnName="Id" />
               </MappingFragment>
             </EntityTypeMapping>

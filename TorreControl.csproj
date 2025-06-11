@@ -276,6 +276,9 @@
     <Compile Include="App_Start\RouteConfig.cs" />
     <Compile Include="App_Start\UnityConfig.cs" />
     <Compile Include="App_Start\UnityMvcActivator.cs" />
+    <Compile Include="ArchivedLabels.cs">
+      <DependentUpon>iPick.tt</DependentUpon>
+    </Compile>
     <Compile Include="ATARI_LOCATION_REGION_ZONE_V.cs">
       <DependentUpon>Merch.tt</DependentUpon>
     </Compile>

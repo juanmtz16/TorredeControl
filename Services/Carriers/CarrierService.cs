@@ -1,4 +1,5 @@
-﻿using System;
+﻿using DocumentFormat.OpenXml.Office2010.Excel;
+using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.Entity;
@@ -511,44 +512,184 @@ namespace TorreControl.Services
             }
         }
 
+        //public static bool CarrierSaveNewShipmentTracking(CarrierShipmentResponse _carrierShipmentResponse, int RequestId, int CarrierId)
+        //{
+        //    using (var db = DBHelper.GetDatabase())
+        //    {
+        //        // Validar si la orden tiene una guia, si tiene una guia activa se registra en el historial y se actualiza la nueva guia.
+        //        var guias_anteriores = db.ShipmentTrackings.Where(x => x.RequestId == RequestId).ToList();
+        //        var historial_guias = db.ArchivedLabels.Where(x => x.RequestId == RequestId).Count();
+
+
+        //        if (guias_anteriores != null)
+        //        {
+        //            using (var com = db.Database.BeginTransaction())
+        //            {
+        //                try
+        //                {
+        //                    // Insertar guia anterior en historial: ArchivedLabels
+        //                    foreach (var item in guias_anteriores)
+        //                    {
+        //                        db.ArchivedLabels.Add(new ArchivedLabels()
+        //                        {
+        //                            RequestId = item.RequestId,
+        //                            CarrierId = item.CarrierId,
+        //                            CreatedDate = item.CreatedDate,
+        //                            TrackingNumber = item.TrackingNumber,
+        //                            ImageFormat = item.ImageFormat,
+        //                            GraphicImage = item.GraphicImage,
+        //                            ShipmentIdentificationNumber = item.ShipmentIdentificationNumber,
+        //                            url_tracking = item.url_trackinglabel,
+        //                            ExpirationDate = DateTime.Now,
+        //                            Attempt = null
+        //                        });
+        //                    }
+        //                    db.SaveChanges();
+
+        //                    // Eliminar guias anteriores de la tabla original
+        //                    db.ShipmentTrackings.RemoveRange(guias_anteriores);
+        //                    db.SaveChanges();
+
+        //                    //Agregar nueva  guia a la tabla principal
+
+        //                    db.ShipmentTrackings.Add(new ShipmentTracking()
+        //                    {
+        //                        RequestId = RequestId,
+        //                        CarrierId = CarrierId,
+        //                        CreatedDate = DateTime.Now,
+        //                        TrackingNumber = _carrierShipmentResponse.internalKey.ToString(),
+        //                        ImageFormat = "PDF",
+        //                        GraphicImage = _carrierShipmentResponse.pdf,
+        //                        ShipmentIdentificationNumber = _carrierShipmentResponse.trackingId.ToString()
+        //                    });
+
+        //                    db.SaveChanges();
+        //                    com.Commit();
+        //                    return true;
+        //                }
+        //                catch (Exception ex)
+        //                {
+        //                    com.Rollback();
+
+        //                    var saveJsonError = SaveErrorLogs(ex.Message, "Error al insertar RequestId:" + RequestId + " guia nueva:"+ _carrierShipmentResponse.trackingId.ToString());
+
+        //                    return false;
+        //                }
+        //            }
+        //        }
+        //        else {
+        //            using (var com = db.Database.BeginTransaction())
+        //            {
+        //                try
+        //                {
+        //                    db.ShipmentTrackings.Add(new ShipmentTracking()
+        //                    {
+        //                        RequestId = RequestId,
+        //                        CarrierId = CarrierId,
+        //                        CreatedDate = DateTime.Now,
+        //                        TrackingNumber = _carrierShipmentResponse.internalKey.ToString(),
+        //                        ImageFormat = "PDF",
+        //                        GraphicImage = _carrierShipmentResponse.pdf,
+        //                        ShipmentIdentificationNumber = _carrierShipmentResponse.trackingId.ToString()
+        //                    });
+
+        //                    db.SaveChanges();
+
+        //                    com.Commit();
+
+        //                    return true;
+        //                }
+        //                catch (Exception ex)
+        //                {
+        //                    com.Rollback();
+
+        //                    var saveJsonError = SaveErrorLogs(ex.Message, "Ocurrio error al guardar datos de envío: RequestId" + RequestId);
+
+        //                    return false;
+        //                }
+        //            }
+        //        }
+        //    }
+        //}
+
         public static bool CarrierSaveNewShipmentTracking(CarrierShipmentResponse _carrierShipmentResponse, int RequestId, int CarrierId)
         {
             using (var db = DBHelper.GetDatabase())
             {
-                //var _carrier = db.CarriersCatalogs
-                //                .Where(w => w.ShortName.Trim() == "99minutos").FirstOrDefault();
-
-                using (var com = db.Database.BeginTransaction())
+                using (var transaction = db.Database.BeginTransaction())
                 {
                     try
                     {
-                        db.ShipmentTrackings.Add(new ShipmentTracking()
+                        // Obtener guias anterirores
+                        var guias_anteriores = db.ShipmentTrackings.Where(x => x.RequestId == RequestId).ToList();
+
+                        //  Si existen guias, guardarlas en el historial
+                        if (guias_anteriores.Any())
+                        {
+                            
+                            foreach (var item in guias_anteriores)
+                            {
+                                db.ArchivedLabels.Add(new ArchivedLabels()
+                                {
+                                    RequestId = item.RequestId,
+                                    CarrierId = item.CarrierId,
+                                    CreatedDate = item.CreatedDate,
+                                    TrackingNumber = item.TrackingNumber,
+                                    ImageFormat = item.ImageFormat,
+                                    GraphicImage = item.GraphicImage,
+                                    ShipmentIdentificationNumber = item.ShipmentIdentificationNumber,
+                                    url_tracking = item.url_trackinglabel,
+                                    ExpirationDate = DateTime.Now,
+                                    Attempt = GetNextAttemptNumber(RequestId,db) 
+                                });
+                            }
+
+                            // Eliminar guias existentes despues de respaldar info
+                            db.ShipmentTrackings.RemoveRange(guias_anteriores);
+                        }
+
+                        // Agregar nueva guia
+                        var newTracking = new ShipmentTracking()
                         {
                             RequestId = RequestId,
                             CarrierId = CarrierId,
                             CreatedDate = DateTime.Now,
-                            TrackingNumber = _carrierShipmentResponse.internalKey.ToString(),
+                            TrackingNumber = _carrierShipmentResponse.internalKey?.ToString() ?? string.Empty,
                             ImageFormat = "PDF",
                             GraphicImage = _carrierShipmentResponse.pdf,
-                            ShipmentIdentificationNumber = _carrierShipmentResponse.trackingId.ToString()
-                        });
+                            ShipmentIdentificationNumber = _carrierShipmentResponse.trackingId?.ToString() ?? string.Empty
+                           
+                        };
 
+                        db.ShipmentTrackings.Add(newTracking);
+
+                        // Guardar todos los cambios
                         db.SaveChanges();
-
-                        com.Commit();
+                        transaction.Commit();
 
                         return true;
                     }
                     catch (Exception ex)
                     {
-                        com.Rollback();
+                        transaction.Rollback();
 
-                       // var saveJsonError = CatalogBC.SaveErrorLogs(ex.Message, "Ocurrio error al guardar datos de envío: RequestId" + RequestId);
+                        var errorMessage = $"Error al insertar RequestId: {RequestId}, nueva guía: {_carrierShipmentResponse.trackingId}";
+                        var saveJsonError = SaveErrorLogs(ex.Message, errorMessage);
+
+                        System.Diagnostics.Debug.WriteLine($"CarrierSaveNewShipmentTracking Error: {ex}");
 
                         return false;
                     }
                 }
             }
+        }
+
+        private static int GetNextAttemptNumber(int requestId, iPickEntities db)
+        {
+            var maxAttempt = db.ArchivedLabels
+                .Where(x => x.RequestId == requestId)
+                .Max(x => (int?)x.Attempt) ?? 0;
+            return maxAttempt + 1;
         }
 
         public static List<string> GetPDFShipmentTracking(int OrderId)

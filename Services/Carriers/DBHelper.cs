@@ -23,7 +23,7 @@ namespace TorreControl.Services.Carriers
     {
         public SqlConnection conn = null;
 
-        public static string DefaultConnection = "DefaultConnection";
+        public static string DefaultConnection = "IPickConnection";
 
         public SqlServer()
         {

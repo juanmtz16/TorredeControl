@@ -38,7 +38,7 @@ using System.Net.NetworkInformation;
 using DocumentFormat.OpenXml.Drawing.Charts;
 using DataTable = System.Data.DataTable;
 using System.Data.Entity;
-
+using TorreControl.Services.Carriers;
 
 namespace TorreControl.Controllers
 {
@@ -50,9 +50,11 @@ namespace TorreControl.Controllers
         private readonly string basicUser = "srvgncops"; // Usuario
         private readonly string basicPassword = "j16pLfqk23pk"; // Contraseña
         private readonly CRMEntities _contextCRM;
-        public EnvioEstandarController(CRMEntities cRMEntities)
+        private readonly iPickEntities _contextiPick;
+        public EnvioEstandarController(CRMEntities cRMEntities, iPickEntities ipickEntities)
         {
             _contextCRM = cRMEntities;
+            _contextiPick = ipickEntities;
         }
 
         public ActionResult Dashboard()
@@ -1305,7 +1307,7 @@ GROUP BY so.ID, SOD.sku,VI.descripcion,SO.RequestQtty,SO.SuppliedQtty,INV.balanc
 
                         if (paqueteria == "DHL")
                         {
-                            track_estatus_dhl = dbipick.TrackShipmentDHL.Where(w => w.RequestId == vlrequestId).ToList();
+                            track_estatus_dhl = dbipick.TrackShipmentDHLs.Where(w => w.RequestId == vlrequestId).ToList();
                             foreach (var reg in track_estatus_dhl)
                             {
                                 // var estatusrappiId = Convert.ToInt32(reg.EventCode_Description);
@@ -1345,6 +1347,96 @@ GROUP BY so.ID, SOD.sku,VI.descripcion,SO.RequestQtty,SO.SuppliedQtty,INV.balanc
             return View(detalle);
         }
 
+
+        public JsonResult GenerateCarrierGuide(int RequestId)
+        {
+            VMAlert avm = new VMAlert();
+            var listaCarrier = new List<PostalCodeAndStoreViewModel>();
+            var orden = _contextiPick.SupplyOrder.Where(w => w.RequestId == RequestId).FirstOrDefault();
+            
+
+            if (ModelState.IsValid)
+            {
+                listaCarrier = CarrierService.GetAllCarrierPriority(orden.Id, RequestId);
+
+                foreach (var item in listaCarrier)
+                {
+                    if (item.intento != 1)
+                    {
+                        if (CarrierService.GetCarrier(item.CarrierId) == "DHL")
+                        {
+                            DhlMex _DhlMex = new DhlMex();
+                            avm = _DhlMex.DhlRate(orden.Id, orden.ExternalOrderId, RequestId);
+
+                            // agregar intento
+                            item.intento = 1;
+
+                            //identificar si se generó guia correctamente para salir de iteración;
+                            if (avm.Type != "error")
+                            {
+                                break;
+                            }
+                        }
+                        else if (CarrierService.GetCarrier(item.CarrierId) == "99minutos")
+                        {
+                            C99MinutosMex _n99MinutosMex = new C99MinutosMex();
+                            avm = _n99MinutosMex.CarrierShipment(orden.Id, orden.ExternalOrderId, RequestId, item.CarrierId);
+
+                            //agregar intento
+                            item.intento = 1;
+
+                            //identificar si se generó guia correctamente para salir de foreach con break;
+                            if (avm.Type != "error")
+                            {
+                                break;
+                            }
+                        }
+                        else if (CarrierService.GetCarrier(item.CarrierId) == "Teiker")
+                        {
+                            MoovaMex _TeikerMex = new MoovaMex();
+                            avm = _TeikerMex.CarrierShipment(orden.Id, orden.ExternalOrderId, RequestId, item.CarrierId);
+                            //agregar intento
+                            item.intento = 1;
+                            //Json(avm);
+                            //identificar si se generó guia correctamente para salir de foreach con break;
+                            if (avm.Type != "error")
+                            {
+                                break;
+                            }
+                        }
+                        else if (CarrierService.GetCarrier(item.CarrierId) == "Moova")
+                        {
+                            MoovaMex _MoovaMex = new MoovaMex();
+                            avm = _MoovaMex.CarrierShipment(orden.Id, orden.ExternalOrderId, RequestId, item.CarrierId);
+                            //agregar intento
+                            item.intento = 1;
+                            //Json(avm);
+                            //identificar si se generó guia correctamente para salir de foreach con break;
+                            if (avm.Type != "error")
+                            {
+                                break;
+                            }
+                        }
+                        else
+                        {
+                            avm.Message = "No se encuentra disponible el Transportista";
+                            break;
+                        }
+                    }
+                    if (avm.Type == "error")
+                    {
+                        //envio de correo error log
+                        //IPickWeb.IPickServices.EmailService email = new IPickWeb.IPickServices.EmailService();
+                        //var result = email.SendErrorLogNotification(email.ErrorLogNotificationTemplate(ExternalOrderId, CarrierId, avm.Message, avm.InnerMessage));
+                    }
+                }
+
+                return Json(avm);
+            }
+            return Json(avm);
+        }
+
+
         [HttpGet]
         public JsonResult ObtenerOrdenes(string orden = null, DateTime? prmFechaIni = null, DateTime? prmFechaFin = null, string sel_estatus = "all", string sel_metodo = "all")
         {
@@ -1379,10 +1471,10 @@ GROUP BY so.ID, SOD.sku,VI.descripcion,SO.RequestQtty,SO.SuppliedQtty,INV.balanc
                 }
 
                 // Consulta pedidos Express (solo si se incluye en el filtro)
-                if (sel_metodo == "all" || sel_metodo == "express")
-                {
-                    headers.AddRange(ObtenerPedidosExpress(fechaIni, fechaFin, orden, sel_estatus));
-                }
+                //if (sel_metodo == "all" || sel_metodo == "express")
+                //{
+                //    headers.AddRange(ObtenerPedidosExpress(fechaIni, fechaFin, orden, sel_estatus));
+                //}
 
                 // Consulta pedidos Pickup (solo si se incluye en el filtro)
                 if (sel_metodo == "all" || sel_metodo == "pickup")
@@ -1424,7 +1516,7 @@ GROUP BY so.ID, SOD.sku,VI.descripcion,SO.RequestQtty,SO.SuppliedQtty,INV.balanc
 
             using (var db = new iPickEntities())
             {
-                var lista_pedidos_ipick = db.SpOrdersDetail_Estandar(fechaIni.ToString("s"), fechaFin.ToString("s"), orden, sel_estatus_int).ToList();
+                var lista_pedidos_ipick = db.SpOrdersDetail_Estandar(fechaIni.ToString("s"), fechaFin.ToString("s"), orden, sel_estatus_int?.ToString()).ToList();
 
                 if (lista_pedidos_ipick != null)
                 {
