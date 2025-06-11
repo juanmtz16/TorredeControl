@@ -482,7 +482,9 @@
 
 
     function cerrarModalEditar() {
+        const mensajeError = document.getElementById("mensajeErrorCampos");
         document.getElementById("modalEditarOrden").style.display = "none";
+        mensajeError.style.display = "none";
     }
 
     function guardarCambiosOrden() {
