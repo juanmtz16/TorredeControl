@@ -1543,10 +1543,10 @@ GROUP BY so.ID, SOD.sku,VI.descripcion,SO.RequestQtty,SO.SuppliedQtty,INV.balanc
                 }
 
                 // Consulta pedidos Express (solo si se incluye en el filtro)
-                //if (sel_metodo == "all" || sel_metodo == "express")
-                //{
-                //    headers.AddRange(ObtenerPedidosExpress(fechaIni, fechaFin, orden, sel_estatus));
-                //}
+                if (sel_metodo == "all" || sel_metodo == "express")
+                {
+                    headers.AddRange(ObtenerPedidosExpress(fechaIni, fechaFin, orden, sel_estatus));
+                }
 
                 // Consulta pedidos Pickup (solo si se incluye en el filtro)
                 if (sel_metodo == "all" || sel_metodo == "pickup")
@@ -1595,6 +1595,7 @@ GROUP BY so.ID, SOD.sku,VI.descripcion,SO.RequestQtty,SO.SuppliedQtty,INV.balanc
                     foreach (var item in lista_pedidos_ipick)
                     {
                         var pedido = new ViewModelOrdenes();
+
                         pedido.requestId = item.RequestId;
                         pedido.orden = item.orden.ToString();
                         pedido.fecha_orden = String.IsNullOrEmpty(item.fecha_orden?.ToString()) ? null : (DateTime?)item.fecha_orden;
