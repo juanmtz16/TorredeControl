@@ -46,6 +46,14 @@ namespace TorreControl.Models
 
         public string arch_guia { get; set; }
 
+        public string membresia { get; set; }
+        public string tienda_ubicacion { get; set; }
+
+        // Propiedades formateadas como string ISO
+        public string fecha_orden_str => fecha_orden?.ToString("yyyy-MM-ddTHH:mm:ss");
+        public string fecha_recolectada_str => fecha_recolectada?.ToString("yyyy-MM-ddTHH:mm:ss");
+        public string fecha_entrega_str => fecha_entrega?.ToString("yyyy-MM-ddTHH:mm:ss");
+
         /*productos*/
         public List<ViewModelOrdenProduct> products { get; set; }
 

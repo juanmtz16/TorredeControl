@@ -5,6 +5,160 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link href="@Url.Content("~/Content/twitter_bootstrap.css")" rel="stylesheet" type="text/css" />
     <link href="@Url.Content("~/Content/2nd_datatable_style.css")" rel="stylesheet" type="text/css" />
+    <style>
+        /* ESTILO PARA NAVBAR */
+        .navbar {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 60px;
+            padding-left: 0px;
+            background-color: transparent;
+        }
+
+        .cont {
+            width: auto;
+            height: auto;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .custom_container {
+            width: auto;
+            height: auto;
+            margin: 0 10px 0px 20px;
+            padding: 0;
+            background-color: white;
+            border-radius: 8px;
+            /*box-shadow: 3px 3px 3rem rgba(50, 50, 50, 0.3);*/ /* Sombra más grande para el efecto flotante */
+            /*box-shadow: 0px 0px 30px 10px rgba(255, 255, 255, 0.6);*/ /* Sombra tipo luz suave */
+        }
+
+        h1 {
+            margin: 15px 0;
+        }
+        /* Estilos personalizados para los inputs */
+        .form_custom_control {
+            width: 100%;
+            height: auto;
+            margin: 0;
+            padding: 0;
+        }
+
+            .form_custom_control input {
+                border: none;
+                border-bottom: 2px solid red;
+                margin: 10px 0px 20px 0px;
+                padding-top: 30px !important;
+                font-size: 14px;
+                transition: all 0.3s ease;
+            }
+
+            .form_custom_control select {
+                border: none;
+                border-bottom: 2px solid red;
+                margin: 10px 0px 20px 0px;
+                padding-bottom: 0px !important;
+                */ /* Más espacio interno */
+                /*font-size: 14px;*/ /* Tamaño de texto más grande */
+                /*transition: all 0.3s ease;*/ /* Transición suave */
+            }
+
+            .form_custom_control input:focus {
+                border-color: #ea1d2d;
+                /* Color de borde al enfocarse */
+                box-shadow: 0 0 5px rgba(0, 123, 255, 0.5); /* Sombra sutil al foco */
+            }
+
+        .custom-btn {
+            background-color: #F5F5F5;
+            border-radius: 50%; /* Bordes redondeados */
+            color: blue;
+            border: 1px solid #D9D9D9;
+            font-family: 'Gotham Rounded Book', Arial, sans-serif;
+            transition: background-color 0.3s, transform 0.2s; /* Efecto de transición para el hover */
+        }
+
+            .custom-btn:hover {
+                background-color: #ea1d2d; /* Cambio de color de fondo al pasar el mouse */
+                color: white;
+                transform: scale(1.02); /* Efecto de agrandado al pasar el mouse */
+            }
+
+        .round-button {
+            display: block;
+            width: 40px;
+            height: 40px;
+            line-height: 35px;
+            border: 2px solid #f5f5f5;
+            border-radius: 50%;
+            margin-top: 10px;
+            color: midnightblue;
+            text-align: center;
+            text-decoration: none;
+            background: #F9F9F9;
+            box-shadow: 0 0 3px gray;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+            .round-button:hover {
+                background: #ffffff;
+            }
+
+        /* Estilo del loader (spinner) */
+        .overlay {
+            background-color: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 20px;
+            position: fixed;
+            border-radius: 80px;
+            top: 50%;
+            left: 55%;
+            transform: translate(-50%, -50%);
+            font-size: 20px;
+            z-index: 9999;
+            display: none; /* Inicialmente oculto */
+        }
+
+        .tooltip-text {
+            visibility: hidden; /* Ocultar el mensaje por defecto */
+            position: absolute;
+            top: -10px;
+            transform: translateX(-50%); /* Centra el mensaje horizontalmente */
+            background-color: rgba(0, 0, 0, 0.7); /* Fondo del mensaje */
+            color: white; /* Color del texto */
+            padding: 5px 10px;
+            border-radius: 8px; /* Bordes redondeados */
+            font-size: 12px; /* Tamaño del texto */
+            white-space: nowrap; /* Evita el salto de línea */
+            opacity: 0;
+            transition: opacity 0.3s; /* Transición suave */
+        }
+
+        .btn:hover .tooltip-text {
+            visibility: visible;
+            opacity: 1; /* Muestra el mensaje al hacer hover */
+        }
+
+        .card {
+            border: 0;
+        }
+
+        p a {
+            color: #319dd6 !important;
+        }
+
+            p a:hover {
+                color: #28556e !important;
+            }
+
+        thead {
+            background-color: #f8f9fa;
+        }
+    </style>
 </head>
 
 <br />
@@ -15,71 +169,70 @@
 
 <div id="pantalla">
 
-    <div class="navbar">
-        <div class="form_custom_control">
-            <div class="row">
-                <div class="col">
-                    <div class="form-floating">
-                        <input type="date" class="form-control" id="FechaDesde" value="@ViewBag.FechaIni">
-                        <label for="FechaDesde">Fecha Inicio</label>
-                    </div>
-                </div>
-                <div class="col">
-                    <div class="form-floating">
-                        <input type="date" class="form-control" id="FechaHasta" value="@ViewBag.FechaFin">
-                        <label for="FechaHasta">Fecha Final</label>
-                    </div>
-                </div>
-                <div class="col">
-                    <div class="form-floating">
-                        <input type="text" class="form-control" id="InputOrden" placeholder="Orden" oninput="this.value=this.value.replace(/[^0-9]/g,'');">
-                        <label for="InputOrden">Orden</label>
-                    </div>
-                </div>
-                <div class="col">
-                    <div class="form-floating">
-                        @*<select name="storeList"class="form-select" asp-for="vlEstatus" asp-items="@(((IEnumerable<SelectListItem>) ViewBag.Estatus).Select(m => new SelectListItem { Text = m.Text.ToString(), Value = m.Value.ToString() }))">
-                            </select>*@
-                        @Html.DropDownList("vlEstatus", ((IEnumerable<SelectListItem>)ViewBag.Estatus).Select(m => new SelectListItem { Text = m.Text.ToString(), Value = m.Value.ToString() }), new { @class = "form-select", id = "sel_estatus" })
-
-                        <label for="floatingSelectGrid" style="font-size:12px;">Estatus</label>
-                    </div>
-                </div>
-                <div class="col">
-                    <div class="form-floating">
-                        <select class="form-select" id="sel_metodo">
-                            <option value="all">Todos</option>
-                            <option value="shipping">Estándar</option>
-                            <option value="express">Express</option>
-                            <option value="pickup">Pickup</option>
-                        </select>
-                        <label for="sel_metodo" style="font-size:12px;">Metodo de entrega</label>
-                    </div>
-                </div>
-                <div class="col">
-                    <div class="row">
-                        <button type="button" class="btn round-button" onclick="Refresh()">
-                            <i class="bx bx-filter-alt"></i>
-                            <span class="tooltip-text">Buscar</span>
-                        </button>
-                    </div>
-                </div>
-            </div>
-            <br />
-        </div>
-    </div>
-
     <div id="Refresh">
         <div class="container-fluid custom_container">
             <div>
                 <div class="col-xxl-12 col-xl-12">
                     <div class="card">
                         <div class="card-body">
+                            <div class="navbar">
+                                <div class="form_custom_control">
+                                    <div class="row">
+                                        <div class="col">
+                                            <div class="form-floating">
+                                                <input type="date" class="form-control" id="FechaDesde" value="@ViewBag.FechaIni">
+                                                <label for="FechaDesde">Fecha Inicio</label>
+                                            </div>
+                                        </div>
+                                        <div class="col">
+                                            <div class="form-floating">
+                                                <input type="date" class="form-control" id="FechaHasta" value="@ViewBag.FechaFin">
+                                                <label for="FechaHasta">Fecha Final</label>
+                                            </div>
+                                        </div>
+                                        <div class="col">
+                                            <div class="form-floating">
+                                                <input type="text" class="form-control" id="InputOrden" placeholder="Orden" oninput="this.value=this.value.replace(/[^0-9]/g,'');">
+                                                <label for="InputOrden">Orden</label>
+                                            </div>
+                                        </div>
+                                        <div class="col">
+                                            <div class="form-floating">
+                                                @*<select name="storeList"class="form-select" asp-for="vlEstatus" asp-items="@(((IEnumerable<SelectListItem>) ViewBag.Estatus).Select(m => new SelectListItem { Text = m.Text.ToString(), Value = m.Value.ToString() }))">
+                                                    </select>*@
+                                                @Html.DropDownList("vlEstatus", ((IEnumerable<SelectListItem>)ViewBag.Estatus).Select(m => new SelectListItem { Text = m.Text.ToString(), Value = m.Value.ToString() }), new { @class = "form-select", id = "sel_estatus" })
+
+                                                <label for="floatingSelectGrid" style="font-size:12px;">Estatus</label>
+                                            </div>
+                                        </div>
+                                        <div class="col">
+                                            <div class="form-floating">
+                                                <select class="form-select" id="sel_metodo">
+                                                    <option value="all">Todos</option>
+                                                    <option value="shipping">Estándar</option>
+                                                    <option value="express">Express</option>
+                                                    <option value="pickup">Pickup</option>
+                                                </select>
+                                                <label for="sel_metodo" style="font-size:12px;">Metodo de entrega</label>
+                                            </div>
+                                        </div>
+                                        <div class="col">
+                                            <div class="row">
+                                                <button type="button" class="btn round-button" onclick="Refresh()">
+                                                    <i class="bx bx-filter-alt"></i>
+                                                    <span class="tooltip-text">Buscar</span>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <br />
+                                </div>
+                            </div>
                             <div class="p-datatable p-component p-datatable-responsive-scroll" data-scrollselectors=".p-datatable-wrapper" pv_id_11>
                                 <div class="p-datatable-header">
                                 </div>
                                 <div class="p-datatable-wrapper">
-                                    <table id="table" role="table" class=" table-responsive">
+                                    <table id="table" role="table" class="table-responsive">
                                         <thead class="p-datatable-thead" role="rowgroup">
                                             <tr role="row">
                                                 <!-- th's for headings -->
@@ -89,99 +242,10 @@
                                                 <td>Entrega</td>
                                                 <td>Total</td>
                                                 <td>Estatus</td>
-                                                <td>SLA</td>
+                                                @*<td>SLA</td>*@
                                             </tr>
                                         </thead>
                                         <tbody class="tbody" role="rowgroup">
-                                            @foreach (var reg in Model)
-                                            {
-                                                <tr tabindex="-1" role="row">
-                                                    <!-- Orden -->
-                                                    <td role="cell">
-                                                        @*<p class="orden"><a onclick="btnDetalleOrden('@reg') "># @reg.orden</a></p>*@
-                                                        <p class="orden"> @Html.ActionLink(reg.orden, "ConsultaOrdenDetalle", @reg)</p>
-                                                        @*<a href=@Url.Action("ConsultaOrdenDetalle", "EnvioEstandarController", @reg)>Link</a>*@
-                                                        <p class="dato_sec">Fecha orden: @reg.fecha_orden</p>
-                                                        <p class="dato_sec">Metodo de compra:@reg.metodo_compra</p>
-                                                        <p class="dato_sec">Ciudad:@reg.ciudad_compra</p>
-                                                    </td>
-                                                    <!-- Cliente -->
-                                                    <td>
-                                                        <p>@reg.cliente_nombre</p>
-                                                        <p class="dato_sec">@reg.cliente_direccion</p>
-                                                        <p class="dato_sec">Correo: @reg.cliente_correo</p>
-                                                        <p class="dato_sec">Tel: @reg.cliente_telefono</p>
-                                                    </td>
-                                                    <!-- Surtido -->
-                                                    <td>
-                                                        <p>Tiempo: @reg.tiempo_preparacion hrs</p>
-                                                        <p class="dato_sec"> Piezas: @reg.piezas</p>
-                                                        <p class="dato_sec">Tiempo recolección: @reg.tiempo_recoleccion hrs</p>
-                                                        @if (@reg.fecha_recolectada == null)
-                                                        {
-                                                            <p class="dato_sec">Fecha de recolección: Sin recolectar</p>
-                                                        }
-                                                        else
-                                                        {
-                                                            <p class="dato_sec">Fecha de recolección: @reg.fecha_recolectada</p>
-                                                        }
-                                                    </td>
-                                                    <!-- Entrega -->
-                                                    <td>
-                                                        <p>@reg.metodo_entrega</p>
-                                                        @if (String.IsNullOrEmpty(@reg.numero_guia) == true)
-                                                        {
-                                                            <p class="dato_sec">Guia: Sin guia </p>
-                                                        }
-                                                        else
-                                                        {
-                                                            <p class="dato_sec"> Guia: @reg.numero_guia </p>
-                                                        }
-
-                                                        <p class="dato_sec">Transito: @reg.tiempo_transito hrs</p>
-                                                        <p class="dato_sec">Tiempo Total: @reg.tiempo_total hrs</p>
-                                                        @if (@reg.fecha_entrega == null)
-                                                        {
-                                                            <p class="dato_sec">Fecha de entrega: Sin entrega</p>
-                                                        }
-                                                        else
-                                                        {
-                                                            <p class="dato_sec">Fecha de entrega: @reg.fecha_entrega</p>
-                                                        }
-                                                    </td>
-                                                    <!-- Total -->
-                                                    <td>
-                                                        <p>@reg.total_orden</p>
-                                                        <p class="dato_sec">@reg.metodo_pago</p>
-                                                    </td>
-                                                    <!-- Estatus -->
-                                                    <td>
-                                                        <p>@reg.estatus</p>
-                                                    </td>
-                                                    <!-- SLA -->
-                                                    <td>
-                                                        @if (reg.metodo_entrega == "pickup")
-                                                        {
-                                                            <p>N/A</p>
-                                                        }
-                                                        else if (String.IsNullOrEmpty(@reg.sla_promesa) == true || reg.sla_promesa == "0")
-                                                        {
-                                                            <i class="fa fa-times" style="color:darkred;font-size:large"></i>
-                                                        }
-                                                        else
-                                                        {
-                                                            <i class="fa fa-check" style="color: darkgreen; font-size:large"></i>
-                                                        }
-                                                    </td>
-                                                </tr>
-                                                <!-- spacer -->
-                                                <!--<tr style="border: none !important;">
-                                                    <td style="padding: 0.5rem !important; "></td>
-                                                    <td></td>
-                                                    <td></td>
-                                                    <td></td>
-                                                </tr>-->
-                                            }
                                         </tbody>
                                     </table>
                                 </div>
@@ -193,511 +257,7 @@
         </div>
     </div>
 </div>
-<!--<div class="cont">
-    <div class="container">
-        <table id="example" class="table table-striped nowrap" style="width:100%">
-            <thead>
-                <tr>
-                    <th>Name</th>
-                    <th>Position</th>
-                    <th>Office</th>
-                    <th>Age</th>
-                    <th>Start date</th>
-                    <th>Salary</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td>Tiger Nixon</td>
-                    <td>System Architect</td>
-                    <td>Edinburgh</td>
-                    <td>61</td>
-                    <td>2011-04-25</td>
-                    <td>$320,800</td>
-                </tr>
-                <tr>
-                    <td>Garrett Winters</td>
-                    <td>Accountant</td>
-                    <td>Tokyo</td>
-                    <td>63</td>
-                    <td>2011-07-25</td>
-                    <td>$170,750</td>
-                </tr>
-                <tr>
-                    <td>Ashton Cox</td>
-                    <td>Junior Technical Author</td>
-                    <td>San Francisco</td>
-                    <td>66</td>
-                    <td>2009-01-12</td>
-                    <td>$86,000</td>
-                </tr>
-                <tr>
-                    <td>Cedric Kelly</td>
-                    <td>Senior Javascript Developer</td>
-                    <td>Edinburgh</td>
-                    <td>22</td>
-                    <td>2012-03-29</td>
-                    <td>$433,060</td>
-                </tr>
-                <tr>
-                    <td>Airi Satou</td>
-                    <td>Accountant</td>
-                    <td>Tokyo</td>
-                    <td>33</td>
-                    <td>2008-11-28</td>
-                    <td>$162,700</td>
-                </tr>
-                <tr>
-                    <td>Brielle Williamson</td>
-                    <td>Integration Specialist</td>
-                    <td>New York</td>
-                    <td>61</td>
-                    <td>2012-12-02</td>
-                    <td>$372,000</td>
-                </tr>
-                <tr>
-                    <td>Herrod Chandler</td>
-                    <td>Sales Assistant</td>
-                    <td>San Francisco</td>
-                    <td>59</td>
-                    <td>2012-08-06</td>
-                    <td>$137,500</td>
-                </tr>
-                <tr>
-                    <td>Rhona Davidson</td>
-                    <td>Integration Specialist</td>
-                    <td>Tokyo</td>
-                    <td>55</td>
-                    <td>2010-10-14</td>
-                    <td>$327,900</td>
-                </tr>
-                <tr>
-                    <td>Colleen Hurst</td>
-                    <td>Javascript Developer</td>
-                    <td>San Francisco</td>
-                    <td>39</td>
-                    <td>2009-09-15</td>
-                    <td>$205,500</td>
-                </tr>
-                <tr>
-                    <td>Sonya Frost</td>
-                    <td>Software Engineer</td>
-                    <td>Edinburgh</td>
-                    <td>23</td>
-                    <td>2008-12-13</td>
-                    <td>$103,600</td>
-                </tr>
-                <tr>
-                    <td>Jena Gaines</td>
-                    <td>Office Manager</td>
-                    <td>London</td>
-                    <td>30</td>
-                    <td>2008-12-19</td>
-                    <td>$90,560</td>
-                </tr>
-                <tr>
-                    <td>Quinn Flynn</td>
-                    <td>Support Lead</td>
-                    <td>Edinburgh</td>
-                    <td>22</td>
-                    <td>2013-03-03</td>
-                    <td>$342,000</td>
-                </tr>
-                <tr>
-                    <td>Charde Marshall</td>
-                    <td>Regional Director</td>
-                    <td>San Francisco</td>
-                    <td>36</td>
-                    <td>2008-10-16</td>
-                    <td>$470,600</td>
-                </tr>
-                <tr>
-                    <td>Haley Kennedy</td>
-                    <td>Senior Marketing Designer</td>
-                    <td>London</td>
-                    <td>43</td>
-                    <td>2012-12-18</td>
-                    <td>$313,500</td>
-                </tr>
-                <tr>
-                    <td>Tatyana Fitzpatrick</td>
-                    <td>Regional Director</td>
-                    <td>London</td>
-                    <td>19</td>
-                    <td>2010-03-17</td>
-                    <td>$385,750</td>
-                </tr>
-                <tr>
-                    <td>Michael Silva</td>
-                    <td>Marketing Designer</td>
-                    <td>London</td>
-                    <td>66</td>
-                    <td>2012-11-27</td>
-                    <td>$198,500</td>
-                </tr>
-                <tr>
-                    <td>Paul Byrd</td>
-                    <td>Chief Financial Officer (CFO)</td>
-                    <td>New York</td>
-                    <td>64</td>
-                    <td>2010-06-09</td>
-                    <td>$725,000</td>
-                </tr>
-                <tr>
-                    <td>Gloria Little</td>
-                    <td>Systems Administrator</td>
-                    <td>New York</td>
-                    <td>59</td>
-                    <td>2009-04-10</td>
-                    <td>$237,500</td>
-                </tr>
-                <tr>
-                    <td>Bradley Greer</td>
-                    <td>Software Engineer</td>
-                    <td>London</td>
-                    <td>41</td>
-                    <td>2012-10-13</td>
-                    <td>$132,000</td>
-                </tr>
-                <tr>
-                    <td>Dai Rios</td>
-                    <td>Personnel Lead</td>
-                    <td>Edinburgh</td>
-                    <td>35</td>
-                    <td>2012-09-26</td>
-                    <td>$217,500</td>
-                </tr>
-                <tr>
-                    <td>Jenette Caldwell</td>
-                    <td>Development Lead</td>
-                    <td>New York</td>
-                    <td>30</td>
-                    <td>2011-09-03</td>
-                    <td>$345,000</td>
-                </tr>
-                <tr>
-                    <td>Yuri Berry</td>
-                    <td>Chief Marketing Officer (CMO)</td>
-                    <td>New York</td>
-                    <td>40</td>
-                    <td>2009-06-25</td>
-                    <td>$675,000</td>
-                </tr>
-                <tr>
-                    <td>Caesar Vance</td>
-                    <td>Pre-Sales Support</td>
-                    <td>New York</td>
-                    <td>21</td>
-                    <td>2011-12-12</td>
-                    <td>$106,450</td>
-                </tr>
-                <tr>
-                    <td>Doris Wilder</td>
-                    <td>Sales Assistant</td>
-                    <td>Sydney</td>
-                    <td>23</td>
-                    <td>2010-09-20</td>
-                    <td>$85,600</td>
-                </tr>
-                <tr>
-                    <td>Angelica Ramos</td>
-                    <td>Chief Executive Officer (CEO)</td>
-                    <td>London</td>
-                    <td>47</td>
-                    <td>2009-10-09</td>
-                    <td>$1,200,000</td>
-                </tr>
-                <tr>
-                    <td>Gavin Joyce</td>
-                    <td>Developer</td>
-                    <td>Edinburgh</td>
-                    <td>42</td>
-                    <td>2010-12-22</td>
-                    <td>$92,575</td>
-                </tr>
-                <tr>
-                    <td>Jennifer Chang</td>
-                    <td>Regional Director</td>
-                    <td>Singapore</td>
-                    <td>28</td>
-                    <td>2010-11-14</td>
-                    <td>$357,650</td>
-                </tr>
-                <tr>
-                    <td>Brenden Wagner</td>
-                    <td>Software Engineer</td>
-                    <td>San Francisco</td>
-                    <td>28</td>
-                    <td>2011-06-07</td>
-                    <td>$206,850</td>
-                </tr>
-                <tr>
-                    <td>Fiona Green</td>
-                    <td>Chief Operating Officer (COO)</td>
-                    <td>San Francisco</td>
-                    <td>48</td>
-                    <td>2010-03-11</td>
-                    <td>$850,000</td>
-                </tr>
-                <tr>
-                    <td>Shou Itou</td>
-                    <td>Regional Marketing</td>
-                    <td>Tokyo</td>
-                    <td>20</td>
-                    <td>2011-08-14</td>
-                    <td>$163,000</td>
-                </tr>
-                <tr>
-                    <td>Michelle House</td>
-                    <td>Integration Specialist</td>
-                    <td>Sydney</td>
-                    <td>37</td>
-                    <td>2011-06-02</td>
-                    <td>$95,400</td>
-                </tr>
-                <tr>
-                    <td>Suki Burks</td>
-                    <td>Developer</td>
-                    <td>London</td>
-                    <td>53</td>
-                    <td>2009-10-22</td>
-                    <td>$114,500</td>
-                </tr>
-                <tr>
-                    <td>Prescott Bartlett</td>
-                    <td>Technical Author</td>
-                    <td>London</td>
-                    <td>27</td>
-                    <td>2011-05-07</td>
-                    <td>$145,000</td>
-                </tr>
-                <tr>
-                    <td>Gavin Cortez</td>
-                    <td>Team Leader</td>
-                    <td>San Francisco</td>
-                    <td>22</td>
-                    <td>2008-10-26</td>
-                    <td>$235,500</td>
-                </tr>
-                <tr>
-                    <td>Martena Mccray</td>
-                    <td>Post-Sales support</td>
-                    <td>Edinburgh</td>
-                    <td>46</td>
-                    <td>2011-03-09</td>
-                    <td>$324,050</td>
-                </tr>
-                <tr>
-                    <td>Unity Butler</td>
-                    <td>Marketing Designer</td>
-                    <td>San Francisco</td>
-                    <td>47</td>
-                    <td>2009-12-09</td>
-                    <td>$85,675</td>
-                </tr>
-                <tr>
-                    <td>Howard Hatfield</td>
-                    <td>Office Manager</td>
-                    <td>San Francisco</td>
-                    <td>51</td>
-                    <td>2008-12-16</td>
-                    <td>$164,500</td>
-                </tr>
-                <tr>
-                    <td>Hope Fuentes</td>
-                    <td>Secretary</td>
-                    <td>San Francisco</td>
-                    <td>41</td>
-                    <td>2010-02-12</td>
-                    <td>$109,850</td>
-                </tr>
-                <tr>
-                    <td>Vivian Harrell</td>
-                    <td>Financial Controller</td>
-                    <td>San Francisco</td>
-                    <td>62</td>
-                    <td>2009-02-14</td>
-                    <td>$452,500</td>
-                </tr>
-                <tr>
-                    <td>Timothy Mooney</td>
-                    <td>Office Manager</td>
-                    <td>London</td>
-                    <td>37</td>
-                    <td>2008-12-11</td>
-                    <td>$136,200</td>
-                </tr>
-                <tr>
-                    <td>Jackson Bradshaw</td>
-                    <td>Director</td>
-                    <td>New York</td>
-                    <td>65</td>
-                    <td>2008-09-26</td>
-                    <td>$645,750</td>
-                </tr>
-                <tr>
-                    <td>Olivia Liang</td>
-                    <td>Support Engineer</td>
-                    <td>Singapore</td>
-                    <td>64</td>
-                    <td>2011-02-03</td>
-                    <td>$234,500</td>
-                </tr>
-                <tr>
-                    <td>Bruno Nash</td>
-                    <td>Software Engineer</td>
-                    <td>London</td>
-                    <td>38</td>
-                    <td>2011-05-03</td>
-                    <td>$163,500</td>
-                </tr>
-                <tr>
-                    <td>Sakura Yamamoto</td>
-                    <td>Support Engineer</td>
-                    <td>Tokyo</td>
-                    <td>37</td>
-                    <td>2009-08-19</td>
-                    <td>$139,575</td>
-                </tr>
-                <tr>
-                    <td>Thor Walton</td>
-                    <td>Developer</td>
-                    <td>New York</td>
-                    <td>61</td>
-                    <td>2013-08-11</td>
-                    <td>$98,540</td>
-                </tr>
-                <tr>
-                    <td>Finn Camacho</td>
-                    <td>Support Engineer</td>
-                    <td>San Francisco</td>
-                    <td>47</td>
-                    <td>2009-07-07</td>
-                    <td>$87,500</td>
-                </tr>
-                <tr>
-                    <td>Serge Baldwin</td>
-                    <td>Data Coordinator</td>
-                    <td>Singapore</td>
-                    <td>64</td>
-                    <td>2012-04-09</td>
-                    <td>$138,575</td>
-                </tr>
-                <tr>
-                    <td>Zenaida Frank</td>
-                    <td>Software Engineer</td>
-                    <td>New York</td>
-                    <td>63</td>
-                    <td>2010-01-04</td>
-                    <td>$125,250</td>
-                </tr>
-                <tr>
-                    <td>Zorita Serrano</td>
-                    <td>Software Engineer</td>
-                    <td>San Francisco</td>
-                    <td>56</td>
-                    <td>2012-06-01</td>
-                    <td>$115,000</td>
-                </tr>
-                <tr>
-                    <td>Jennifer Acosta</td>
-                    <td>Junior Javascript Developer</td>
-                    <td>Edinburgh</td>
-                    <td>43</td>
-                    <td>2013-02-01</td>
-                    <td>$75,650</td>
-                </tr>
-                <tr>
-                    <td>Cara Stevens</td>
-                    <td>Sales Assistant</td>
-                    <td>New York</td>
-                    <td>46</td>
-                    <td>2011-12-06</td>
-                    <td>$145,600</td>
-                </tr>
-                <tr>
-                    <td>Hermione Butler</td>
-                    <td>Regional Director</td>
-                    <td>London</td>
-                    <td>47</td>
-                    <td>2011-03-21</td>
-                    <td>$356,250</td>
-                </tr>
-                <tr>
-                    <td>Lael Greer</td>
-                    <td>Systems Administrator</td>
-                    <td>London</td>
-                    <td>21</td>
-                    <td>2009-02-27</td>
-                    <td>$103,500</td>
-                </tr>
-                <tr>
-                    <td>Jonas Alexander</td>
-                    <td>Developer</td>
-                    <td>San Francisco</td>
-                    <td>30</td>
-                    <td>2010-07-14</td>
-                    <td>$86,500</td>
-                </tr>
-                <tr>
-                    <td>Shad Decker</td>
-                    <td>Regional Director</td>
-                    <td>Edinburgh</td>
-                    <td>51</td>
-                    <td>2008-11-13</td>
-                    <td>$183,000</td>
-                </tr>
-                <tr>
-                    <td>Michael Bruce</td>
-                    <td>Javascript Developer</td>
-                    <td>Singapore</td>
-                    <td>29</td>
-                    <td>2011-06-27</td>
-                    <td>$183,000</td>
-                </tr>
-                <tr>
-                    <td>Donna Snider</td>
-                    <td>Customer Support</td>
-                    <td>New York</td>
-                    <td>27</td>
-                    <td>2011-01-25</td>
-                    <td>$112,000</td>
-                </tr>
-            </tbody>
-            <tfoot>
-                <tr>
-                    <th>Name</th>
-                    <th>Position</th>
-                    <th>Office</th>
-                    <th>Age</th>
-                    <th>Start date</th>
-                    <th>Salary</th>
-                </tr>
-            </tfoot>
-        </table>-->
-<!-- Título centrado -->
-<!--<h1 class="text-center mb-4" style="margin: 40px 0px 30px 0px">Consulta de pedidos Omnicanalidad</h1>
-<div class="row" style="height: 55px; margin: 0px; text-align: center;">-->
-<!-- Contenedor para mensajes de error -->
-<!--<div id="errorMessage" class="alert alert-danger" style="display: none;">
-        <strong>Error:</strong>
-    </div>
-</div>
-<div class="row">-->
-<!-- Sección -->
-<!--<div class="col-md-3">
 
-            </div>
-            <div class="col-md-6">
-                <h4 class="text-center">Numero de pedido</h4>
-                <div class="mb-3">
-                    <input type="text" class="form-control" id="inputPedidos" placeholder="Ingresa un numero de pedido" oninput="this.value=this.value.replace(/[^0-9]/g,'');" />
-                </div>
-                <button class="btn btn-primary btn-block btn-lg custom-btn" id="btnPedidos">Consultar</button>
-            </div>
-        </div>
-    </div>
-</div>-->
 <br />
 <br />
 
@@ -707,317 +267,239 @@
     var myDataTable = null;
     DataTable.Buttons.defaults.dom.button.className = 'btn btn-default btn-md export-btn';
 
-    var myDataTable = new DataTable('#table', {
-        language: {
-            url: 'https://cdn.datatables.net/plug-ins/2.2.2/i18n/es-MX.json'
-        },
-        layout: {
-            topStart: {
-                //buttons: ['copy', 'csv', 'excel', 'pdf', 'print']
-                buttons: [
-                    {
-                        extend: 'copyHtml5',
-                        text: '<i class="bx bxs-copy-alt icon-dt"></i><span class="tooltip-text">Copiar</span>',
-                        className: 'btn-custom-dark btn-custom-dark-copy',
-                        title: 'Ordenes' + '\n'
-
-                    },
-                    {
-                        extend: 'excelHtml5',
-                        text: '<i class="bx bxs-file-export icon-dt"></i> <span class="tooltip-text">Exportar a Excel</span>',
-                        className: 'btn-custom-dark btn-custom-dark-excel',
-                        title: 'Ordenes' + '\n',
-                        filename: 'Ordenes'
-                        //exportOptions: {
-                        //    columns: tableId === '#table' ? [1, 2, 3, 4, 5, 6] : [1, 2]
-                        //}
-                    },
-                    {
-                        extend: 'pdfHtml5',
-                        pageSize: 'LEGAL',
-                        orientation: 'landscape',
-                        text: '<i class="bx bxs-file-pdf icon-dt"></i> <span class="tooltip-text">Exportar a PDF</span>',
-                        className: 'btn-custom-dark btn-custom-dark-pdf',
-                        title: 'Ordenes' + '\n',
-                        footer: false,
-                        filename: 'Ordenes'
-                    }
-
-                ]
-            }
-
+    // Inicializar DataTable
+    function initializeDataTable() {
+        if (myDataTable) {
+            myDataTable.destroy();
         }
-    });
 
-    @*document.getElementById('btnPedidos').addEventListener('click', function () {
-        // Obtener el valor ingresado en el input
-        var pedido = document.getElementById('inputPedidos').value;
-        // Limpiar mensaje de error previamente mostrado
-        document.getElementById('errorMessage').style.display = 'none';
-
-        if (pedido) {
-            // Mostrar el overlay (loader flotante)
-            document.getElementById('overlay').style.display = 'flex';
-            // Realizamos la validación del pedido
-            $.ajax({
-                url: '@Url.Action("ValidarOrden", "EnvioEstandar")',  // Asegúrate de que la URL del controlador y acción sea correcta
-                type: 'GET',
-                data: { no_pedido: pedido },
-                success: function (response) {
-                    console.log("Respuesta del servidor:", response);  // Muestra la respuesta del servidor
-                    // Ocultar el overlay
-                    document.getElementById('overlay').style.display = 'none';
-                    if (response.result) {
-                        // Si la respuesta es positiva, redirigimos
-                        var url = 'ConsultaPedidosUrl?pedido=' + pedido; // Asumiendo que la ruta es "/ConsultaPedidosUrl"
-                        window.location.href = url; // Redirigir a la nueva vista
-                    } else {
-                        // Si la respuesta es negativa, mostramos el mensaje de error
-                        document.getElementById('errorMessage').textContent = 'El número de pedido no es válido.';
-                        document.getElementById('errorMessage').style.display = 'block';
-                    }
+        myDataTable = new DataTable('#table', {
+            language: {
+                url: 'https://cdn.datatables.net/plug-ins/2.2.2/i18n/es-MX.json',
+                emptyTable: "No hay datos disponibles"
+            },
+            layout: {
+                topStart: {
+                    buttons: [
+                        {
+                            extend: 'copyHtml5',
+                            text: '<i class="bx bxs-copy-alt icon-dt"></i><span class="tooltip-text">Copiar</span>',
+                            className: 'btn-custom-dark btn-custom-dark-copy',
+                            title: 'Ordenes' + '\n'
+                        },
+                        {
+                            extend: 'excelHtml5',
+                            text: '<i class="bx bxs-file-export icon-dt"></i> <span class="tooltip-text">Exportar a Excel</span>',
+                            className: 'btn-custom-dark btn-custom-dark-excel',
+                            title: 'Ordenes' + '\n',
+                            filename: 'Ordenes'
+                        },
+                        {
+                            extend: 'pdfHtml5',
+                            pageSize: 'LEGAL',
+                            orientation: 'landscape',
+                            text: '<i class="bx bxs-file-pdf icon-dt"></i> <span class="tooltip-text">Exportar a PDF</span>',
+                            className: 'btn-custom-dark btn-custom-dark-pdf',
+                            title: 'Ordenes' + '\n',
+                            footer: false,
+                            filename: 'Ordenes'
+                        }
+                    ]
                 }
-                //},
-                //error: function () {
-                //    // Ocultar el overlay
-                //    document.getElementById('overlay').style.display = 'none';
-                //    // Mostrar el mensaje de error
-                //    document.getElementById('errorMessage').textContent = 'Hubo un error al validar el pedido. Inténtalo de nuevo.';
-                //    document.getElementById('errorMessage').style.display = 'block';
-                //}
-            });
+            }
+        });
+    }
+
+    // Función para formatear fechas
+    function formatDate(dateStr) {
+        if (!dateStr) return '';
+
+        var date;
+
+        if (typeof dateStr === 'string' && dateStr.indexOf('/Date(') === 0) {
+            var match = /\/Date\((\d+)(?:[-+]\d+)?\)\//.exec(dateStr);
+            var timestamp = match ? parseInt(match[1], 10) : NaN;
+            if (!isNaN(timestamp)) {
+                date = new Date(timestamp);
+            } else {
+                return '';
+            }
         } else {
-            // Si no se ingresa un número de pedido, mostrar el mensaje de error
-            document.getElementById('errorMessage').textContent = 'Por favor, ingresa un número de pedido.';
-            document.getElementById('errorMessage').style.display = 'block';
+            date = new Date(dateStr);
         }
-    });*@
 
-//new DataTable('#example', {
-//    layout: {
-//        top1: 'searchPanes'
-//    }
-//});
+        if (isNaN(date.getTime())) {
+            return '';
+        }
 
-    function Refresh() {
-        var vlFechaIni = $('#FechaDesde').val();
-        var vlFechaFin = $('#FechaHasta').val();
-        var vlOrden = $('#InputOrden').val();
-        var vlMetodo = $('#sel_metodo').val();
-        var vlEstatus = $('#sel_estatus').val();
+        // Formato MX: dd/mm/yyyy
+        return date.toLocaleDateString('es-MX');
+    }
 
+    // Función para construir las filas de la tabla
+    function buildTableRows(data) {
+        var rows = '';
+
+        data.forEach(function (reg) {
+
+            var urlParams = new URLSearchParams();
+            for (const [key, value] of Object.entries(reg.p)) {
+                urlParams.append(key, value ?? '');
+            }
+            var detalleUrl = `ConsultaOrdenDetalle?${urlParams.toString()}`;
+
+            rows += '<tr tabindex="-1" role="row">';
+
+            // Columna Orden
+            rows += '<td role="cell">';
+            rows += '<p class="orden">';
+            rows += `<a href="${detalleUrl}">${reg.p.orden}</a>`;
+            rows += '</p>';
+            rows += '<p class="dato_sec" data-toggle="tooltip" data-placement="top" title="Fecha de orden">' + reg.fecha_orden_str + '</p>';
+            rows += '<p class="dato_sec" data-toggle="tooltip" data-placement="top" title="Método de compra">' + (reg.p.metodo_compra || '') + '</p>';
+            rows += '<p class="dato_sec" data-toggle="tooltip" data-placement="top" title="Método de envío">' + (reg.p.metodo_entrega === "shipping" ? "estándar" : reg.p.metodo_entrega || '') + '</p>';
+            rows += '</td>';
+
+            // Columna Cliente
+            rows += '<td>';
+            rows += '<p>' + (reg.p.cliente_nombre || '') + '</p>';
+            rows += '<p class="dato_sec" data-toggle="tooltip" data-placement="top" title="Correo electrónico">' + (reg.p.cliente_correo || '') + '</p>';
+            rows += '<p class="dato_sec" data-toggle="tooltip" data-placement="top" title="Teléfono">' + (reg.p.cliente_telefono || '') + '</p>';
+            rows += '<p class="dato_sec" data-toggle="tooltip" data-placement="top" title="Tipo de cliente">'+ (reg.p.membresia) +'</p>';
+            rows += '</td>';
+
+            // Columna Surtido
+            rows += '<td>';
+            var tiendaUbicacion = reg.p.tienda_ubicacion || '';
+            var tiendaUbicacionCorta = tiendaUbicacion.length > 30 ? tiendaUbicacion.substring(0, 30) + '...' : tiendaUbicacion;
+            rows += '<p data-toggle="tooltip" data-placement="top" title="Dirección: ' + tiendaUbicacionCorta + '">' + (tiendaUbicacionCorta) +'</p>';
+            rows += '<p class="dato_sec">Pzs: ' + (reg.p.piezas || 0) + '</p>';
+            rows += '<p class="dato_sec">T. Recolección: ' + (reg.p.tiempo_recoleccion || 0) + ' hrs</p>';
+            if (reg.p.fecha_recolectada == null) {
+                rows += '<p class="dato_sec">F. Recolección: Sin recolectar</p>';
+            } else {
+                rows += '<p class="dato_sec">F. Recolección: ' + reg.fecha_recolectada_str + '</p>';
+            }
+            rows += '</td>';
+
+            // Columna Entrega
+            rows += '<td>';
+            rows += '<p>' + (reg.p.tienda_surtido) +'</p>';
+            var direccion = reg.p.cliente_direccion || '';
+            var direccionCorta = direccion.length > 30 ? direccion.substring(0, 30) + '...' : direccion;
+            rows += '<p class="dato_sec" data-toggle="tooltip" data-placement="top" title="Dirección: ' + direccion + '">' + direccionCorta + '</p>';
+            var guia = reg.p.numero_guia ? 'Guia: ' + reg.p.numero_guia : 'Sin guia';
+            rows += '<p class="dato_sec" data-toggle="tooltip" data-placement="top" title="Tipo de entrega | Guia">' + (reg.p.metodo_entrega || '') + ' | ' + guia + '</p>';
+            if (reg.p.fecha_entrega == null) {
+                rows += '<p class="dato_sec">F. Entrega: Sin entrega</p>';
+            } else {
+                rows += '<p class="dato_sec">F. Entrega: ' + reg.fecha_entrega_str + '</p>';
+            }
+            rows += '</td>';
+
+            // Columna Total
+            rows += '<td>';
+            rows += '<p>' + (reg.p.total_orden || 0) + '</p>';
+            rows += '<p class="dato_sec">' + (reg.p.metodo_pago || '') + '</p>';
+            rows += '</td>';
+
+            // Columna Estatus
+            rows += '<td>';
+            rows += '<p>' + (reg.p.estatus || '') + '</p>';
+            rows += '<p>';
+            if (reg.p.metodo_entrega == "pickup") {
+                rows += 'N/A';
+            } else if (!reg.p.sla_promesa || reg.p.sla_promesa == "0") {
+                rows += '<i class="fa fa-times" style="color:darkred;font-size:large"></i>';
+            } else {
+                rows += '<i class="fa fa-check" style="color: darkgreen; font-size:large"></i>';
+            }
+            rows += '</p>';
+            var tiempoTotal = reg.p.tiempo_total ? 'T. Total: ' + reg.p.tiempo_total + ' hrs' : '';
+            rows += '<p>' + tiempoTotal + '</p>';
+            rows += '</td>';
+
+            rows += '</tr>';
+        });
+
+        return rows;
+    }
+
+    // Función para cargar datos via AJAX
+    function cargarDatos(parametros = {}) {
         $.ajax({
-            url: '@Url.Action("ConsultaOrdenesRefresh")',
+            url: '@Url.Action("ObtenerOrdenes")',
             cache: false,
             type: 'GET',
-            dataType: 'html',
-            data: {
-                orden: vlOrden,
-                prmFechaIni: vlFechaIni,
-                prmFechaFin: vlFechaFin,
-                sel_estatus: vlEstatus,
-                sel_metodo: vlMetodo
-            },
-            contentType: "application/x-www-form-urlencoded",
+            dataType: 'json',
+            data: parametros,
             beforeSend: function () {
-                // Mostrar el overlay con el spinner
-                $("#overlay").show(); 
+                $("#overlay").show();
             },
             success: function (response) {
-                // Ocultar el overlay cuando termine la carga
                 $("#overlay").hide();
-                $("#Refresh").html(response);
-                //$('#Refresh').reload();
-                //$('#table').DataTable().ajax.reload();
-               
-            },
-            error: function () {
-                // En caso de error también ocultar el overlay
-                $("#overlay").hide();
-                alert("Hubo un error al procesar la solicitud.");
-            }
 
-        });
-       
-    }
+                if (response.success) {
 
-    function btnDetalleOrden(param_orden) {
-
-        var vlorden = param_orden;
-
-        var url = 'ConsultaOrdenDetalle?orden=' + vlorden;
-        window.location.href = url; // Redirigir a la nueva vista
-          @*$.ajax({
-                url: '@Url.Action("ValidarOrden", "EnvioEstandar")',  // Asegúrate de que la URL del controlador y acción sea correcta
-                type: 'GET',
-                data: { no_pedido: pedido },
-                success: function (response) {
-                    console.log("Respuesta del servidor:", response);  // Muestra la respuesta del servidor
-                    // Ocultar el overlay
-                    document.getElementById('overlay').style.display = 'none';
-                    if (response.result) {
-                        // Si la respuesta es positiva, redirigimos
-                        var url = 'ConsultaPedidosUrl?pedido=' + pedido; // Asumiendo que la ruta es "/ConsultaPedidosUrl"
-                        window.location.href = url; // Redirigir a la nueva vista
-                    } else {
-                        // Si la respuesta es negativa, mostramos el mensaje de error
-                        document.getElementById('errorMessage').textContent = 'El número de pedido no es válido.';
-                        document.getElementById('errorMessage').style.display = 'block';
+                    if (myDataTable) {
+                        myDataTable.destroy();
+                        myDataTable = null;
                     }
-                },
-                error: function () {
-                    // Ocultar el overlay
-                    document.getElementById('overlay').style.display = 'none';
-                    // Mostrar el mensaje de error
-                    document.getElementById('errorMessage').textContent = 'Hubo un error al validar el pedido. Inténtalo de nuevo.';
-                    document.getElementById('errorMessage').style.display = 'block';
+
+                    // Actualizar el tbody con los nuevos datos
+                    var newRows = buildTableRows(response.data);
+                    $('#table tbody').html(newRows);
+
+                    // Reinicializar DataTable
+                    initializeDataTable();
+
+                    // Reinicializar tooltips
+                    //$('[data-toggle="tooltip"]').tooltip();
+                } else {
+                    alert("Error: " + response.message);
                 }
-            });*@
+            },
+            error: function (xhr, status, error) {
+                $("#overlay").hide();
+                console.error('Error details:', xhr.responseText);
+                alert("Hubo un error al procesar la solicitud: " + error);
+            }
+        });
     }
 
+    // Función Refresh actualizada
+    function Refresh() {
+        var parametros = {
+            orden: $('#InputOrden').val(),
+            prmFechaIni: $('#FechaDesde').val(),
+            prmFechaFin: $('#FechaHasta').val(),
+            sel_estatus: $('#sel_estatus').val(),
+            sel_metodo: $('#sel_metodo').val()
+        };
 
+        cargarDatos(parametros);
+    }
+
+    // Función para detalle de orden
+    function btnDetalleOrden(param_orden) {
+        var url = 'ConsultaOrdenDetalle?orden=' + param_orden;
+        window.location.href = url;
+    }
+
+    // Cargar datos iniciales cuando se carga la página
+    $(document).ready(function() {
+        // Cargar datos iniciales
+        var parametros = {
+            orden: $('#InputOrden').val(),
+            prmFechaIni: $('#FechaDesde').val(),
+            prmFechaFin: $('#FechaHasta').val(),
+            sel_estatus: $('#sel_estatus').val(),
+            sel_metodo: $('#sel_metodo').val()
+        };
+        cargarDatos(parametros);
+
+        // Inicializar tooltips
+        //$('[data-toggle="tooltip"]').tooltip();
+    });
 </script>
 
-<style>
-     /* ESTILO PARA NAVBAR */
-     .navbar {
-         margin: 0;
-         padding: 0;
-         width: 100%;
-         height: 60px;
-         padding-left: 20px;
-         background-color: transparent;
-     }
-
-    .cont {
-        width: auto;
-        height: auto;
-        margin: 0;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-    }
-
-    .custom_container {
-        width: auto;
-        height: auto;
-        margin: 0 10px 0px 20px;
-        padding: 0;
-        background-color: white;
-        border-radius: 8px;
-        box-shadow: 0px 0px 30px rgba(0, 0, 0, 0.5); /* Sombra más grande para el efecto flotante */
-        /*box-shadow: 0px 0px 30px 10px rgba(255, 255, 255, 0.6);*/ /* Sombra tipo luz suave */
-    }
-
-    h1 {
-        margin: 15px 0;
-    }
-    /* Estilos personalizados para los inputs */
-    .form_custom_control {
-        width: 100%;
-        height: auto;
-        margin: 0;
-        padding: 0;
-    }
-
-        .form_custom_control input {
-            border: none;
-            border-bottom: 2px solid red;
-            margin: 10px 0px 20px 0px;
-            padding-top: 30px !important; 
-            font-size: 14px; 
-            transition: all 0.3s ease; 
-        }
-
-        .form_custom_control select {
-            border: none;
-            border-bottom: 2px solid red;
-            margin: 10px 0px 20px 0px;
-            padding-bottom: 0px !important;
-            */ /* Más espacio interno */
-            /*font-size: 14px;*/ /* Tamaño de texto más grande */
-            /*transition: all 0.3s ease;*/ /* Transición suave */
-        }
-
-        .form_custom_control input:focus {
-            border-color: #ea1d2d;
-            /* Color de borde al enfocarse */
-            box-shadow: 0 0 5px rgba(0, 123, 255, 0.5); /* Sombra sutil al foco */
-        }
-
-    .custom-btn {
-        background-color: #F5F5F5;
-        border-radius: 50%; /* Bordes redondeados */
-        color: blue;
-        border: 1px solid #D9D9D9;
-        font-family: 'Gotham Rounded Book', Arial, sans-serif;
-        transition: background-color 0.3s, transform 0.2s; /* Efecto de transición para el hover */
-    }
-
-        .custom-btn:hover {
-            background-color: #ea1d2d; /* Cambio de color de fondo al pasar el mouse */
-            color: white;
-            transform: scale(1.02); /* Efecto de agrandado al pasar el mouse */
-        }
-
-    .round-button {
-        display: block;
-        width: 40px;
-        height: 40px;
-        line-height: 35px;
-        border: 2px solid #f5f5f5;
-        border-radius: 50%;
-        margin-top: 10px;
-        color: midnightblue;
-        text-align: center;
-        text-decoration: none;
-        background: #F9F9F9;
-        box-shadow: 0 0 3px gray;
-        font-size: 20px;
-        font-weight: bold;
-    }
-
-        .round-button:hover {
-            background: #ffffff;
-        }
-
-    /* Estilo del loader (spinner) */
-    .overlay {
-        background-color: rgba(0, 0, 0, 0.8);
-        color: white;
-        padding: 20px;
-        position: fixed;
-        border-radius: 80px;
-        top: 50%;
-        left: 55%;
-        transform: translate(-50%, -50%);
-        font-size: 20px;
-        z-index: 9999;
-        display: none; /* Inicialmente oculto */
-    }
-
-    .tooltip-text {
-        visibility: hidden; /* Ocultar el mensaje por defecto */
-        position: fixed;
-        top: auto; /* Ajusta la posición vertical del mensaje */
-        left: auto;
-        transform: translateX(-50%); /* Centra el mensaje horizontalmente */
-        background-color: rgba(0, 0, 0, 0.7); /* Fondo del mensaje */
-        color: white; /* Color del texto */
-        padding: 5px 10px;
-        border-radius: 5px; /* Bordes redondeados */
-        font-size: 12px; /* Tamaño del texto */
-        white-space: nowrap; /* Evita el salto de línea */
-        opacity: 0;
-        transition: opacity 0.3s; /* Transición suave */
-    }
-
-    .btn:hover .tooltip-text {
-        visibility: visible;
-        opacity: 1; /* Muestra el mensaje al hacer hover */
-    }
-
-    .card {
-        border: 0;
-    }
-</style>

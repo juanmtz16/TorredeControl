@@ -851,6 +851,8 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
           <Property Type="Decimal" Name="Tiempo_Real" Nullable="true" Precision="23" Scale="6" />
           <Property Type="Int32" Name="entregados_a_tiempo_carrier" Nullable="false" />
           <Property Type="Int32" Name="entregados_a_tiempo_gnc" Nullable="false" />
+          <Property Type="String" Name="membresia" Nullable="false" />
+          <Property Type="String" Name="tienda_ubicacion" Nullable="false" />
         </ComplexType>
         <ComplexType Name="getOrdersDetail_Result1">
           <Property Type="String" Name="orden" Nullable="true" MaxLength="100" />

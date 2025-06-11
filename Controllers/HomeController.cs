@@ -56,45 +56,7 @@ namespace TorreControl.Controllers
             return View();
         }
 
-        ////POST: Login
-        //[HttpPost]
-        //[AllowAnonymous]
-        //[ValidateAntiForgeryToken]
-        //public ActionResult LogIn(Usuarios model, string returnUrl)
-        //{
-        //    var db = new iRouteEntities();
-
-        //    string vlUsername = model.Username;
-        //    string vlPassword = model.Password;
-
-        //    Usuarios login = new Usuarios();
-
-        //    login = db.Usuarios.Where(w => w.Username == vlUsername).FirstOrDefault();
-
-        //    if (login != null)
-        //    {
-        //        if (ActiveDirectoryValidation(vlUsername, vlPassword))
-        //        //if (login.Password == vlPassword)
-        //        {
-        //            int rol = db.Perfil_Usuarios.Where(w => w.Perfil_ID == login.Perfil_ID).Select(s => s.Perfil_ID).FirstOrDefault();
-        //            HttpContext.Session["Usuario_ID"] = rol;
-        //            HttpContext.Session["Usuario"] = vlUsername;
-        //            return RedirectToAction("IndexPedidos");
-        //        }
-        //        else
-        //        {
-        //            ModelState.AddModelError("", "Error en Credenciales");
-        //        }
-        //    }
-        //    else
-        //    {
-        //        ModelState.AddModelError("", "No se encontro el usuario");
-        //    }
-
-        //    return View();
-        //}
-
-        // POST: Login
+        //POST: Login
         [HttpPost]
         [AllowAnonymous]
         [ValidateAntiForgeryToken]
@@ -102,48 +64,31 @@ namespace TorreControl.Controllers
         {
             var db = new iRouteEntities();
 
-            // Asignar valores predeterminados si no se proporcionan
-            string vlUsername = string.IsNullOrEmpty(model.Username) ? "admin" : model.Username;
-            string vlPassword = string.IsNullOrEmpty(model.Password) ? "admin1234" : model.Password;
+            string vlUsername = model.Username;
+            string vlPassword = model.Password;
 
-            // Comprobar si los valores son los predeterminados (admin / admin1234)
-            if (vlUsername == "admin" && vlPassword == "admin1234")
+            Usuarios login = new Usuarios();
+
+            login = db.Usuarios.Where(w => w.Username == vlUsername).FirstOrDefault();
+
+            if (login != null)
             {
-                // Simulamos un login exitoso con los valores predeterminados
-                // Omitimos la validación de base de datos y Active Directory
-                int rol = db.Perfil_Usuarios.Where(w => w.Perfil_ID == 1).Select(s => s.Perfil_ID).FirstOrDefault();
-                HttpContext.Session["Usuario_ID"] = rol;
-                HttpContext.Session["Usuario"] = vlUsername;
-
-                // Redirigir a la página principal después de un login exitoso
-                return RedirectToAction("IndexPedidos");
-            }
-            else
-            {
-                // Si no son los valores predeterminados, buscamos al usuario en la base de datos
-                Usuarios login = db.Usuarios.Where(w => w.Username == vlUsername).FirstOrDefault();
-
-                if (login != null)
+                if (ActiveDirectoryValidation(vlUsername, vlPassword))
+                //if (login.Password == vlPassword)
                 {
-                    // Validamos las credenciales con Active Directory o con la base de datos
-                    if (ActiveDirectoryValidation(vlUsername, vlPassword))
-                    {
-                        int rol = db.Perfil_Usuarios.Where(w => w.Perfil_ID == login.Perfil_ID).Select(s => s.Perfil_ID).FirstOrDefault();
-                        HttpContext.Session["Usuario_ID"] = rol;
-                        HttpContext.Session["Usuario"] = vlUsername;
-
-                        // Redirigir a la página principal después de un login exitoso
-                        return RedirectToAction("IndexPedidos");
-                    }
-                    else
-                    {
-                        ModelState.AddModelError("", "Error en Credenciales");
-                    }
+                    int rol = db.Perfil_Usuarios.Where(w => w.Perfil_ID == login.Perfil_ID).Select(s => s.Perfil_ID).FirstOrDefault();
+                    HttpContext.Session["Usuario_ID"] = rol;
+                    HttpContext.Session["Usuario"] = vlUsername;
+                    return RedirectToAction("IndexPedidos");
                 }
                 else
                 {
-                    ModelState.AddModelError("", "No se encontró el usuario");
+                    ModelState.AddModelError("", "Error en Credenciales");
                 }
+            }
+            else
+            {
+                ModelState.AddModelError("", "No se encontro el usuario");
             }
 
             return View();
@@ -2682,15 +2627,16 @@ namespace TorreControl.Controllers
             {
                 //pedidosPost = db.PedidoHeader.Where(w => w.status_id == 9 && (w.last_update >= fechaIni && w.last_update <= fechaFin) || w.status_id == 10 && w.last_update >= fechaIni && w.last_update <= fechaFin).ToList();
 
-                var estatusId = new string[] { "9","12","7","10"};
-                headers = (from t1 in db.PedidoHeader.Where( w => estatusId.Contains(w.status_id.ToString()) && (w.create_date >= fechaIni && w.create_date <= fechaFin))
-                              from t2 in db.HistoricoEstatusRappi.Where(w=> t1.no_pedido == w.no_pedido && w.estatus_rappi == "9").DefaultIfEmpty()
-                              from t3 in db.LogCancelacion.Where(o => t1.no_pedido == o.no_pedido && o.motivo != "Cancelacion total por tienda").OrderByDescending(o=>o.fecha).Take(1).DefaultIfEmpty()
-                              from t4 in db.EstatusPedido.Where( o => o.id == t1.status_id)
-                           select new ViewModelOrdenesCanceladas {
-                                  Orden = t1.no_pedido,
-                                  FechaCreacion = t1.create_date,
-                                  Tipo = (
+                var estatusId = new string[] { "9", "12", "7", "10" };
+                headers = (from t1 in db.PedidoHeader.Where(w => estatusId.Contains(w.status_id.ToString()) && (w.create_date >= fechaIni && w.create_date <= fechaFin))
+                           from t2 in db.HistoricoEstatusRappi.Where(w => t1.no_pedido == w.no_pedido && w.estatus_rappi == "9").DefaultIfEmpty()
+                           from t3 in db.LogCancelacion.Where(o => t1.no_pedido == o.no_pedido && o.motivo != "Cancelacion total por tienda").OrderByDescending(o => o.fecha).Take(1).DefaultIfEmpty()
+                           from t4 in db.EstatusPedido.Where(o => o.id == t1.status_id)
+                           select new ViewModelOrdenesCanceladas
+                           {
+                               Orden = t1.no_pedido,
+                               FechaCreacion = t1.create_date,
+                               Tipo = (
                                    t2.estatus_rappi == null ? "PRE-PICKUP" :
                                    t2.estatus_rappi != null ? "POST-PICKUP" : ""
                                   ),
@@ -4717,14 +4663,14 @@ namespace TorreControl.Controllers
                 {
                     carriers = dbc.CarrierSLA.ToList();
                 }
-//                var carriers = new List<CarrierSLA>
-//{
-//                    new CarrierSLA { carrier_id = 1, carrier_name = "DHL", service_id = 1 },
-//                    new CarrierSLA { carrier_id = 2, carrier_name = "Teiker", service_id = 1 },
-//                    new CarrierSLA { carrier_id = 3, carrier_name = "Moova", service_id = 1 },
-//                    new CarrierSLA { carrier_id = 4, carrier_name = "99minutos", service_id = 1 },
-//                    new CarrierSLA { carrier_id = 5, carrier_name = "Rappi Cargo", service_id = 1 }
-//                };
+                //                var carriers = new List<CarrierSLA>
+                //{
+                //                    new CarrierSLA { carrier_id = 1, carrier_name = "DHL", service_id = 1 },
+                //                    new CarrierSLA { carrier_id = 2, carrier_name = "Teiker", service_id = 1 },
+                //                    new CarrierSLA { carrier_id = 3, carrier_name = "Moova", service_id = 1 },
+                //                    new CarrierSLA { carrier_id = 4, carrier_name = "99minutos", service_id = 1 },
+                //                    new CarrierSLA { carrier_id = 5, carrier_name = "Rappi Cargo", service_id = 1 }
+                //                };
 
                 ViewBag.FechaHoy = fechaFin?.ToString("yyyy-MM-dd");
                 ViewBag.Tiendas = tiendas;
