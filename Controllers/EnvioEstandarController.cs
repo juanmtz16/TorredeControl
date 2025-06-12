@@ -40,6 +40,8 @@ using DataTable = System.Data.DataTable;
 using System.Data.Entity;
 using TorreControl.Services.Carriers;
 using Microsoft.Ajax.Utilities;
+using Newtonsoft.Json.Linq;
+using Renci.SshNet.Common;
 
 namespace TorreControl.Controllers
 {
@@ -388,15 +390,15 @@ namespace TorreControl.Controllers
                 {
                     existe = false; // Orden no válida
                 }
-                return Json(new { result = existe }, JsonRequestBehavior.AllowGet);
+                return Json(new { result = existe, orden = result.order }, JsonRequestBehavior.AllowGet);
             }
-            catch (SoapException se)
+            catch (SoapException)
             {
                 existe = false;
                 return Json(new { result = existe }, JsonRequestBehavior.AllowGet);
 
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 existe = false;
                 return Json(new { result = existe }, JsonRequestBehavior.AllowGet);
@@ -426,6 +428,40 @@ namespace TorreControl.Controllers
             ////var info = db.getEOMSupplyHistory(no_pedido).ToList();
             //// }
 
+        }
+
+        [HttpGet]
+        public async Task<JsonResult> ConsultarOrdenGNC(string pedido)
+        {
+            var client = new HttpClient();
+            var token = "1cqdpw6sgnd51tkmeucgngf1da0ogj8j";
+
+            client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
+            try
+            {
+                var response = await client.GetAsync($"https://gnc.com.mx/rest/default/V2/orders/{pedido}");
+                if (!response.IsSuccessStatusCode)
+                {
+                    return Json(new { encontrado = false }, JsonRequestBehavior.AllowGet);
+                }
+
+                var jsonResponse = await response.Content.ReadAsStringAsync();
+                var jsonData = JObject.Parse(jsonResponse);
+
+                var status = jsonData["status"]?.ToString()?.ToLowerInvariant();
+
+                if (string.IsNullOrWhiteSpace(status))
+                {
+                    return Json(new { encontrado = false }, JsonRequestBehavior.AllowGet);
+                }
+
+                return Json(new { encontrado = true, status = status }, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception)
+            {
+                return Json(new { encontrado = false }, JsonRequestBehavior.AllowGet);
+            }
         }
 
         public ActionResult ConsultaOrdenes()
@@ -884,7 +920,7 @@ namespace TorreControl.Controllers
 
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 return View(headers);
             }
@@ -1354,7 +1390,7 @@ GROUP BY so.ID, SOD.sku,VI.descripcion,SO.RequestQtty,SO.SuppliedQtty,INV.balanc
             VMAlert avm = new VMAlert();
             var listaCarrier = new List<PostalCodeAndStoreViewModel>();
             var orden = _contextiPick.SupplyOrder.Where(w => w.RequestId == RequestId).FirstOrDefault();
-            
+
 
             if (ModelState.IsValid)
             {

@@ -31,7 +31,7 @@ namespace TorreControl.Services
                     var CatCarriers = db.CarriersCatalog
                                    .Where(w => w.IsActive == true).ToList();
 
-                    var postalCodeDest = db.ExternalDestination_alias.Where(w => w.SupplyOrder.Id == OrderId).Select(s => s.PostalCode).FirstOrDefault();
+                    var postalCodeDest = db.ExternalDestination.Where(w => w.SupplyOrder.Id == OrderId).Select(s => s.PostalCode).FirstOrDefault();
                     var sourceId = db.Request.Where(w => w.Id == requestId).Select(s => s.SourceId).FirstOrDefault();
                     var postalCode = db.PostalCode.Where(s => s.Code == postalCodeDest).Select(x => x.ServiceLocal).FirstOrDefault();
                     var postalCodeCarrier = db.PostalCode.Where(s => s.Code == postalCodeDest).Select(x => x.CarriersCatalog.Id).FirstOrDefault();
@@ -91,7 +91,7 @@ namespace TorreControl.Services
             }
         }
 
-        public static void GetOrdersGeneric(int SupplyOrderId, ref SupplyOrder data_supply_orders, ref VIEW_IPICK_TIENDAS_INV shipper, ref ExternalDestination_alias recipient)
+        public static void GetOrdersGeneric(int SupplyOrderId, ref SupplyOrder data_supply_orders, ref VIEW_IPICK_TIENDAS_INV shipper, ref ExternalDestination_Ipick recipient)
         {
             try
             {
@@ -100,7 +100,7 @@ namespace TorreControl.Services
                 data_supply_orders = db.SupplyOrder
                                         .Where(w => w.Id == SupplyOrderId)
                                         .Include(j => j.SupplyOrderDetail)
-                                        .Include(j => j.ExternalDestinations)
+                                        .Include(j => j.ExternalDestination)
                                         .Include(j => j.Request).FirstOrDefault();
 
 
@@ -110,7 +110,7 @@ namespace TorreControl.Services
                                 .Where(w => w.location_code == location_code)
                                 .FirstOrDefault();
 
-                recipient = data_supply_orders.ExternalDestinations.FirstOrDefault();
+                recipient = data_supply_orders.ExternalDestination.FirstOrDefault();
 
             }
             catch (Exception ex)
@@ -150,7 +150,7 @@ namespace TorreControl.Services
 
                 SupplyOrder data_supply_orders = new SupplyOrder();
                 VIEW_IPICK_TIENDAS_INV shipper = new VIEW_IPICK_TIENDAS_INV();
-                ExternalDestination_alias recipient = new ExternalDestination_alias();
+                ExternalDestination_Ipick recipient = new ExternalDestination_Ipick();
 
                 GetOrdersGeneric(SupplyOrderId, ref data_supply_orders, ref shipper, ref recipient);
 
@@ -626,7 +626,7 @@ namespace TorreControl.Services
                         //  Si existen guias, guardarlas en el historial
                         if (guias_anteriores.Any())
                         {
-                            
+
                             foreach (var item in guias_anteriores)
                             {
                                 db.ArchivedLabels.Add(new ArchivedLabels()
@@ -640,7 +640,7 @@ namespace TorreControl.Services
                                     ShipmentIdentificationNumber = item.ShipmentIdentificationNumber,
                                     url_tracking = item.url_trackinglabel,
                                     ExpirationDate = DateTime.Now,
-                                    Attempt = GetNextAttemptNumber(RequestId,db) 
+                                    Attempt = GetNextAttemptNumber(RequestId, db)
                                 });
                             }
 
@@ -658,7 +658,7 @@ namespace TorreControl.Services
                             ImageFormat = "PDF",
                             GraphicImage = _carrierShipmentResponse.pdf,
                             ShipmentIdentificationNumber = _carrierShipmentResponse.trackingId?.ToString() ?? string.Empty
-                           
+
                         };
 
                         db.ShipmentTrackings.Add(newTracking);

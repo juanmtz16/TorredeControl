@@ -47,7 +47,7 @@ namespace TorreControl.Services
                 string result = dt.Rows[0]["value"].ToString();
                 return result;
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 //fileError(2, ex.Message);
                 return null;

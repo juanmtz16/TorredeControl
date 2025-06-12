@@ -8,7 +8,8 @@ using TorreControl.Models.Carrier;
 using TorreControl.Services;
 using System.Linq;
 
-namespace TorreControl.Services.Carriers {
+namespace TorreControl.Services.Carriers
+{
     public class DhlMex
     {
         private SoapService _SoapService;
@@ -79,7 +80,7 @@ namespace TorreControl.Services.Carriers {
             {
                 _AlertViewModel.Message = ex.Message;
                 _AlertViewModel.Type = "error";
-               // var saveJsonError = CatalogBC.SaveErrorLogs(ex.Message, "Ocurrio error al generar rate:" + this.GetType().Name);
+                // var saveJsonError = CatalogBC.SaveErrorLogs(ex.Message, "Ocurrio error al generar rate:" + this.GetType().Name);
 
                 return _AlertViewModel;
             }
@@ -153,7 +154,7 @@ namespace TorreControl.Services.Carriers {
 
                 SupplyOrder data_supply_orders = new SupplyOrder();
                 VIEW_IPICK_TIENDAS_INV shipper = new VIEW_IPICK_TIENDAS_INV();
-                ExternalDestination_alias recipient = new ExternalDestination_alias();
+                ExternalDestination_Ipick recipient = new ExternalDestination_Ipick();
                 List<RateRequestedPackages> RateRequestedPackages = new List<RateRequestedPackages>();
 
                 CarrierService.GetOrdersGeneric(SupplyOrderId, ref data_supply_orders, ref shipper, ref recipient);
@@ -378,7 +379,7 @@ namespace TorreControl.Services.Carriers {
 
                 SupplyOrder data_supply_orders = new SupplyOrder();
                 VIEW_IPICK_TIENDAS_INV shipper = new VIEW_IPICK_TIENDAS_INV();
-                ExternalDestination_alias recipient = new ExternalDestination_alias();
+                ExternalDestination_Ipick recipient = new ExternalDestination_Ipick();
 
                 CarrierService.GetOrdersGeneric(SupplyOrderId, ref data_supply_orders, ref shipper, ref recipient);
 
@@ -737,9 +738,9 @@ namespace TorreControl.Services.Carriers {
                             // Eliminar guias existentes despues de respaldar info
                             db.ShipmentTrackings.RemoveRange(guias_anteriores);
                         }
-                        
+
                         db.ShipmentTrackings.Add(new ShipmentTracking()
-                            {
+                        {
                             RequestId = RequestId,
                             CarrierId = _carrier.Id,
                             CreatedDate = DateTime.Now,

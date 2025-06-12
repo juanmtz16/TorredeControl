@@ -1,5 +1,6 @@
 ﻿<!DOCTYPE html>
 <html>
+
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
     <meta charset="utf-8" />
@@ -20,8 +21,13 @@
     <link rel="stylesheet" href="http://kendo.cdn.telerik.com/2016.1.112/styles/kendo.silver.min.css" />
     <link rel="stylesheet" href="http://kendo.cdn.telerik.com/2016.1.112/styles/kendo.mobile.all.min.css" />
     @*<link rel="stylesheet" href="@Url.Content("~/Content/style.css")" />*@
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.5.0/chart.min.js" integrity="sha512-asxKqQghC1oBShyhiBwA+YgotaSYKxGP1rcSYTDrB0U6DxwlJjU59B67U8+5/++uFjcuVM8Hh5cokLjZlhm3Vg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-datalabels/2.0.0/chartjs-plugin-datalabels.min.js" integrity="sha512-R/QOHLpV1Ggq22vfDAWYOaMd5RopHrJNMxi8/lJu8Oihwi4Ho4BRFeiMiCefn9rasajKjnx9/fTQ/xkWnkDACg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.5.0/chart.min.js"
+        integrity="sha512-asxKqQghC1oBShyhiBwA+YgotaSYKxGP1rcSYTDrB0U6DxwlJjU59B67U8+5/++uFjcuVM8Hh5cokLjZlhm3Vg=="
+        crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script
+        src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-datalabels/2.0.0/chartjs-plugin-datalabels.min.js"
+        integrity="sha512-R/QOHLpV1Ggq22vfDAWYOaMd5RopHrJNMxi8/lJu8Oihwi4Ho4BRFeiMiCefn9rasajKjnx9/fTQ/xkWnkDACg=="
+        crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 
     <script src="http://kendo.cdn.telerik.com/2016.1.112/js/kendo.all.min.js"></script>
     <script src="@Url.Content("~/Scripts/kendo/2016.1.112/jquery.min.js")"></script>
@@ -55,7 +61,8 @@
     <script src="https://cdn.datatables.net/buttons/3.2.2/js/buttons.html5.min.js"></script>
     <script src="https://cdn.datatables.net/buttons/3.2.2/js/buttons.print.min.js"></script>
 
-    <link href="https://cdn.datatables.net/buttons/3.2.2/css/buttons.bootstrap5.min.css" rel="stylesheet" type="text/css" />
+    <link href="https://cdn.datatables.net/buttons/3.2.2/css/buttons.bootstrap5.min.css" rel="stylesheet"
+        type="text/css" />
     <link href="https://cdn.datatables.net/2.2.2/css/dataTables.dataTables.css" rel="stylesheet" type="text/css" />
     <link href="https://cdn.datatables.net/buttons/3.2.2/css/buttons.dataTables.css" rel="stylesheet" type="text/css" />
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
@@ -91,6 +98,7 @@
     5	OperacionDigital
     6	GestionInventarios
     *@
+
 <body>
     <div class="navbar navbar-default navbar-fixed-top" id="nav-top">
         <div style="padding-left:160px !important;" id="HeadContentToHide">
@@ -102,7 +110,9 @@
                 </button>
                 <div class="navbar-header">
                     <a class="navbar-brand" href="#">
-                        <span><img alt="GNC VIVE MEJOR" onclick="document.location.href = '@Url.Action("IndexPedidos", "Home")';" src="~/Content/logos/Logotipo-06.png" id="logo" /></span>
+                        <span><img alt="GNC VIVE MEJOR"
+                                onclick="document.location.href = '@Url.Action("IndexPedidos", "Home")';"
+                                src="~/Content/logos/Logotipo-06.png" id="logo" /></span>
                         <span style="color:#a12222;padding-left:30px">@($"iDelivery")</span>
                     </a>
                 </div>
@@ -140,22 +150,36 @@
                     </li>
                 }*@
 
-                @if (HttpContext.Current.Session["Usuario_ID"] != null && Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) != 6)
+                @if (HttpContext.Current.Session["Usuario_ID"] != null &&
+                                Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) != 6)
                 {
                     <li class="sidebar-item">
                         <a href="#" class="sidebar-link collapsed has-dropdown sub-btn" data-bs-toggle="collapse"
-                           data-bs-target="#auth" aria-expanded="false" aria-controls="auth">
+                            data-bs-target="#auth" aria-expanded="false" aria-controls="auth">
                             <i class="bx bx-shopping-bag"></i>
                             <span>Ordenes</span>
                         </a>
                         <ul id="auth" class="sidebar-dropdown list-unstyled collapse sub-menu" data-bs-parent="sidebar">
-                            <li class="sidebar-items">
+                            @if (HttpContext.Current.Session["Usuario_ID"] != null &&
+                                                    Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 1 ||
+                                                    Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 2 ||
+                                                    Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 5)
+                            {
+                                <li class="sidebar-items">
+                                    <a class="sidebar-link" href="@Url.Action("FlujoOTD", "Home")">
+                                        @* <i class="bx bxs-dashboard"></i> *@
+                                        <span>Dashboard OTD</span>
+                                    </a>
+                                </li>
+                            }
+                            <li class="sidebar-item">
                                 <a href="@Url.Action("ConsultaPedidos", "EnvioEstandar")" class="sidebar-link">
                                     @*<i class="bx bxs-search-alt-2"></i>*@
                                     Consulta Ordenes
                                 </a>
                             </li>
-                            @if (HttpContext.Current.Session["Usuario_ID"] != null && Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 1)
+                            @if (HttpContext.Current.Session["Usuario_ID"] != null &&
+                                                    Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 1)
                             {
                                 <li class="sidebar-items">
                                     <a href="@Url.Action("ConsultaOrdenes", "EnvioEstandar")" class="sidebar-link">
@@ -168,11 +192,12 @@
                     </li>
                 }
 
-                @if (HttpContext.Current.Session["Usuario_ID"] != null && Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) != 3)
+                @if (HttpContext.Current.Session["Usuario_ID"] != null &&
+                                Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) != 3)
                 {
                     <li class="sidebar-item">
                         <a href="#" class="sidebar-link collapsed has-dropdown sub-btn" data-bs-toggle="collapse"
-                           data-bs-target="#auth" aria-expanded="false" aria-controls="auth">
+                            data-bs-target="#auth" aria-expanded="false" aria-controls="auth">
                             <i class="bx bxs-package"></i>
                             <span>Envíos estándar</span>
                         </a>
@@ -180,127 +205,186 @@
                             <li class="sidebar-items">
                                 <a href="@Url.Action("Dashboard", "EnvioEstandar")" class="sidebar-link">Dashboard</a>
                             </li>
-                            @if (HttpContext.Current.Session["Usuario_ID"] != null && Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) != 4 && Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) != 6)
+                            @if (HttpContext.Current.Session["Usuario_ID"] != null &&
+                                                    Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) != 4 &&
+                                                    Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) != 6)
                             {
-                                <li class="sidebar-items"><a class="sidebar-link" href="@Url.Action("Pendientes", "EnvioEstandar")">Pendientes</a></li>
-                                <li class="sidebar-items"><a class="sidebar-link" href="@Url.Action("Tiempos", "EnvioEstandar")">Tiempos</a></li>
-                                <li class="sidebar-items"><a class="sidebar-link" href="@Url.Action("Ordenes", "EnvioEstandar")">Ordenes</a></li>
-                                <li class="sidebar-items"><a class="sidebar-link" href="@Url.Action("Detalle", "EnvioEstandar")">Detalle</a></li>
+                                <li class="sidebar-items"><a class="sidebar-link"
+                                        href="@Url.Action("Pendientes", "EnvioEstandar")">Pendientes</a></li>
+                                <li class="sidebar-items"><a class="sidebar-link"
+                                        href="@Url.Action("Tiempos", "EnvioEstandar")">Tiempos</a></li>
+                                <li class="sidebar-items"><a class="sidebar-link"
+                                        href="@Url.Action("Ordenes", "EnvioEstandar")">Ordenes</a></li>
+                                <li class="sidebar-items"><a class="sidebar-link"
+                                        href="@Url.Action("Detalle", "EnvioEstandar")">Detalle</a></li>
                             }
-                            @if (HttpContext.Current.Session["Usuario_ID"] != null && Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) != 4)
+                            @if (HttpContext.Current.Session["Usuario_ID"] != null &&
+                                                    Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) != 4)
                             {
-                                <li class="sidebar-items"><a class="sidebar-link" href="@Url.Action("ReporteUTF", "Home")">UTF</a></li>
+                                <li class="sidebar-items"><a class="sidebar-link"
+                                        href="@Url.Action("ReporteUTF", "Home")">UTF</a></li>
                             }
-                            @if (HttpContext.Current.Session["Usuario_ID"] != null && Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) != 2 && Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) != 4 && Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) != 6)
+                            @if (HttpContext.Current.Session["Usuario_ID"] != null &&
+                                                    Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) != 2 &&
+                                                    Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) != 4 &&
+                                                    Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) != 6)
                             {
-                                <li class="sidebar-items"><a class="sidebar-link" href="@Url.Action("DashboardTransito", "Home")">En transito</a></li>
+                                <li class="sidebar-items"><a class="sidebar-link"
+                                        href="@Url.Action("DashboardTransito", "Home")">En transito</a></li>
                             }
-                            @if (HttpContext.Current.Session["Usuario_ID"] != null && Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 1)
-                            {
-                                <li class="sidebar-items"><a class="sidebar-link" href="@Url.Action("NoReply", "Home")">No asignadas</a></li>
-                            }
-                            <li class="sidebar-items"><a class="sidebar-link" href="@Url.Action("PickPack", "Home")">Pick & Pack</a></li>
-                            <li class="sidebar-items"><a class="sidebar-link" href="@Url.Action("FlujoOTD", "Home")">Flujo OTD</a></li>
+                            <li class="sidebar-items"><a class="sidebar-link" href="@Url.Action("PickPack", "Home")">Pick &
+                                    Pack</a></li>
                         </ul>
                     </li>
                 }
                 <li class="sidebar-item">
                     <a href="#" class="sidebar-link collapsed has-dropdown sub-btn" data-bs-toggle="collapse"
-                       data-bs-target="#auth" aria-expanded="false" aria-controls="auth">
+                        data-bs-target="#auth" aria-expanded="false" aria-controls="auth">
                         <i class='bx bxs-bolt'></i>
                         @*<img style="" src="/Content/images/MotoExpress.jpeg" class="imagen_ico">*@
                         @*<i class='bx bxs-send'></i>*@
                         <span>Envío express</span>
                     </a>
                     <ul id="auth" class="sidebar-dropdown list-unstyled collapse sub-menu" data-bs-parent="sidebar">
-                        @if (HttpContext.Current.Session["Usuario_ID"] != null && Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) != 6)
+                        @if (HttpContext.Current.Session["Usuario_ID"] != null &&
+                                                Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) != 6)
                         {
-                            <li class="sidebar-items"><a class="sidebar-link" href="@Url.Action("IndexPedidos", "Home")">Torre de Control</a></li>
+                            <li class="sidebar-items"><a class="sidebar-link"
+                                    href="@Url.Action("IndexPedidos", "Home")">Torre de Control</a></li>
                         }
-                        @if (HttpContext.Current.Session["Usuario_ID"] != null && Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) != 2 && Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) != 3)
+                        @if (HttpContext.Current.Session["Usuario_ID"] != null &&
+                                                Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) != 2 &&
+                                                Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) != 3)
                         {
-                            <li class="sidebar-items"><a class="sidebar-link" href="@Url.Action("SLADashboard", "Home")">SLAs</a></li>
+                            <li class="sidebar-items"><a class="sidebar-link"
+                                    href="@Url.Action("SLADashboard", "Home")">SLAs</a></li>
                         }
-                        @if (HttpContext.Current.Session["Usuario_ID"] != null && Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) != 2 && Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) != 3 && Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) != 4)
+                        @if (HttpContext.Current.Session["Usuario_ID"] != null &&
+                                                Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) != 2 &&
+                                                Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) != 3 &&
+                                                Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) != 4)
                         {
-                            <li class="sidebar-items"><a class="sidebar-link" href="@Url.Action("ReasignadasPorFaltaInventario", "Home")">StockOut</a></li>
-                            <li class="sidebar-items"><a class="sidebar-link" href="@Url.Action("CanceladosExpress", "Home")">Cancelados</a></li>
+                            <li class="sidebar-items"><a class="sidebar-link"
+                                    href="@Url.Action("ReasignadasPorFaltaInventario", "Home")">StockOut</a></li>
+                            <li class="sidebar-items"><a class="sidebar-link"
+                                    href="@Url.Action("CanceladosExpress", "Home")">Cancelados</a></li>
                         }
                     </ul>
                 </li>
-                @if (HttpContext.Current.Session["Usuario_ID"] != null && Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 1 || Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 2 || Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 5)
+                @if (HttpContext.Current.Session["Usuario_ID"] != null &&
+                                Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 1 ||
+                                Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 2 ||
+                                Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 5)
                 {
                     <li class="sidebar-item">
                         <a href="#" class="sidebar-link collapsed has-dropdown sub-btn" data-bs-toggle="collapse"
-                           data-bs-target="#auth" aria-expanded="false" aria-controls="auth">
+                            data-bs-target="#auth" aria-expanded="false" aria-controls="auth">
                             <i class="bx bx-calendar"></i>
                             <span>Dia siguiente</span>
                         </a>
                         <ul id="auth" class="sidebar-dropdown list-unstyled collapse sub-menu" data-bs-parent="sidebar">
-                            <li class="sidebar-items"><a class="sidebar-link" href="@Url.Action("ConversionAutomatica", "iDelivery2")">Conversion Automatica</a></li>
+                            <li class="sidebar-items"><a class="sidebar-link"
+                                    href="@Url.Action("ConversionAutomatica", "iDelivery2")">Conversion Automatica</a></li>
                         </ul>
                     </li>
                 }
 
-                @if (HttpContext.Current.Session["Usuario_ID"] != null && Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 1 || Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 4)
+                @if (HttpContext.Current.Session["Usuario_ID"] != null &&
+                                Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 1 ||
+                                Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 4)
                 {
                     <li class="sidebar-item">
                         <a href="#" class="sidebar-link collapsed has-dropdown sub-btn" data-bs-toggle="collapse"
-                           data-bs-target="#auth" aria-expanded="false" aria-controls="auth">
+                            data-bs-target="#auth" aria-expanded="false" aria-controls="auth">
                             <i class="bx bxs-store"></i>
                             <span>Recoger en Tienda</span>
                         </a>
                         <ul id="auth" class="sidebar-dropdown list-unstyled collapse sub-menu" data-bs-parent="sidebar">
-                            @if (HttpContext.Current.Session["Usuario_ID"] != null && Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 1 || Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 4 || Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 3)
+                            @if (HttpContext.Current.Session["Usuario_ID"] != null &&
+                                                    Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 1 ||
+                                                    Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 4 ||
+                                                    Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 3)
                             {
-                                <li class="sidebar-items"><a class="sidebar-link" href="@Url.Action("Pendientes", "RecogerTienda")">Pendientes</a></li>
+                                <li class="sidebar-items"><a class="sidebar-link"
+                                        href="@Url.Action("Pendientes", "RecogerTienda")">Pendientes</a></li>
                             }
-                            <li class="sidebar-items"><a class="sidebar-link" href="@Url.Action("Tiempos", "RecogerTienda")">Tiempos</a></li>
-                            <li class="sidebar-items"><a class="sidebar-link" href="@Url.Action("Upselling", "RecogerTienda")">Upselling</a></li>
+                            <li class="sidebar-items"><a class="sidebar-link"
+                                    href="@Url.Action("Tiempos", "RecogerTienda")">Tiempos</a></li>
+                            <li class="sidebar-items"><a class="sidebar-link"
+                                    href="@Url.Action("Upselling", "RecogerTienda")">Upselling</a></li>
                         </ul>
                     </li>
                 }
 
 
-                @if (HttpContext.Current.Session["Usuario_ID"] != null && Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 1 || Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 3)
+                @if (HttpContext.Current.Session["Usuario_ID"] != null &&
+                                Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 1 ||
+                                Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 3)
                 {
                     <li class="sidebar-item">
                         <a href="#" class="sidebar-link collapsed has-dropdown sub-btn" data-bs-toggle="collapse"
-                           data-bs-target="#auth" aria-expanded="false" aria-controls="auth">
+                            data-bs-target="#auth" aria-expanded="false" aria-controls="auth">
                             <i class="bx bxs-help-circle"></i>
                             <span>SAC</span>
                         </a>
                         <ul id="auth" class="sidebar-dropdown list-unstyled collapse sub-menu" data-bs-parent="sidebar">
-                            <li class="sidebar-items"><a class="sidebar-link" href="@Url.Action("Index", "iDelivery2")">iConvert</a></li>
-                            <li class="sidebar-items"><a class="sidebar-link" href="@Url.Action("RepConvertidos", "iDelivery2")">Rep. Convertidos</a></li>
-                            <li class="sidebar-items"><a class="sidebar-link" href="@Url.Action("PedidosMarketplace", "iDelivery2")">Pedidos Marketplace</a></li>
+                            <li class="sidebar-items"><a class="sidebar-link"
+                                    href="@Url.Action("Index", "iDelivery2")">iConvert</a></li>
+                            <li class="sidebar-items"><a class="sidebar-link"
+                                    href="@Url.Action("RepConvertidos", "iDelivery2")">Rep. Convertidos</a></li>
+                            <li class="sidebar-items"><a class="sidebar-link"
+                                    href="@Url.Action("PedidosMarketplace", "iDelivery2")">Pedidos Marketplace</a></li>
                         </ul>
                     </li>
                 }
 
                 <li class="sidebar-item">
                     <a href="#" class="sidebar-link collapsed has-dropdown sub-btn" data-bs-toggle="collapse"
-                       data-bs-target="#auth" aria-expanded="false" aria-controls="auth">
+                        data-bs-target="#auth" aria-expanded="false" aria-controls="auth">
                         <i class="bx bx-box"></i>
                         <span>Inventarios</span>
                     </a>
                     <ul id="auth" class="sidebar-dropdown list-unstyled collapse sub-menu" data-bs-parent="sidebar">
-                        @if (HttpContext.Current.Session["Usuario_ID"] != null && Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) != 6)
+                        @if (HttpContext.Current.Session["Usuario_ID"] != null &&
+                                                Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) != 6)
                         {
-                            <li class="sidebar-items"><a class="sidebar-link" href="@Url.Action("Inventario", "Home")">Consulta por SKU</a></li>
+                            <li class="sidebar-items"><a class="sidebar-link"
+                                    href="@Url.Action("Inventario", "Home")">Consulta por SKU</a></li>
                         }
-                        @if (HttpContext.Current.Session["Usuario_ID"] != null && Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) != 6)
+                        @if (HttpContext.Current.Session["Usuario_ID"] != null &&
+                                                Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) != 6)
                         {
-                            <li class="sidebar-items"><a class="sidebar-link" href="@Url.Action("InventarioGrupal", "Home")">Consulta grupal</a></li>
-                            <li class="sidebar-items"><a class="sidebar-link" href="@Url.Action("InventarioDisponible", "Home")">Inventario Shipping</a></li>
+                            <li class="sidebar-items"><a class="sidebar-link"
+                                    href="@Url.Action("InventarioGrupal", "Home")">Consulta grupal</a></li>
+                            <li class="sidebar-items"><a class="sidebar-link"
+                                    href="@Url.Action("InventarioDisponible", "Home")">Inventario Shipping</a></li>
                         }
-                        @if (HttpContext.Current.Session["Usuario_ID"] != null && Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) != 3 && Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) != 5)
+                        @if (HttpContext.Current.Session["Usuario_ID"] != null &&
+                                                Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) != 3 &&
+                                                Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) != 5)
                         {
-                            <li class="sidebar-items"><a class="sidebar-link" href="@Url.Action("ReporteMasivo", "Home")">Reporte masivo shipping</a></li>
+                            <li class="sidebar-items"><a class="sidebar-link"
+                                    href="@Url.Action("ReporteMasivo", "Home")">Reporte masivo shipping</a></li>
                         }
                     </ul>
                 </li>
 
+                @if (HttpContext.Current.Session["Usuario_ID"] != null &&
+                                Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 1 ||
+                                Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 5)
+                {
+                    <li class="sidebar-item">
+                        <a href="#" class="sidebar-link collapsed has-dropdown sub-btn" data-bs-toggle="collapse"
+                            data-bs-target="#auth" aria-expanded="false" aria-controls="auth">
+                            <i class="bx bxs-cog"></i>
+                            <span>Configuración</span>
+                        </a>
+                        <ul id="auth" class="sidebar-dropdown list-unstyled collapse sub-menu" data-bs-parent="sidebar">
+                            <li class="sidebar-items"><a class="sidebar-link" href="@Url.Action("NoReply", "Home")">Asignar
+                                    Carriers</a></li>
+                        </ul>
+                    </li>
+                }
             </ul>
             @*<div class="sidebar-footer">
                     <a href="#" class="sidebar-link">
@@ -378,12 +462,15 @@
         <div class="body-space-top">
             @RenderBody()
         </div>
-        <footer style="background-color:gainsboro; bottom:0; position:fixed; right:0; left:0; z-index:1030; width:100%;">
-            <p style="font-size:14px; color:dimgray; text-align:right; padding-right:10px; margin-bottom:0px;">&copy; @DateTime.Now.Year - GNC  VIVE MEJOR</p>
+        <footer
+            style="background-color:gainsboro; bottom:0; position:fixed; right:0; left:0; z-index:1030; width:100%;">
+            <p style="font-size:14px; color:dimgray; text-align:right; padding-right:10px; margin-bottom:0px;">&copy;
+                @DateTime.Now.Year - GNC VIVE MEJOR</p>
         </footer>
     </div>
     @RenderSection("scripts", required: false)
 
     <script src="@Url.Content("~/Scripts/script_sidebar3.js")"></script>
 </body>
+
 </html>

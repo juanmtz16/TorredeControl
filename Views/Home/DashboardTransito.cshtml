@@ -16,85 +16,78 @@
 @*<input hidden="hidden" value="@ViewBag.Usuario_ID" id="Usuario_ID" />*@
 <br />
 <body>
-    <main style="margin-left: 30px;">
-        <div class="encabezado">
-            <div class="row custom-row">
-                <div class="col-md-3">
-                    <label class="col-form-label" style="background-color: white; border-radius: 10px; padding: 5px;">Fecha Inicio:</label>
-                    <input id="FechaIni" type="date" value="@ViewBag.FechaHoy" class="calendario" />
-                </div>
-                <div class="col-md-3">
-                    <label class="col-form-label" style="background-color: white; border-radius: 10px; padding: 5px;">Fecha Final:</label>
-                    <input id="FechaFin" type="date" value="@ViewBag.FechaHoy" class="calendario" />
-                </div>
-                <div class="col-md-2">
-                    <div class="dropdown">
-                        <button class="calendario" style="background-color: white;" onclick="toggleDropdown('myDropdown', 'arrow')">Tienda Surtido: <i id="arrow" class="arrow fas fa-chevron-down"></i></button>
-                        <div id="myDropdown" class="dropdown-content">
-                            <label><input type="checkbox" id="selectAll" onclick="selectAllOptions('myDropdown')"> Seleccionar Todo</label>
-                            @foreach (var tienda in ViewBag.Tiendas as List<Tienda>)
-                            {
-                                <label>
-                                    <input type="checkbox" class="option" id="option_@tienda.store_code">
-                                    @tienda.store_code - @tienda.description
-                                </label>
-                            }
-                        </div>
-                    </div>
-                </div>
+    <nav id="navPrincipal" class="invisible">
+        <h1 style="margin:0px 30px 0px 0px;">Ordenes en Tránsito</h1>
+        <div style="display: inline-block;">
+            <label class="col-form-label">Fecha Inicio:</label>
+            <input id="FechaIni" type="date" value="@ViewBag.FechaHoy" class="calendario" />
+        </div>
+        <div style="display: inline-block;">
+            <label class="col-form-label">Fecha Final:</label>
+            <input id="FechaFin" type="date" value="@ViewBag.FechaHoy" class="calendario" />
+        </div>
 
-                <div class="col-md-2">
-                    <div class="dropdown">
-                        <button class="calendario" style="background-color: white;" onclick="toggleDropdown('myDropdown2', 'arrow2')">Carrier: <i id="arrow2" class="arrow fas fa-chevron-down"></i></button>
-                        <div id="myDropdown2" class="dropdown-content">
-                            <label><input type="checkbox" id="selectAll2" onclick="selectAllOptions('myDropdown2')"> Seleccionar Todo</label>
-                            @foreach (var carrier in ViewBag.Carriers as List<CarrierSLA>)
-                            {
-                                <label>
-                                    <input type="checkbox" class="option" id="option_@carrier.carrier_name">
-                                    @carrier.carrier_name
-                                </label>
-                            }
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-2">
-                    <button class="btn btn-lg btn-block custom-btn" type="button" onclick="CambioIndicadores(false)">Buscar</button>
-                </div>
+        <div class="dropdown">
+            <button class="calendario" style="background-color: white;" onclick="toggleDropdown('myDropdown', 'arrow')">Tienda Surtido: <i id="arrow" class="arrow fas fa-chevron-down"></i></button>
+            <div id="myDropdown" class="dropdown-content">
+                <label><input type="checkbox" id="selectAll" onclick="selectAllOptions('myDropdown')"> Seleccionar Todo</label>
+                @foreach (var tienda in ViewBag.Tiendas as List<Tienda>)
+                {
+                    <label>
+                        <input type="checkbox" class="option" id="option_@tienda.store_code">
+                        @tienda.store_code - @tienda.description
+                    </label>
+                }
             </div>
         </div>
-    </main>
+        <div class="dropdown">
+            <button class="calendario" style="background-color: white;" onclick="toggleDropdown('myDropdown2', 'arrow2')">Carrier: <i id="arrow2" class="arrow fas fa-chevron-down"></i></button>
+            <div id="myDropdown2" class="dropdown-content">
+                <label><input type="checkbox" id="selectAll2" onclick="selectAllOptions('myDropdown2')"> Seleccionar Todo</label>
+                @foreach (var carrier in ViewBag.Carriers as List<CarrierSLA>)
+                {
+                    <label>
+                        <input type="checkbox" class="option" id="option_@carrier.carrier_name">
+                        @carrier.carrier_name
+                    </label>
+                }
+            </div>
+        </div>
+        <div class="buscador-container">
+            <button class="buscar" type="button" onclick="CambioIndicadores(false)">Buscar</button>
+        </div>
+    </nav>
     <div id="Pantalla" style="margin-left: 30px;">
         <div class="container">
 
             <div class="content" id="Refresh">
                 <div class="row">
                     <div class="pedidos">
-                        <div class="recolectados" id="recolectadosBox" onclick="CambioIndicadores(false)">
+                        <div class="recolectados" id="recolectadosBox" onclick="filtrarDatosDashboard(false)">
                             <div class="info">
                                 <h2 style="text-align: center;">Ordenes</h2>
                                 <div id="totalOrdenes"></div>
                             </div>
                         </div>
-                        <div class="pendientes" id="pendientesBox" onclick="CambioIndicadores('Pendientes')">
+                        <div class="pendientes" id="pendientesBox" onclick="filtrarDatosDashboard('Pendientes')">
                             <div class="info">
                                 <h2 style="text-align: center;">Recolectados</h2>
                                 <div id="totalPendientes"></div>
                             </div>
                         </div>
-                        <div class="entregados" id="entregadosBox" onclick="CambioIndicadores('Entregado a cliente')">
+                        <div class="entregados" id="entregadosBox" onclick="filtrarDatosDashboard('Entregado a cliente')">
                             <div class="info">
                                 <h2 style="text-align: center;">Entregados</h2>
                                 <div id="totalCompletadas"></div>
                             </div>
                         </div>
                         @*<div class="entransito" id="entransitoBox" onclick="CambioIndicadores('En transito')">
-                            <div class="info">
-                                <h2 style="text-align: center;">Retrasadas</h2>
-                                <div id="totalEntransito"></div>
-                            </div>
-                        </div>*@
-                        <div class="retrasadas" id="retrasadasBox" onclick="CambioIndicadores('Retrasadas')">
+                                <div class="info">
+                                    <h2 style="text-align: center;">Retrasadas</h2>
+                                    <div id="totalEntransito"></div>
+                                </div>
+                            </div>*@
+                        <div class="retrasadas" id="retrasadasBox" onclick="filtrarDatosDashboard('Retrasadas')">
                             <div class="info">
                                 <h2 style="text-align: center;">Retrasadas</h2>
                                 <div id="totalRetrasadas"></div>
@@ -157,7 +150,9 @@
     //setInterval(refrescarPantalla, 30000);
 
     //// DROPDOWN TIENDAS Y CARRIER
-
+    window.addEventListener('load', function () {
+        document.getElementById('navPrincipal').classList.remove('invisible');
+    });
     // Función para alternar la visibilidad del dropdown
     function toggleDropdown(dropdownId, arrowId) {
         const allDropdowns = document.querySelectorAll('.dropdown-content');
@@ -237,7 +232,16 @@
     });
 
     function parseDotNetDate(dotNetDateStr) {
-        var timestamp = parseInt(dotNetDateStr.replace(/\/Date\((\d+)\)\//, '$1'));
+        if (!dotNetDateStr) {
+            return null; // o puedes retornar una cadena vacía: ''
+        }
+
+        var match = /\/Date\((\d+)\)\//.exec(dotNetDateStr);
+        if (!match) {
+            return null; // o manejar error con un valor por defecto
+        }
+
+        var timestamp = parseInt(match[1]);
         var date = new Date(timestamp);
 
         // Formatea la fecha como YYYY-MM-DD HH:mm:ss
@@ -318,8 +322,9 @@
                 $("#overlay").show();  // Mostrar el loader
             },
             success: function (result) {
-
+                console.log(result);
                 if (result && result.data && result.data.length > 0) {
+                    datosDashboard = result.data;
                     $("#overlay").hide();  // Ocultar el loader
                     // Mostrar total de órdenes
                     $('#totalOrdenes').html('<h1 style="color: blue; text-align: center; font-size: 30px; margin: 0; padding: 0;">' + result.total + '</h1>');
@@ -329,7 +334,7 @@
                     //$('#totalEntransito').html('<h1 style="color: purple; text-align: center; font-size: 30px; margin: 0; padding: 0;">' + totalEnTransito + '</h1>');
 
                     let totalPendientes = result.data.filter(x =>
-                        x.EventCodeIPick !== 'Terminado' && x.EventCodeIPick !== 'Entregado a cliente'
+                        x.EventCodeIPick === 'En transito' || x.EventCodeIPick === 'Entregado'
                     ).length;
 
                     $('#totalPendientes').html('<h1 style="color: orange; text-align: center; font-size: 30px; margin: 0; padding: 0;">' + totalPendientes + '</h1>');
@@ -345,7 +350,7 @@
                             if (filtroEstatus === 'Entregado a cliente') {
                                 return x.EventCodeIPick === 'Entregado a cliente' || x.EventCodeIPick === 'Terminado';
                             } else if (filtroEstatus === 'Pendientes') {
-                                return x.EventCodeIPick !== 'Entregado a cliente' && x.EventCodeIPick !== 'Terminado';
+                                return x.EventCodeIPick === 'En transito' || x.EventCodeIPick === 'Entregado';
                             } else if (filtroEstatus === 'Retrasadas') {
                                 if (!x.FechaRecoleccion || !x.FechaFinal) return false;
                                 // Omitir si la recolección y la entrega son iguales Y es 'Entregado a cliente'
@@ -379,7 +384,7 @@
                     function contarPendientesPorCarrier(data) {
                         let conteo = {};
                         data
-                            .filter(x => x.EventCodeIPick !== 'Terminado' && x.EventCodeIPick !== 'Entregado a cliente')
+                            .filter(x => x.EventCodeIPick === 'En transito' || x.EventCodeIPick === 'Entregado')
                             .forEach(item => {
                                 const carrier = item.Carrier || 'Sin Carrier';
                                 if (!conteo[carrier]) conteo[carrier] = 0;
@@ -460,27 +465,27 @@
                     var html = '<table>';
                     html += '<thead><tr>';
                     html += '<th>Orden</th>';
-                    html += '<th>Carrier</th>';
-                    html += '<th>Fecha Creacion</th>';
-                    //html += '<th>Estatus</th>';
-                    html += '<th>Tienda vende</th>';
+                    html += '<th>Metodo compra</th>';
                     html += '<th>Tienda Surte</th>';
-                    //html += '<th>Guía</th>';
+                    html += '<th>Carrier</th>';
+                    html += '<th>Fecha de orden</th>';
+                    html += '<th>Fecha de guia</th>';
+                    html += '<th>Fecha de recoleccion</th>';
+                    //html += '<th>Tienda vende</th>';
+                    
                     html += '<th>Tiempo en transito</th>';
-                    //html += '<th>Fecha Surtido</th>';
-                    //html += '<th>Fecha Guía</th>';
-                    //html += '<th>Tipo de Servicio</th>';
-                    //html += '<th>Fecha Recolección</th>';
-                    //html += '<th>Fecha Creación Evento</th>';
                     html += '<th>Estatus Carrier</th>';
-                    //html += '<th>Event Code IPick</th>';
                     html += '</tr></thead><tbody>';
 
                     dataFiltrada.forEach(function (item) {
                         var horas = getHoursDifference(item.FechaRecoleccion, item.FechaFinal);
                         var limiteHoras = limitesPorCarrier[item.Carrier] || limitesPorCarrier['default'];
+                        let tiendaVendeTexto = item.TiendaVende === '1198' ? 'En Línea' : 'En tienda';
+                        let colorClass = horas > limiteHoras ? 'rojo-tiempo' : '';
+                        let tiempoFormateado = formatearHorasDecimal(horas);
+                        let estatusMostrado = item.EventCodeIPick === 'Entregado' ? 'Entregado a Carrier' : item.EventCodeIPick;
 
-                        html += `<tr
+                        html += `<tr class="${colorClass}"
                         data-tiendavende="${item.TiendaVende || ''}"
                         data-tiendasurte="${item.TiendaSurte || ''}"
                         data-fecharecoleccion="${item.FechaRecoleccion ? parseDotNetDate(item.FechaRecoleccion) : ''}"
@@ -491,22 +496,16 @@
                         data-guia="${item.Guia || ''}"
                         >`;
                         html += `<td class="link"><a onclick="btnDetalleRecuperadasDetail('${item.NumeroOrden}')">${item.NumeroOrden}</a></td>`;
+
+                        html += '<td>' + tiendaVendeTexto + '</td>';
+                        html += '<td>' + item.TiendaSurte + '</td>';
                         html += '<td>' + item.Carrier + '</td>';
                         html += '<td>' + parseDotNetDate(item.FechaCreacion) + '</td>';
-                        //html += '<td>' + item.SupplyOrderStatusCatalog_Status + '</td>';
-                        html += '<td>' + item.TiendaVende + '</td>';
-                        html += '<td>' + item.TiendaSurte + '</td>';
-                        //html += '<td>' + item.Guia + '</td>';
-                        let colorClass = horas > limiteHoras ? 'rojo-tiempo' : '';
-                        let tiempoFormateado = formatearHorasDecimal(horas);
-                        html += `<td class="${colorClass}">${tiempoFormateado}</td>`;
-                        //html += '<td>' + parseDotNetDate(item.SupplyOrder_FechaSurtido) + '</td>';
-                        //html += '<td>' + parseDotNetDate(item.ShipmentTracking_FechaGuia) + '</td>';
-                        //html += '<td>' + item.CarrierRates_TipoServicio + '</td>';
-                        //html += '<td>' + parseDotNetDate(item.TrackShipment_FechaEvento) + '</td>';
-                        //html += '<td>' + parseDotNetDate(item.TrackShipment_CreatedDate) + '</td>';
-                        //html += '<td>' + item.EstatusCarrier + '</td>';
-                        let estatusMostrado = item.EventCodeIPick === 'Entregado' ? 'Entregado a Carrier' : item.EventCodeIPick;
+                        html += '<td>' + parseDotNetDate(item.FechaCreacionGuia) + '</td>';
+                        html += '<td>' + parseDotNetDate(item.FechaRecoleccion) + '</td>';
+                       
+                        html += `<td>${tiempoFormateado}</td>`;
+                        
                         html += '<td>' + estatusMostrado + '</td>';
                         html += '</tr>';
                     });
@@ -527,6 +526,79 @@
                 $("#overlay").hide();  // Ocultar el loader
             }
         });
+    }
+    function filtrarDatosDashboard(filtroEstatus = null) {
+        if (!Array.isArray(datosDashboard) || datosDashboard.length === 0) return;
+
+        let dataFiltrada = filtroEstatus
+            ? datosDashboard.filter(x => {
+                if (filtroEstatus === 'Entregado a cliente') {
+                    return x.EventCodeIPick === 'Entregado a cliente' || x.EventCodeIPick === 'Terminado';
+                } else if (filtroEstatus === 'Pendientes') {
+                    return x.EventCodeIPick === 'En transito' || x.EventCodeIPick === 'Entregado';
+                } else if (filtroEstatus === 'Retrasadas') {
+                    if (!x.FechaRecoleccion || !x.FechaFinal) return false;
+                    if (x.FechaRecoleccion === x.FechaFinal && x.EventCodeIPick === 'Entregado a cliente') return false;
+                    let horas = getHoursDifference(x.FechaRecoleccion, x.FechaFinal);
+                    let limite = x.Carrier === 'Rappi Cargo' ? 2 : 144;
+                    return horas > limite;
+                } else {
+                    return x.EventCodeIPick === filtroEstatus;
+                }
+            })
+            : datosDashboard;
+
+        renderizarTabla(dataFiltrada);
+    }
+    function renderizarTabla(data) {
+        if (!data || data.length === 0) {
+            $('#resultadoDashboard').html('<div class="alert alert-info">No hay registros para este estatus.</div>');
+            return;
+        }
+
+        let limitesPorCarrier = {
+            'Rappi Cargo': 2,
+            'default': 144
+        };
+
+        var html = '<table><thead><tr>';
+        html += '<th>Orden</th><th>Metodo compra</th><th>Tienda Surte</th><th>Carrier</th>';
+        html += '<th>Fecha de orden</th><th>Fecha de guia</th><th>Fecha de recoleccion</th>';
+        html += '<th>Tiempo en transito</th><th>Estatus Carrier</th></tr></thead><tbody>';
+
+        data.forEach(function (item) {
+            var horas = getHoursDifference(item.FechaRecoleccion, item.FechaFinal);
+            var limiteHoras = limitesPorCarrier[item.Carrier] || limitesPorCarrier['default'];
+            let tiendaVendeTexto = item.TiendaVende === '1198' ? 'En Línea' : 'En tienda';
+            let colorClass = horas > limiteHoras ? 'rojo-tiempo' : '';
+            let tiempoFormateado = formatearHorasDecimal(horas);
+            let estatusMostrado = item.EventCodeIPick === 'Entregado' ? 'Entregado a Carrier' : item.EventCodeIPick;
+
+            html += `<tr class="${colorClass}"
+            data-tiendavende="${item.TiendaVende || ''}"
+            data-tiendasurte="${item.TiendaSurte || ''}"
+            data-fecharecoleccion="${item.FechaRecoleccion ? parseDotNetDate(item.FechaRecoleccion) : ''}"
+            data-fechaguia="${item.FechaCreacionGuia ? parseDotNetDate(item.FechaCreacionGuia) : ''}"
+            data-tiposervicio="${item.TipoServicio || ''}"
+            data-fechaentrega="${item.FechaFinal ? parseDotNetDate(item.FechaFinal) : ''}"
+            data-fechacreacionevento="${item.FechaCreacion ? parseDotNetDate(item.FechaCreacion) : ''}"
+            data-guia="${item.Guia || ''}"
+        >`;
+
+            html += `<td class="link"><a onclick="btnDetalleRecuperadasDetail('${item.NumeroOrden}')">${item.NumeroOrden}</a></td>`;
+            html += `<td>${tiendaVendeTexto}</td>`;
+            html += `<td>${item.TiendaSurte}</td>`;
+            html += `<td>${item.Carrier}</td>`;
+            html += `<td>${item.FechaCreacion ? parseDotNetDate(item.FechaCreacion) : ''}</td>`;
+            html += `<td>${item.FechaCreacionGuia ? parseDotNetDate(item.FechaCreacionGuia) : ''}</td>`;
+            html += `<td>${item.FechaRecoleccion ? parseDotNetDate(item.FechaRecoleccion) : ''}</td>`;
+            html += `<td>${tiempoFormateado}</td>`;
+            html += `<td>${estatusMostrado}</td>`;
+            html += '</tr>';
+        });
+
+        html += '</tbody></table>';
+        $('#resultadoDashboard').html(html);
     }
 
 
@@ -551,8 +623,6 @@
                     <strong>Guía:</strong> ${guia}<br>
                     <strong>Tipo Servicio:</strong> ${tipoServicio}<br>
                     <hr style="margin: 8px 0;" />
-                    <strong>Fecha Guia:</strong> ${fechaguia}<br>
-                    <strong>Fecha Recolección:</strong> ${fecharecoleccion}<br>
                     <strong>Fecha Ultimo Estatus:</strong> ${fechaentrega}<br>
                 `;
 
@@ -688,14 +758,14 @@
         const filas = document.querySelectorAll('#resultadoDashboard table tbody tr');
 
         filas.forEach(fila => {
-            const celdaTiempo = fila.querySelector('td:nth-child(6)'); // 6ta columna: Tiempo en tránsito
-            if (celdaTiempo && celdaTiempo.classList.contains('rojo-tiempo')) {
+            if (fila.classList.contains('rojo-tiempo')) {
                 fila.style.display = '';
             } else {
                 fila.style.display = 'none';
             }
         });
     }
+
     function mostrarTodasLasOrdenes() {
         const filas = document.querySelectorAll('#resultadoDashboard table tbody tr');
         filas.forEach(fila => {
@@ -794,10 +864,10 @@
 
     // DATOS DE INICIO DE PAGINA
     const fechainicio = new Date();
-    fechainicio.setDate(fechainicio.getDate() - 7); // Hace 7 días
+    fechainicio.setDate(fechainicio.getDate() - 6); // Hace 7 días
 
     const fechafin = new Date();
-    fechafin.setDate(fechafin.getDate() + 1); // Mañana
+    fechafin.setDate(fechafin.getDate() + 1);
 
     const formatoFecha = fecha => {
         const año = fecha.getFullYear();
@@ -822,7 +892,26 @@
 </script>
 
 <style>
+    .link a {
+        display: inline-block;
+        padding: 6px 12px;
+        /*background-color: #eaf2ff;*/
+        cursor:pointer;
+        color: #b81c34;
+        font-weight: 600;
+        text-decoration: none;
+        border-radius: 6px;
+        transition: all 0.25s ease;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    }
 
+        .link a:hover {
+            background-color: #d2e3fc;
+            color: #0b57d0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            text-decoration: underline;
+            transform: translateY(-1px);
+        }
     :root {
         --color-primary: #6C9BCF;
         --color-danger: #FF0060;
@@ -893,102 +982,41 @@
     }
 
     .content {
-        margin: 70px 0px 0px 0px;
+        margin: 10px 0px 0px 0px;
     }
 
-    .encabezado {
-        position: fixed;
-        background-color: transparent;
-        padding: 0px 5px 0px 5px;
-        border-radius: 10px;
-    }
-
-    .custom-row {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-    }
-
-        .custom-row .col-md-2 {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
-    .custom-btn {
-        background-color: #b81c34;
-        color: white;
-        font-family: 'Gotham Rounded Book', Arial, sans-serif;
-        transition: background-color 0.3s, transform 0.2s; /* Efecto de transición para el hover */
-    }
-
-        .custom-btn:hover {
-            background-color: #ea1d2d; /* Cambio de color de fondo al pasar el mouse */
-            color: white;
-            transform: scale(1.02); /* Efecto de agrandado al pasar el mouse */
-        }
-
-    .icon-btn {
-        background-color: white;
-        color: black;
-        border: 2px solid #FF0060;
-        /*font-size: 30px;*/ /* Tamaño inicial del icono */
-        /*padding: 3px 6px 3px 6px;*/
-        transition: transform 0.3s, font-size 0.3s; /* Transiciones suaves */
-    }
-
-        .icon-btn:hover {
-            background-color: #b81c34;
-            color: white;
-            /*font-size: 32px;*/ /* Tamaño del icono cuando pasa el ratón */
-            transform: scale(1.02); /* Agranda el icono ligeramente */
-        }
-
-    .icon-size {
-        font-size: 18px;
-        /*color: #b81c34;*/
-        /*font-size: 30px;  Tamaño inicial del icono*/
-        /*transition: transform 0.3s, font-size 0.3s;  Transiciones suaves*/
-    }
-
-        .icon-size:hover {
-            /*font-size: 32px;*/
-            /*color: #ea1d2d;
-        font-size: 32px;  Tamaño del icono cuando pasa el ratón
-        transform: scale(1.02);  Agranda el icono ligeramente */
-        }
-
+    /***************NAV******************/
     .calendario {
         border-radius: 10px;
-        border: 2px solid #FF0060;
-        padding: 10px;
+        /*border: 2px solid #FF0060;*/
+        padding: 4px;
     }
 
         .calendario:hover {
             transform: scale(1.02); /* Agranda el icono ligeramente */
         }
-
     /* ESTILO PARA LOS DROPDOWN */
     .dropdown {
-        width: 250px;
-        position: relative;
+        width: 150px;
+        margin: 0px 0px 0px 0px;
     }
 
     /* Estilo para el contenido del dropdown */
     .dropdown-content {
         display: none;
-        z-index: 10000 !important;
         position: absolute;
-        background-color: #f9f9f9;
-        height: 200px;
+        color: #333;
+        background-color: #ffffff;
+        height: auto;
+        max-height: 400px;
         width: 200px;
         min-width: 250px;
         box-shadow: 0px 8px 16px rgba(0, 0, 0, 0.2);
-        border: 1px solid #ccc;
-        max-height: 400px;
+        z-index: 1;
+        /*border: 1px solid #ccc;*/
         overflow-y: auto;
-        resize: both;
-        overflow: auto;
+        resize: both; /* Permite cambiar el tamaño */
+        overflow: auto; /* Asegura que el contenido se ajuste al tamaño */
     }
 
 
@@ -1004,7 +1032,7 @@
 
     .dropdown button {
         width: 100%;
-        padding: 10px;
+        padding: 5px;
         text-align: left;
         display: flex;
         justify-content: space-between;
@@ -1018,49 +1046,61 @@
         font-size: 16px;
     }
 
-    /* Estilo para el contenido del dropdown */
-    .dropdown-carrier {
-        display: none;
-        position: relative;
-        background-color: #f9f9f9;
-        height: 200px;
-        width: 200px;
-        min-width: 250px;
-        box-shadow: 0px 8px 16px rgba(0, 0, 0, 0.2);
-        z-index: 9999;
-        border: 1px solid #ccc;
-        max-height: 400px;
-        overflow-y: auto;
-        resize: both; /* Permite cambiar el tamaño */
-        overflow: auto; /* Asegura que el contenido se ajuste al tamaño */
-    }
-
-
-        .dropdown-carrier label {
-            display: block;
-            padding: 8px;
-            cursor: pointer;
-        }
-
-            .dropdown-carrier label:hover {
-                background-color: #f1f1f1;
-            }
-
-    .dropdown button {
-        width: 100%;
-        padding: 10px;
-        text-align: left;
-        display: flex;
-        justify-content: space-between;
-    }
-
-    .showCarrier {
-        display: block;
-    }
     /* Estilo para el ícono de flecha */
-    .arrowCarrier {
+    .arrow2, .arrow3, .arrow4 {
         font-size: 16px;
     }
+    /***************NAV******************/
+
+    .contenido {
+        margin-left: 30px;
+    }
+
+    nav {
+        background-color: #2c3e50;
+        padding: 10px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        color: white;
+        margin-top: 0px;
+        max-width: 100%;
+    }
+
+        nav h1 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+    .buscador-container {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+    }
+
+    .form-control {
+        padding: 8px;
+        width: 300px;
+        border-radius: 4px;
+        border: none;
+        outline: none;
+        font-size: 14px;
+    }
+
+    .buscar {
+        padding: 8px 16px;
+        background-color: #3498db;
+        border: none;
+        border-radius: 4px;
+        color: white;
+        cursor: pointer;
+        font-size: 14px;
+        transition: background-color 0.3s ease;
+    }
+
+        .buscar:hover {
+            background-color: #2980b9;
+        }
 
     /*Tabla*/
     table {
@@ -1198,5 +1238,7 @@
             .dropdown-menu-exportar div:last-child {
                 border-bottom: none;
             }
-
+    .invisible {
+        visibility: hidden;
+    }
 </style>

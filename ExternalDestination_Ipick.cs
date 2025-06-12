@@ -12,7 +12,7 @@ namespace TorreControl
     using System;
     using System.Collections.Generic;
     
-    public partial class ExternalDestination_alias
+    public partial class ExternalDestination_Ipick
     {
         public int Id { get; set; }
         public string ExternalId { get; set; }

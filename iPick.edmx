@@ -682,7 +682,7 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
           <Property Name="CreatedDate" Type="DateTime" Precision="3" />
           <Property Name="OrderTypeId" Type="Int32" />
           <NavigationProperty Name="SupplyOrderDetail" Relationship="Self.FK__SupplyOrd__Suppl__55F4C372" FromRole="SupplyOrder" ToRole="SupplyOrderDetail" />
-          <NavigationProperty Name="ExternalDestinations" Relationship="GNCiPickModel.FK__ExternalD__Suppl__46B27FE2" FromRole="SupplyOrder" ToRole="ExternalDestination" />
+          <NavigationProperty Name="ExternalDestination" Relationship="GNCiPickModel.FK__ExternalD__Suppl__46B27FE2" FromRole="SupplyOrder" ToRole="ExternalDestination" />
           <NavigationProperty Name="Request" Relationship="GNCiPickModel.FK__SupplyOrd__Reque__503BEA1C" FromRole="SupplyOrder" ToRole="Request" />
         </EntityType>
         <EntityType Name="SupplyOrderDetail">
@@ -746,10 +746,10 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
             <End Role="CarriersCatalog" EntitySet="CarriersCatalog" />
             <End Role="PostalCodeAndStore" EntitySet="PostalCodeAndStore" />
           </AssociationSet>
-          <EntitySet Name="ExternalDestination_alias" EntityType="GNCiPickModel.ExternalDestination_alias" />
+          <EntitySet Name="ExternalDestination" EntityType="GNCiPickModel.ExternalDestination_Ipick" />
           <AssociationSet Name="FK__ExternalD__Suppl__46B27FE2" Association="GNCiPickModel.FK__ExternalD__Suppl__46B27FE2">
             <End Role="SupplyOrder" EntitySet="SupplyOrder" />
-            <End Role="ExternalDestination" EntitySet="ExternalDestination_alias" />
+            <End Role="ExternalDestination" EntitySet="ExternalDestination" />
           </AssociationSet>
           <EntitySet Name="VIEW_IPICK_PRODUCTOS_SAT_KEY" EntityType="GNCiPickModel.VIEW_IPICK_PRODUCTOS_SAT_KEY" />
           <EntitySet Name="VIEW_IPICK_TIENDAS_INV" EntityType="GNCiPickModel.VIEW_IPICK_TIENDAS_INV" />
@@ -997,28 +997,6 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
               <PropertyRef Name="CarrierId" />
             </Dependent>
           </ReferentialConstraint>
-        </Association>
-        <EntityType Name="ExternalDestination_alias">
-          <Key>
-            <PropertyRef Name="Id" />
-          </Key>
-          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
-          <Property Name="ExternalId" Type="String" Nullable="false" MaxLength="250" FixedLength="false" Unicode="true" />
-          <Property Name="Name" Type="String" Nullable="false" MaxLength="250" FixedLength="false" Unicode="true" />
-          <Property Name="Phone" Type="String" Nullable="false" MaxLength="250" FixedLength="false" Unicode="true" />
-          <Property Name="State" Type="String" Nullable="false" MaxLength="250" FixedLength="false" Unicode="true" />
-          <Property Name="City" Type="String" Nullable="false" MaxLength="250" FixedLength="false" Unicode="true" />
-          <Property Name="Street" Type="String" Nullable="false" MaxLength="250" FixedLength="false" Unicode="true" />
-          <Property Name="Suburb" Type="String" Nullable="false" MaxLength="250" FixedLength="false" Unicode="true" />
-          <Property Name="Number" Type="String" Nullable="false" MaxLength="250" FixedLength="false" Unicode="true" />
-          <Property Name="PostalCode" Type="String" Nullable="false" MaxLength="5" FixedLength="false" Unicode="true" />
-          <Property Name="AddressReference" Type="String" Nullable="false" MaxLength="250" FixedLength="false" Unicode="true" />
-          <Property Name="CreatedDate" Type="DateTime" Precision="3" />
-          <NavigationProperty Name="SupplyOrder" Relationship="GNCiPickModel.FK__ExternalD__Suppl__46B27FE2" FromRole="ExternalDestination" ToRole="SupplyOrder" />
-        </EntityType>
-        <Association Name="FK__ExternalD__Suppl__46B27FE2">
-          <End Type="GNCiPickModel.SupplyOrder" Role="SupplyOrder" Multiplicity="1" />
-          <End Type="GNCiPickModel.ExternalDestination_alias" Role="ExternalDestination" Multiplicity="*" />
         </Association>
         <EntityType Name="VIEW_IPICK_PRODUCTOS_SAT_KEY">
           <Key>
@@ -1345,6 +1323,28 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
           <Property Name="ExpirationDate" Type="DateTime" Precision="3" />
           <Property Name="Attempt" Type="Int32" />
         </EntityType>
+        <EntityType Name="ExternalDestination_Ipick">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="ExternalId" Type="String" Nullable="false" MaxLength="250" FixedLength="false" Unicode="true" />
+          <Property Name="Name" Type="String" Nullable="false" MaxLength="250" FixedLength="false" Unicode="true" />
+          <Property Name="Phone" Type="String" Nullable="false" MaxLength="250" FixedLength="false" Unicode="true" />
+          <Property Name="State" Type="String" Nullable="false" MaxLength="250" FixedLength="false" Unicode="true" />
+          <Property Name="City" Type="String" Nullable="false" MaxLength="250" FixedLength="false" Unicode="true" />
+          <Property Name="Street" Type="String" Nullable="false" MaxLength="250" FixedLength="false" Unicode="true" />
+          <Property Name="Suburb" Type="String" Nullable="false" MaxLength="250" FixedLength="false" Unicode="true" />
+          <Property Name="Number" Type="String" Nullable="false" MaxLength="250" FixedLength="false" Unicode="true" />
+          <Property Name="PostalCode" Type="String" Nullable="false" MaxLength="5" FixedLength="false" Unicode="true" />
+          <Property Name="AddressReference" Type="String" Nullable="false" MaxLength="250" FixedLength="false" Unicode="true" />
+          <Property Name="CreatedDate" Type="DateTime" Precision="3" />
+          <NavigationProperty Name="SupplyOrder" Relationship="GNCiPickModel.FK__ExternalD__Suppl__46B27FE2" FromRole="ExternalDestination" ToRole="SupplyOrder" />
+        </EntityType>
+        <Association Name="FK__ExternalD__Suppl__46B27FE2">
+          <End Type="GNCiPickModel.SupplyOrder" Role="SupplyOrder" Multiplicity="1" />
+          <End Type="GNCiPickModel.ExternalDestination_Ipick" Role="ExternalDestination" Multiplicity="*" />
+        </Association>
       </Schema>
     </edmx:ConceptualModels>
     <!-- C-S mapping content -->
@@ -1581,24 +1581,6 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
             </EndProperty>
             <Condition ColumnName="CarrierId" IsNull="false" />
           </AssociationSetMapping>
-          <EntitySetMapping Name="ExternalDestination_alias">
-            <EntityTypeMapping TypeName="GNCiPickModel.ExternalDestination_alias">
-              <MappingFragment StoreEntitySet="ExternalDestination">
-                <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
-                <ScalarProperty Name="AddressReference" ColumnName="AddressReference" />
-                <ScalarProperty Name="PostalCode" ColumnName="PostalCode" />
-                <ScalarProperty Name="Number" ColumnName="Number" />
-                <ScalarProperty Name="Suburb" ColumnName="Suburb" />
-                <ScalarProperty Name="Street" ColumnName="Street" />
-                <ScalarProperty Name="City" ColumnName="City" />
-                <ScalarProperty Name="State" ColumnName="State" />
-                <ScalarProperty Name="Phone" ColumnName="Phone" />
-                <ScalarProperty Name="Name" ColumnName="Name" />
-                <ScalarProperty Name="ExternalId" ColumnName="ExternalId" />
-                <ScalarProperty Name="Id" ColumnName="Id" />
-              </MappingFragment>
-            </EntityTypeMapping>
-          </EntitySetMapping>
           <AssociationSetMapping Name="FK__ExternalD__Suppl__46B27FE2" TypeName="GNCiPickModel.FK__ExternalD__Suppl__46B27FE2" StoreEntitySet="ExternalDestination">
             <EndProperty Name="ExternalDestination">
               <ScalarProperty Name="Id" ColumnName="Id" />
@@ -1784,6 +1766,24 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
                 <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
                 <ScalarProperty Name="CarrierId" ColumnName="CarrierId" />
                 <ScalarProperty Name="RequestId" ColumnName="RequestId" />
+                <ScalarProperty Name="Id" ColumnName="Id" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="ExternalDestination">
+            <EntityTypeMapping TypeName="GNCiPickModel.ExternalDestination_Ipick">
+              <MappingFragment StoreEntitySet="ExternalDestination">
+                <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
+                <ScalarProperty Name="AddressReference" ColumnName="AddressReference" />
+                <ScalarProperty Name="PostalCode" ColumnName="PostalCode" />
+                <ScalarProperty Name="Number" ColumnName="Number" />
+                <ScalarProperty Name="Suburb" ColumnName="Suburb" />
+                <ScalarProperty Name="Street" ColumnName="Street" />
+                <ScalarProperty Name="City" ColumnName="City" />
+                <ScalarProperty Name="State" ColumnName="State" />
+                <ScalarProperty Name="Phone" ColumnName="Phone" />
+                <ScalarProperty Name="Name" ColumnName="Name" />
+                <ScalarProperty Name="ExternalId" ColumnName="ExternalId" />
                 <ScalarProperty Name="Id" ColumnName="Id" />
               </MappingFragment>
             </EntityTypeMapping>

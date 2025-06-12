@@ -15,7 +15,7 @@
         <EntityTypeShape EntityType="GNCiPickModel.PostalCode" Width="1.5" PointX="3" PointY="13.25" />
         <AssociationConnector Association="GNCiPickModel.FK_PostalCode_CarrierId" />
         <AssociationConnector Association="GNCiPickModel.FK_PostalCodeAndStore_CarrierId" />
-        <EntityTypeShape EntityType="GNCiPickModel.ExternalDestination_alias" Width="1.5" PointX="3" PointY="16.5" />
+        <EntityTypeShape EntityType="GNCiPickModel.ExternalDestination_Ipick" Width="1.5" PointX="3" PointY="0.75" />
         <AssociationConnector Association="GNCiPickModel.FK__ExternalD__Suppl__46B27FE2" />
         <EntityTypeShape EntityType="GNCiPickModel.VIEW_IPICK_PRODUCTOS_SAT_KEY" Width="1.5" PointX="9.375" PointY="9.75" />
         <EntityTypeShape EntityType="GNCiPickModel.VIEW_IPICK_TIENDAS_INV" Width="1.5" PointX="10.375" PointY="0.75" />

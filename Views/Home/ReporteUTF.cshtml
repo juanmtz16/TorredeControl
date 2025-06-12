@@ -24,7 +24,7 @@
         <input class="calendario" type="date" id="FechaDesde" value="@ViewBag.FechaIni" />
     </div>
     <div style="display: inline-block;">
-        <label class="col-form-label" >Fecha Final:</label>
+        <label class="col-form-label">Fecha Final:</label>
         <input class="calendario" type="date" id="FechaHasta" value="@ViewBag.FechaFin" />
     </div>
     <div class="buscador-container">
@@ -93,7 +93,7 @@
         var vlFechaIni = $('#FechaDesde').val();
         var vlFechaFin = $('#FechaHasta').val();
         // Activar el radio button de "Resumen"
-        $('#resumen').prop('checked', true);  // Esto marca el radio button
+        $('#resumen').prop('checked', true);
 
         if (new Date(vlFechaIni) > new Date(vlFechaFin)) {
             alert("La fecha de inicio no puede ser posterior a la fecha final.");
@@ -535,7 +535,7 @@
     /* Ocultar los radio buttons */
     input[type="radio"] {
         display: none;
-        margin:0;
+        margin: 0;
     }
 
     /* Estilos de los labels como botones */
@@ -652,12 +652,14 @@
         border-radius: 30px;
         box-shadow: revert-layer;
     }
+
     .enc {
         display: flex;
         justify-content: center;
         height: 40px;
         width: 100%;
     }
+
     .con {
         height: auto;
         width: 100%;

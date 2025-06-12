@@ -18,7 +18,7 @@
 </head>
 <br />
 <body>
-    <nav>
+    <nav id="navPrincipal" class="invisible">
         <h1 style="margin:0px 30px 0px 0px;">Pick & Pack</h1>
         <div style="display: inline-block;">
             <label class="col-form-label" style="font-size: 14px; margin-right: 5px;">Fecha Inicio:</label>
@@ -28,7 +28,7 @@
             <label class="col-form-label" style="font-size: 14px; margin-right: 5px;">Fecha Final:</label>
             <input id="FechaFin" type="date" value="@ViewBag.FechaHoy" class="calendario" />
         </div>
-       
+
         <div class="dropdown">
             <button class="calendario" style="background-color: white;" onclick="toggleDropdown('myDropdown', 'arrow')">Tienda Surtido: <i id="arrow" class="arrow fas fa-chevron-down"></i></button>
             <div id="myDropdown" class="dropdown-content">
@@ -149,6 +149,9 @@
 
     //// DROPDOWN TIENDAS Y CARRIER
 
+    window.addEventListener('load', function () {
+        document.getElementById('navPrincipal').classList.remove('invisible');
+    });
     // Función para alternar la visibilidad del dropdown
     function toggleDropdown(dropdownId, arrowId) {
         const allDropdowns = document.querySelectorAll('.dropdown-content');
@@ -847,7 +850,7 @@
         display: none;
         position: absolute;
         color: #333;
-        background-color: #f9f9f9;
+        background-color: white;
         height: auto;
         max-height: 400px;
         width: 200px;
@@ -1165,5 +1168,8 @@
         height: auto !important;
         display: block;
         margin: 0 20px 0 20px;
+    }
+    .invisible {
+        visibility: hidden;
     }
 </style>

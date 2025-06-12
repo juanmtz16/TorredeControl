@@ -369,13 +369,13 @@
     <Compile Include="ExternalDestination.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
     </Compile>
-    <Compile Include="ExternalDestination_alias.cs">
+    <Compile Include="GetConfigParameter_Result.cs">
       <DependentUpon>iPick.tt</DependentUpon>
     </Compile>
     <Compile Include="ExternalDestination_Alterno.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
     </Compile>
-    <Compile Include="GetConfigParameter_Result.cs">
+    <Compile Include="ExternalDestination_Ipick.cs">
       <DependentUpon>iPick.tt</DependentUpon>
     </Compile>
     <Compile Include="getEOMSupplyHistory_Result.cs">
@@ -519,12 +519,14 @@
     <Compile Include="Models\VMapi.cs" />
     <Compile Include="Models\VMDetalleOmni.cs" />
     <Compile Include="Models\VMdetprod.cs" />
+    <Compile Include="Models\VMMetodoEntrega.cs" />
     <Compile Include="Models\VMordermerch.cs" />
     <Compile Include="Models\VMOrdRec.cs" />
     <Compile Include="Models\VMPickPack.cs" />
     <Compile Include="Models\VMAlert.cs" />
     <Compile Include="Models\VMRappi.cs" />
     <Compile Include="Models\VMReporteUTF.cs" />
+    <Compile Include="Models\VMSinGuia.cs" />
     <Compile Include="MotivosRechazos.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
     </Compile>

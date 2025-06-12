@@ -8,11 +8,12 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
     <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     @*<link rel="stylesheet" type="text/css" href="~/Content/loader.css">*@
 </head>
 <body>
     <nav>
-        <div id="titleNoreply"></div>
+        <div id="titleNoreply"><h1>Órdenes no asignadas a ningún carrier</h1></div>
     </nav>
     <!-- Loader (spinner) -->
     <div id="overlay" class="overlay">
@@ -21,23 +22,87 @@
     <div id="windowForAssign3">
 
     </div>
-    <div style="margin: 30px 30px 30px 60px;">
-        <div id="titleNoreply"></div>
-
-        <div id="busExp" style="display: flex; justify-content: flex-end; margin: 0 30px 0 0;">
-            <div style="display: flex; justify-content: flex-end; align-items: center; margin: 10px 0 15px 0;">
-                <button class="btn-exportar" onclick="refrescarPantalla()"><i class="fas fa-refresh"></i></button>
-                <div id="exportDropdownContainer" style="position: relative;">
-                    <button id="btnExportarDropdown" class="btn-exportar" onclick="toggleExportDropdown()"><i class="fas fa-download"></i></button>
-                    <div id="exportDropdownMenu" class="dropdown-menu-exportar" style="display: none;">
-                        <div onclick="exportarTabla('csv')">Exportar como CSV</div>
-                        <div onclick="exportarTabla('xlsx')">Exportar como Excel</div>
-                    </div>
+    <div style="display: flex; padding: 20px;">
+        <!-- Columna izquierda: tarjetas -->
+        <div class="columna-izquierda">
+            <div class="totales-container">
+                <div class="tarjeta-total" onclick="CargarOrdenes()">
+                    <div class="icono"><i class="fas fa-box-open"></i></div>
+                    <div class="titulo">Órdenes</div>
+                    <div id="totalOrdenes" class="valor">--</div>
                 </div>
-                <input type="text" id="buscadorTabla" class="form-control" placeholder="Buscar en resultados..." onkeyup="filtrarTabla()" style="width: 250px; max-width: 500px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2); " />
+                <div class="tarjeta-total" onclick="CargarOrdenes('Entrega Express')">
+                    <div class="icono"><i class="fas fa-motorcycle"></i></div>
+                    <div class="titulo">Express</div>
+                    <div id="totalExpress" class="valor">--</div>
+                </div>
+                <div class="tarjeta-total" onclick="CargarOrdenes('Entrega Estandar')">
+                    <div class="icono"><i class="fas fa-truck-moving"></i></div>
+                    <div class="titulo">Estandar</div>
+                    <div id="totalEstandar" class="valor">--</div>
+                </div>
+                <div class="tarjeta-total" onclick="CargarOrdenes('Pendientes')">
+                    <div class="icono"><i class="fas fa-hourglass-half"></i></div>
+                    <div class="titulo">Pendientes</div>
+                    <div id="totalPendientes" class="valor">--</div>
+                </div>
             </div>
         </div>
-        <div id="resultadoDashboard" class="tabla-scroll" style="margin: 0 20px 40px 0; padding: 0;"></div>
+
+        <!-- Columna derecha: tabla y botones -->
+        <div class="columna-derecha">
+            <div id="busExp" style="display: flex; justify-content: flex-end; margin: 0 30px 0 0;">
+                <div style="display: flex; justify-content: flex-end; align-items: center; margin: 0 0 0 0;">
+                    <button class="btn-exportar" onclick="refrescarPantalla()"><i class="fas fa-refresh"></i></button>
+                    <div id="exportDropdownContainer" style="position: relative;">
+                        <button id="btnExportarDropdown" class="btn-exportar" onclick="toggleExportDropdown()"><i class="fas fa-download"></i></button>
+                        <div id="exportDropdownMenu" class="dropdown-menu-exportar" style="display: none;">
+                            <div onclick="exportarTabla('csv')">Exportar como CSV</div>
+                            <div onclick="exportarTabla('xlsx')">Exportar como Excel</div>
+                        </div>
+                    </div>
+                    <input type="text" id="buscadorTabla" class="form-control" placeholder="Buscar en resultados..." onkeyup="filtrarTabla()" style="width: 100%; max-width: 350px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);" />
+                </div>
+            </div>
+            <div id="resultadoDashboard">
+                <div class="tabla-scroll">
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="modalEditarOrden" class="modal-overlay" style="display:none;">
+        <div class="modal-contenido">
+            <span class="cerrar-modal" onclick="cerrarModalEditar()">&times;</span>
+            <h2>Editar Direccion</h2>
+            <form id="formEditarOrden">
+                <input type="hidden" id="editarIdSupplyOrder" />
+
+                <label>Número de Orden:</label>
+                <input type="text" id="editarNumeroOrden" disabled />
+
+                <label>Calle:</label>
+                <input type="text" id="editarCalle" />
+
+                <label>Numero:</label>
+                <input type="text" id="editarNumero" />
+
+                <label>Colonia:</label>
+                <input type="text" id="editarColonia" />
+
+                <label>Ciudad:</label>
+                <input type="text" id="editarCiudad" />
+
+                <label>Estado:</label>
+                <input type="text" id="editarEstado" />
+
+                <label>Código Postal:</label>
+                <input type="text" id="editarCodigoPostal" />
+                <div id="mensajeErrorCampos" style="color: red; margin-top: 10px; display: none;">
+                    Por favor completa todos los campos antes de guardar.
+                </div>
+                <button type="button" onclick="guardarCambiosOrden()">Guardar Cambios</button>
+            </form>
+        </div>
     </div>
 </body>
 </html>
@@ -51,9 +116,6 @@
             location.reload();
         }
     }
-
-    // Crear un temporizador que refresque la página cada 30 segundos
-    setInterval(refrescarPantalla, 30000);
 
     document.getElementById('overlay').style.display = 'block';
     document.getElementById('busExp').style.display = 'none';
@@ -107,104 +169,200 @@
             ('0' + date.getSeconds()).slice(-2);
     }
 
-    function CargarOrdenes() {
+    function CargarOrdenes(filtroMetodoEntrega = null) {
         $.get('@Url.Action("OrdenesNoAsignadas", "Home")', function (response) {
             console.log("Respuesta OrdenesNoAsignadas", response);
             if (response.success && response.ord.length > 0) {
-                var ordenes = response.ord.map(function (o) {
-                    return o.cust_order_no;
-                });
-
                 document.getElementById('overlay').style.display = 'block';
+                document.getElementById('totalOrdenes').textContent = response.totalOrdenes;
+                document.getElementById('totalExpress').textContent = response.totalEnvioExpress;
+                document.getElementById('totalEstandar').textContent = response.totalEnvioEstandar;
+                document.getElementById('totalPendientes').textContent = response.totalOrdenesIpick;
+                var ordipick = response.ordenesIpick;
+                if (filtroMetodoEntrega === 'Pendientes') {
 
-                // Enviar cada orden a ValidarOrden
-                var peticiones = ordenes.map(function (orden) {
-                    return $.get('@Url.Action("ValidarOrden", "Home")', { no_pedido: orden });
-                });
-
-                Promise.all(peticiones).then(function (resultados) {
-                    $("#overlay").hide();
-                    console.log("Resultados ValidarOrden", resultados);
-
-                    var ordenesValidas = resultados
-                        .filter(r => {
-                            if (!r.success || r.order == null) return false;
-
-                            let fechaCreacion = new Date(r.order.OrderDate);
-                            let ahora = new Date();
-                            let diferenciaEnMs = ahora - fechaCreacion;
-                            let diferenciaEnHoras = diferenciaEnMs / (1000 * 60 * 60);
-
-                            return diferenciaEnHoras > 1;
-                        })
-                        .map(r => ({
-                            FechaCreacion: r.order.OrderDate,
-                            NumeroOrden: r.order.OrderExternalOrderID,
-                            MetodoCompra: r.order.OrderPaymentType,
-                            TipoOrden: r.order.OrderType,
-                            Nombre: r.order.OrderContact,
-                            CodigoPostal: r.order.OrderShippingZip,
-                            Direccion1: r.order.OrderShippingAddress1,
-                            Direccion2: r.order.OrderShippingAddress2,
-                            Colonia: r.order.OrderShippingCity,
-                            Pais: r.order.OrderShippingCountry,
-                            PaisCode: r.order.OrderShippingCountryCode,
-                            PaisCode2: r.order.OrderShippingStateProvince
-                        }));
-
-                    $('#titleNoreply').html('<h1>Órdenes no asignadas a ningún carrier</h1>');
-
-                    if (ordenesValidas.length > 0) {
+                    if (ordipick.length > 0) {
                         document.getElementById('busExp').style.display = 'block';
 
                         var html = '<table>';
                         html += '<thead><tr>';
-                        html += '<th>Fecha Creación</th>';
+                        html += '<th>Fecha de orden</th>';
                         html += '<th>Orden</th>';
-                        html += '<th>Metodo de compra</th>';
-                        html += '<th>Tipo</th>';
-                        html += '<th>Nombre</th>';
+                        html += '<th>Calle</th>';
+                        html += '<th>Numero</th>';
+                        html += '<th>Colonia</th>';
+                        html += '<th>Ciudad</th>';
+                        html += '<th>Estado</th>';
                         html += '<th>Codigo Postal</th>';
-                        html += '<th>Direccion</th>';
-                        //html += '<th>Direccion 2</th>';
-                        //html += '<th>Colonia</th>';
-                        //html += '<th>Pais</th>';
-                        //html += '<th>Pais 2</th>';
-                        //html += '<th>Pais 3</th>';
+                        html += '<th>Editar</th>';
                         html += '</tr></thead><tbody>';
 
-                        ordenesValidas.forEach(function (item) {
+                        ordipick.forEach(function (item) {
+
                             html += '<tr>';
                             html += '<td>' + parseDotNetDate(item.FechaCreacion) + '</td>';
                             html += `<td class="link"><a onclick="btnDetalleRecuperadasDetail('${item.NumeroOrden}')">${item.NumeroOrden}</a></td>`;
-                            html += '<td>' + item.MetodoCompra + '</td>';
-                            html += '<td>' + item.TipoOrden + '</td>';
-                            html += '<td>' + item.Nombre + '</td>';
+                            html += '<td>' + item.Street + '</td>';
+                            html += '<td>' + item.Number + '</td>';
+                            html += '<td>' + item.Suburb + '</td>';
+                            html += '<td>' + item.Ciudad + '</td>';
+                            html += '<td>' + item.Estado + '</td>';
                             html += '<td>' + item.CodigoPostal + '</td>';
-                            html += '<td>' + item.Direccion1 + ' ' + item.Direccion2 + ' ' + item.Colonia + ' ' + item.PaisCode2 + ' '  + ' ' + item.Pais + '</td>';
-                            //html += '<td>' + item.Direccion2 + '</td>';
-                            //html += '<td>' + item.Colonia + '</td>';
-                            //html += '<td>' + item.Pais + '</td>';
-                            //html += '<td>' + item.PaisCode + '</td>';
-                            //html += '<td>' + item.PaisCode2 + '</td>';
+                            html += `<td><button class="btn-editar" onclick="abrirEditorOrden('${item.NumeroOrden}', ${item.Id_SupplyOrder})"><div><i class="fas fa-pencil"></i></div></button></td>`;
                             html += '</tr>';
                         });
 
                         html += '</tbody></table>';
                         $('#resultadoDashboard').html(html);
+                        document.getElementById('overlay').style.display = 'none';
                     } else {
                         $('#resultadoDashboard').html('<div class="alert alert-warning">No se encontraron resultados.</div>');
+                        document.getElementById('overlay').style.display = 'none';
                     }
-                }).catch(function (error) {
-                    console.error("Error en alguna petición a ValidarOrden", error);
-                    $("#overlay").hide();
-                });
+                } else {
+                    var ordenes = response.ord.map(function (o) {
+                        return {
+                            numero: o.cust_order_no,
+                            fechaSurtido: o.transaction_date,
+                            metodo: o.metodo
+                        };
+                    });
+
+                    document.getElementById('overlay').style.display = 'block';
+
+                    // Enviar cada orden a ValidarOrden
+                    var peticiones = ordenes.map(function (orden) {
+                        return $.get('@Url.Action("ValidarOrden", "Home")', {
+                            no_pedido: orden.numero
+                        });
+                    });
+
+                    Promise.all(peticiones).then(function (resultados) {
+                        $("#overlay").hide();
+                        console.log("Resultados ValidarOrden", resultados);
+
+                        var ordenesValidas = resultados
+                            .filter(r => r.success && r.order != null)
+                            .map((r, i) => ({
+                                FechaCreacion: r.order.OrderDate,
+                                NumeroOrden: r.order.OrderExternalOrderID,
+                                MetodoCompra: r.order.OrderPaymentType,
+                                TipoOrden: r.order.OrderType,
+                                Nombre: r.order.OrderContact,
+                                CodigoPostal: r.order.OrderShippingZip,
+                                Direccion1: r.order.OrderShippingAddress1,
+                                Direccion2: r.order.OrderShippingAddress2,
+                                Colonia: r.order.OrderShippingCity,
+                                Pais: r.order.OrderShippingCountry,
+                                PaisCode: r.order.OrderShippingCountryCode,
+                                PaisCode2: r.order.OrderShippingStateProvince,
+                                FechaSurtido: response.ord[i].transaction_date,
+                                MetodoEntrega: response.ord[i].metodo
+                        }));
+
+                        if (filtroMetodoEntrega) {
+                            ordenesValidas = ordenesValidas.filter(o => o.MetodoEntrega === filtroMetodoEntrega);
+                        }
+
+                        if (ordenesValidas.length > 0) {
+                            document.getElementById('busExp').style.display = 'block';
+
+                            var html = '<table>';
+                            html += '<thead><tr>';
+                            html += '<th>Fecha de orden</th>';
+                            html += '<th>Orden</th>';
+                            html += '<th>Método de compra</th>';
+                            html += '<th>Método de entrega</th>';
+                            html += '<th>Direccion de entrega</th>';
+                            html += '<th>Codigo Postal</th>';
+                            html += '<th>Fecha de surtido</th>';
+                            html += '<th>Tiempo de espera</th>';
+                            html += '</tr></thead><tbody>';
+
+                            ordenesValidas.forEach(function (item) {
+                                var horas = getHoursDifference(item.FechaCreacion, new Date().toISOString());
+                                let tiempoFormateado = formatearHorasDecimal(horas);
+
+                                html += '<tr>';
+                                html += '<td>' + parseDotNetDate(item.FechaSurtido) + '</td>';
+                                html += `<td class="link"><a onclick="btnDetalleRecuperadasDetail('${item.NumeroOrden}')">${item.NumeroOrden}</a></td>`;
+                                html += '<td>' + item.MetodoCompra + '</td>';
+                                html += '<td>' + item.MetodoEntrega + '</td>';
+                                html += '<td>' + item.Direccion1 + ' ' + item.Direccion2 + ' ' + item.Colonia + ' ' + item.PaisCode2 + ' ' + item.Pais + '</td>';
+                                html += '<td>' + item.CodigoPostal + '</td>';
+                                html += '<td>' + parseDotNetDate(item.FechaCreacion) + '</td>';
+                                html += '<td>' + tiempoFormateado + ' </td>';
+                                html += '</tr>';
+                            });
+
+                            html += '</tbody></table>';
+                            $('#resultadoDashboard').html(html);
+                        } else {
+                            $('#resultadoDashboard').html('<div class="alert alert-warning">No se encontraron resultados.</div>');
+                        }
+                    }).catch(function (error) {
+                        console.error("Error en alguna petición a ValidarOrden", error);
+                        $("#overlay").hide();
+                    });
+                }
+
             } else {
                 $('#resultadoDashboard').html('<div class="alert alert-warning">Por el momento, no se encontraron órdenes no asignadas.</div>');
                 document.getElementById('overlay').style.display = 'none';
             }
         });
     }
+
+    // CALCULO DE TIEMPO DE LAS FECHAS
+    function getHoursDifference(fechaCreacionStr, fechaSurtidoStr) {
+        function parseFecha(fechaStr) {
+            if (typeof fechaStr === 'string' && fechaStr.startsWith('/Date(')) {
+                return new Date(parseInt(fechaStr.replace(/\/Date\((\d+)\)\//, '$1')));
+            } else {
+                return new Date(fechaStr);
+            }
+        }
+
+        var fechaCreacion = parseFecha(fechaCreacionStr);
+        var fechaSurtido = parseFecha(fechaSurtidoStr);
+
+        if (isNaN(fechaCreacion) || isNaN(fechaSurtido)) {
+            return NaN;
+        }
+
+        var diferenciaMs = fechaSurtido.getTime() - fechaCreacion.getTime();
+        var diferenciaHoras = diferenciaMs / (1000 * 60 * 60);
+        return diferenciaHoras.toFixed(2);
+    }
+    // FORMATEAR HORAS DECIMAL
+    function formatearHorasDecimal(decimalHoras) {
+        // Validación: si es null, undefined o NaN
+        if (decimalHoras == null || isNaN(decimalHoras)) {
+            return 'Sin fecha';
+        }
+        let totalMinutos = Math.round(decimalHoras * 60);
+
+        let dias = Math.floor(totalMinutos / 1440); // 1440 = 24 * 60
+        totalMinutos %= 1440;
+
+        let horas = Math.floor(totalMinutos / 60);
+        let minutos = totalMinutos % 60;
+
+        let resultado = '';
+
+        if (dias > 0) {
+            resultado += dias + ' día' + (dias > 1 ? 's' : '') + ' ';
+        }
+        if (horas > 0) {
+            resultado += horas + ' hora' + (horas > 1 ? 's' : '') + ' ';
+        }
+        if (minutos > 0 || resultado === '') {
+            resultado += minutos + ' minuto' + (minutos !== 1 ? 's' : '');
+        }
+
+        return resultado.trim();
+    }
+
     // DATOS DE CADA ORDEN
 
     function btnDetalleRecuperadasDetail(orden) {
@@ -229,7 +387,7 @@
     function createAndShowPopup3() {
         $("#windowForAssign3").kendoWindow({
             width: "70%",
-            height: "60%",
+            height: "70%",
             modal: true,
             iframe: true,
             resizable: false,
@@ -292,6 +450,128 @@
 
         XLSX.writeFile(wb, "NoReply.xlsx");
     }
+    // SECCION PARA EDITAR ORDENES *********************
+
+    function abrirEditorOrden(numeroOrden, idSupplyOrder) {
+        const fila = [...document.querySelectorAll("#resultadoDashboard table tbody tr")].find(tr =>
+            tr.querySelector("a")?.textContent === numeroOrden);
+
+        if (!fila) return;
+
+        const celdas = fila.querySelectorAll("td");
+
+        const street = celdas[2].textContent.trim();
+        const number = celdas[3].textContent.trim();
+        const suburb = celdas[4].textContent.trim();
+        const ciudad = celdas[5].textContent.trim();
+        const estado = celdas[6].textContent.trim();
+        const codigopostal = celdas[7].textContent.trim();
+
+        // Llenar los campos del formulario
+        document.getElementById("editarIdSupplyOrder").value = idSupplyOrder;
+        document.getElementById("editarNumeroOrden").value = numeroOrden;
+        document.getElementById("editarCalle").value = street;
+        document.getElementById("editarNumero").value = number;
+        document.getElementById("editarColonia").value = suburb;
+        document.getElementById("editarCiudad").value = ciudad;
+        document.getElementById("editarEstado").value = estado;
+        document.getElementById("editarCodigoPostal").value = codigopostal;
+
+        document.getElementById("modalEditarOrden").style.display = "flex";
+    }
+
+
+    function cerrarModalEditar() {
+        const mensajeError = document.getElementById("mensajeErrorCampos");
+        document.getElementById("modalEditarOrden").style.display = "none";
+        mensajeError.style.display = "none";
+    }
+
+    function guardarCambiosOrden() {
+        const data = {
+            idSupplyOrder: document.getElementById("editarIdSupplyOrder").value.trim(),
+            calle: document.getElementById("editarCalle").value.trim(),
+            numero: document.getElementById("editarNumero").value.trim(),
+            colonia: document.getElementById("editarColonia").value.trim(),
+            ciudad: document.getElementById("editarCiudad").value.trim(),
+            estado: document.getElementById("editarEstado").value.trim(),
+            codigoPostal: document.getElementById("editarCodigoPostal").value.trim()
+        };
+
+        const mensajeError = document.getElementById("mensajeErrorCampos");
+        // Validar campos vacíos
+        if (!data.calle || !data.numero || !data.colonia || !data.ciudad || !data.estado || !data.codigoPostal) {
+            mensajeError.style.display = "block";
+            Swal.fire({
+                icon: 'error',
+                title: '¡Campos Vacíos!',
+                text: 'Te falta llenar algunos campos',
+                toast: true,
+                position: 'top-end',
+                showConfirmButton: false,
+                timer: 2500,
+                timerProgressBar: true,
+                customClass: {
+                    popup: 'swal-por-encima'
+                }
+            });
+            return;
+        } else {
+            mensajeError.style.display = "none";
+        }
+
+        // Si todos los campos están completos, continúa con el envío AJAX
+        $.ajax({
+            type: "POST",
+            url: '@Url.Action("ActualizarDireccionOrden", "Home")',
+            data: data,
+            success: function (response) {
+                if (response.success) {
+                    cerrarModalEditar();
+                    Swal.fire({
+                        icon: 'success',
+                        title: '¡Actualizado!',
+                        text: 'La dirección se actualizó correctamente.',
+                        toast: true,
+                        position: 'top-end',
+                        showConfirmButton: false,
+                        timer: 2500,
+                        timerProgressBar: true
+                    });
+
+                    CargarOrdenes('Pendientes');
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: response.message,
+                        toast: true,
+                        position: 'top-end',
+                        showConfirmButton: false,
+                        timer: 3000,
+                        timerProgressBar: true
+                    });
+                }
+            },
+            error: function (xhr, status, error) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Oops...',
+                    text: 'Ocurrió un error al guardar los cambios.',
+                    toast: true,
+                    position: 'top-end',
+                    showConfirmButton: false,
+                    timer: 3000,
+                    timerProgressBar: true
+                });
+                console.error(error);
+            }
+        });
+    }
+
+
+
+
     CargarOrdenes();
 </script>
 
@@ -314,23 +594,81 @@
         margin-right: 20px;
         font-size: 24px;
     }
+    /* CONTENEDORES DE COLUMNAS */
+    .columna-izquierda {
+        width: 10%;
+        position: sticky;
+        top: 0;
+        align-self: flex-start;
+        overflow-y: auto; /* Scroll interno si es necesario */
+        z-index: 1; /* Para que esté por encima si hay solapamiento */
+    }
 
-/* Estilo del loader (spinner) */
-.overlay {
-    /*background-color: rgba(0, 0, 0, 0.8);*/
-    color: black;
-    padding: 20px;
-    position: fixed;
-    border-radius: 80px;
-    top: 50%;
-    left: 55%;
-    transform: translate(-50%, -50%);
-    font-size: 20px;
-    z-index: 9999;
-    display: none; /* Inicialmente oculto */
-    animation: pulse 1s ease-in-out infinite; /* Aplicar animación */
-}
+    .columna-derecha {
+        flex: 1;
+        display: flex;
+        width: 80%;
+        flex-direction: column;
+    }
+    /************** TOTALES ***************/
+    .totales-container {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
 
+    .tarjeta-total {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 8px 20px rgb(0 0 0 / 0.08);
+        padding: 0px;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        cursor: pointer;
+    }
+
+        .tarjeta-total:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 14px 28px rgb(0 0 0 / 0.15);
+        }
+
+    .icono {
+        font-size: 30px;
+        margin-bottom: 4px;
+    }
+
+    .titulo {
+        font-weight: 700;
+        font-size: 14px;
+        color: #4a90e2;
+        margin-bottom: 4px;
+        text-align: center;
+    }
+
+    .valor {
+        font-size: 20px;
+        font-weight: 900;
+        color: #222;
+    }
+    /********************* LOADER  ********************************/
+    .overlay {
+        /*background-color: rgba(0, 0, 0, 0.8);*/
+        color: black;
+        padding: 20px;
+        position: fixed;
+        border-radius: 80px;
+        top: 50%;
+        left: 55%;
+        transform: translate(-50%, -50%);
+        font-size: 20px;
+        z-index: 9999;
+        display: none; /* Inicialmente oculto */
+        animation: pulse 1s ease-in-out infinite; /* Aplicar animación */
+    }
+    /* ******************** TABLA *************************** */
     /*Tabla*/
     table {
         background-color: white;
@@ -341,65 +679,73 @@
             color: white;
             text-align: center;
         }
-    .tabla-scroll {
-        overflow-x: auto;
+    /* Contenedor principal */
+    #resultadoDashboard {
         width: 100%;
-    }
-
-        
-        .tabla-scroll table {
-            min-width: 1000px; 
-        }
-    #resultadoDashboard table {
-        border-collapse: collapse;
-        width: 100%;
+        padding: 0 20px 30px 30px;
+        overflow-x: hidden;
         font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        font-size: 14px;
-        background-color: #fff;
-        box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
-        border: none;
-        border-radius: 8px;
-        overflow: hidden;
-        margin: 0;
     }
 
-    #resultadoDashboard thead {
-        background-color: #f0f4f8;
-        border: none;
+    .tabla-scroll {
+        width: 100%;
+        overflow-x: hidden;
     }
 
-    #resultadoDashboard th {
-        text-align: center;
-        padding: 12px 16px;
-        color: #333;
+    #resultadoDashboard table {
+        width: 100%;
+        table-layout: fixed;
+        border-collapse: separate;
+        border-spacing: 0 12px; /* separación vertical entre filas */
+        background-color: transparent;
+    }
+
+    /* Encabezados */
+    #resultadoDashboard thead tr th {
+        background-color: #2c3e50;
+        color: white;
+        padding: 10px 12px;
         font-weight: 600;
-        border: none;
-        /*border-bottom: 2px solid #ddd;*/
-        white-space: nowrap;
-        /*position: sticky;*/
-        top: 0;
-        background-color: #f0f4f8; /* Para sticky header */
-        z-index: 2;
-    }
-
-    #resultadoDashboard td {
-        padding: 10px 5px;
-        /*border-bottom: 1px solid #eee;*/
-        border: none;
-        color: #444;
-        vertical-align: middle;
         text-align: center;
-        white-space: nowrap;
+        border-top-left-radius: 10px;
+        border-top-right-radius: 10px;
+        user-select: none;
     }
 
-    #resultadoDashboard tr:hover {
-        background-color: #f9fafc;
-        border: none;
+    /* Filas cuerpo */
+    #resultadoDashboard tbody tr {
+        background: white;
+        box-shadow: 0 4px 6px rgb(74 144 226 / 0.1);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        cursor: default;
     }
 
-    #resultadoDashboard tbody tr:last-child td {
+        /* Hover filas */
+        #resultadoDashboard tbody tr:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 20px rgb(74 144 226 / 0.2);
+            cursor: pointer;
+        }
+
+    /* Celdas */
+    #resultadoDashboard tbody td {
+        padding: 3px 5px;
+        color: #333;
+        text-align: center;
+        word-wrap: break-word;
+        vertical-align: middle;
         border-bottom: none;
-        border: none;
+    }
+
+    /* Primera y última celda bordes redondeados */
+    #resultadoDashboard tbody tr td:first-child {
+        border-top-left-radius: 10px;
+        border-bottom-left-radius: 10px;
+    }
+
+    #resultadoDashboard tbody tr td:last-child {
+        border-top-right-radius: 10px;
+        border-bottom-right-radius: 10px;
     }
 
     /* BOTON EXPORTAR*/
@@ -443,5 +789,86 @@
             .dropdown-menu-exportar div:last-child {
                 border-bottom: none;
             }
+      /*************** MODAL DE EDITAR **************************/
+    .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 99999;
+    }
 
+    .modal-contenido {
+        position: relative;
+        background: white;
+        padding: 30px;
+        border-radius: 16px;
+        width: 400px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        animation: fadeIn 0.3s ease-in-out;
+    }
+
+    .cerrar-modal {
+        position: absolute;
+        top: 16px;
+        right: 20px;
+        font-size: 30px;
+        cursor: pointer;
+        color: #ff0303;
+    }
+
+    .modal-contenido h2 {
+        margin-top: 0;
+        margin-bottom: 10px;
+    }
+
+    .modal-contenido input {
+        width: 100%;
+        padding: 10px;
+        margin: 3px 0;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        box-sizing: border-box;
+    }
+
+    .modal-contenido button {
+        background-color: #2c3e50;
+        color: white;
+        border: none;
+        padding: 10px 16px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: bold;
+        margin-top: 10px;
+        width: 100%;
+        transition: background-color 0.3s ease;
+    }
+
+        .modal-contenido button:hover {
+            background-color: #1a252f;
+        }
+
+    .btn-editar {
+        background-color: #3498db;
+        color: white;
+        border: none;
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-size: 14px;
+        cursor: pointer;
+        transition: background 0.3s ease;
+    }
+
+        .btn-editar:hover {
+            background-color: #2980b9;
+        }
+
+    .swal-por-encima {
+        z-index: 99999 !important;
+    }
 </style>
