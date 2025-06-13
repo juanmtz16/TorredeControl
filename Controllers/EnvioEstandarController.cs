@@ -54,10 +54,12 @@ namespace TorreControl.Controllers
         private readonly string basicPassword = "j16pLfqk23pk"; // Contraseña
         private readonly CRMEntities _contextCRM;
         private readonly iPickEntities _contextiPick;
-        public EnvioEstandarController(CRMEntities cRMEntities, iPickEntities ipickEntities)
+        private readonly EnvioEstandarService _envioEstandarService;
+        public EnvioEstandarController(CRMEntities cRMEntities, iPickEntities ipickEntities, EnvioEstandarService envioEstandarService)
         {
             _contextCRM = cRMEntities;
             _contextiPick = ipickEntities;
+            _envioEstandarService = envioEstandarService;
         }
 
         public ActionResult Dashboard()
@@ -328,106 +330,8 @@ namespace TorreControl.Controllers
 
         public JsonResult ValidarOrden(string no_pedido)
         {
-            bool existe = false;
-            try
-            {
-
-                // Validar si la orden se encuentra en proceso de Dia Siguiente (estatus = 9 "En conversion")
-                using (var db = new iRouteEntities())
-                {
-                    var pedidodet = db.PedidoHeader_Alterno
-                        .Where(w => w.no_pedido == no_pedido && w.status_id == 9)
-                        .FirstOrDefault();
-
-                    if (pedidodet != null)
-                    {
-                        existe = true;  // Orden válida - Dia Siguiente
-                        return Json(new { result = existe }, JsonRequestBehavior.AllowGet);
-                    }
-                }
-
-
-                OrderServ.GetConfiguration conf = new OrderServ.GetConfiguration();
-                var client_name = conf.GetClientName_EOM();
-                var guid_soap = conf.GetGUID_EOM();
-
-                OrderServ.Orders result;
-                OrderServiceSoapClient client = new OrderServiceSoapClient();
-
-                if (client.InnerChannel.State != System.ServiceModel.CommunicationState.Faulted)
-                {
-                    var exist = client.GetOrderByOrderNumber(client_name, guid_soap, no_pedido, "");
-                    string xml = exist.OuterXml;
-
-                    var serializer = new XmlSerializer(typeof(OrderServ.Orders));
-
-                    using (TextReader reader = new StringReader(xml))
-                    {
-                        result = (OrderServ.Orders)serializer.Deserialize(reader);
-                    }
-
-                }
-                else
-                {
-                    // Fallo - intenta de nuevo 
-                    OrderServiceSoapClient client1 = new OrderServiceSoapClient();
-                    var exist = client.GetOrderByOrderNumber(client_name, guid_soap, no_pedido, "");
-                    string xml = exist.OuterXml;
-
-                    var serializer = new XmlSerializer(typeof(OrderServ.Orders));
-
-                    using (TextReader reader = new StringReader(xml))
-                    {
-                        result = (OrderServ.Orders)serializer.Deserialize(reader);
-                    }
-                }
-
-                if (result.order != null)
-                {
-                    existe = true;  // Orden válida
-                }
-                else
-                {
-                    existe = false; // Orden no válida
-                }
-                return Json(new { result = existe, orden = result.order }, JsonRequestBehavior.AllowGet);
-            }
-            catch (SoapException)
-            {
-                existe = false;
-                return Json(new { result = existe }, JsonRequestBehavior.AllowGet);
-
-            }
-            catch (Exception)
-            {
-                existe = false;
-                return Json(new { result = existe }, JsonRequestBehavior.AllowGet);
-
-            }
-
-            // Validacion anterior
-            //var dbdatalake = new EOMNotifyEntities();
-            //var info1 = (dbdatalake.EOMNotification_Header.Where(w => w.orden_number == no_pedido).Select(s => s.orden_number).ToList());
-            //Console.WriteLine("Contenido de info1: " + string.Join(", ", info1)); // Esto lo imprime en la consola del servidor
-            //if (info1 != null)
-            //{
-            //    if (info1.Count() > 0)
-            //    {
-            //        return Json(new { result = true, info1 }, JsonRequestBehavior.AllowGet); // Orden válida
-            //    }
-            //    else
-            //    {
-            //        return Json(new { result = false, info1 }, JsonRequestBehavior.AllowGet); // Orden no válida
-            //    }
-            //}
-            //else
-            //{
-            //    return Json(new { result = false, info1 }, JsonRequestBehavior.AllowGet);
-            //}
-            //// using (var db = new GNCiPickEntities()) {
-            ////var info = db.getEOMSupplyHistory(no_pedido).ToList();
-            //// }
-
+            var existe = _envioEstandarService.EsOrdenValida(no_pedido);
+            return Json(new { result = existe }, JsonRequestBehavior.AllowGet);
         }
 
         [HttpGet]
@@ -1662,8 +1566,8 @@ GROUP BY so.ID, SOD.sku,VI.descripcion,SO.RequestQtty,SO.SuppliedQtty,INV.balanc
                         pedido.sla_promesa = item.entregados_a_tiempo_gnc.ToString();
                         pedido.tiempo_total = (float)(Convert.ToDouble(String.Format("{0:0.00}", String.IsNullOrEmpty(item.Tiempo_Real.ToString()) == true ? decimal.Parse("0.0") : decimal.Parse(item.Tiempo_Real.ToString()))));
                         pedido.id_tienda_surtido = item.id_tienda_surtido;
-                        pedido.membresia = item.membresia;
-                        pedido.tienda_ubicacion = String.IsNullOrEmpty(item.tienda_ubicacion) ? string.Empty : item.tienda_ubicacion.ToString();
+                        // pedido.membresia = item.membresia;
+                        // pedido.tienda_ubicacion = String.IsNullOrEmpty(item.tienda_ubicacion) ? string.Empty : item.tienda_ubicacion.ToString();
 
                         pedidos.Add(pedido);
                     }
@@ -1713,8 +1617,8 @@ GROUP BY so.ID, SOD.sku,VI.descripcion,SO.RequestQtty,SO.SuppliedQtty,INV.balanc
                         pedido.sla_promesa = item.entregados_a_tiempo_gnc.ToString();
                         pedido.tiempo_total = (float)(String.IsNullOrEmpty(item.Tiempo_Real.ToString()) == true ? decimal.Parse("0.0") : decimal.Parse(item.Tiempo_Real.ToString()));
                         pedido.id_tienda_surtido = item.id_tienda_surtido.ToString();
-                        pedido.membresia = item.membresia;
-                        pedido.tienda_ubicacion = String.IsNullOrEmpty(item.tienda_ubicacion) ? string.Empty : item.tienda_ubicacion.ToString();
+                        // pedido.membresia = item.membresia;
+                        // pedido.tienda_ubicacion = String.IsNullOrEmpty(item.tienda_ubicacion) ? string.Empty : item.tienda_ubicacion.ToString();
 
                         pedidos.Add(pedido);
                     }
@@ -1774,6 +1678,8 @@ GROUP BY so.ID, SOD.sku,VI.descripcion,SO.RequestQtty,SO.SuppliedQtty,INV.balanc
                         })
                         .ToList();
 
+                    // Se deja como referencia pero no se utiliza más
+                    /*
                     var customerIds = resultadosBase
                         .Where(x => x.customerId != null)
                         .Select(x => x.customerId.ToString())
@@ -1785,11 +1691,12 @@ GROUP BY so.ID, SOD.sku,VI.descripcion,SO.RequestQtty,SO.SuppliedQtty,INV.balanc
                         .GroupBy(clp => clp.customer_id.ToString())
                         .Select(g => g.OrderByDescending(clp => clp.create_date).FirstOrDefault())
                         .ToList();
+                    */
 
 
                     lista_pickup = resultadosBase.Select(x =>
                     {
-                        var t4 = datosCRM.FirstOrDefault(clp => clp.customer_id.ToString() == x.customerId?.ToString());
+                        //var t4 = datosCRM.FirstOrDefault(clp => clp.customer_id.ToString() == x.customerId?.ToString());
 
                         return new ViewModelOrdenes
                         {
@@ -1815,14 +1722,14 @@ GROUP BY so.ID, SOD.sku,VI.descripcion,SO.RequestQtty,SO.SuppliedQtty,INV.balanc
                                 x.t2?.item_status_id == "29" ? "Cancelada" :
                                 x.t2?.item_status_description
                             ),
-                            membresia = (
-                                t4?.current_membership_type_code == "BRON" ? "Bronce" :
-                                t4?.current_membership_type_code == "LOYL" ? "Plata" :
-                                t4?.current_membership_type_code == "ORO" ? "Oro" :
-                                "Non membership"
-                            ),
-                            total_orden = x.t1.TotalOrden,
-                            tienda_ubicacion = x.t1.Direccion1 + ", " + x.t1.Ciudad + ", " + x.t1.Estado + ", " + x.t1.CodigoPostal
+                            // membresia = (
+                            //     t4?.current_membership_type_code == "BRON" ? "Bronce" :
+                            //     t4?.current_membership_type_code == "LOYL" ? "Plata" :
+                            //     t4?.current_membership_type_code == "ORO" ? "Oro" :
+                            //     "Non membership"
+                            // ),
+                            total_orden = x.t1.TotalOrden
+                            // tienda_ubicacion = x.t1.Direccion1 + ", " + x.t1.Ciudad + ", " + x.t1.Estado + ", " + x.t1.CodigoPostal
                         };
                     }).ToList();
 
@@ -1847,6 +1754,7 @@ GROUP BY so.ID, SOD.sku,VI.descripcion,SO.RequestQtty,SO.SuppliedQtty,INV.balanc
                         })
                         .ToList();
 
+                     /*
                     var customerIds = resultadosBase
                         .Where(x => x.customerId != null)
                         .Select(x => x.customerId.ToString())
@@ -1858,10 +1766,11 @@ GROUP BY so.ID, SOD.sku,VI.descripcion,SO.RequestQtty,SO.SuppliedQtty,INV.balanc
                         .GroupBy(clp => clp.customer_id.ToString())
                         .Select(g => g.OrderByDescending(clp => clp.create_date).FirstOrDefault())
                         .ToList();
+                    */
 
                     lista_pickup = resultadosBase.Select(x =>
                     {
-                        var t4 = datosCRM.FirstOrDefault(clp => clp.customer_id.ToString() == x.customerId?.ToString());
+                        //var t4 = datosCRM.FirstOrDefault(clp => clp.customer_id.ToString() == x.customerId?.ToString());
                         return new ViewModelOrdenes
                         {
                             orden = x.t1.OrderNumber,
@@ -1886,14 +1795,14 @@ GROUP BY so.ID, SOD.sku,VI.descripcion,SO.RequestQtty,SO.SuppliedQtty,INV.balanc
                                     x.t2?.item_status_id == "29" ? "Cancelada" :
                                     x.t2?.item_status_description
                                 ),
-                            membresia = (
-                                    t4?.current_membership_type_code == "BRON" ? "Bronce" :
-                                    t4?.current_membership_type_code == "LOYL" ? "Plata" :
-                                    t4?.current_membership_type_code == "ORO" ? "Oro" :
-                                    "Non membership"
-                                ),
-                            total_orden = x.t1.TotalOrden,
-                            tienda_ubicacion = x.t1.Direccion1 + ", " + x.t1.Ciudad + ", " + x.t1.Estado + ", " + x.t1.CodigoPostal
+                            // membresia = (
+                            //         t4?.current_membership_type_code == "BRON" ? "Bronce" :
+                            //         t4?.current_membership_type_code == "LOYL" ? "Plata" :
+                            //         t4?.current_membership_type_code == "ORO" ? "Oro" :
+                            //         "Non membership"
+                            //     ),
+                            total_orden = x.t1.TotalOrden
+                            // tienda_ubicacion = x.t1.Direccion1 + ", " + x.t1.Ciudad + ", " + x.t1.Estado + ", " + x.t1.CodigoPostal
                         };
                     }).ToList();
 

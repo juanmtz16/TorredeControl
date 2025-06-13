@@ -365,14 +365,14 @@
             rows += '<p>' + (reg.p.cliente_nombre || '') + '</p>';
             rows += '<p class="dato_sec" data-toggle="tooltip" data-placement="top" title="Correo electrónico">' + (reg.p.cliente_correo || '') + '</p>';
             rows += '<p class="dato_sec" data-toggle="tooltip" data-placement="top" title="Teléfono">' + (reg.p.cliente_telefono || '') + '</p>';
-            rows += '<p class="dato_sec" data-toggle="tooltip" data-placement="top" title="Tipo de cliente">'+ (reg.p.membresia) +'</p>';
+            @* rows += '<p class="dato_sec" data-toggle="tooltip" data-placement="top" title="Tipo de cliente">'+ (reg.p.membresia) +'</p>'; *@
             rows += '</td>';
 
             // Columna Surtido
             rows += '<td>';
-            var tiendaUbicacion = reg.p.tienda_ubicacion || '';
+            @* var tiendaUbicacion = reg.p.tienda_ubicacion || '';
             var tiendaUbicacionCorta = tiendaUbicacion.length > 30 ? tiendaUbicacion.substring(0, 30) + '...' : tiendaUbicacion;
-            rows += '<p data-toggle="tooltip" data-placement="top" title="Dirección: ' + tiendaUbicacionCorta + '">' + (tiendaUbicacionCorta) +'</p>';
+            rows += '<p data-toggle="tooltip" data-placement="top" title="Dirección: ' + tiendaUbicacionCorta + '">' + (tiendaUbicacionCorta) +'</p>'; *@
             rows += '<p class="dato_sec">Pzs: ' + (reg.p.piezas || 0) + '</p>';
             rows += '<p class="dato_sec">T. Recolección: ' + (reg.p.tiempo_recoleccion || 0) + ' hrs</p>';
             if (reg.p.fecha_recolectada == null) {

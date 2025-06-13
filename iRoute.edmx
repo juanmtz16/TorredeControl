@@ -961,8 +961,8 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
           <Property Type="String" Name="sla_carrier" Nullable="false" MaxLength="1" />
           <Property Type="String" Name="sla_gnc" Nullable="false" MaxLength="1" />
           <Property Type="Int32" Name="id_tienda_surtido" Nullable="true" />
-          <Property Type="String" Name="membresia" Nullable="false" MaxLength="14" />
-          <Property Type="String" Name="tienda_ubicacion" Nullable="false" MaxLength="783" />
+          <!-- <Property Type="String" Name="membresia" Nullable="false" MaxLength="14" /> -->
+          <!-- <Property Type="String" Name="tienda_ubicacion" Nullable="false" MaxLength="783" /> -->
           <Property Type="Decimal" Name="Tiempo_Real" Nullable="true" Precision="29" Scale="13" />
           <Property Type="Int32" Name="entregados_a_tiempo_carrier" Nullable="false" />
           <Property Type="Int32" Name="entregados_a_tiempo_gnc" Nullable="false" />
@@ -1437,8 +1437,8 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
                 <ScalarProperty Name="sla_carrier" ColumnName="sla_carrier" />
                 <ScalarProperty Name="sla_gnc" ColumnName="sla_gnc" />
                 <ScalarProperty Name="id_tienda_surtido" ColumnName="id_tienda_surtido" />
-                <ScalarProperty Name="membresia" ColumnName="membresia" />
-                <ScalarProperty Name="tienda_ubicacion" ColumnName="tienda_ubicacion" />
+                <!-- <ScalarProperty Name="membresia" ColumnName="membresia" /> -->
+                <!-- <ScalarProperty Name="tienda_ubicacion" ColumnName="tienda_ubicacion" /> -->
                 <ScalarProperty Name="Tiempo_Real" ColumnName="Tiempo_Real" />
                 <ScalarProperty Name="entregados_a_tiempo_carrier" ColumnName="entregados_a_tiempo_carrier" />
                 <ScalarProperty Name="entregados_a_tiempo_gnc" ColumnName="entregados_a_tiempo_gnc" />

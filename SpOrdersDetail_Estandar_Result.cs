@@ -10,7 +10,7 @@
 namespace TorreControl
 {
     using System;
-    
+
     public partial class SpOrdersDetail_Estandar_Result
     {
         public string orden { get; set; }
@@ -45,7 +45,7 @@ namespace TorreControl
         public Nullable<decimal> Tiempo_Real { get; set; }
         public int entregados_a_tiempo_carrier { get; set; }
         public int entregados_a_tiempo_gnc { get; set; }
-        public string membresia { get; set; }
-        public string tienda_ubicacion { get; set; }
+        // public string membresia { get; set; }
+        // public string tienda_ubicacion { get; set; }
     }
 }

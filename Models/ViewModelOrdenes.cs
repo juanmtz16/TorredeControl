@@ -11,7 +11,7 @@ namespace TorreControl.Models
         public string orden { get; set; }
         public DateTime? fecha_orden { get; set; }
         public string metodo_compra { get; set; }
-        public string ciudad_compra { get; set; } 
+        public string ciudad_compra { get; set; }
         public string cliente_nombre { get; set; }
         public string cliente_correo { get; set; }
         public string cliente_telefono { get; set; }
@@ -46,8 +46,8 @@ namespace TorreControl.Models
 
         public string arch_guia { get; set; }
 
-        public string membresia { get; set; }
-        public string tienda_ubicacion { get; set; }
+        // public string membresia { get; set; }
+        // public string tienda_ubicacion { get; set; }
 
         // Propiedades formateadas como string ISO
         public string fecha_orden_str => fecha_orden?.ToString("yyyy-MM-ddTHH:mm:ss");
