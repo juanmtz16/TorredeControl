@@ -2024,7 +2024,7 @@ namespace TorreControl.Controllers
             {
                 using (var db = new iRouteEntities())
                 {
-                    var result = db.SP_GetTopTiendasSinInventario1(fechaIni, fechaFin).ToList();
+                    var result = db.SP_GetTopTiendasSinInventario(fechaIni, fechaFin).ToList();
 
                     var model = db.SP_ReporteDesgloseReasignadasSinInventario(fechaIni, fechaFin).ToList();
 
@@ -2081,7 +2081,7 @@ namespace TorreControl.Controllers
             {
                 using (var db = new iRouteEntities())
                 {
-                    var result = db.SP_GetTopTiendasSinInventario1(fechaIni, fechaFin).ToList();
+                    var result = db.SP_GetTopTiendasSinInventario(fechaIni, fechaFin).ToList();
 
                     var model = db.SP_ReporteDesgloseReasignadasSinInventario(fechaIni, fechaFin).ToList();
 

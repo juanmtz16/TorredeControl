@@ -617,7 +617,7 @@
     <Compile Include="SP_GetCountMotivosShipping_Result.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
     </Compile>
-    <Compile Include="SP_GetTopTiendasSinInventario1_Result.cs">
+    <Compile Include="SP_GetTopTiendasSinInventario_Result.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
     </Compile>
     <Compile Include="SP_ReporteDesgloseReasignadasSinInventario_Result.cs">
