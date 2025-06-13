@@ -97,7 +97,10 @@ namespace TorreControl.Models
 
     public class OrderSupplierEvent
     {
-        public DateTime EventDate { get; set; }
+        public string EventDate { get; set; }
+
+        public DateTime? ParsedEventDate =>
+            DateTime.TryParse(EventDate, out var dt) ? dt : (DateTime?)null;
         public string OrderID { get; set; }
         public string EventCode { get; set; }
         public string EventDesc1 { get; set; }
@@ -107,7 +110,10 @@ namespace TorreControl.Models
     public class OrderNotificationEvent
     {
         public int OrderNotificationId { get; set; }
-        public DateTime OrderNotificationDate { get; set; }
+        public string OrderNotificationDate { get; set; }
+
+        public DateTime? ParsedOrderNotificationDate =>
+            DateTime.TryParse(OrderNotificationDate, out var dt) ? dt : (DateTime?)null;
         public string OrderNotificationEventSubject { get; set; }
         public string OrderNotificationEventType { get; set; }
         public string sg_message_id { get; set; }

@@ -153,12 +153,12 @@ namespace TorreControl.Controllers
                                 new OrderSupplierEvent()
                                 {
                                     EventDesc1 = "Orden Creada",
-                                    EventDate = DateTime.Parse(result.order.OrderDate)
+                                    EventDate = result.order.OrderDate
                                 },
                                 new OrderSupplierEvent()
                                 {
                                     EventDesc1 = "En espera de Dia Siguiente - Express",
-                                    EventDate = DateTime.Parse(result.order.OrderDate)
+                                    EventDate = result.order.OrderDate
                                 }
                             };
 
