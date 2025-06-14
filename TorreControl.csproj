@@ -685,7 +685,6 @@
       <Generator>WCF Proxy Generator</Generator>
       <LastGenOutput>Reference.cs</LastGenOutput>
     </None>
-    <Content Include="Content\boxicons\boxicons.min.css" />
     <Content Include="Content\boxicons\css\boxicons.min.css" />
     <Content Include="Content\boxicons\fonts\animations.css" />
     <Content Include="Content\boxicons\fonts\basic\boxicons.css" />
