@@ -17,7 +17,8 @@
     <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
     <MvcBuildViews>false</MvcBuildViews>
     <UseIISExpress>true</UseIISExpress>
-    <Use64BitIISExpress>false</Use64BitIISExpress>
+    <Use64BitIISExpress>
+    </Use64BitIISExpress>
     <IISExpressSSLPort>44396</IISExpressSSLPort>
     <IISExpressAnonymousAuthentication />
     <IISExpressWindowsAuthentication />
@@ -519,6 +520,7 @@
     <Compile Include="Models\VMapi.cs" />
     <Compile Include="Models\VMDetalleOmni.cs" />
     <Compile Include="Models\VMdetprod.cs" />
+    <Compile Include="Models\VMMetodoCompra.cs" />
     <Compile Include="Models\VMMetodoEntrega.cs" />
     <Compile Include="Models\VMordermerch.cs" />
     <Compile Include="Models\VMOrdRec.cs" />

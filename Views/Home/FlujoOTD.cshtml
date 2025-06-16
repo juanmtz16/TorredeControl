@@ -16,10 +16,9 @@
     <script src="~/Scripts/flujoOTD.js"></script>
     <link rel="stylesheet" type="text/css" href="~/Content/loader.css">
 </head>
-<br />
 <body>
     <nav id="navPrincipal" class="invisible">
-        <h1 style="margin:0px 30px 0px 0px;">Order To Delivery</h1>
+        <h1>Order To Delivery</h1>
         <div style="display: inline-block;">
             <label class="col-form-label" style="font-size: 14px; margin-right: 5px;">Fecha Inicio:</label>
             <input id="FechaIni" type="date" value="@ViewBag.FechaHoy" class="calendario" />
@@ -29,7 +28,7 @@
             <input id="FechaFin" type="date" value="@ViewBag.FechaHoy" class="calendario" />
         </div>
         <div class="dropdown">
-            <button class="calendario" style="background-color: white;" onclick="toggleDropdown('myDropdown3', 'arrow3')"> Método: <i id="arrow3" class="arrow fas fa-chevron-down"></i></button>
+            <button class="calendario" style="background-color: white;" onclick="toggleDropdown('myDropdown3', 'arrow3')"> Método de entrega: <i id="arrow3" class="arrow fas fa-chevron-down"></i></button>
             <div id="myDropdown3" class="dropdown-content">
                 <label><input type="checkbox" id="selectAll3" onclick="selectAllOptions('myDropdown3')"> Seleccionar Todo</label>
                 @foreach (var metodo in ViewBag.Metodos as List<TorreControl.Models.VMMetodoEntrega>)
@@ -42,7 +41,20 @@
             </div>
         </div>
         <div class="dropdown">
-            <button class="calendario" style="background-color: white;" onclick="toggleDropdown('myDropdown', 'arrow')">Tienda Surtido: <i id="arrow" class="arrow fas fa-chevron-down"></i></button>
+            <button class="calendario" style="background-color: white;" onclick="toggleDropdown('myDropdown4', 'arrow4')"> Método de compra: <i id="arrow4" class="arrow fas fa-chevron-down"></i></button>
+            <div id="myDropdown4" class="dropdown-content">
+                <label><input type="checkbox" id="selectAll4" onclick="selectAllOptions('myDropdown4')"> Seleccionar Todo</label>
+                @foreach (var metodoCompra in ViewBag.MetodosCompra as List<TorreControl.Models.VMMetodoCompra>)
+                {
+                    <label>
+                        <input type="checkbox" class="option" id="option_@metodoCompra.metodoCompra" value="@metodoCompra.metodoCompra">
+                        @metodoCompra.metodoCompra
+                    </label>
+                }
+            </div>
+        </div>
+        <div class="dropdown">
+            <button class="calendario" style="background-color: white;" onclick="toggleDropdown('myDropdown', 'arrow')">Tienda: <i id="arrow" class="arrow fas fa-chevron-down"></i></button>
             <div id="myDropdown" class="dropdown-content">
                 <label><input type="checkbox" id="selectAll" onclick="selectAllOptions('myDropdown')"> Seleccionar Todo</label>
                 @foreach (var tienda in ViewBag.Tiendas as List<Tienda>)
@@ -77,7 +89,7 @@
         </div>
 
     </nav>
-    <div id="Pantalla" style="margin-left: 10px;">
+    <div id="Pantalla">
         <div id="dashboard">
             <div class="container">
                 <div class="dashboard-indicadores">
@@ -363,6 +375,8 @@
             selectAllId = 'selectAll2';
         } else if (dropdownId === 'myDropdown3') {
             selectAllId = 'selectAll3';
+        } else if (dropdownId === 'myDropdown4') {
+            selectAllId = 'selectAll4';
         }
 
         const isSelected = document.getElementById(selectAllId).checked;
@@ -478,6 +492,11 @@
             metodos.push($(this).val());
         });
 
+        var metodosCompra = [];
+        $('#myDropdown4 input[type = checkbox].option:checked').each(function () {
+            metodosCompra.push($(this).val());
+        });
+
 
         if (new Date(fechaIni) > new Date(fechaFin)) {
             alert("La fecha de inicio no puede ser posterior a la fecha final.");
@@ -505,6 +524,7 @@
                 tiendas: tiendas,
                 carriers: carriers,
                 metodos: metodos,
+                metodosCompra: metodosCompra,
                 primeraCarga: primeraCarga
             },
             traditional: true,
@@ -1651,9 +1671,13 @@
     document.getElementById("selectAll2").checked = true;
     document.querySelectorAll('#myDropdown2 .option').forEach(cb => cb.checked = true);
 
-    // Seleccionar todos los carriers
+    // Seleccionar todos los metodos de entrega
     document.getElementById("selectAll3").checked = true;
     document.querySelectorAll('#myDropdown3 .option').forEach(cb => cb.checked = true);
+
+    // Seleccionar todos los metodos de compra
+    document.getElementById("selectAll4").checked = true;
+    document.querySelectorAll('#myDropdown4 .option').forEach(cb => cb.checked = true);
 
     // Ejecutar búsqueda inicial automáticamente
     CambioIndicadores(true);
@@ -1803,7 +1827,7 @@
     /***************NAV******************/
     /* ESTILO PARA LOS DROPDOWN */
     .dropdown {
-        width: 150px;
+        width: 12%;
         margin: 0px 0px 0px 0px;
     }
 
@@ -1858,10 +1882,6 @@
     }
     /***************NAV******************/
 
-    .contenido {
-        margin-left: 30px;
-    }
-
     nav {
         background-color: #2c3e50;
         padding: 10px 20px;
@@ -1874,6 +1894,7 @@
 
         nav h1 {
             margin: 0;
+            margin-right: 30px;
             font-size: 20px;
         }
 
