@@ -11,44 +11,45 @@
 <input hidden="hidden" value="@ViewBag.Usuario_ID" id="Usuario_ID" />
 
 <body>
-    <nav id="navPrincipal">
-        <h1>Torre de Control para Entrega Express</h1>
-        <div style="display: inline-block;">
-            <label class="col-form-label" style="font-size: 14px; margin-right: 5px;">Fecha Inicio:</label>
-            <input id="FechaIni" type="date" value="@ViewBag.FechaHoy" class="calendario" />
-        </div>
-        <div style="display: inline-block;">
-            <label class="col-form-label" style="font-size: 14px; margin-right: 5px;">Fecha Final:</label>
-            <input id="FechaFin" type="date" value="@ViewBag.FechaHoy" class="calendario" />
-        </div>
-
-        <div class="buscador-container">
-            <button class="btn btn-lg btn-block custom-btn" type="button" onclick="CambioIndicadores(false)">Buscar</button>
-        </div>
-        <div class="col-md-2">
-            <div class="ButtonImage" id="Cuadricular">
-                <button class="btn btn-lg icon-btn" style="margin-right: 6px;" onclick="IndexCuadricular()">
-                    <i class="bi bi-table icon-size"></i> <!-- Icono de tabla -->
-                </button>
-                <button class="btn btn-lg icon-btn" style="font-size: medium;" id="btnPorcentajes" onclick="CambioPorcentajes()">
-                    <i class="bi bi-percent icon-size"></i> <!-- Icono de porcentaje -->
-                </button>
-                <button class="btn btn-lg icon-btn" style="font-size: medium;" id="btnNumeros" onclick="CambioIndicadores(true)">
-                    <i class="bi bi-123 icon-size"></i> <!-- Icono de números -->
-                </button>
-            </div>
-            <div class="ButtonImage" id="Normal" hidden="hidden">
-                <button class="btn btn-lg icon-btn" onclick="IndexNormal()">
-                    <i class="bi bi-grid icon-size"></i> <!-- Icono de cuadrícula -->
-                </button>
-                @*<button style="font-size: medium;" onclick="CambioPorcentajes()">%</button>*@
-                @*<button type="button" onclick="htmlExcel()">Exportar a Excel</button>*@
-            </div>
-        </div>
-    </nav>
     <div id="Pantalla">
+        <nav id="navPrincipal">
+            <h1>Torre de Control para Entrega Express</h1>
+            <div style="display: inline-block;">
+                <label class="col-form-label" style="font-size: 14px; margin-right: 5px;">Fecha Inicio:</label>
+                <input id="FechaIni" type="date" value="@ViewBag.FechaHoy" class="calendario" />
+            </div>
+            <div style="display: inline-block;">
+                <label class="col-form-label" style="font-size: 14px; margin-right: 5px;">Fecha Final:</label>
+                <input id="FechaFin" type="date" value="@ViewBag.FechaHoy" class="calendario" />
+            </div>
+
+            <div class="buscador-container">
+                <button class="btn btn-lg btn-block custom-btn" type="button" onclick="CambioIndicadores(false)">Buscar</button>
+            </div>
+            <div class="col-md-2">
+                <div class="ButtonImage" id="Cuadricular">
+                    <button class="btn btn-lg icon-btn" style="margin-right: 6px;" onclick="IndexCuadricular()">
+                        <i class="bi bi-table icon-size"></i> <!-- Icono de tabla -->
+                    </button>
+                    <button class="btn btn-lg icon-btn" style="font-size: medium;" id="btnPorcentajes" onclick="CambioPorcentajes()">
+                        <i class="bi bi-percent icon-size"></i> <!-- Icono de porcentaje -->
+                    </button>
+                    <button class="btn btn-lg icon-btn" style="font-size: medium;" id="btnNumeros" onclick="CambioIndicadores(true)">
+                        <i class="bi bi-123 icon-size"></i> <!-- Icono de números -->
+                    </button>
+                </div>
+                <div class="ButtonImage" id="Normal" hidden="hidden">
+                    <button class="btn btn-lg icon-btn" onclick="IndexNormal()">
+                        <i class="bi bi-grid icon-size"></i> <!-- Icono de cuadrícula -->
+                    </button>
+                    @*<button style="font-size: medium;" onclick="CambioPorcentajes()">%</button>*@
+                    @*<button type="button" onclick="htmlExcel()">Exportar a Excel</button>*@
+                </div>
+            </div>
+        </nav>
         <div class="container">
             <main>
+
                 <div id="Refresh">
                     <div class="row">
                         <div class="pedidos">
@@ -592,12 +593,14 @@
     /***************NAV******************/
 
     nav {
+/*        background-color: #efefef;*/
         padding: 10px 20px;
         display: flex;
         align-items: center;
         justify-content: space-between;
         color: black;
         max-width: 100%;
+        box-shadow: var(--box-shadow);
     }
 
         nav h1 {
@@ -661,7 +664,7 @@
     }
 
     main {
-        margin-bottom: 40px;
+        margin: 20px 0 40px 0;
     }
 
         main .pedidos {
@@ -691,12 +694,12 @@
 
             main .pedidos h3 {
                 margin-left: 0.6rem;
-                font-size: 1rem;
+                font-size: 12px;
             }
 
             main .pedidos .progresss {
                 position: relative;
-                width: 92px;
+                width: 40px;
                 height: 92px;
                 border-radius: 20%;
             }
