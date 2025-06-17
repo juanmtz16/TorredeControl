@@ -1450,7 +1450,7 @@ GROUP BY so.ID, SOD.sku,VI.descripcion,SO.RequestQtty,SO.SuppliedQtty,INV.balanc
         }
 
         [HttpGet]
-        public JsonResult ObtenerOrdenes(string orden = null, DateTime? prmFechaIni = null, DateTime? prmFechaFin = null, string sel_estatus = "all", string sel_metodo = "all")
+        public async Task<JsonResult> ObtenerOrdenes(string orden = null, DateTime? prmFechaIni = null, DateTime? prmFechaFin = null, string sel_estatus = "all", string sel_metodo = "all")
         {
             try
             {
@@ -1479,25 +1479,40 @@ GROUP BY so.ID, SOD.sku,VI.descripcion,SO.RequestQtty,SO.SuppliedQtty,INV.balanc
                 // Consulta pedidos Estándar-Shipping (solo si se incluye en el filtro)
                 if (sel_metodo == "all" || sel_metodo == "shipping")
                 {
-                    headers.AddRange(ObtenerPedidosEstandar(fechaIni, fechaFin, orden, sel_estatus));
+                    await Task.Run(() =>
+                    {
+                        headers.AddRange(ObtenerPedidosEstandar(fechaIni, fechaFin, orden, sel_estatus));
+                    });
+                    //headers.AddRange(ObtenerPedidosEstandar(fechaIni, fechaFin, orden, sel_estatus));
                 }
 
                 // Consulta pedidos Express (solo si se incluye en el filtro)
                 if (sel_metodo == "all" || sel_metodo == "express")
                 {
-                    headers.AddRange(ObtenerPedidosExpress(fechaIni, fechaFin, orden, sel_estatus));
+                    await Task.Run(() =>
+                    {
+                        headers.AddRange(ObtenerPedidosExpress(fechaIni, fechaFin, orden, sel_estatus));
+                    });
+                    //headers.AddRange(ObtenerPedidosExpress(fechaIni, fechaFin, orden, sel_estatus));
                 }
 
                 // Consulta pedidos Pickup (solo si se incluye en el filtro)
                 if (sel_metodo == "all" || sel_metodo == "pickup")
                 {
-                    headers.AddRange(ObtenerPedidosPickup(fechaIni, fechaFin, orden, sel_estatus));
+                    await Task.Run(() =>
+                    {
+                        headers.AddRange(ObtenerPedidosPickup(fechaIni, fechaFin, orden, sel_estatus));
+                    });
+                    //headers.AddRange(ObtenerPedidosPickup(fechaIni, fechaFin, orden, sel_estatus));
                 }
 
                 // Filtrar por número de orden si se especifica
                 if (!string.IsNullOrEmpty(orden))
                 {
-                    headers = headers.Where(h => h.orden.Contains(orden)).ToList();
+                    await Task.Run(() =>
+                    {
+                        headers = headers.Where(h => h.orden.Contains(orden)).ToList();
+                    });
                 }
 
                 var dataConFechas = headers.Select(p => new
@@ -1532,45 +1547,39 @@ GROUP BY so.ID, SOD.sku,VI.descripcion,SO.RequestQtty,SO.SuppliedQtty,INV.balanc
 
                 if (lista_pedidos_ipick != null)
                 {
-                    foreach (var item in lista_pedidos_ipick)
+                    pedidos = lista_pedidos_ipick.Select(item => new ViewModelOrdenes
                     {
-                        var pedido = new ViewModelOrdenes();
-
-                        pedido.requestId = item.RequestId;
-                        pedido.orden = item.orden.ToString();
-                        pedido.fecha_orden = String.IsNullOrEmpty(item.fecha_orden?.ToString()) ? null : (DateTime?)item.fecha_orden;
-                        pedido.metodo_compra = item.metodo_compra.ToString();
-                        pedido.ciudad_compra = item.ciudad_compra.ToString();
-                        pedido.cliente_nombre = item.cliente_nombre.ToString();
-                        pedido.cliente_correo = item.cliente_correo.ToString();
-                        pedido.cliente_telefono = item.cliente_telefono.ToString();
-                        pedido.cliente_direccion = item.cliente_direccion.ToString();
-                        pedido.piezas = (int?)item.piezas;
-                        pedido.fecha_recolectada = String.IsNullOrEmpty(item.fecha_recolectada.ToString()) ? null : (DateTime?)item.fecha_recolectada;
-                        pedido.metodo_entrega = item.metodo_entrega.ToString();
-                        pedido.numero_guia = item.numero_guia is null ? string.Empty : item.numero_guia.ToString();
-                        pedido.fecha_entrega = String.IsNullOrEmpty(item.fecha_entrega.ToString()) ? null : (DateTime?)item.fecha_entrega;
-                        pedido.estatus = item.estatus_gnc.ToString();
-                        pedido.total_orden = (decimal?)Convert.ToDecimal(String.Format("{0:0.00}", item.total_orden));
-                        pedido.tienda_origen = item.tienda_origen.ToString();
-                        pedido.tienda_surtido = item.tienda_surtido.ToString();
-                        pedido.paqueteria = String.IsNullOrEmpty(item.paqueteria) ? string.Empty : item.paqueteria.ToString();
-                        pedido.metodo_pago = (string)item.metodo_pago;
-                        pedido.tiempo_preparacion = (float)(Convert.ToDouble(String.Format("{0:0.00}",
-                                (String.IsNullOrEmpty(item.TO2_surtido.ToString()) == true ? decimal.Parse("0.0") : decimal.Parse(item.TO2_surtido.ToString()))
-                                + (String.IsNullOrEmpty(item.TO3_generacion_guia.ToString()) == true ? decimal.Parse("0.0") : decimal.Parse(item.TO3_generacion_guia.ToString()))
-                                )));
-                        pedido.tiempo_recoleccion = (float)(Convert.ToDouble(String.Format("{0:0.00}",
-                            String.IsNullOrEmpty(item.T4_Tiempo_de_recoleccion.ToString()) == true ? decimal.Parse("0.0") : decimal.Parse(item.T4_Tiempo_de_recoleccion.ToString()))));
-                        pedido.tiempo_transito = (float)(Convert.ToDouble(String.Format("{0:0.00}", String.IsNullOrEmpty(item.T5_Tiempo_de_tránsito.ToString()) == true ? decimal.Parse("0.0") : decimal.Parse(item.T5_Tiempo_de_tránsito.ToString()))));
-                        pedido.sla_promesa = item.entregados_a_tiempo_gnc.ToString();
-                        pedido.tiempo_total = (float)(Convert.ToDouble(String.Format("{0:0.00}", String.IsNullOrEmpty(item.Tiempo_Real.ToString()) == true ? decimal.Parse("0.0") : decimal.Parse(item.Tiempo_Real.ToString()))));
-                        pedido.id_tienda_surtido = item.id_tienda_surtido;
-                        // pedido.membresia = item.membresia;
-                        // pedido.tienda_ubicacion = String.IsNullOrEmpty(item.tienda_ubicacion) ? string.Empty : item.tienda_ubicacion.ToString();
-
-                        pedidos.Add(pedido);
-                    }
+                        requestId = item.RequestId,
+                        orden = item.orden.ToString(),
+                        fecha_orden = String.IsNullOrEmpty(item.fecha_orden?.ToString()) ? null : (DateTime?)item.fecha_orden,
+                        metodo_compra = item.metodo_compra.ToString(),
+                        ciudad_compra = item.ciudad_compra.ToString(),
+                        cliente_nombre = item.cliente_nombre.ToString(),
+                        cliente_correo = item.cliente_correo.ToString(),
+                        cliente_telefono = item.cliente_telefono.ToString(),
+                        cliente_direccion = item.cliente_direccion.ToString(),
+                        piezas = (int?)item.piezas,
+                        fecha_recolectada = String.IsNullOrEmpty(item.fecha_recolectada.ToString()) ? null : (DateTime?)item.fecha_recolectada,
+                        metodo_entrega = item.metodo_entrega.ToString(),
+                        numero_guia = item.numero_guia is null ? string.Empty : item.numero_guia.ToString(),
+                        fecha_entrega = String.IsNullOrEmpty(item.fecha_entrega.ToString()) ? null : (DateTime?)item.fecha_entrega,
+                        estatus = item.estatus_gnc.ToString(),
+                        total_orden = (decimal?)Convert.ToDecimal(String.Format("{0:0.00}", item.total_orden)),
+                        tienda_origen = item.tienda_origen.ToString(),
+                        tienda_surtido = item.tienda_surtido.ToString(),
+                        paqueteria = String.IsNullOrEmpty(item.paqueteria) ? string.Empty : item.paqueteria.ToString(),
+                        metodo_pago = (string)item.metodo_pago,
+                        tiempo_preparacion = (float)(Convert.ToDouble(String.Format("{0:0.00}",
+        (String.IsNullOrEmpty(item.TO2_surtido.ToString()) == true ? decimal.Parse("0.0") : decimal.Parse(item.TO2_surtido.ToString()))
+        + (String.IsNullOrEmpty(item.TO3_generacion_guia.ToString()) == true ? decimal.Parse("0.0") : decimal.Parse(item.TO3_generacion_guia.ToString()))
+        ))),
+                        tiempo_recoleccion = (float)(Convert.ToDouble(String.Format("{0:0.00}",
+    String.IsNullOrEmpty(item.T4_Tiempo_de_recoleccion.ToString()) == true ? decimal.Parse("0.0") : decimal.Parse(item.T4_Tiempo_de_recoleccion.ToString())))),
+                        tiempo_transito = (float)(Convert.ToDouble(String.Format("{0:0.00}", String.IsNullOrEmpty(item.T5_Tiempo_de_tránsito.ToString()) == true ? decimal.Parse("0.0") : decimal.Parse(item.T5_Tiempo_de_tránsito.ToString())))),
+                        sla_promesa = item.entregados_a_tiempo_gnc.ToString(),
+                        tiempo_total = (float)(Convert.ToDouble(String.Format("{0:0.00}", String.IsNullOrEmpty(item.Tiempo_Real.ToString()) == true ? decimal.Parse("0.0") : decimal.Parse(item.Tiempo_Real.ToString())))),
+                        id_tienda_surtido = item.id_tienda_surtido,
+                    }).ToList();
                 }
             }
 
@@ -1579,53 +1588,58 @@ GROUP BY so.ID, SOD.sku,VI.descripcion,SO.RequestQtty,SO.SuppliedQtty,INV.balanc
 
         private List<ViewModelOrdenes> ObtenerPedidosExpress(DateTime fechaIni, DateTime fechaFin, string orden, string estatus)
         {
-            var pedidos = new List<ViewModelOrdenes>();
-            int? sel_estatus_int = estatus == "all" ? (int?)null : Int32.Parse(estatus);
-
-            using (var db = new iRouteEntities())
+            try
             {
-                var lista_pedidos_iroute = db.spOrdersDetail_Express(fechaIni.ToString("s"), fechaFin.ToString("s"), orden, sel_estatus_int).ToList();
+                var pedidos = new List<ViewModelOrdenes>();
+                int? sel_estatus_int = estatus == "all" ? (int?)null : Int32.Parse(estatus);
 
-                if (lista_pedidos_iroute != null)
+                using (var db = new iRouteEntities())
                 {
-                    foreach (var item in lista_pedidos_iroute)
-                    {
-                        var pedido = new ViewModelOrdenes();
-                        pedido.orden = item.orden.ToString();
-                        pedido.fecha_orden = String.IsNullOrEmpty(item.fecha_orden.ToString()) ? null : (DateTime?)item.fecha_orden;
-                        pedido.metodo_compra = item.metodo_compra.ToString();
-                        pedido.ciudad_compra = item.ciudad_compra.ToString();
-                        pedido.cliente_nombre = item.cliente_nombre.ToString();
-                        pedido.cliente_correo = item.cliente_correo.ToString();
-                        pedido.cliente_telefono = item.cliente_telefono.ToString();
-                        pedido.cliente_direccion = item.cliente_direccion.ToString();
-                        pedido.piezas = (int?)item.piezas;
-                        pedido.fecha_recolectada = String.IsNullOrEmpty(item.fecha_recolectada.ToString()) ? null : (DateTime?)item.fecha_recolectada;
-                        pedido.metodo_entrega = item.metodo_entrega.ToString();
-                        pedido.numero_guia = item.numero_guia is null ? string.Empty : item.numero_guia.ToString();
-                        pedido.fecha_entrega = String.IsNullOrEmpty(item.fecha_entrega.ToString()) ? null : (DateTime?)item.fecha_entrega;
-                        pedido.estatus = item.estatus_gnc.ToString();
-                        pedido.total_orden = (decimal?)item.total_orden;
-                        pedido.tienda_origen = item.tienda_origen.ToString();
-                        pedido.tienda_surtido = item.tienda_surtido.ToString();
-                        pedido.paqueteria = String.IsNullOrEmpty(item.paqueteria) ? string.Empty : item.paqueteria.ToString();
-                        pedido.metodo_pago = (string)item.metodo_pago;
-                        pedido.tiempo_preparacion = (float)((String.IsNullOrEmpty(item.TO2_Tiempo_de_procesamiento_surtido.ToString()) == true ? decimal.Parse("0.0") : decimal.Parse(item.TO2_Tiempo_de_procesamiento_surtido.ToString()))
-                        + (String.IsNullOrEmpty(item.TO3_Tiempo_de_generacion_de_guia.ToString()) == true ? decimal.Parse("0.0") : decimal.Parse(item.TO3_Tiempo_de_generacion_de_guia.ToString())));
-                        pedido.tiempo_recoleccion = (float)(String.IsNullOrEmpty(item.T4_Tiempo_de_recoleccion.ToString()) == true ? decimal.Parse("0.0") : decimal.Parse(item.T4_Tiempo_de_recoleccion.ToString()));
-                        pedido.tiempo_transito = (float)(String.IsNullOrEmpty(item.T5_Tiempo_de_tránsito.ToString()) == true ? decimal.Parse("0.0") : decimal.Parse(item.T5_Tiempo_de_tránsito.ToString()));
-                        pedido.sla_promesa = item.entregados_a_tiempo_gnc.ToString();
-                        pedido.tiempo_total = (float)(String.IsNullOrEmpty(item.Tiempo_Real.ToString()) == true ? decimal.Parse("0.0") : decimal.Parse(item.Tiempo_Real.ToString()));
-                        pedido.id_tienda_surtido = item.id_tienda_surtido.ToString();
-                        // pedido.membresia = item.membresia;
-                        // pedido.tienda_ubicacion = String.IsNullOrEmpty(item.tienda_ubicacion) ? string.Empty : item.tienda_ubicacion.ToString();
+                    var lista_pedidos_iroute = db.spOrdersDetail_Express(fechaIni.ToString("s"), fechaFin.ToString("s"), orden, sel_estatus_int).ToList();
 
-                        pedidos.Add(pedido);
+                    if (lista_pedidos_iroute != null)
+                    {
+                        pedidos = lista_pedidos_iroute.Select(item => new ViewModelOrdenes
+                        {
+                            orden = item.orden.ToString(),
+                            fecha_orden = String.IsNullOrEmpty(item.fecha_orden.ToString()) ? null : (DateTime?)item.fecha_orden,
+                            metodo_compra = item.metodo_compra.ToString(),
+                            ciudad_compra = item.ciudad_compra.ToString(),
+                            cliente_nombre = item.cliente_nombre.ToString(),
+                            cliente_correo = item.cliente_correo.ToString(),
+                            cliente_telefono = item.cliente_telefono.ToString(),
+                            cliente_direccion = item.cliente_direccion.ToString(),
+                            piezas = (int?)item.piezas,
+                            fecha_recolectada = String.IsNullOrEmpty(item.fecha_recolectada.ToString()) ? null : (DateTime?)item.fecha_recolectada,
+                            metodo_entrega = item.metodo_entrega.ToString(),
+                            numero_guia = item.numero_guia is null ? string.Empty : item.numero_guia.ToString(),
+                            fecha_entrega = String.IsNullOrEmpty(item.fecha_entrega.ToString()) ? null : (DateTime?)item.fecha_entrega,
+                            estatus = item.estatus_gnc.ToString(),
+                            total_orden = (decimal?)item.total_orden,
+                            tienda_origen = item.tienda_origen.ToString(),
+                            tienda_surtido = item.tienda_surtido.ToString(),
+                            paqueteria = String.IsNullOrEmpty(item.paqueteria) ? string.Empty : item.paqueteria.ToString(),
+                            metodo_pago = (string)item.metodo_pago,
+                            tiempo_preparacion = (float)((String.IsNullOrEmpty(item.TO2_Tiempo_de_procesamiento_surtido.ToString()) == true ? decimal.Parse("0.0") : decimal.Parse(item.TO2_Tiempo_de_procesamiento_surtido.ToString()))
+                                + (String.IsNullOrEmpty(item.TO3_Tiempo_de_generacion_de_guia.ToString()) == true ? decimal.Parse("0.0") : decimal.Parse(item.TO3_Tiempo_de_generacion_de_guia.ToString()))),
+                            tiempo_recoleccion = (float)(String.IsNullOrEmpty(item.T4_Tiempo_de_recoleccion.ToString()) == true ? decimal.Parse("0.0") : decimal.Parse(item.T4_Tiempo_de_recoleccion.ToString())),
+                            tiempo_transito = (float)(String.IsNullOrEmpty(item.T5_Tiempo_de_tránsito.ToString()) == true ? decimal.Parse("0.0") : decimal.Parse(item.T5_Tiempo_de_tránsito.ToString())),
+                            sla_promesa = item.entregados_a_tiempo_gnc.ToString(),
+                            tiempo_total = (float)(String.IsNullOrEmpty(item.Tiempo_Real.ToString()) == true ? decimal.Parse("0.0") : decimal.Parse(item.Tiempo_Real.ToString())),
+                            id_tienda_surtido = item.id_tienda_surtido.ToString(),
+                            //    // pedido.membresia = item.membresia;
+                            //    // pedido.tienda_ubicacion = String.IsNullOrEmpty(item.tienda_ubicacion) ? string.Empty : item.tienda_ubicacion.ToString();
+                        }).ToList();
                     }
                 }
-            }
 
-            return pedidos;
+                return pedidos;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("Error" + ex.Message);
+                return new List<ViewModelOrdenes>();
+            }
         }
 
         private List<ViewModelOrdenes> ObtenerPedidosPickup(DateTime fechaIni, DateTime fechaFin, string orden, string estatus)
@@ -1754,19 +1768,19 @@ GROUP BY so.ID, SOD.sku,VI.descripcion,SO.RequestQtty,SO.SuppliedQtty,INV.balanc
                         })
                         .ToList();
 
-                     /*
-                    var customerIds = resultadosBase
-                        .Where(x => x.customerId != null)
-                        .Select(x => x.customerId.ToString())
-                        .Distinct()
-                        .ToList();
+                    /*
+                   var customerIds = resultadosBase
+                       .Where(x => x.customerId != null)
+                       .Select(x => x.customerId.ToString())
+                       .Distinct()
+                       .ToList();
 
-                    var datosCRM = _contextCRM.customer_loyalty_plan
-                        .Where(clp => customerIds.Contains(clp.customer_id.ToString()))
-                        .GroupBy(clp => clp.customer_id.ToString())
-                        .Select(g => g.OrderByDescending(clp => clp.create_date).FirstOrDefault())
-                        .ToList();
-                    */
+                   var datosCRM = _contextCRM.customer_loyalty_plan
+                       .Where(clp => customerIds.Contains(clp.customer_id.ToString()))
+                       .GroupBy(clp => clp.customer_id.ToString())
+                       .Select(g => g.OrderByDescending(clp => clp.create_date).FirstOrDefault())
+                       .ToList();
+                   */
 
                     lista_pickup = resultadosBase.Select(x =>
                     {

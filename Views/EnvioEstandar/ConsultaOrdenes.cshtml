@@ -427,6 +427,7 @@
 
     // Función para cargar datos via AJAX
     function cargarDatos(parametros = {}) {
+        initializeDataTable();
         $.ajax({
             url: '@Url.Action("ObtenerOrdenes")',
             cache: false,
