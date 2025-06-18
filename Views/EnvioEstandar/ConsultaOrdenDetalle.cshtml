@@ -28,7 +28,10 @@
     // Definir los estados de seguimiento según el método de entrega
     var estadosSeguimiento = new List<string>();
 
-    if (Model.metodo_entrega == "express" || Model.metodo_entrega == "shipping" || Model.metodo_compra == "estándar")
+    if (Model.metodo_entrega == "express"
+        || Model.metodo_entrega == "shipping"
+        || Model.metodo_compra == "estándar"
+        || Model.metodo_compra.Contains("linea"))
     {
         estadosSeguimiento = new List<string>
 {
