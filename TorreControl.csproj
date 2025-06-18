@@ -522,6 +522,7 @@
     <Compile Include="Models\VMdetprod.cs" />
     <Compile Include="Models\VMMetodoCompra.cs" />
     <Compile Include="Models\VMMetodoEntrega.cs" />
+    <Compile Include="Models\VMOrderMagento.cs" />
     <Compile Include="Models\VMordermerch.cs" />
     <Compile Include="Models\VMOrdRec.cs" />
     <Compile Include="Models\VMPickPack.cs" />
@@ -5024,6 +5025,7 @@
     <Content Include="Views\Ventas\Index.cshtml" />
     <Content Include="Views\Ventas\VentasPorCanal.cshtml" />
     <Content Include="Views\Home\PickPack.cshtml" />
+    <Content Include="Views\EnvioEstandar\ConsultaPedidosMag.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

@@ -352,6 +352,7 @@ namespace TorreControl.Controllers
 
                 var jsonResponse = await response.Content.ReadAsStringAsync();
                 var jsonData = JObject.Parse(jsonResponse);
+                var model = JsonConvert.DeserializeObject<VMOrderMagento>(jsonResponse);
 
                 var status = jsonData["status"]?.ToString()?.ToLowerInvariant();
 
@@ -360,7 +361,12 @@ namespace TorreControl.Controllers
                     return Json(new { encontrado = false }, JsonRequestBehavior.AllowGet);
                 }
 
-                return Json(new { encontrado = true, status = status }, JsonRequestBehavior.AllowGet);
+                return Json(new
+                {
+                    encontrado = true,
+                    status = status,
+                    datos = model
+                }, JsonRequestBehavior.AllowGet);
             }
             catch (Exception)
             {
@@ -368,6 +374,24 @@ namespace TorreControl.Controllers
             }
         }
 
+        public async Task<ActionResult> ConsultaPedidosMag(string pedido)
+        {
+            var client = new HttpClient();
+            var token = "1cqdpw6sgnd51tkmeucgngf1da0ogj8j";
+            client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
+            var response = await client.GetAsync($"https://gnc.com.mx/rest/default/V2/orders/{pedido}");
+
+            if (!response.IsSuccessStatusCode)
+            {
+                return View("ErrorConsulta"); // o una vista con mensaje de error
+            }
+
+            var jsonResponse = await response.Content.ReadAsStringAsync();
+            var model = JsonConvert.DeserializeObject<VMOrderMagento>(jsonResponse);
+
+            return View(model);
+        }
         public ActionResult ConsultaOrdenes()
         {
             if (HttpContext.Session["Usuario_ID"] == null)
