@@ -620,7 +620,7 @@
     <Compile Include="SP_GetCountMotivosShipping_Result.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
     </Compile>
-    <Compile Include="SP_GetTopTiendasSinInventario1_Result.cs">
+    <Compile Include="SP_GetTopTiendasSinInventario_Result.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
     </Compile>
     <Compile Include="SP_ReporteDesgloseReasignadasSinInventario_Result.cs">
@@ -688,7 +688,6 @@
       <Generator>WCF Proxy Generator</Generator>
       <LastGenOutput>Reference.cs</LastGenOutput>
     </None>
-    <Content Include="Content\boxicons\boxicons.min.css" />
     <Content Include="Content\boxicons\css\boxicons.min.css" />
     <Content Include="Content\boxicons\fonts\animations.css" />
     <Content Include="Content\boxicons\fonts\basic\boxicons.css" />
