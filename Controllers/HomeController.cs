@@ -4652,6 +4652,7 @@ namespace TorreControl.Controllers
 	                    LEFT JOIN ExternalDestination ed ON ed.SupplyOrderId = so.Id
                     WHERE 
                         so.OrderTypeId = 1 
+                        AND so.StatusId in ('1','3','4','5')
                         AND (
                             (contador_ordenes.total_registros > 1 AND so.RequestQtty = so.SuppliedQtty)
                             OR contador_ordenes.total_registros = 1
@@ -4677,8 +4678,8 @@ namespace TorreControl.Controllers
                     var ordenesMerch = await db.Database.SqlQuery<VMordermerch>(queryOrdenes).ToListAsync();
                     var ordenesIpick = await db.Database.SqlQuery<VMSinGuia>(queryOrdenIpick).ToListAsync();
 
-                    if (!ordenesMerch.Any() && !ordenesIpick.Any())
-                        return Json(new { success = false, mensaje = "No se encontraron órdenes." }, JsonRequestBehavior.AllowGet);
+                    //if (!ordenesMerch.Any() && !ordenesIpick.Any())
+                    //    return Json(new { success = false, mensaje = "No se encontraron órdenes." }, JsonRequestBehavior.AllowGet);
 
                     // 2. Obtener ordenes eom (HeaderPickUp)
                     string queryHeaderPickUp = @"
@@ -4704,13 +4705,13 @@ namespace TorreControl.Controllers
 
                     // 5. Filtrar en memoria (simulando NOT IN)
                     var ordenes = ordenesMerch
-                         .Where(o =>
-                             !ordenesEOM.Contains(o.cust_order_no) &&
-                             o.transaction_date <= DateTime.Now.AddHours(-1)) // Solo las que pasen de 1 hora de tiempo de creacion 
-                         .ToList();
+                        .Where(o =>
+                            !ordenesEOM.Contains(o.cust_order_no) &&
+                            o.transaction_date <= DateTime.Now.AddMinutes(-15)) // Solo las que pasen de 15 minutos de tiempo de creación
+                        .ToList();
 
-                    if (!ordenes.Any())
-                        return Json(new { success = false, mensaje = "Todas las órdenes ya han sido notificadas." }, JsonRequestBehavior.AllowGet);
+                    //if (!ordenes.Any())
+                    //    return Json(new { success = false, mensaje = "Todas las órdenes ya han sido notificadas." }, JsonRequestBehavior.AllowGet);
 
                     // 6. Consultar órdenes en PedidoHeader
                     using (var db2 = new iRouteEntities())
@@ -4731,7 +4732,7 @@ namespace TorreControl.Controllers
                     }
 
                     // 8. Calcular totales por método
-                    var totalOrdenes = ordenes.Count();
+                    var totalOrdenes = ordenes.Count() + ordenesIpick.Count();
                     var totalOrdenesIpick = ordenesIpick.Count();
                     var totalEnvioExpress = ordenes.Count(o => o.metodo == "Entrega Express");
                     var totalEnvioEstandar = ordenes.Count(o => o.metodo == "Entrega Estandar");

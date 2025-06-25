@@ -26,7 +26,7 @@
         <!-- Columna izquierda: tarjetas -->
         <div class="columna-izquierda">
             <div class="totales-container">
-                <div class="tarjeta-total" onclick="CargarOrdenes()">
+                <div class="tarjeta-total" style="margin: 10px 0px 20px 0px;">
                     <div class="icono"><i class="fas fa-box-open"></i></div>
                     <div class="titulo">Órdenes</div>
                     <div id="totalOrdenes" class="valor">--</div>
@@ -41,7 +41,7 @@
                     <div class="titulo">Estandar</div>
                     <div id="totalEstandar" class="valor">--</div>
                 </div>
-                <div class="tarjeta-total" onclick="CargarOrdenes('Pendientes')">
+                <div class="tarjeta-total" style="margin-bottom: 30px;" onclick="CargarOrdenes('Pendientes')">
                     <div class="icono"><i class="fas fa-hourglass-half"></i></div>
                     <div class="titulo">Pendientes</div>
                     <div id="totalPendientes" class="valor">--</div>
@@ -172,7 +172,7 @@
     function CargarOrdenes(filtroMetodoEntrega = null) {
         $.get('@Url.Action("OrdenesNoAsignadas", "Home")', function (response) {
             console.log("Respuesta OrdenesNoAsignadas", response);
-            if (response.success && response.ord.length > 0) {
+            if (response.success && response.ord.length > 0 || response.ordenesIpick.length > 0) {
                 document.getElementById('overlay').style.display = 'block';
                 document.getElementById('totalOrdenes').textContent = response.totalOrdenes;
                 document.getElementById('totalExpress').textContent = response.totalEnvioExpress;
@@ -243,6 +243,7 @@
 
                         var ordenesValidas = resultados
                             .filter(r => r.success && r.order != null)
+                            .filter(r => r.order.OrderStatusId !== "6" && r.order.OrderStatusId !== "11")
                             .map((r, i) => ({
                                 FechaCreacion: r.order.OrderDate,
                                 NumeroOrden: r.order.OrderExternalOrderID,
@@ -271,12 +272,13 @@
                             html += '<thead><tr>';
                             html += '<th>Fecha de orden</th>';
                             html += '<th>Orden</th>';
-                            html += '<th>Método de compra</th>';
+                            html += '<th>Método de pago</th>';
                             html += '<th>Método de entrega</th>';
                             html += '<th>Direccion de entrega</th>';
                             html += '<th>Codigo Postal</th>';
                             html += '<th>Fecha de surtido</th>';
                             html += '<th>Tiempo de espera</th>';
+                            html += '<th>Editar</th>';
                             html += '</tr></thead><tbody>';
 
                             ordenesValidas.forEach(function (item) {
@@ -292,13 +294,15 @@
                                 html += '<td>' + item.CodigoPostal + '</td>';
                                 html += '<td>' + parseDotNetDate(item.FechaCreacion) + '</td>';
                                 html += '<td>' + tiempoFormateado + ' </td>';
+                                html += `<td><button class="btn-editar" onclick="abrirEditorOrdenGenerico('${item.NumeroOrden}')"><div><i class="fas fa-pencil"></i></div></button></td>`;
                                 html += '</tr>';
                             });
 
                             html += '</tbody></table>';
                             $('#resultadoDashboard').html(html);
                         } else {
-                            $('#resultadoDashboard').html('<div class="alert alert-warning">No se encontraron resultados.</div>');
+                            $('#resultadoDashboard').html('<div class="alert alert-warning">Por el momento, no se encontraron órdenes que no esten en Ipick.</div>');
+                            document.getElementById('busExp').style.display = 'none';
                         }
                     }).catch(function (error) {
                         console.error("Error en alguna petición a ValidarOrden", error);
@@ -308,6 +312,7 @@
 
             } else {
                 $('#resultadoDashboard').html('<div class="alert alert-warning">Por el momento, no se encontraron órdenes no asignadas.</div>');
+                document.getElementById('busExp').style.display = 'none';
                 document.getElementById('overlay').style.display = 'none';
             }
         });
@@ -486,7 +491,7 @@
         document.getElementById("modalEditarOrden").style.display = "none";
         mensajeError.style.display = "none";
     }
-
+    // GUARDAR CAMBIOS EN PENDIENTES
     function guardarCambiosOrden() {
         const data = {
             idSupplyOrder: document.getElementById("editarIdSupplyOrder").value.trim(),
@@ -569,8 +574,34 @@
         });
     }
 
+    // GUARDAR CAMBIOS EN NOREPLY
+    function abrirEditorOrdenGenerico(numeroOrden) {
+        const fila = [...document.querySelectorAll("#resultadoDashboard table tbody tr")].find(tr =>
+            tr.querySelector("a")?.textContent === numeroOrden);
 
+        if (!fila) return;
 
+        const celdas = fila.querySelectorAll("td");
+
+        // Dirección completa: Dirección1 Dirección2 Colonia Estado País
+        const direccionCompleta = celdas[4].textContent.trim();
+        const partes = direccionCompleta.split(' ');
+
+        document.getElementById("editarNumeroOrden").value = numeroOrden;
+
+        // Como no hay ID, ponemos -1 o vacío
+        document.getElementById("editarIdSupplyOrder").value = "";
+
+        // Puedes cambiar esta lógica si sabes cómo separar Dirección1, Dirección2, etc.
+        document.getElementById("editarCalle").value = partes[0] || '';
+        document.getElementById("editarNumero").value = partes[1] || '';
+        document.getElementById("editarColonia").value = partes[2] || '';
+        document.getElementById("editarCiudad").value = '';  // o deducir si tienes ese dato
+        document.getElementById("editarEstado").value = partes[3] || '';
+        document.getElementById("editarCodigoPostal").value = celdas[5].textContent.trim();
+
+        document.getElementById("modalEditarOrden").style.display = "flex";
+    }
 
     CargarOrdenes();
 </script>
