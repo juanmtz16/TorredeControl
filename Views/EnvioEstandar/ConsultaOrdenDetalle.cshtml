@@ -79,7 +79,7 @@
                 <i class='bx  bx-store-alt'></i> Reasignar tienda
             </button>
             @if (Model.metodo_entrega == "shipping" && !new string[] { "Pendiente", "Cancelada", "Devolucion" }.Contains(Model.estatus)) {
-            <button class="btn btn-warning icon-center" type="button" onclick="abrirRCarrier(@Model.numero_guia,@Model.requestId)">
+            <button class="btn btn-warning icon-center" type="button" onclick="abrirRCarrier('@Model.numero_guia',@Model.requestId)">
                 <i class='bx  bx-truck'></i> Reasignar carrier
             </button>
             }

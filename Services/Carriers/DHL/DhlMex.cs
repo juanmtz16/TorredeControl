@@ -174,6 +174,22 @@ namespace TorreControl.Services.Carriers
                 /* "iPick Tiendas" = 1 && "iPick eComm"   = 2 */
                 var _fechaactiva = db.GetnextDayAvailableCarrier(DateTime.Now, 2).FirstOrDefault();
 
+                //Fecha de programación: proximo lunes disponible
+                DateTime oDate = DateTime.Parse(_fechaactiva.ToString());
+                var parameters = db.GetConfigParameter().ToDictionary(t => t.Name, t => t.Value);
+                List<string> dias_indisponibles = parameters["dias_nodisponibles_DHL"].Split(',').ToList();
+                var culture = new System.Globalization.CultureInfo("es-ES");
+                string dia_actual = culture.DateTimeFormat.GetDayName(oDate.DayOfWeek);
+                int siguiente_lunes;
+
+                if (dias_indisponibles.Contains(dia_actual) == true)
+                {
+
+                    siguiente_lunes = ((int)DayOfWeek.Monday - (int)oDate.DayOfWeek + 7) % 7;
+                    _fechaactiva = oDate.AddDays(siguiente_lunes);
+                }
+
+
                 DHLRateRequest _DHLRateRequest = new DHLRateRequest()
                 {
                     Shipper = new RateShipper()
