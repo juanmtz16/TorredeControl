@@ -11,7 +11,7 @@
             margin: 0;
             padding: 0;
             width: 100%;
-            height: 60px;
+/*            height: 60px;*/
             padding-left: 0px;
             background-color: transparent;
         }
@@ -178,25 +178,19 @@
                             <div class="navbar">
                                 <div class="form_custom_control">
                                     <div class="row">
-                                        <div class="col">
+                                        <div class="col-lg-2 col-md-2">
                                             <div class="form-floating">
                                                 <input type="date" class="form-control" id="FechaDesde" value="@ViewBag.FechaIni">
                                                 <label for="FechaDesde">Fecha Inicio</label>
                                             </div>
                                         </div>
-                                        <div class="col">
+                                        <div class="col-lg-2 col-md-2">
                                             <div class="form-floating">
                                                 <input type="date" class="form-control" id="FechaHasta" value="@ViewBag.FechaFin">
                                                 <label for="FechaHasta">Fecha Final</label>
                                             </div>
                                         </div>
-                                        <div class="col">
-                                            <div class="form-floating">
-                                                <input type="text" class="form-control" id="InputOrden" placeholder="Orden" oninput="this.value=this.value.replace(/[^0-9]/g,'');">
-                                                <label for="InputOrden">Orden</label>
-                                            </div>
-                                        </div>
-                                        <div class="col">
+                                        <div class="col-lg-2 col-md-2">
                                             <div class="form-floating">
                                                 @*<select name="storeList"class="form-select" asp-for="vlEstatus" asp-items="@(((IEnumerable<SelectListItem>) ViewBag.Estatus).Select(m => new SelectListItem { Text = m.Text.ToString(), Value = m.Value.ToString() }))">
                                                     </select>*@
@@ -205,7 +199,7 @@
                                                 <label for="floatingSelectGrid" style="font-size:12px;">Estatus</label>
                                             </div>
                                         </div>
-                                        <div class="col">
+                                        <div class="col-lg-2 col-md-2">
                                             <div class="form-floating">
                                                 <select class="form-select" id="sel_metodo">
                                                     <option value="all">Todos</option>
@@ -216,7 +210,13 @@
                                                 <label for="sel_metodo" style="font-size:12px;">Metodo de entrega</label>
                                             </div>
                                         </div>
-                                        <div class="col">
+                                        <div class="col-lg-2 col-md-2">
+                                            <div class="form-floating">
+                                                <input type="text" class="form-control" id="InputOrden" placeholder="Orden" oninput="this.value=this.value.replace(/[^0-9]/g,'');">
+                                                <label for="InputOrden">Orden</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-lg-2 col-md-2">
                                             <div class="row">
                                                 <button type="button" class="btn round-button" onclick="Refresh()">
                                                     <i class="bx bx-filter-alt"></i>
@@ -267,6 +267,47 @@
     var myDataTable = null;
     DataTable.Buttons.defaults.dom.button.className = 'btn btn-default btn-md export-btn';
 
+    function formatearPesosMX(cantidad) {
+        return new Intl.NumberFormat('es-MX', {
+            style: 'currency',
+            currency: 'MXN'
+        }).format(cantidad || 0);
+    }
+
+    function formatearFecha(fechaStr) {
+        if (!fechaStr) return '';
+
+        // Convertir "05-06-2025 14:02:49" a objeto Date
+        const [fecha, hora] = fechaStr.split(' ');
+        const [dia, mes, año] = fecha.split('-');
+        const [horas, minutos] = hora.split(':');
+
+        const fechaObj = new Date(año, mes - 1, dia, horas, minutos);
+
+        // Formatear a DD/MM/YYYY HH:MM am/pm
+        const diaF = dia.padStart(2, '0');
+        const mesF = mes.padStart(2, '0');
+        const horaF = fechaObj.toLocaleTimeString('es-MX', {
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: true
+        });
+
+        return `${diaF}/${mesF}/${año} ${horaF}`;
+    }
+
+    function formatearTiempo(tiempoDecimal) {
+        if (!tiempoDecimal) return '';
+
+        const horas = Math.floor(tiempoDecimal);
+        const minutos = Math.round((tiempoDecimal - horas) * 60);
+
+        const horasStr = horas.toString().padStart(2, '0');
+        const minutosStr = minutos.toString().padStart(2, '0');
+
+        return `${horasStr}:${minutosStr}`;
+    }
+
     // Inicializar DataTable
     function initializeDataTable() {
         if (myDataTable) {
@@ -274,6 +315,7 @@
         }
 
         myDataTable = new DataTable('#table', {
+            pageLength: 100,
             language: {
                 url: 'https://cdn.datatables.net/plug-ins/2.2.2/i18n/es-MX.json',
                 emptyTable: "No hay datos disponibles"
@@ -355,7 +397,7 @@
             rows += '<p class="orden">';
             rows += `<a href="${detalleUrl}">${reg.p.orden}</a>`;
             rows += '</p>';
-            rows += '<p class="dato_sec" data-toggle="tooltip" data-placement="top" title="Fecha de orden">' + reg.fecha_orden_str + '</p>';
+            rows += '<p class="dato_sec" data-toggle="tooltip" data-placement="top" title="Fecha de orden">' + formatearFecha(reg.fecha_orden_str) + '</p>';
             rows += '<p class="dato_sec" data-toggle="tooltip" data-placement="top" title="Método de compra">' + (reg.p.metodo_compra || '') + '</p>';
             rows += '<p class="dato_sec" data-toggle="tooltip" data-placement="top" title="Método de envío">' + (reg.p.metodo_entrega === "shipping" ? "estándar" : reg.p.metodo_entrega || '') + '</p>';
             rows += '</td>';
@@ -378,7 +420,7 @@
             if (reg.p.fecha_recolectada == null) {
                 rows += '<p class="dato_sec">F. Recolección: Sin recolectar</p>';
             } else {
-                rows += '<p class="dato_sec">F. Recolección: ' + reg.fecha_recolectada_str + '</p>';
+                rows += '<p class="dato_sec">F. Recolección: ' + formatearFecha(reg.fecha_recolectada_str) + '</p>';
             }
             rows += '</td>';
 
@@ -393,13 +435,13 @@
             if (reg.p.fecha_entrega == null) {
                 rows += '<p class="dato_sec">F. Entrega: Sin entrega</p>';
             } else {
-                rows += '<p class="dato_sec">F. Entrega: ' + reg.fecha_entrega_str + '</p>';
+                rows += '<p class="dato_sec">F. Entrega: ' + formatearFecha(reg.fecha_entrega_str) + '</p>';
             }
             rows += '</td>';
 
             // Columna Total
             rows += '<td>';
-            rows += '<p>' + (reg.p.total_orden || 0) + '</p>';
+            rows += '<p>' + formatearPesosMX(reg.p.total_orden) + '</p>';
             rows += '<p class="dato_sec">' + (reg.p.metodo_pago || '') + '</p>';
             rows += '</td>';
 
@@ -415,7 +457,7 @@
                 rows += '<i class="fa fa-check" style="color: darkgreen; font-size:large"></i>';
             }
             rows += '</p>';
-            var tiempoTotal = reg.p.tiempo_total ? 'T. Total: ' + reg.p.tiempo_total + ' hrs' : '';
+            var tiempoTotal = reg.p.tiempo_total ? 'T. Total: ' + (reg.p.tiempo_total) + ' hrs' : '';
             rows += '<p>' + tiempoTotal + '</p>';
             rows += '</td>';
 

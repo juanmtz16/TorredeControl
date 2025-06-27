@@ -45,6 +45,7 @@ namespace TorreControl.Models
         public string paqueteria { get; set; }
 
         public string arch_guia { get; set; }
+        public string tracking_url { get; set; }
 
         // public string membresia { get; set; }
         // public string tienda_ubicacion { get; set; }

@@ -378,8 +378,8 @@ namespace TorreControl.Controllers
             }
 
             // Configurar fechas por defecto
-            DateTime fechaFin = DateTime.Today.AddDays(1);
-            DateTime fechaIni = fechaFin.AddDays(-1);
+            DateTime fechaFin = DateTime.Today;
+            DateTime fechaIni = fechaFin;
 
             // Configurar el dropdown de estatus
             using (var db = new iPickEntities())
@@ -1117,6 +1117,31 @@ GROUP BY so.ID, SOD.sku,VI.descripcion,SO.RequestQtty,SO.SuppliedQtty,INV.balanc
                                         extra = item.EventDesc2
                                     });
                                 }
+                                // Inicializar tiempos en 0
+                                modelo.tiempo_preparacion = 0f;
+                                modelo.tiempo_recoleccion = 0f;
+                                modelo.tiempo_total = 0f;
+
+                                // Buscar los eventos específicos en el tracking
+                                var ordenCreada = modelo.tracking.FirstOrDefault(t => t.descripcion_evento == "Orden Creada");
+                                var readyForPickup = modelo.tracking.FirstOrDefault(t => t.descripcion_evento == "Ready for Pickup");
+                                var pedidoEntregado = modelo.tracking.FirstOrDefault(t => t.descripcion_evento == "Pedido Entregado");
+
+                                // Calcular tiempo de preparación
+                                if (ordenCreada != null && readyForPickup != null && ordenCreada.fecha_reg.HasValue && readyForPickup.fecha_reg.HasValue)
+                                {
+                                    TimeSpan tiempoPrep = readyForPickup.fecha_reg.Value - ordenCreada.fecha_reg.Value;
+                                    modelo.tiempo_preparacion = (float)Math.Round(tiempoPrep.TotalHours, 2);
+                                }
+
+                                // Calcular tiempo de recolección
+                                if (readyForPickup != null && pedidoEntregado != null && readyForPickup.fecha_reg.HasValue && pedidoEntregado.fecha_reg.HasValue)
+                                {
+                                    TimeSpan tiempoRecol = pedidoEntregado.fecha_reg.Value - readyForPickup.fecha_reg.Value;
+                                    modelo.tiempo_recoleccion = (float)Math.Round(tiempoRecol.TotalHours, 2);
+                                }
+
+                                    modelo.tiempo_total = modelo.tiempo_preparacion + modelo.tiempo_recoleccion;
                             }
 
                         }
@@ -1464,13 +1489,13 @@ GROUP BY so.ID, SOD.sku,VI.descripcion,SO.RequestQtty,SO.SuppliedQtty,INV.balanc
                 DateTime fechaIni, fechaFin;
                 if (prmFechaIni != null && prmFechaFin != null)
                 {
-                    fechaFin = Convert.ToDateTime(prmFechaFin).Date;
-                    fechaIni = Convert.ToDateTime(prmFechaIni).Date;
+                    fechaFin = Convert.ToDateTime(prmFechaFin);
+                    fechaIni = Convert.ToDateTime(prmFechaIni);
                 }
                 else
                 {
-                    fechaFin = DateTime.Today.AddDays(1);
-                    fechaIni = fechaFin.AddDays(-1);
+                    fechaFin = DateTime.Today;
+                    fechaIni = fechaFin;
                 }
 
                 List<ViewModelOrdenes> headers = new List<ViewModelOrdenes>();
@@ -1577,7 +1602,10 @@ GROUP BY so.ID, SOD.sku,VI.descripcion,SO.RequestQtty,SO.SuppliedQtty,INV.balanc
     String.IsNullOrEmpty(item.T4_Tiempo_de_recoleccion.ToString()) == true ? decimal.Parse("0.0") : decimal.Parse(item.T4_Tiempo_de_recoleccion.ToString())))),
                         tiempo_transito = (float)(Convert.ToDouble(String.Format("{0:0.00}", String.IsNullOrEmpty(item.T5_Tiempo_de_tránsito.ToString()) == true ? decimal.Parse("0.0") : decimal.Parse(item.T5_Tiempo_de_tránsito.ToString())))),
                         sla_promesa = item.entregados_a_tiempo_gnc.ToString(),
-                        tiempo_total = (float)(Convert.ToDouble(String.Format("{0:0.00}", String.IsNullOrEmpty(item.Tiempo_Real.ToString()) == true ? decimal.Parse("0.0") : decimal.Parse(item.Tiempo_Real.ToString())))),
+                        tiempo_total = item.Tiempo_Real.HasValue
+                                ? (float)Math.Round((double)item.Tiempo_Real.Value, 2)
+                                : 0f,
+                        tracking_url = "",
                         id_tienda_surtido = item.id_tienda_surtido,
                     }).ToList();
                 }
@@ -1625,7 +1653,10 @@ GROUP BY so.ID, SOD.sku,VI.descripcion,SO.RequestQtty,SO.SuppliedQtty,INV.balanc
                             tiempo_recoleccion = (float)(String.IsNullOrEmpty(item.T4_Tiempo_de_recoleccion.ToString()) == true ? decimal.Parse("0.0") : decimal.Parse(item.T4_Tiempo_de_recoleccion.ToString())),
                             tiempo_transito = (float)(String.IsNullOrEmpty(item.T5_Tiempo_de_tránsito.ToString()) == true ? decimal.Parse("0.0") : decimal.Parse(item.T5_Tiempo_de_tránsito.ToString())),
                             sla_promesa = item.entregados_a_tiempo_gnc.ToString(),
-                            tiempo_total = (float)(String.IsNullOrEmpty(item.Tiempo_Real.ToString()) == true ? decimal.Parse("0.0") : decimal.Parse(item.Tiempo_Real.ToString())),
+                            tiempo_total = item.Tiempo_Real.HasValue
+                                ? (float)Math.Round((double)item.Tiempo_Real.Value, 2)
+                                : 0f,
+                            tracking_url = item.tracking_url,
                             id_tienda_surtido = item.id_tienda_surtido.ToString(),
                             //    // pedido.membresia = item.membresia;
                             //    // pedido.tienda_ubicacion = String.IsNullOrEmpty(item.tienda_ubicacion) ? string.Empty : item.tienda_ubicacion.ToString();
@@ -1644,6 +1675,8 @@ GROUP BY so.ID, SOD.sku,VI.descripcion,SO.RequestQtty,SO.SuppliedQtty,INV.balanc
 
         private List<ViewModelOrdenes> ObtenerPedidosPickup(DateTime fechaIni, DateTime fechaFin, string orden, string estatus)
         {
+            var dbIroute = new iRouteEntities();
+
             var pedidos = new List<ViewModelOrdenes>();
             var estatus_selecionados = estatus.Split(',');
             List<ViewModelOrdenes> lista_pickup = new List<ViewModelOrdenes>();
@@ -1673,6 +1706,9 @@ GROUP BY so.ID, SOD.sku,VI.descripcion,SO.RequestQtty,SO.SuppliedQtty,INV.balanc
                 }
             }
 
+            var fechaIniDate = fechaIni;
+            var fechaFinDate = fechaFin.AddDays(1);
+
             using (var db = new EOMNotifyEntities())
             {
                 var db2 = _contextCRM;
@@ -1680,7 +1716,7 @@ GROUP BY so.ID, SOD.sku,VI.descripcion,SO.RequestQtty,SO.SuppliedQtty,INV.balanc
                 {
                     //lista_pedidos_pickup = db.EOMNotification_HeaderPickUp.Where(w => (w.OrderDate >= fechaIni && w.OrderDate <= fechaFin) && w.MetodoEntrega == "pickup" && w.OrderNumber == orden).ToList();
                     var resultadosBase = (
-                        from t1 in db.EOMNotification_HeaderPickUp.Where(w => (w.OrderDate >= fechaIni && w.OrderDate <= fechaFin) && w.MetodoEntrega == "pickup" && w.OrderNumber == orden)
+                        from t1 in db.EOMNotification_HeaderPickUp.Where(w => (DbFunctions.TruncateTime(w.OrderDate) >= fechaIniDate && DbFunctions.TruncateTime(w.OrderDate) <= fechaFinDate) && w.MetodoEntrega == "pickup" && w.OrderNumber == orden)
                         from t2 in db.EOMNotification_Detail.Where(o => t1.OrderNumber == o.order_number).OrderByDescending(o => o.fecha_creacion).Take(1).DefaultIfEmpty()
                         from t3 in db.EOMNotification_Header.Where(h => t1.OrderNumber == h.orden_number).OrderByDescending(h => h.fecha_creacion).Take(1).DefaultIfEmpty()
                         select new
@@ -1690,27 +1726,36 @@ GROUP BY so.ID, SOD.sku,VI.descripcion,SO.RequestQtty,SO.SuppliedQtty,INV.balanc
                             t3,
                             customerId = t3.customer_crm_id
                         })
+                        .OrderByDescending(x => x.t1.OrderDate)
                         .ToList();
 
-                    // Se deja como referencia pero no se utiliza más
-                    /*
-                    var customerIds = resultadosBase
-                        .Where(x => x.customerId != null)
-                        .Select(x => x.customerId.ToString())
-                        .Distinct()
-                        .ToList();
-
-                    var datosCRM = _contextCRM.customer_loyalty_plan
-                        .Where(clp => customerIds.Contains(clp.customer_id.ToString()))
-                        .GroupBy(clp => clp.customer_id.ToString())
-                        .Select(g => g.OrderByDescending(clp => clp.create_date).FirstOrDefault())
-                        .ToList();
-                    */
-
-
-                    lista_pickup = resultadosBase.Select(x =>
+                    var resultadosConTienda = resultadosBase.Select(x =>
                     {
-                        //var t4 = datosCRM.FirstOrDefault(clp => clp.customer_id.ToString() == x.customerId?.ToString());
+                        int? supplierCode = null;
+                        if (int.TryParse(x.t2.supplier_name, out int parsed))
+                            supplierCode = parsed;
+
+                        var tienda = dbIroute.Tienda.FirstOrDefault(t => t.store_code == supplierCode);
+
+                        return new
+                        {
+                            x.t1,
+                            x.t2,
+                            x.t3,
+                            t4 = tienda,
+                            x.customerId
+                        };
+                    }).ToList();
+
+
+                    lista_pickup = resultadosConTienda.Select(x =>
+                    {
+                        float? horasTotal = null;
+                        if (x.t1.OrderDate.HasValue && x.t2?.fecha_creacion.HasValue == true)
+                        {
+                            TimeSpan diferencia = x.t2.fecha_creacion.Value - x.t1.OrderDate.Value;
+                            horasTotal = (float)diferencia.TotalHours; // Conversión explícita a float
+                        }
 
                         return new ViewModelOrdenes
                         {
@@ -1718,11 +1763,11 @@ GROUP BY so.ID, SOD.sku,VI.descripcion,SO.RequestQtty,SO.SuppliedQtty,INV.balanc
                             fecha_orden = x.t1.OrderDate,
                             metodo_compra = x.t1.MetodoCompra,
                             ciudad_compra = x.t1.Ciudad,
-                            tienda_origen = x.t1.Tienda,
-                            tienda_surtido = x.t1.TiendaId + " - " + x.t1.Tienda,
+                            tienda_origen = x.t1.TiendaId + " - " + x.t1.Tienda,
+                            tienda_surtido = x.t4.store_code + " - " + x.t4.description,
+                            cliente_direccion = x.t4.address1 + ", " + x.t4.address2 + ", " + x.t4.city + ", " + x.t4.zipcode,
                             id_tienda_surtido = x.t2?.supplier_name,
                             cliente_nombre = x.t1.NombreCliente + " " + x.t1.ApellidoCliente,
-                            cliente_direccion = null,
                             cliente_telefono = x.t1.TelefonoCliente,
                             cliente_correo = x.t1.CorreoCliente,
                             metodo_pago = x.t1.MetodoPago,
@@ -1736,12 +1781,9 @@ GROUP BY so.ID, SOD.sku,VI.descripcion,SO.RequestQtty,SO.SuppliedQtty,INV.balanc
                                 x.t2?.item_status_id == "29" ? "Cancelada" :
                                 x.t2?.item_status_description
                             ),
-                            // membresia = (
-                            //     t4?.current_membership_type_code == "BRON" ? "Bronce" :
-                            //     t4?.current_membership_type_code == "LOYL" ? "Plata" :
-                            //     t4?.current_membership_type_code == "ORO" ? "Oro" :
-                            //     "Non membership"
-                            // ),
+                            tiempo_total = x.t1.OrderDate.HasValue && x.t2?.fecha_creacion.HasValue == true
+                                ? (float)(x.t2.fecha_creacion.Value - x.t1.OrderDate.Value).TotalHours
+                                : (float?)null,
                             total_orden = x.t1.TotalOrden
                             // tienda_ubicacion = x.t1.Direccion1 + ", " + x.t1.Ciudad + ", " + x.t1.Estado + ", " + x.t1.CodigoPostal
                         };
@@ -1756,46 +1798,53 @@ GROUP BY so.ID, SOD.sku,VI.descripcion,SO.RequestQtty,SO.SuppliedQtty,INV.balanc
                 {
                     //lista_pedidos_pickup = db.EOMNotification_HeaderPickUp.Where(w => (w.OrderDate >= fechaIni && w.OrderDate <= fechaFin) && w.MetodoEntrega == "pickup").ToList();
                     var resultadosBase = (
-                        from t1 in db.EOMNotification_HeaderPickUp.Where(w => (w.OrderDate >= fechaIni && w.OrderDate <= fechaFin) && w.MetodoEntrega == "pickup")
+                        from t1 in db.EOMNotification_HeaderPickUp.Where(w => (w.OrderDate.HasValue && w.OrderDate >= fechaIniDate && w.OrderDate <= fechaFinDate) && w.MetodoEntrega == "pickup")
                         from t2 in db.EOMNotification_Detail.Where(o => t1.OrderNumber == o.order_number).OrderByDescending(o => o.fecha_creacion).Take(1).DefaultIfEmpty()
+                        from t2Fullfilled in db.EOMNotification_Detail.Where(o => t1.OrderNumber == o.order_number && o.item_status_description == "Fulfilled").OrderByDescending(o => o.fecha_creacion).Take(1).DefaultIfEmpty()
                         from t3 in db.EOMNotification_Header.Where(h => t1.OrderNumber == h.orden_number).OrderByDescending(h => h.fecha_creacion).Take(1).DefaultIfEmpty()
                         select new
                         {
                             t1,
                             t2,
+                            t2Fullfilled,
                             t3,
                             customerId = t3.customer_crm_id
                         })
                         .ToList();
 
-                    /*
-                   var customerIds = resultadosBase
-                       .Where(x => x.customerId != null)
-                       .Select(x => x.customerId.ToString())
-                       .Distinct()
-                       .ToList();
-
-                   var datosCRM = _contextCRM.customer_loyalty_plan
-                       .Where(clp => customerIds.Contains(clp.customer_id.ToString()))
-                       .GroupBy(clp => clp.customer_id.ToString())
-                       .Select(g => g.OrderByDescending(clp => clp.create_date).FirstOrDefault())
-                       .ToList();
-                   */
-
-                    lista_pickup = resultadosBase.Select(x =>
+                    var resultadosConTienda = resultadosBase.Select(x =>
                     {
-                        //var t4 = datosCRM.FirstOrDefault(clp => clp.customer_id.ToString() == x.customerId?.ToString());
+                        int? supplierCode = null;
+                        if (int.TryParse(x.t2.supplier_name, out int parsed))
+                            supplierCode = parsed;
+
+                        var tienda = dbIroute.Tienda.FirstOrDefault(t => t.store_code == supplierCode);
+
+                        return new
+                        {
+                            x.t1,
+                            x.t2,
+                            x.t2Fullfilled,
+                            x.t3,
+                            t4 = tienda,
+                            x.customerId
+                        };
+                    }).ToList();
+
+                    lista_pickup = resultadosConTienda.Select(x =>
+                    {
                         return new ViewModelOrdenes
                         {
                             orden = x.t1.OrderNumber,
                             fecha_orden = x.t1.OrderDate,
                             metodo_compra = x.t1.MetodoCompra,
                             ciudad_compra = x.t1.Ciudad,
-                            tienda_origen = x.t1.Tienda,
-                            tienda_surtido = x.t1.TiendaId + " - " + x.t1.Tienda,
+                            tienda_origen = x.t1.TiendaId + " - " + x.t1.Tienda,
+                            tienda_surtido = (x.t4?.store_code.ToString() ?? "N/A") + " - " + (x.t4?.description ?? "N/A"),
+                            cliente_direccion = (x.t4?.address1 ?? "") + ", " + (x.t4?.address2 ?? "") + ", " + (x.t4?.city ?? "") + ", " + (x.t4?.zipcode.ToString() ?? ""),
+                            fecha_entrega = x.t2Fullfilled?.fecha_creacion ?? null,
                             id_tienda_surtido = x.t2?.supplier_name,
                             cliente_nombre = x.t1.NombreCliente + " " + x.t1.ApellidoCliente,
-                            cliente_direccion = null,
                             cliente_telefono = x.t1.TelefonoCliente,
                             cliente_correo = x.t1.CorreoCliente,
                             metodo_pago = x.t1.MetodoPago,
@@ -1809,12 +1858,6 @@ GROUP BY so.ID, SOD.sku,VI.descripcion,SO.RequestQtty,SO.SuppliedQtty,INV.balanc
                                     x.t2?.item_status_id == "29" ? "Cancelada" :
                                     x.t2?.item_status_description
                                 ),
-                            // membresia = (
-                            //         t4?.current_membership_type_code == "BRON" ? "Bronce" :
-                            //         t4?.current_membership_type_code == "LOYL" ? "Plata" :
-                            //         t4?.current_membership_type_code == "ORO" ? "Oro" :
-                            //         "Non membership"
-                            //     ),
                             total_orden = x.t1.TotalOrden
                             // tienda_ubicacion = x.t1.Direccion1 + ", " + x.t1.Ciudad + ", " + x.t1.Estado + ", " + x.t1.CodigoPostal
                         };

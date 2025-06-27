@@ -966,6 +966,7 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
           <Property Type="Decimal" Name="Tiempo_Real" Nullable="true" Precision="29" Scale="13" />
           <Property Type="Int32" Name="entregados_a_tiempo_carrier" Nullable="false" />
           <Property Type="Int32" Name="entregados_a_tiempo_gnc" Nullable="false" />
+          <Property Type="String" Name="tracking_url" Nullable="true" MaxLength="511" />
         </ComplexType>
       </Schema>
     </edmx:ConceptualModels>
