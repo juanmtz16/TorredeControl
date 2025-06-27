@@ -11,7 +11,7 @@ namespace TorreControl
 {
     using System;
     
-    public partial class SP_GetTopTiendasSinInventario1_Result
+    public partial class SP_GetTopTiendasSinInventario_Result
     {
         public string TiendaAnalizada { get; set; }
         public Nullable<int> cant { get; set; }

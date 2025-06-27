@@ -1,0 +1,497 @@
+﻿@model TorreControl.Models.VMOrderMagento
+
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <style>
+        .i {
+            font-size: 50px;
+        }
+        /* Estilo del loader (spinner) */
+        .overlay {
+            /*background-color: rgba(0, 0, 0, 0.9);*/
+            color: black;
+            padding: 20px;
+            position: fixed;
+            border-radius: 80px;
+            top: 55%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 20px;
+            z-index: 9999;
+            display: none; /* Inicialmente oculto */
+        }
+
+        /* Contenedor principal */
+        .contenedor {
+            display: flex;
+            justify-content: center; /* Espaciado entre los cuadros */
+            gap: 20px; /* Espacio entre los cuadros */
+            padding-right: 20px;
+            flex-wrap: wrap; /* Para que se acomoden en pantallas más pequeñas */
+        }
+
+            /* Estilo para cada cuadro */
+            .contenedor > div {
+                background-color: #f9f9f9;
+                border-radius: 10px;
+                padding: 15px;
+                width: 30%; /* Ajusta el ancho de los cuadros */
+                border-left: 5px groove red; /* Borde izquierdo de color rojo */
+                box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+                transition: transform 0.3s ease-in-out; /* Transición para el hover */
+            }
+
+                /* Efecto hover para resaltar los cuadros */
+                .contenedor > div:hover {
+                    transform: translateY(-10px);
+                }
+
+        /* Estilo para los títulos */
+        h5 {
+            text-align: center;
+            font-size: 18px;
+            margin-bottom: 10px;
+            color: #333;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        /* Estilo para los párrafos */
+        .negritas {
+            /*font-weight: 600;*/
+            display: flex;
+            justify-content: space-between;
+            font-size: 16px;
+            color: black;
+        }
+
+        .pnoti {
+            font-size: 18px;
+            color: black;
+        }
+        /* Estilo para los textos resaltados */
+        .colorTexto {
+            font-size: 16px;
+            color: #b81c34;
+            /*font-weight: bold;*/
+        }
+
+        .separador {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 50px 20px 30px 10px;
+        }
+
+        .linea {
+            flex: 1;
+            border-bottom: 2px solid #b81c34; /* Línea de color azul */
+            margin: 0 20px; /* Espaciado entre la línea y el texto */
+        }
+
+        .texto {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333; /* Color del texto */
+            text-transform: uppercase; /* Pone el texto en mayúsculas */
+            letter-spacing: 2px; /* Espaciado entre letras */
+        }
+
+        /* Contenedor de seguimiento */
+        .seguimiento {
+            display: flex;
+            justify-content: space-between;
+            justify-content: center; /* Alinea todos los elementos al centro */
+            align-items: center; /* Alinea verticalmente los elementos */
+            padding: 0px 0px 0px 0px;
+            width: 100%;
+            flex-wrap: wrap; /* Asegura que en pantallas pequeñas se acomoden bien */
+        }
+
+        /* Cada estado */
+        .estado {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Iconos circulares */
+        .icono {
+            width: 80px;
+            height: 80px;
+            background-color: #007bff;
+            border-radius: 50%;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 40px;
+            font-weight: bold;
+        }
+            /* Efecto hover para resaltar los cuadros */
+            .icono:hover {
+                transform: scale(1.3);
+            }
+
+        /* Estados específicos (puedes cambiar el color si lo deseas) */
+        .estado-creada {
+            background-color: #66FF00;
+        }
+
+        .estado-pendiente {
+            background-color: #8eff22;
+        }
+
+        .estado-surtida {
+            background-color: #c8f500;
+        }
+
+        .estado-conguia {
+            background-color: #ffdc2a;
+        }
+
+        .estado-recolectado {
+            background-color: #FF9900;
+        }
+
+        .estado-recolectadomoto {
+            background-color: #f5c400;
+        }
+
+        .estado-entregado {
+            background-color: #00FF00;
+        }
+
+        .estado-cancelado {
+            background-color: #FF0000;
+        }
+
+        .estado-canceled {
+            background-color: #FF6600;
+        }
+
+        .estado-desconocido {
+            background-color: #8cb4bb;
+        }
+
+
+        /* Texto de estado */
+        .textoSeg {
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #333;
+        }
+
+        /* Fecha de estado */
+        .fecha {
+            font-size: 12px;
+            color: #777;
+        }
+
+        /* Flechas */
+        .flecha {
+            display: flex;
+            justify-content: center;
+            margin: 5px;
+            align-items: center;
+            font-size: 25px;
+            color: #b81c34;
+        }
+
+        /* Contenedor Notificaciones */
+        .noti-container {
+            max-width: 800px;
+            margin: 20px auto;
+            text-align: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            overflow: hidden;
+        }
+
+        .noti-header,
+        .noti-row {
+            display: grid;
+            grid-template-columns: 1fr 2fr 1fr;
+            padding: 12px 20px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .noti-header {
+            background-color: #f9f9f9;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .noti-row:nth-child(even) {
+            background-color: #fafafa;
+        }
+
+        .noti-row p.pnoti {
+            margin: 0;
+            color: #444;
+            font-size: 14px;
+        }
+
+        .empty-row p.pnoti {
+            text-align: center;
+            color: #888;
+            font-style: italic;
+        }
+
+        /* Contenedor Totales */
+        .totales {
+            display: flex;
+            justify-content: center;
+            margin: 30px 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .totalesdet {
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            padding: 30px;
+            max-width: 400px;
+            width: 100%;
+        }
+
+            .totalesdet h5 {
+                margin-bottom: 20px;
+                color: #333;
+                font-size: 18px;
+                border-bottom: 2px solid #f0f0f0;
+                padding-bottom: 10px;
+            }
+
+        .total-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            color: #444;
+            font-size: 15px;
+        }
+
+        .total-final {
+            margin-top: 15px;
+            font-size: 16px;
+            color: #222;
+            font-weight: bold;
+        }
+
+        hr {
+            border: none;
+            border-top: 1px solid #e0e0e0;
+            margin: 15px 0;
+        }
+
+        /* Estilo común para todas las tablas */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-family: Arial, sans-serif;
+        }
+
+        table, th, td {
+            border: 1px solid #b81c34;
+        }
+
+        th {
+            background-color: #b81c34;
+            color: white;
+            text-align: center;
+            padding: 10px;
+            align-content: center;
+        }
+
+        td {
+            text-align: center;
+            align-content: center;
+            padding: 10px;
+            font-size: 16px;
+            color: black;
+            border: 2px solid #b81c34;
+        }
+
+        tr:nth-child(even) {
+            background-color: white;
+        }
+
+        tr:hover {
+            background-color: #ffd3d3;
+        }
+    </style>
+    <script>
+        function hideLoader() {
+            // Ocultar el loader
+            document.getElementById("overlay").style.display = "none";
+        }
+    </script>
+</head>
+
+<div id="overlay" class="overlay">
+    <i class="fas fa-spinner fa-spin"></i> Cargando datos...
+</div>
+
+<div style="position: fixed; margin: 35px 0px 0px 35px;">
+    <button class="btn btn-danger btn-lg" type="button" onclick="window.history.back()">
+        <i class="fas fa-arrow-left"></i>
+    </button>
+</div>
+<div>
+    <div class="separador">
+        <span class="linea"></span>
+        <span class="texto">Detalle de orden</span>
+        <span class="linea"></span>
+    </div>
+    <div class="contenedor">
+        <div class="detallesPedido">
+            <h5>Datos de orden</h5>
+            <p class="negritas">Número de orden: <span class="colorTexto">@((Model?.increment_id) ?? "N/A")</span></p>
+            <p class="negritas">Fecha de orden: <span class="colorTexto">@((Model?.created_at != null) ? Model.created_at : "N/A")</span></p>
+            <p class="negritas">Tipo de orden: <span class="colorTexto">@((Model?.shipping_description) ?? "N/A")</span></p>
+            <p class="negritas">Estatus: <span style="background-color: #b81c34; color: white;">@((Model?.status) ?? "N/A")</span></p>
+        </div>
+
+        <div class="detallesEnvio">
+            <h5>Datos de entrega</h5>
+            <p class="negritas">Contacto: <span class="colorTexto">@($"{Model?.billing_address.firstname ?? ""} {Model?.billing_address.lastname ?? ""}".Trim())</span></p>
+            <p class="negritas">Dirección:<span class="colorTexto" style="padding-left: 10px;">@Html.Raw(string.Join(" ", Model?.billing_address?.street ?? new List<string>()))</span></p>
+            <p class="negritas">Ciudad: <span class="colorTexto">@((Model?.billing_address?.city) ?? "N/A")</span></p>
+            <p class="negritas">Estado: <span class="colorTexto">@((Model?.billing_address?.region) ?? "N/A")</span></p>
+            <p class="negritas">CP: <span class="colorTexto">@((Model?.billing_address?.postcode) ?? "N/A")</span></p>
+            <p class="negritas">Teléfono: <span class="colorTexto">@((Model?.billing_address?.telephone) ?? "N/A")</span></p>
+        </div>
+
+        <div class="detallesCliente">
+            <h5>Datos de cliente</h5>
+            <p class="negritas">Nombre: <span class="colorTexto">@($"{Model?.customer_firstname ?? ""} {Model?.customer_lastname ?? ""}".Trim())</span></p>
+            <p class="negritas">Correo: <span class="colorTexto">@((Model?.customer_email) ?? "N/A")</span></p>
+        </div>
+    </div>
+    <div class="separador">
+        <span class="linea"></span>
+        <span class="texto">Seguimiento</span>
+        <span class="linea"></span>
+    </div>
+
+    <div class="seguimiento">
+            <p class="textoSeg">No hay eventos de seguimiento disponibles.</p>
+    </div>
+
+    <div class="separador">
+        <span class="linea"></span>
+        <span class="texto">Productos</span>
+        <span class="linea"></span>
+    </div>
+
+
+    <div class="contenedorTable">
+        <div style="margin: 0px 30px 0px 30px;">
+            <table class="table-bordered">
+                <thead>
+                    <tr>
+                        <th>SKU</th>
+                        <th>Producto</th>
+                        <th>Cantidad</th>
+                        <th>Precio Unitario</th>
+                        <th>Monto</th>
+                    </tr>
+                </thead>
+                <tbody id="DataContent" style="text-align: center;">
+                    @if (Model?.items != null && Model.items.Any())
+                    {
+                        foreach (var reg in Model.items)
+                        {
+                            <tr>
+                                <td>@(reg?.sku ?? "N/A")</td>
+                                <td>@(reg?.name ?? "N/A")</td>
+                                <td>@(reg?.qty_ordered ?? 0)</td>
+                                <td>$@((reg?.price ?? 0).ToString("N2", System.Globalization.CultureInfo.InvariantCulture))</td>
+                                <td>$@((reg?.row_total ?? 0).ToString("N2", System.Globalization.CultureInfo.InvariantCulture))</td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="7" style="text-align: center;">No hay datos por el momento...</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="separador">
+        <span class="linea"></span>
+        <span class="texto">Totales</span>
+        <span class="linea"></span>
+    </div>
+
+    <div class="totales">
+        <div></div>
+        <div class="totalesdet">
+            <h5>Totales de orden</h5>
+            <div class="total-item">
+                <span>Subtotal:</span>
+                <span>$@((Model?.base_subtotal ?? 0).ToString(new System.Globalization.CultureInfo("es-MX")))</span>
+            </div>
+            <div class="total-item">
+                <span>Impuestos:</span>
+                <span>$@((Model?.base_tax_amount ?? 0).ToString(new System.Globalization.CultureInfo("es-MX")))</span>
+            </div>
+            <div class="total-item">
+                <span>Envío:</span>
+                <span>$@((Model?.base_shipping_amount ?? 0).ToString(new System.Globalization.CultureInfo("es-MX")))</span>
+            </div>
+            <div class="total-item">
+                <span>Descuentos:</span>
+                @{
+                    var descuentos = (Model?.base_subtotal_incl_tax ?? 0) - (Model?.base_grand_total ?? 0);
+                }
+                <span>@descuentos.ToString("C", new System.Globalization.CultureInfo("es-MX"))</span>
+            </div>
+            <hr />
+            <div class="total-item total-final">
+                <strong>Total:</strong>
+                <strong>$@((Model?.base_grand_total ?? 0).ToString(new System.Globalization.CultureInfo("es-MX")))</strong>
+            </div>
+        </div>
+        <div></div>
+    </div>
+
+    <div class="separador">
+        <span class="linea"></span>
+        <span class="texto">Notificaciones</span>
+        <span class="linea"></span>
+    </div>
+
+    <div class="noti-container">
+        <div class="noti-header">
+            <div><h5>Fecha</h5></div>
+            <div><h5>Asunto</h5></div>
+            <div><h5>Estado</h5></div>
+        </div>
+
+        <div class="noti-body">
+            <div class="noti-row empty-row">
+                <div></div>
+                <div><p class="pnoti">Sin notificaciones</p></div>
+                <div></div>
+            </div>
+        </div>
+    </div>
+    <br />
+    <br />
+</div>

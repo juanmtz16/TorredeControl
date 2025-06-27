@@ -37,35 +37,35 @@
     {
         estadosSeguimiento = new List<string>
 {
-            "Pendiente",
-            "Con Guia",
-            "Surtida",
-            "Entregado a repartidor",
-            "Recolectado",
-            "Entregado al cliente"
-        };
+"Pendiente",
+"Con Guia",
+"Surtida",
+"Entregado a repartidor",
+"Recolectado",
+"Entregado al cliente"
+};
     }
     else if (Model.metodo_entrega == "shipping")
     {
         estadosSeguimiento = new List<string>
 {
-            "Pendiente",
-            "Con Guia",
-            "Surtida",
-            //"Entregado a repartidor",
-            "Recolectado",
-            "Entregado al cliente"
-        };
+"Pendiente",
+"Con Guia",
+"Surtida",
+//"Entregado a repartidor",
+"Recolectado",
+"Entregado al cliente"
+};
     }
     else
     {
         // Para otros métodos de entrega pickup
         estadosSeguimiento = new List<string>
 {
-            "Orden Creada",
-            "Ready for Pickup",
-            "Pedido Entregado"
-        };
+"Orden Creada",
+"Ready for Pickup",
+"Pedido Entregado"
+};
     }
 
     // Obtener los estados actuales del tracking del modelo
@@ -174,7 +174,8 @@
 <div class="container-xxl-fluid">
     <div class="paddingTitle flex-justify-space-between">
         <div class="col-12 title-bold" style="display: flex; align-items: center; gap: 10px;">
-            <i class='bx bx-cart' style="margin-top: 20px; margin-bottom: 10px; font-size: 33px;"></i> <h3> Orden #@orden</h3>
+            <i class='bx bx-cart' style="margin-top: 20px; margin-bottom: 10px; font-size: 33px;"></i>
+            <h3> Orden #@orden</h3>
         </div>
         <div class="flex-row gap-15">
             <button class="btn btn-danger icon-center" type="button" style="display: none;">
@@ -183,9 +184,11 @@
             <button class="btn btn-warning icon-center" type="button" style="display: none;">
                 <i class='bx  bx-store-alt'></i> Reasignar tienda
             </button>
-            @if (Model.metodo_entrega == "shipping" && !new string[] { "Pendiente", "Cancelada", "Devolucion" }.Contains(Model.estatus))
+            @if (Model.metodo_entrega == "shipping" && !new string[] { "Pendiente", "Cancelada", "Devolucion"
+                        }.Contains(Model.estatus))
             {
-                <button class="btn btn-warning icon-center" type="button" onclick="abrirRCarrier(@Model.numero_guia,@Model.requestId)">
+                <button class="btn btn-warning icon-center" type="button"
+                    onclick="abrirRCarrier(@Model.numero_guia,@Model.requestId)">
                     <i class='bx  bx-truck'></i> Reasignar carrier
                 </button>
             }
@@ -193,7 +196,7 @@
                 <i class='bx  bx-list-square'></i> Inventario
             </button>
             <button class="btn btn-default icon-center" type="button" onclick="backToPage()">
-                <i class='bx bx-arrow-left-stroke' style=""></i>  Atrás
+                <i class='bx bx-arrow-left-stroke' style=""></i> Atrás
             </button>
         </div>
     </div>
@@ -242,17 +245,15 @@
                                 var cssClass = isCompleted ? "completed" : "";
 
                                 // Buscar la fecha correspondiente si existe
-                                var eventoCorrespondiente = Model?.tracking?.FirstOrDefault(t => t.descripcion_evento == estadoActual);
+                                var eventoCorrespondiente = Model?.tracking?.FirstOrDefault(t => t.descripcion_evento ==
+                                estadoActual);
                                 var fechaEvento = eventoCorrespondiente?.fecha_reg.ToString() ?? "";
 
                                 <div class="timeline-step col-sm-1 @cssClass">
-                                    <div class="timeline-content"
-                                         data-toggle="popover"
-                                         data-trigger="hover"
-                                         data-placement="top"
-                                         title="@estadoActual"
-                                         data-content="Estado: @estadoActual @(isCompleted ? "✓" : "")"
-                                         data-original-title="@estadoActual">
+                                    <div class="timeline-content" data-toggle="popover" data-trigger="hover"
+                                        data-placement="top" title="@estadoActual"
+                                        data-content="Estado: @estadoActual @(isCompleted ? "✓" : "")"
+                                        data-original-title="@estadoActual">
 
                                         <div class="inner-circle @(isCompleted ? "active" : "inactive")"></div>
                                         <p class="h6 mt-3 mb-1">@estadoActual</p>
@@ -345,13 +346,13 @@
                                 @if (String.IsNullOrEmpty(Model.paqueteria) == false)
                                 {
                                     <a target="_blank" href="@urlGuia"
-                                       style="text-decoration: none; cursor: pointer; display: flex; gap: 5px;">
+                                        style="text-decoration: none; cursor: pointer; display: flex; gap: 5px;">
                                         @(String.IsNullOrEmpty(Model.numero_guia)
-                                            ? "Ver ruta"
-                                            : Model.numero_guia)
-                                        <i class="bx bx-truck" style="font-size: 18px"></i>
-                                    </a>
-                                }
+                                                                        ? "Ver ruta"
+                                                                        : Model.numero_guia)
+                                <i class="bx bx-truck" style="font-size: 18px"></i>
+                            </a>
+                                                        }
                                 else
                                 {
                                     @("N/A")
@@ -426,16 +427,16 @@
                             <span class="detail-label">Dirección entrega:</span>
                             <span class="detail-value" style="text-align: end;">
                                 <a data-toggle="tooltip" data-placement="top" title="@Model.cliente_direccion"
-                                   onclick="btnDetalleGuia('@Model.orden','@Model.metodo_entrega','@Model.requestId','@Model.cliente_direccion','@Model.id_tienda_surtido','@Model.paqueteria')"
-                                   style="text-decoration: none; cursor: pointer;">
+                                    onclick="btnDetalleGuia('@Model.orden','@Model.metodo_entrega','@Model.requestId','@Model.cliente_direccion','@Model.id_tienda_surtido','@Model.paqueteria')"
+                                    style="text-decoration: none; cursor: pointer;">
                                     @(String.IsNullOrEmpty(Model.cliente_direccion)
-                                        ? "N/A"
-                                        : Model.cliente_direccion.Substring(0, 40) + "...")
-                                    <i class="bx bx-location" style="font-size: 18px"></i>
-                                </a>
-                            </span>
-                        </div>
-                    }
+                                                                    ? "N/A"
+                                                                    : Model.cliente_direccion.Substring(0, 40) + "...")
+                                <i class="bx bx-location" style="font-size: 18px"></i>
+                            </a>
+                        </span>
+                    </div>
+                                        }
                     @if (Model.metodo_entrega == "pickup")
                     {
                         <div class="detail-row">
@@ -491,7 +492,8 @@
                             </ul>
                         </div>
                         <div class="col col-sm-4">
-                            <h4 style="border-bottom: 1px solid #F5F5F5; padding-bottom: 0px;" class="justify-content-center"> Tienda @Model.tienda_surtido </h4>
+                            <h4 style="border-bottom: 1px solid #F5F5F5; padding-bottom: 0px;"
+                                class="justify-content-center"> Tienda @Model.tienda_surtido </h4>
                         </div>
                         <div class="col col-sm-4" style="display: flex; justify-content: flex-end;visibility:hidden">
                             <button type="button" class="btn round-button" onclick="Refresh()">
@@ -575,9 +577,9 @@
         padding-left: 14px;
     }
 
-        .title-bold h3 {
-            font-weight: 600;
-        }
+    .title-bold h3 {
+        font-weight: 600;
+    }
 
     .custom_container {
         width: auto;
@@ -586,25 +588,27 @@
         background-color: white;
         border-radius: 10px;
         transition: box-shadow 0.5s ease;
-        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-        /*box-shadow: 0px 0px 30px 10px rgba(255, 255, 255, 0.6);*/ /* Sombra tipo luz suave */
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        /*box-shadow: 0px 0px 30px 10px rgba(255, 255, 255, 0.6);*/
+        /* Sombra tipo luz suave */
     }
 
-        .custom_container:hover {
-            box-shadow: 3px 3px 1rem rgba(142, 145, 172, 0.28); /* Sombra más grande para el efecto flotante */
-            /*            box-shadow: 0 2px 10px rgba(0,0,0,0.1);*/
-        }
+    .custom_container:hover {
+        box-shadow: 3px 3px 1rem rgba(142, 145, 172, 0.28);
+        /* Sombra más grande para el efecto flotante */
+        /*            box-shadow: 0 2px 10px rgba(0,0,0,0.1);*/
+    }
 
-        .custom_container .titulo {
-            background: linear-gradient(45deg, #f8f9fa, #f8f9fa);
-            border-radius: 8px 8px 0 0;
-            border: none;
-            padding: 6px 14px;
-        }
+    .custom_container .titulo {
+        background: linear-gradient(45deg, #f8f9fa, #f8f9fa);
+        border-radius: 8px 8px 0 0;
+        border: none;
+        padding: 6px 14px;
+    }
 
-        .custom_container .body-card {
-            padding: 12px 24px;
-        }
+    .custom_container .body-card {
+        padding: 12px 24px;
+    }
 
     .detail-row {
         display: flex;
@@ -614,9 +618,9 @@
         border-bottom: 1px solid #f1f3f4;
     }
 
-        .detail-row:last-child {
-            border-bottom: none;
-        }
+    .detail-row:last-child {
+        border-bottom: none;
+    }
 
     .detail-label {
         font-weight: 600;
@@ -764,6 +768,7 @@
             grid-area: 4 / 1 / 4 / 9;
         }
     }
+
     /*    @@media screen and (max-width:360px) {
         .div1 {
             grid-area: 1 / 1 / 2 / 6;
@@ -803,17 +808,17 @@
         align-items: center;
     }
 
-        .titulo i {
-            color: #000;
-            font-size: larger;
-        }
+    .titulo i {
+        color: #000;
+        font-size: larger;
+    }
 
-        .titulo span {
-            font-weight: 500;
-            font-size: 18px;
-            font-family: system-ui;
-            padding-left: 8px;
-        }
+    .titulo span {
+        font-weight: 500;
+        font-size: 18px;
+        font-family: system-ui;
+        padding-left: 8px;
+    }
 
     .icon-center {
         display: flex;
@@ -840,85 +845,85 @@
         display: block;
     }
 
-        .order-tracking .is-complete {
-            display: block;
-            position: relative;
-            border-radius: 50%;
-            height: 30px;
-            width: 30px;
-            border: 0px solid #AFAFAF;
-            background-color: #f7be16;
-            margin: 0 auto;
-            transition: background 0.25s linear;
-            -webkit-transition: background 0.25s linear;
-            z-index: 2;
-        }
+    .order-tracking .is-complete {
+        display: block;
+        position: relative;
+        border-radius: 50%;
+        height: 30px;
+        width: 30px;
+        border: 0px solid #AFAFAF;
+        background-color: #f7be16;
+        margin: 0 auto;
+        transition: background 0.25s linear;
+        -webkit-transition: background 0.25s linear;
+        z-index: 2;
+    }
 
-            .order-tracking .is-complete:after {
-                display: block;
-                position: absolute;
-                content: '';
-                height: 14px;
-                width: 7px;
-                top: -2px;
-                bottom: 0;
-                left: 5px;
-                margin: auto 0;
-                border: 0px solid #AFAFAF;
-                border-width: 0px 2px 2px 0;
-                transform: rotate(45deg);
-                opacity: 0;
-            }
+    .order-tracking .is-complete:after {
+        display: block;
+        position: absolute;
+        content: '';
+        height: 14px;
+        width: 7px;
+        top: -2px;
+        bottom: 0;
+        left: 5px;
+        margin: auto 0;
+        border: 0px solid #AFAFAF;
+        border-width: 0px 2px 2px 0;
+        transform: rotate(45deg);
+        opacity: 0;
+    }
 
-        .order-tracking.completed .is-complete {
-            border-color: #27aa80;
-            border-width: 0px;
-            background-color: #27aa80;
-        }
+    .order-tracking.completed .is-complete {
+        border-color: #27aa80;
+        border-width: 0px;
+        background-color: #27aa80;
+    }
 
-            .order-tracking.completed .is-complete:after {
-                border-color: #fff;
-                border-width: 0px 3px 3px 0;
-                width: 7px;
-                left: 11px;
-                opacity: 1;
-            }
+    .order-tracking.completed .is-complete:after {
+        border-color: #fff;
+        border-width: 0px 3px 3px 0;
+        width: 7px;
+        left: 11px;
+        opacity: 1;
+    }
 
-        .order-tracking p {
-            color: #A4A4A4;
-            font-size: 16px;
-            margin-top: 8px;
-            margin-bottom: 0;
-            line-height: 20px;
-        }
+    .order-tracking p {
+        color: #A4A4A4;
+        font-size: 16px;
+        margin-top: 8px;
+        margin-bottom: 0;
+        line-height: 20px;
+    }
 
-            .order-tracking p span {
-                font-size: 14px;
-            }
+    .order-tracking p span {
+        font-size: 14px;
+    }
 
-        .order-tracking.completed p {
-            color: #000;
-        }
+    .order-tracking.completed p {
+        color: #000;
+    }
 
-        .order-tracking::before {
-            content: '';
-            display: block;
-            height: 3px;
-            width: calc(100% - 40px);
-            background-color: #f7be16;
-            top: 13px;
-            position: absolute;
-            left: calc(-50% + 20px);
-            z-index: 0;
-        }
+    .order-tracking::before {
+        content: '';
+        display: block;
+        height: 3px;
+        width: calc(100% - 40px);
+        background-color: #f7be16;
+        top: 13px;
+        position: absolute;
+        left: calc(-50% + 20px);
+        z-index: 0;
+    }
 
-        .order-tracking:first-child:before {
-            display: none;
-        }
+    .order-tracking:first-child:before {
+        display: none;
+    }
 
-        .order-tracking.completed:before {
-            background-color: #27aa80;
-        }
+    .order-tracking.completed:before {
+        background-color: #27aa80;
+    }
 
 
     .timeline-steps {
@@ -928,13 +933,13 @@
     }
 
 
-        .timeline-steps .timeline-step {
-            align-items: center;
-            display: flex;
-            flex-direction: column;
-            position: relative;
-            margin: 1rem
-        }
+    .timeline-steps .timeline-step {
+        align-items: center;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        margin: 1rem
+    }
 
     @@media only screen and (min-width:768px) {
         .timeline-steps .timeline-step:not(:last-child):after {
@@ -1010,26 +1015,26 @@
         text-align: center
     }
 
-        .timeline-steps .timeline-content .inner-circle {
-            border-radius: 1.5rem;
-            height: 1rem;
-            width: 1rem;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            background-color: #3e95e0;
-        }
+    .timeline-steps .timeline-content .inner-circle {
+        border-radius: 1.5rem;
+        height: 1rem;
+        width: 1rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background-color: #3e95e0;
+    }
 
-            .timeline-steps .timeline-content .inner-circle:before {
-                content: "";
-                background-color: #5caacd;
-                display: inline-block;
-                height: 3rem;
-                width: 3rem;
-                min-width: 3rem;
-                border-radius: 6.25rem;
-                opacity: .5
-            }
+    .timeline-steps .timeline-content .inner-circle:before {
+        content: "";
+        background-color: #5caacd;
+        display: inline-block;
+        height: 3rem;
+        width: 3rem;
+        min-width: 3rem;
+        border-radius: 6.25rem;
+        opacity: .5
+    }
 
     /*************** MODAL DE EDITAR **************************/
     .modal-overlay {
@@ -1038,7 +1043,7 @@
         left: 0;
         width: 100%;
         height: 100%;
-        background: rgba(0,0,0,0.5);
+        background: rgba(0, 0, 0, 0.5);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -1091,9 +1096,9 @@
         transition: background-color 0.3s ease;
     }
 
-        .modal-contenido button:hover {
-            background-color: #1a252f;
-        }
+    .modal-contenido button:hover {
+        background-color: #1a252f;
+    }
 
     .btn-editar {
         background-color: #3498db;
@@ -1106,19 +1111,21 @@
         transition: background 0.3s ease;
     }
 
-        .btn-editar:hover {
-            background-color: #2980b9;
-        }
+    .btn-editar:hover {
+        background-color: #2980b9;
+    }
 
     /* ===== ESTILOS PARA EL SISTEMA DE SEGUIMIENTO ===== */
 
     /* Estados de los círculos */
     .timeline-steps .timeline-content .inner-circle.active {
-        background-color: #17a2b8; /* Azul celeste para estados completados */
+        background-color: #17a2b8;
+        /* Azul celeste para estados completados */
     }
 
     .timeline-steps .timeline-content .inner-circle.inactive {
-        background-color: #6c757d; /* Gris para estados no completados */
+        background-color: #6c757d;
+        /* Gris para estados no completados */
     }
 
     /* Efectos de los círculos */
@@ -1145,18 +1152,22 @@
 
     /* ===== LÍNEAS CONECTORAS - TABLET Y DESKTOP ===== */
     @@media only screen and (min-width: 768px) {
+
         /* Líneas después de estados completados */
         .timeline-steps .timeline-step.completed:not(:last-child):after {
             border-top-color: #17a2b8;
         }
+
         /* Líneas después de estados no completados */
         .timeline-steps .timeline-step:not(.completed):not(:last-child):after {
             border-top-color: #6c757d;
         }
+
         /* Líneas antes de estados completados */
         .timeline-steps .timeline-step.completed:not(:first-child):before {
             border-top-color: #17a2b8;
         }
+
         /* Líneas antes de estados no completados */
         .timeline-steps .timeline-step:not(.completed):not(:first-child):before {
             border-top-color: #6c757d;
@@ -1165,18 +1176,22 @@
 
     /* ===== LÍNEAS CONECTORAS - PANTALLAS GRANDES ===== */
     @@media only screen and (min-width: 1500px) {
+
         /* Líneas después de estados completados */
         .timeline-steps .timeline-step.completed:not(:last-child):after {
             border-top-color: #17a2b8;
         }
+
         /* Líneas después de estados no completados */
         .timeline-steps .timeline-step:not(.completed):not(:last-child):after {
             border-top-color: #6c757d;
         }
+
         /* Líneas antes de estados completados */
         .timeline-steps .timeline-step.completed:not(:first-child):before {
             border-top-color: #17a2b8;
         }
+
         /* Líneas antes de estados no completados */
         .timeline-steps .timeline-step:not(.completed):not(:first-child):before {
             border-top-color: #6c757d;
@@ -1221,10 +1236,10 @@
                 dataType: 'html',
                 data: {
                     orden: vlNo_pedido,
-                    metodo_entrega: vlmetodo_entrega ,
-                    vlrequestId: vlrequestId ,
+                    metodo_entrega: vlmetodo_entrega,
+                    vlrequestId: vlrequestId,
                     cliente_direccion: vlcliente_direccion,
-                    id_tienda_surtido: vlidTienda ,
+                    id_tienda_surtido: vlidTienda,
                     paqueteria: vlpaqueteria
                 },
                 contentType: "application/x-www-form-urlencoded",
@@ -1256,121 +1271,121 @@
     }
 
 
-   function abrirRCarrier(guia, RequestId) {
-    const data = {
-        RequestId: RequestId
-    };
+    function abrirRCarrier(guia, RequestId) {
+        const data = {
+            RequestId: RequestId
+        };
 
-    // Fill form fields
-    document.getElementById("textGuia").value = guia;
+        // Fill form fields
+        document.getElementById("textGuia").value = guia;
 
-    // Show loading state (optional)
-    $('#table_historial').html('<tr><td colspan="4"><i class="fa fa-spinner fa-spin"></i> Cargando...</td></tr>');
+        // Show loading state (optional)
+        $('#table_historial').html('<tr><td colspan="4"><i class="fa fa-spinner fa-spin"></i> Cargando...</td></tr>');
 
-    $.ajax({
-        url: '@Url.Action("HistorialGuias", "EnvioEstandar")',
-        method: 'GET',
-        dataType: 'json',
-        data: data,
-        success: function (response) {
-            let tableBody = $('#table_historial');
-            tableBody.empty(); // Clear existing rows
+        $.ajax({
+            url: '@Url.Action("HistorialGuias", "EnvioEstandar")',
+            method: 'GET',
+            dataType: 'json',
+            data: data,
+            success: function (response) {
+                let tableBody = $('#table_historial');
+                tableBody.empty(); // Clear existing rows
 
-            // Handle different response structures
-            let dataArray = response;
+                // Handle different response structures
+                let dataArray = response;
 
-            // If response is wrapped in an object
-            if (response.data) {
-                dataArray = response.data;
-            } else if (response.results) {
-                dataArray = response.results;
-            } else if (response.historialGuias) {
-                dataArray = response.historialGuias;
-            }
+                // If response is wrapped in an object
+                if (response.data) {
+                    dataArray = response.data;
+                } else if (response.results) {
+                    dataArray = response.results;
+                } else if (response.historialGuias) {
+                    dataArray = response.historialGuias;
+                }
 
-            if (!dataArray || dataArray.length === 0) {
-                tableBody.html('<tr><td colspan="4">No se encontró información</td></tr>');
-                return;
-            }
+                if (!dataArray || dataArray.length === 0) {
+                    tableBody.html('<tr><td colspan="4">No se encontró información</td></tr>');
+                    return;
+                }
 
-            // Build table rows
-            dataArray.forEach(function (item, index) {
-                const row = $('<tr></tr>');
+                // Build table rows
+                dataArray.forEach(function (item, index) {
+                    const row = $('<tr></tr>');
 
-                // Add cells based on your data structure
-                row.append(`<td>${formatDotNetDate(item.fecha || item.Date || item.CreatedDate)}</td>`);
-                row.append(`<td>${escapeHtml(item.label || item.TrackingNumber || item.GuiaNumber || 'N/A')}</td>`);
-                row.append(`<td>${escapeHtml(item.carrier || item.CarrierName || 'NA')}</td>`);
+                    // Add cells based on your data structure
+                    row.append(`<td>${formatDotNetDate(item.fecha || item.Date || item.CreatedDate)}</td>`);
+                    row.append(`<td>${escapeHtml(item.label || item.TrackingNumber || item.GuiaNumber || 'N/A')}</td>`);
+                    row.append(`<td>${escapeHtml(item.carrier || item.CarrierName || 'NA')}</td>`);
 
-                // Status cell with styling
-                const isActive = item.activa === true || item.Status === 'Active' || item.IsActive === true;
-                const statusClass = isActive ? 'status-active' : 'status-inactive';
-                const statusText = isActive ? 'Activa' : 'Inactiva';
-                row.append(`<td><span class="${statusClass}">${statusText}</span></td>`);
+                    // Status cell with styling
+                    const isActive = item.activa === true || item.Status === 'Active' || item.IsActive === true;
+                    const statusClass = isActive ? 'status-active' : 'status-inactive';
+                    const statusText = isActive ? 'Activa' : 'Inactiva';
+                    row.append(`<td><span class="${statusClass}">${statusText}</span></td>`);
 
-                row.append(`<td><button type="button" onclick="descargarGuia('${item.pdfbase}','guia',false)" class="btn btn-primary">
+                    row.append(`<td><button type="button" onclick="descargarGuia('${item.pdfbase}','guia',false)" class="btn btn-primary">
                 <span class="fa fa-download"></span></button></td>`);
 
-                tableBody.append(row);
-            });
+                    tableBody.append(row);
+                });
 
-            console.log('Table populated with', dataArray.length, 'records');
-        },
-        error: function (xhr, status, error) {
-            console.error('AJAX Error:', xhr.responseText);
-            $('#table_historial').html(`<tr><td colspan="4" class="text-danger">Error: ${xhr.status} - ${error}</td></tr>`);
-        }
-    });
-
-    // Show modal
-    document.getElementById("modalRCarrier").style.display = "flex";
-}
-
-        function descargarGuia(base64String, fileName, isDataURI = false) {
-            try {
-                // Remove Data URI prefix if present
-                let base64Data = base64String;
-                if (isDataURI && base64String.includes(',')) {
-                    base64Data = base64String.split(',')[1];
-                }
-
-                // Convert Base64 to binary
-                const binaryString = atob(base64Data);
-                const bytes = new Uint8Array(binaryString.length);
-
-                for (let i = 0; i < binaryString.length; i++) {
-                    bytes[i] = binaryString.charCodeAt(i);
-                }
-
-                // Create blob
-                const blob = new Blob([bytes], { type: 'application/pdf' });
-
-                // Create download link
-                const link = document.createElement('a');
-                link.href = URL.createObjectURL(blob);
-                link.download = `${fileName}.pdf`;
-
-                // Trigger download
-                document.body.appendChild(link);
-                link.click();
-
-                // Clean up
-                setTimeout(() => {
-                    document.body.removeChild(link);
-                    URL.revokeObjectURL(link.href);
-                }, 100);
-            } catch (error) {
-                console.error('Error converting Base64 to PDF:', error);
-                throw error;
+                console.log('Table populated with', dataArray.length, 'records');
+            },
+            error: function (xhr, status, error) {
+                console.error('AJAX Error:', xhr.responseText);
+                $('#table_historial').html(`<tr><td colspan="4" class="text-danger">Error: ${xhr.status} - ${error}</td></tr>`);
             }
+        });
+
+        // Show modal
+        document.getElementById("modalRCarrier").style.display = "flex";
+    }
+
+    function descargarGuia(base64String, fileName, isDataURI = false) {
+        try {
+            // Remove Data URI prefix if present
+            let base64Data = base64String;
+            if (isDataURI && base64String.includes(',')) {
+                base64Data = base64String.split(',')[1];
+            }
+
+            // Convert Base64 to binary
+            const binaryString = atob(base64Data);
+            const bytes = new Uint8Array(binaryString.length);
+
+            for (let i = 0; i < binaryString.length; i++) {
+                bytes[i] = binaryString.charCodeAt(i);
+            }
+
+            // Create blob
+            const blob = new Blob([bytes], { type: 'application/pdf' });
+
+            // Create download link
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `${fileName}.pdf`;
+
+            // Trigger download
+            document.body.appendChild(link);
+            link.click();
+
+            // Clean up
+            setTimeout(() => {
+                document.body.removeChild(link);
+                URL.revokeObjectURL(link.href);
+            }, 100);
+        } catch (error) {
+            console.error('Error converting Base64 to PDF:', error);
+            throw error;
         }
-// Helper functions
-function escapeHtml(text) {
-    if (!text) return '';
-    const div = document.createElement('div');
-    div.textContent = text;
-    return div.innerHTML;
-}
+    }
+    // Helper functions
+    function escapeHtml(text) {
+        if (!text) return '';
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
 
     function formatDotNetDate(dateString) {
         // Extract the timestamp from /Date(1749620551530)/
@@ -1387,7 +1402,7 @@ function escapeHtml(text) {
 
     function guardarNuevoCarrier(RequesId) {
         const data = {
-            RequestId: RequesId ,
+            RequestId: RequesId,
         };
 
         const btn = document.getElementById('btn_generacr');

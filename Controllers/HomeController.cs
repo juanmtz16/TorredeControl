@@ -2025,7 +2025,7 @@ namespace TorreControl.Controllers
             {
                 using (var db = new iRouteEntities())
                 {
-                    var result = db.SP_GetTopTiendasSinInventario1(fechaIni, fechaFin).ToList();
+                    var result = db.SP_GetTopTiendasSinInventario(fechaIni, fechaFin).ToList();
 
                     var model = db.SP_ReporteDesgloseReasignadasSinInventario(fechaIni, fechaFin).ToList();
 
@@ -2082,7 +2082,7 @@ namespace TorreControl.Controllers
             {
                 using (var db = new iRouteEntities())
                 {
-                    var result = db.SP_GetTopTiendasSinInventario1(fechaIni, fechaFin).ToList();
+                    var result = db.SP_GetTopTiendasSinInventario(fechaIni, fechaFin).ToList();
 
                     var model = db.SP_ReporteDesgloseReasignadasSinInventario(fechaIni, fechaFin).ToList();
 
@@ -4653,6 +4653,7 @@ namespace TorreControl.Controllers
 	                    LEFT JOIN ExternalDestination ed ON ed.SupplyOrderId = so.Id
                     WHERE 
                         so.OrderTypeId = 1 
+                        AND so.StatusId in ('1','3','4','5')
                         AND (
                             (contador_ordenes.total_registros > 1 AND so.RequestQtty = so.SuppliedQtty)
                             OR contador_ordenes.total_registros = 1
@@ -4678,8 +4679,8 @@ namespace TorreControl.Controllers
                     var ordenesMerch = await db.Database.SqlQuery<VMordermerch>(queryOrdenes).ToListAsync();
                     var ordenesIpick = await db.Database.SqlQuery<VMSinGuia>(queryOrdenIpick).ToListAsync();
 
-                    if (!ordenesMerch.Any() && !ordenesIpick.Any())
-                        return Json(new { success = false, mensaje = "No se encontraron órdenes." }, JsonRequestBehavior.AllowGet);
+                    //if (!ordenesMerch.Any() && !ordenesIpick.Any())
+                    //    return Json(new { success = false, mensaje = "No se encontraron órdenes." }, JsonRequestBehavior.AllowGet);
 
                     // 2. Obtener ordenes eom (HeaderPickUp)
                     string queryHeaderPickUp = @"
@@ -4705,13 +4706,13 @@ namespace TorreControl.Controllers
 
                     // 5. Filtrar en memoria (simulando NOT IN)
                     var ordenes = ordenesMerch
-                         .Where(o =>
-                             !ordenesEOM.Contains(o.cust_order_no) &&
-                             o.transaction_date <= DateTime.Now.AddHours(-1)) // Solo las que pasen de 1 hora de tiempo de creacion 
-                         .ToList();
+                        .Where(o =>
+                            !ordenesEOM.Contains(o.cust_order_no) &&
+                            o.transaction_date <= DateTime.Now.AddMinutes(-15)) // Solo las que pasen de 15 minutos de tiempo de creación
+                        .ToList();
 
-                    if (!ordenes.Any())
-                        return Json(new { success = false, mensaje = "Todas las órdenes ya han sido notificadas." }, JsonRequestBehavior.AllowGet);
+                    //if (!ordenes.Any())
+                    //    return Json(new { success = false, mensaje = "Todas las órdenes ya han sido notificadas." }, JsonRequestBehavior.AllowGet);
 
                     // 6. Consultar órdenes en PedidoHeader
                     using (var db2 = new iRouteEntities())
@@ -4732,7 +4733,7 @@ namespace TorreControl.Controllers
                     }
 
                     // 8. Calcular totales por método
-                    var totalOrdenes = ordenes.Count();
+                    var totalOrdenes = ordenes.Count() + ordenesIpick.Count();
                     var totalOrdenesIpick = ordenesIpick.Count();
                     var totalEnvioExpress = ordenes.Count(o => o.metodo == "Entrega Express");
                     var totalEnvioEstandar = ordenes.Count(o => o.metodo == "Entrega Estandar");
@@ -4867,14 +4868,7 @@ namespace TorreControl.Controllers
                 {
                     carriers = dbc.CarrierSLA.ToList();
                 }
-                //var carriers = new List<CarrierSLA>
-                //{
-                //    new CarrierSLA { carrier_id = 1, carrier_name = "DHL", service_id = 1 },
-                //    new CarrierSLA { carrier_id = 2, carrier_name = "Teiker", service_id = 1 },
-                //    new CarrierSLA { carrier_id = 3, carrier_name = "Moova", service_id = 1 },
-                //    new CarrierSLA { carrier_id = 4, carrier_name = "99minutos", service_id = 1 },
-                //    new CarrierSLA { carrier_id = 5, carrier_name = "Rappi Cargo", service_id = 1 }
-                //};
+
                 var metodos = new List<VMMetodoEntrega>
                 {
                     new VMMetodoEntrega { metodo = "Estandar"},
@@ -4882,10 +4876,17 @@ namespace TorreControl.Controllers
                     new VMMetodoEntrega { metodo = "Recoger en tienda"}
                 };
 
+                var metodosCompra = new List<VMMetodoCompra>
+                {
+                    new VMMetodoCompra { metodoCompra = "En tienda"},
+                    new VMMetodoCompra { metodoCompra = "En linea"}
+                };
+
                 ViewBag.FechaHoy = fechaFin?.ToString("yyyy-MM-dd");
                 ViewBag.Tiendas = tiendas;
                 ViewBag.Carriers = carriers;
                 ViewBag.Metodos = metodos;
+                ViewBag.MetodosCompra = metodosCompra;
 
             }
             catch (Exception ex)
@@ -4932,7 +4933,7 @@ namespace TorreControl.Controllers
         }
 
         [HttpPost]
-        public async Task<JsonResult> OrdenesIPick(DateTime? fechaIni, DateTime? fechaFin, List<int> tiendas, List<string> carriers, List<string> metodos, bool primeraCarga = false)
+        public async Task<JsonResult> OrdenesIPick(DateTime? fechaIni, DateTime? fechaFin, List<int> tiendas, List<string> carriers, List<string> metodos, List<string> metodosCompra, bool primeraCarga = false)
         {
             try
             {
@@ -5100,7 +5101,7 @@ namespace TorreControl.Controllers
                  AND CAST(fecha_creacion AS DATE) BETWEEN @FechaIni AND @FechaFin
                 ";
                 // Funciones para construir condiciones
-                Func<string, string, string> construirCondiciones = (string tiendaCol, string carrierCol) =>
+                Func<string, string, string, string> construirCondiciones = (string tiendaCol, string carrierCol, string metCom) =>
                 {
                     if (primeraCarga) return ""; // No aplicar filtros si es la primera carga
 
@@ -5131,21 +5132,94 @@ namespace TorreControl.Controllers
                         }
                     }
 
+                    if (metodosCompra?.Any() == true)
+                    {
+                        if (metodosCompra.Contains("En linea") && !metodosCompra.Contains("En tienda"))
+                        {
+                            condiciones += $" AND {metCom} = '1198'";
+                        }
+                        else if (metodosCompra.Contains("En tienda") && !metodosCompra.Contains("En linea"))
+                        {
+                            condiciones += $" AND {metCom} <> '1198'";
+                        }
+                    }
                     return condiciones;
                 };
+                // Versión para Pedidos Express
+                Func<string, string, string, string> construirCondicionesRappiFinal = (string tiendaCol, string carrierCol, string metCom) =>
+                {
+                    if (primeraCarga) return "";
+
+                    var condiciones = "";
+
+                    // Filtro por tiendas
+                    if (tiendas?.Any() == true)
+                        condiciones += $" AND {tiendaCol} IN ({string.Join(",", tiendas)})";
+
+                    // Filtro por carriers
+                    if (carriers?.Any() == true)
+                    {
+                        var includeNulls = carriers.Contains("__SIN_CARRIER__");
+                        var carrierValues = carriers
+                            .Where(c => c != "__SIN_CARRIER__")
+                            .Select(c => $"'{c.Replace("'", "''")}'")
+                            .ToList();
+
+                        if (carrierValues.Any() && includeNulls)
+                        {
+                            condiciones += $" AND ({carrierCol} IN ({string.Join(",", carrierValues)}) OR {carrierCol} IS NULL)";
+                        }
+                        else if (carrierValues.Any())
+                        {
+                            condiciones += $" AND {carrierCol} IN ({string.Join(",", carrierValues)})";
+                        }
+                        else if (includeNulls)
+                        {
+                            condiciones += $" AND {carrierCol} IS NULL";
+                        }
+                    }
+
+                    // Filtro especial para método de compra
+                    if (metodosCompra?.Any() == true)
+                    {
+                        if (metodosCompra.Contains("En tienda") && !metodosCompra.Contains("En linea"))
+                        {
+                            // Usuario solo seleccionó "En tienda" → no mostrar nada
+                            condiciones += " AND 1 = 0";
+                        }
+                        // Si es solo "En línea" o ambos → no se aplica ningún filtro extra
+                    }
+
+                    return condiciones;
+                };
+
+
                 // Versión para PickUp
-                Func<string, string> construirCondicionesSoloTienda = (tiendaCol) =>
+                Func<string, string, string> construirCondicionesSoloTienda = (tiendaCol, metCom) =>
                 {
                     if (primeraCarga) return "";
                     var condiciones = "";
                     if (tiendas?.Any() == true)
                         condiciones += $" AND {tiendaCol} IN ({string.Join(",", tiendas)})";
+                    // Filtro por método de compra
+                    if (metodosCompra?.Any() == true)
+                    {
+                        if (metodosCompra.Contains("En linea") && !metodosCompra.Contains("En tienda"))
+                        {
+                            condiciones += $" AND {metCom} = '1198'";
+                        }
+                        else if (metodosCompra.Contains("En tienda") && !metodosCompra.Contains("En linea"))
+                        {
+                            condiciones += $" AND {metCom} <> '1198'";
+                        }
+                        // Si contiene ambos, no se agrega ninguna condición
+                    }
                     return condiciones;
                 };
 
-                var queryPrincipal = baseQuery + construirCondiciones("req.SourceId", "csla.carrier_name") + " ORDER BY FechaCreacion DESC";
-                var queryRappiCompleta = queryRappi + construirCondiciones("ph.id_tienda_origen", "lm.description") + " ORDER BY ph.create_date DESC";
-                var queryEOMcompleto = queryEOM + construirCondicionesSoloTienda("affiliate_externalid") + " ORDER BY fecha_creacion DESC";
+                var queryPrincipal = baseQuery + construirCondiciones("req.SourceId", "csla.carrier_name", "req.OrderSourceId") + " ORDER BY FechaCreacion DESC";
+                var queryRappiCompleta = queryRappi + construirCondicionesRappiFinal("ph.id_tienda_origen", "lm.description", "ph.id_tienda_origen") + " ORDER BY ph.create_date DESC";
+                var queryEOMcompleto = queryEOM + construirCondicionesSoloTienda("affiliate_externalid", "affiliate_externalid") + " ORDER BY fecha_creacion DESC";
 
                 // Ejecución de tareas SQL de manera paralela
                 var ipickTask = db.Database.SqlQuery<VMPickPack>(queryPrincipal, new SqlParameter("@FechaIni", fechaIni), new SqlParameter("@FechaFin", fechaFin)).ToListAsync();

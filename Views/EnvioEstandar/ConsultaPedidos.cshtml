@@ -107,7 +107,10 @@
                     }
 
                     document.getElementById('errorMessage').textContent = mensaje;
-                    document.getElementById('overlay').style.display = 'none';
+
+                     // Redirigir pasando el ID o algún dato clave
+                    window.location.href = '@Url.Action("ConsultaPedidosMag", "EnvioEstandar")' + '?pedido=' + pedido;
+
                 } else {
                     document.getElementById('errorMessage').textContent = 'El numero de orden no es valido.';
                     document.getElementById('overlay').style.display = 'none';

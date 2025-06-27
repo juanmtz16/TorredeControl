@@ -483,7 +483,9 @@
                         <i class="fas @GetEstadoIcon(estado.EventDesc1)"></i>
                     </div>
                     <p class="textoSeg">@((estado.EventDesc1 == "Con Guia") ? estado.EventDesc2 : estado.EventDesc1)</p>
-                    <p class="fecha">@estado.EventDate.ToString("yyyy-MM-dd HH:mm")</p>
+                    <p class="fecha">
+                        @((estado?.ParsedEventDate.HasValue == true) ? estado.ParsedEventDate.Value.ToString("yyyy-MM-dd HH:mm") : "N/A")
+                    </p>
                 </div>
 
                 if (estado != Model.OrderSupplierEvents.Last())
@@ -603,7 +605,9 @@
                 foreach (var reg in Model.OrderNotificationsEvents)
                 {
                     <div class="noti-row">
-                        <div><p class="pnoti">@((reg?.OrderNotificationDate.ToString("yyyy-MM-dd HH:mm") ?? "N/A"))</p></div>
+                        <div><p class="pnoti">
+                        @((reg?.ParsedOrderNotificationDate.HasValue == true) ? reg.ParsedOrderNotificationDate.Value.ToString("yyyy-MM-dd HH:mm") : "N/A")
+                        </p></div>
                         <div><p class="pnoti">@((reg?.OrderNotificationEventSubject) ?? "N/A")</p></div>
                         <div><p class="pnoti">@((reg?.OrderNotificationEventType) ?? "N/A")</p></div>
                     </div>

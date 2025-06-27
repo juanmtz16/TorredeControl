@@ -209,31 +209,52 @@
                                                     Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) != 4 &&
                                                     Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) != 6)
                             {
-                                <li class="sidebar-items"><a class="sidebar-link"
-                                        href="@Url.Action("Pendientes", "EnvioEstandar")">Pendientes</a></li>
-                                <li class="sidebar-items"><a class="sidebar-link"
-                                        href="@Url.Action("Tiempos", "EnvioEstandar")">Tiempos</a></li>
-                                <li class="sidebar-items"><a class="sidebar-link"
-                                        href="@Url.Action("Ordenes", "EnvioEstandar")">Ordenes</a></li>
-                                <li class="sidebar-items"><a class="sidebar-link"
-                                        href="@Url.Action("Detalle", "EnvioEstandar")">Detalle</a></li>
+                                <li class="sidebar-items">
+                                    <a class="sidebar-link"
+                                       href="@Url.Action("Pendientes", "EnvioEstandar")">Pendientes</a>
+                                </li>
+                                <li class="sidebar-items">
+                                    <a class="sidebar-link"
+                                       href="@Url.Action("Tiempos", "EnvioEstandar")">Tiempos</a>
+                                </li>
+                                <li class="sidebar-items">
+                                    <a class="sidebar-link"
+                                       href="@Url.Action("Ordenes", "EnvioEstandar")">Ordenes</a>
+                                </li>
+                                <li class="sidebar-items">
+                                    <a class="sidebar-link"
+                                       href="@Url.Action("Detalle", "EnvioEstandar")">Detalle</a>
+                                </li>
                             }
                             @if (HttpContext.Current.Session["Usuario_ID"] != null &&
                                                     Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) != 4)
                             {
-                                <li class="sidebar-items"><a class="sidebar-link"
-                                        href="@Url.Action("ReporteUTF", "Home")">UTF</a></li>
+                                <li class="sidebar-items">
+                                    <a class="sidebar-link"
+                                       href="@Url.Action("ReporteUTF", "Home")">UTF</a>
+                                </li>
                             }
                             @if (HttpContext.Current.Session["Usuario_ID"] != null &&
                                                     Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) != 2 &&
                                                     Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) != 4 &&
                                                     Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) != 6)
                             {
-                                <li class="sidebar-items"><a class="sidebar-link"
-                                        href="@Url.Action("DashboardTransito", "Home")">En transito</a></li>
+                                <li class="sidebar-items">
+                                    <a class="sidebar-link" href="@Url.Action("NoReply", "Home")">
+                                        No Asignadas
+                                    </a>
+                                </li>
+                                <li class="sidebar-items">
+                                    <a class="sidebar-link"
+                                       href="@Url.Action("DashboardTransito", "Home")">En transito</a>
+                                </li>
                             }
-                            <li class="sidebar-items"><a class="sidebar-link" href="@Url.Action("PickPack", "Home")">Pick &
-                                    Pack</a></li>
+                            <li class="sidebar-items">
+                                <a class="sidebar-link" href="@Url.Action("PickPack", "Home")">
+                                    Pick &
+                                    Pack
+                                </a>
+                            </li>
                         </ul>
                     </li>
                 }
@@ -380,7 +401,7 @@
                             <span>Configuración</span>
                         </a>
                         <ul id="auth" class="sidebar-dropdown list-unstyled collapse sub-menu" data-bs-parent="sidebar">
-                            <li class="sidebar-items"><a class="sidebar-link" href="@Url.Action("NoReply", "Home")">Asignar
+                            <li class="sidebar-items"><a class="sidebar-link" @*href="@Url.Action("NoReply", "Home")"*@>Asignar
                                     Carriers</a></li>
                         </ul>
                     </li>

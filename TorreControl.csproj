@@ -17,7 +17,8 @@
     <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
     <MvcBuildViews>false</MvcBuildViews>
     <UseIISExpress>true</UseIISExpress>
-    <Use64BitIISExpress>false</Use64BitIISExpress>
+    <Use64BitIISExpress>
+    </Use64BitIISExpress>
     <IISExpressSSLPort>44396</IISExpressSSLPort>
     <IISExpressAnonymousAuthentication />
     <IISExpressWindowsAuthentication />
@@ -519,7 +520,9 @@
     <Compile Include="Models\VMapi.cs" />
     <Compile Include="Models\VMDetalleOmni.cs" />
     <Compile Include="Models\VMdetprod.cs" />
+    <Compile Include="Models\VMMetodoCompra.cs" />
     <Compile Include="Models\VMMetodoEntrega.cs" />
+    <Compile Include="Models\VMOrderMagento.cs" />
     <Compile Include="Models\VMordermerch.cs" />
     <Compile Include="Models\VMOrdRec.cs" />
     <Compile Include="Models\VMPickPack.cs" />
@@ -617,7 +620,7 @@
     <Compile Include="SP_GetCountMotivosShipping_Result.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
     </Compile>
-    <Compile Include="SP_GetTopTiendasSinInventario1_Result.cs">
+    <Compile Include="SP_GetTopTiendasSinInventario_Result.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
     </Compile>
     <Compile Include="SP_ReporteDesgloseReasignadasSinInventario_Result.cs">
@@ -685,7 +688,6 @@
       <Generator>WCF Proxy Generator</Generator>
       <LastGenOutput>Reference.cs</LastGenOutput>
     </None>
-    <Content Include="Content\boxicons\boxicons.min.css" />
     <Content Include="Content\boxicons\css\boxicons.min.css" />
     <Content Include="Content\boxicons\fonts\animations.css" />
     <Content Include="Content\boxicons\fonts\basic\boxicons.css" />
@@ -5022,6 +5024,7 @@
     <Content Include="Views\Ventas\Index.cshtml" />
     <Content Include="Views\Ventas\VentasPorCanal.cshtml" />
     <Content Include="Views\Home\PickPack.cshtml" />
+    <Content Include="Views\EnvioEstandar\ConsultaPedidosMag.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
