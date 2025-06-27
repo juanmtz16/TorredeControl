@@ -38,6 +38,40 @@
         <AssociationConnector Association="GNCiPickModel.FK_TrackShipment99Minutos_RequestId" />
         <AssociationConnector Association="GNCiPickModel.FK_TrackShipmentDHL_RequestId" />
         <EntityTypeShape EntityType="GNCiPickModel.ArchivedLabels" Width="1.5" PointX="5.375" PointY="3.75" />
+        <EntityTypeShape EntityType="GNCiPickModel.PREExternalDestination" Width="1.5" PointX="7.375" PointY="3.75" />
+        <EntityTypeShape EntityType="GNCiPickModel.PRERequestErrors" Width="1.5" PointX="6" PointY="10.75" />
+        <EntityTypeShape EntityType="GNCiPickModel.PRESuppliedSheet" Width="1.5" PointX="13" PointY="2.75" />
+        <EntityTypeShape EntityType="GNCiPickModel.PRESupplyOrder" Width="1.5" PointX="0.75" PointY="0.75" />
+        <EntityTypeShape EntityType="GNCiPickModel.PRESupplyOrderDetail" Width="1.5" PointX="3" PointY="19.125" />
+        <AssociationConnector Association="GNCiPickModel.FK__PREExtern__Suppl__0F824689" />
+        <AssociationConnector Association="GNCiPickModel.FK__PRESupply__Suppl__0BB1B5A5" />
+        <EntityTypeShape EntityType="GNCiPickModel.PRERequest" Width="1.5" PointX="0.75" PointY="5" />
+        <AssociationConnector Association="GNCiPickModel.FK__PRESuppli__Reque__1352D76D" />
+        <AssociationConnector Association="GNCiPickModel.FK__PRESuppli__Reque__1446FBA6" />
+        <AssociationConnector Association="GNCiPickModel.FK__PRESupply__Reque__031C6FA4" />
+        <AssociationConnector Association="GNCiPickModel.FK_PRERequestErrors_PRERequest" />
+        <EntityTypeShape EntityType="GNCiPickModel.DestinationType" Width="1.5" PointX="0.75" PointY="8.25" />
+        <EntityTypeShape EntityType="GNCiPickModel.GroupingReference" Width="1.5" PointX="0.75" PointY="3.75" />
+        <EntityTypeShape EntityType="GNCiPickModel.OrderTypeCatalog" Width="1.5" PointX="0.75" PointY="0.75" />
+        <AssociationConnector Association="GNCiPickModel.FK__PREReques__Desti__7C6F7215" />
+        <AssociationConnector Association="GNCiPickModel.FK__Request__Destina__39AD8A7F" />
+        <AssociationConnector Association="GNCiPickModel.FK__Request__Destina__3E723F9C" />
+        <AssociationConnector Association="GNCiPickModel.FK__Request__Destina__498EEC8D" />
+        <AssociationConnector Association="GNCiPickModel.FK__PRESupply__Group__02284B6B" />
+        <AssociationConnector Association="GNCiPickModel.FK__SupplyOrd__Group__4F47C5E3" />
+        <AssociationConnector Association="GNCiPickModel.FK_SupplyOrder_OrderTypeId" />
+        <AssociationConnector Association="GNCiPickModel.PREFK_SupplyOrder_OrderTypeId" />
+        <EntityTypeShape EntityType="GNCiPickModel.InventorySource" Width="1.5" PointX="0.75" PointY="7.625" />
+        <AssociationConnector Association="GNCiPickModel.FK__GroupingR__Inven__47A6A41B" />
+        <AssociationConnector Association="GNCiPickModel.FK__PREReques__Order__7D63964E" />
+        <AssociationConnector Association="GNCiPickModel.FK__Request__OrderSo__2704CA5F" />
+        <AssociationConnector Association="GNCiPickModel.FK__Request__OrderSo__3AA1AEB8" />
+        <AssociationConnector Association="GNCiPickModel.FK__Request__OrderSo__3F6663D5" />
+        <AssociationConnector Association="GNCiPickModel.FK__Request__SourceI__3B95D2F1" />
+        <AssociationConnector Association="GNCiPickModel.FK__Request__SourceI__405A880E" />
+        <AssociationConnector Association="GNCiPickModel.FK__Request__SourceI__4A8310C6" />
+        <AssociationConnector Association="GNCiPickModel.FK_PostalCode_InventorySource" />
+        <AssociationConnector Association="GNCiPickModel.FK_PostalCodeAndStore_SourceId" />
       </Diagram>
     </edmx:Diagrams>
   </edmx:Designer>

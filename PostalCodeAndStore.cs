@@ -20,5 +20,6 @@ namespace TorreControl
         public Nullable<int> Priority { get; set; }
     
         public virtual CarriersCatalog CarriersCatalog { get; set; }
+        public virtual InventorySource InventorySource { get; set; }
     }
 }

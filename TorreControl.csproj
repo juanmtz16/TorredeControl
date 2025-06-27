@@ -328,6 +328,9 @@
     <Compile Include="customer_loyalty_plan.cs">
       <DependentUpon>crmEntity.tt</DependentUpon>
     </Compile>
+    <Compile Include="DestinationType.cs">
+      <DependentUpon>iPick.tt</DependentUpon>
+    </Compile>
     <Compile Include="EOM.Context.cs">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
@@ -394,11 +397,17 @@
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
+    <Compile Include="GroupingReference.cs">
+      <DependentUpon>iPick.tt</DependentUpon>
+    </Compile>
     <Compile Include="HistoricoEstatusRappi.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
     </Compile>
     <Compile Include="Inventario.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
+    </Compile>
+    <Compile Include="InventorySource.cs">
+      <DependentUpon>iPick.tt</DependentUpon>
     </Compile>
     <Compile Include="iPick.Context.cs">
       <AutoGen>True</AutoGen>
@@ -487,6 +496,7 @@
     <Compile Include="Models\DTO\responseTotalForHeaderDTO.cs" />
     <Compile Include="Models\EmailModel.cs" />
     <Compile Include="Models\EstadoPedido.cs" />
+    <Compile Include="Models\ExternalServiceResponse.cs" />
     <Compile Include="Models\InventarioProducto.cs" />
     <Compile Include="Models\MotivosReasignacion.cs" />
     <Compile Include="Models\OrderShip.cs" />
@@ -530,8 +540,12 @@
     <Compile Include="Models\VMRappi.cs" />
     <Compile Include="Models\VMReporteUTF.cs" />
     <Compile Include="Models\VMSinGuia.cs" />
+    <Compile Include="Models\VMSinGuia2.cs" />
     <Compile Include="MotivosRechazos.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
+    </Compile>
+    <Compile Include="OrderTypeCatalog.cs">
+      <DependentUpon>iPick.tt</DependentUpon>
     </Compile>
     <Compile Include="PedidoDetail.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
@@ -555,6 +569,24 @@
       <DependentUpon>iPick.tt</DependentUpon>
     </Compile>
     <Compile Include="PostalCodeAndStore.cs">
+      <DependentUpon>iPick.tt</DependentUpon>
+    </Compile>
+    <Compile Include="PREExternalDestination.cs">
+      <DependentUpon>iPick.tt</DependentUpon>
+    </Compile>
+    <Compile Include="PRERequest.cs">
+      <DependentUpon>iPick.tt</DependentUpon>
+    </Compile>
+    <Compile Include="PRERequestErrors.cs">
+      <DependentUpon>iPick.tt</DependentUpon>
+    </Compile>
+    <Compile Include="PRESuppliedSheet.cs">
+      <DependentUpon>iPick.tt</DependentUpon>
+    </Compile>
+    <Compile Include="PRESupplyOrder.cs">
+      <DependentUpon>iPick.tt</DependentUpon>
+    </Compile>
+    <Compile Include="PRESupplyOrderDetail.cs">
       <DependentUpon>iPick.tt</DependentUpon>
     </Compile>
     <Compile Include="Producto.cs">

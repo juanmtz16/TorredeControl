@@ -9,35 +9,37 @@
 
 namespace TorreControl
 {
-        using System;
-        using System.Collections.Generic;
-
-        public partial class SupplyOrder
+    using System;
+    using System.Collections.Generic;
+    
+    public partial class SupplyOrder
+    {
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2214:DoNotCallOverridableMethodsInConstructors")]
+        public SupplyOrder()
         {
-                [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2214:DoNotCallOverridableMethodsInConstructors")]
-                public SupplyOrder()
-                {
-                        this.SupplyOrderDetail = new HashSet<SupplyOrderDetail>();
-                        this.ExternalDestination = new HashSet<ExternalDestination_Ipick>();
-                }
-
-                public int Id { get; set; }
-                public int RequestId { get; set; }
-                public int GroupingReferenceId { get; set; }
-                public string ExternalOrderId { get; set; }
-                public int StatusId { get; set; }
-                public int RequestQtty { get; set; }
-                public int SuppliedQtty { get; set; }
-                public Nullable<System.DateTime> StartDateSupply { get; set; }
-                public Nullable<System.DateTime> EndDateSupplied { get; set; }
-                public Nullable<int> SupplyUserMobileId { get; set; }
-                public Nullable<System.DateTime> CreatedDate { get; set; }
-                public Nullable<int> OrderTypeId { get; set; }
-
-                [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
-                public virtual ICollection<SupplyOrderDetail> SupplyOrderDetail { get; set; }
-                [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
-                public virtual ICollection<ExternalDestination_Ipick> ExternalDestination { get; set; }
-                public virtual Request Request { get; set; }
+            this.SupplyOrderDetail = new HashSet<SupplyOrderDetail>();
+            this.ExternalDestination = new HashSet<ExternalDestination_Ipick>();
         }
+    
+        public int Id { get; set; }
+        public int RequestId { get; set; }
+        public int GroupingReferenceId { get; set; }
+        public string ExternalOrderId { get; set; }
+        public int StatusId { get; set; }
+        public int RequestQtty { get; set; }
+        public int SuppliedQtty { get; set; }
+        public Nullable<System.DateTime> StartDateSupply { get; set; }
+        public Nullable<System.DateTime> EndDateSupplied { get; set; }
+        public Nullable<int> SupplyUserMobileId { get; set; }
+        public Nullable<System.DateTime> CreatedDate { get; set; }
+        public Nullable<int> OrderTypeId { get; set; }
+    
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<SupplyOrderDetail> SupplyOrderDetail { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<ExternalDestination_Ipick> ExternalDestination { get; set; }
+        public virtual Request Request { get; set; }
+        public virtual GroupingReference GroupingReference { get; set; }
+        public virtual OrderTypeCatalog OrderTypeCatalog { get; set; }
+    }
 }
