@@ -1201,7 +1201,7 @@
 
 <script>
     var kendoWindowAssign = $("#windowForAssign");
-    var vltitle = "Guia";
+    var vltitle = "Orden #@orden";
 
     function createAndShowPopup() {
         $("#windowForAssign").kendoWindow({
@@ -1247,7 +1247,7 @@
                     $("#windowForAssign").html(response);
                 }
             });
-        } else if ("@Model.metodo_entrega" == "shipping") {
+        } else if ("@Model.metodo_entrega" == "shipping" || "@Model.metodo_entrega" == "estándar") {
             $.ajax({
                 url: '@Url.Action("DetalleGuiaShipping", "EnvioEstandar")',
                 cache: false,
