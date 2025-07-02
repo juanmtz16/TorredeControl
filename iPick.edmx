@@ -722,12 +722,6 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
             <Parameter Name="no_pedido" Mode="In" Type="String" />
             <Parameter Name="id_tienda_surtido" Mode="In" Type="String" />
           </FunctionImport>
-          <FunctionImport Name="SpOrdersDetail_Estandar" ReturnType="Collection(GNCiPickModel.SpOrdersDetail_Estandar_Result)">
-            <Parameter Name="fecha_inicial" Mode="In" Type="String" />
-            <Parameter Name="fecha_final" Mode="In" Type="String" />
-            <Parameter Name="no_pedido" Mode="In" Type="String" />
-            <Parameter Name="status" Mode="In" Type="String" />
-          </FunctionImport>
           <FunctionImport Name="getOrdersDetail" ReturnType="Collection(GNCiPickModel.getOrdersDetail_Result1)">
             <Parameter Name="fecha_inicial" Mode="In" Type="String" />
             <Parameter Name="fecha_final" Mode="In" Type="String" />
@@ -810,6 +804,12 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
             <End Role="TrackShipmentDHL" EntitySet="TrackShipmentDHLs" />
           </AssociationSet>
           <EntitySet Name="ArchivedLabels" EntityType="GNCiPickModel.ArchivedLabels" />
+          <FunctionImport Name="SpOrdersDetail_Estandar" ReturnType="Collection(GNCiPickModel.SpOrdersDetail_Estandar_Result)">
+            <Parameter Name="fecha_inicial" Mode="In" Type="String" />
+            <Parameter Name="fecha_final" Mode="In" Type="String" />
+            <Parameter Name="no_pedido" Mode="In" Type="String" />
+            <Parameter Name="status" Mode="In" Type="String" />
+          </FunctionImport>
         </EntityContainer>
         <ComplexType Name="getEOMSupplyHistory_Result">
           <Property Type="String" Name="pedido" Nullable="true" MaxLength="255" />
@@ -835,42 +835,6 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
           <Property Type="Int32" Name="RequestQtty" Nullable="false" />
           <Property Type="Int32" Name="SuppliedQtty" Nullable="false" />
           <Property Type="Int32" Name="balance" Nullable="true" />
-        </ComplexType>
-        <ComplexType Name="SpOrdersDetail_Estandar_Result">
-          <Property Type="String" Name="orden" Nullable="true" MaxLength="32" />
-          <Property Type="DateTime" Name="fecha_orden" Nullable="true" Precision="16" />
-          <Property Type="String" Name="metodo_compra" Nullable="false" MaxLength="16" />
-          <Property Type="String" Name="ciudad_compra" Nullable="false" MaxLength="250" />
-          <Property Type="String" Name="cliente_nombre" Nullable="false" MaxLength="250" />
-          <Property Type="String" Name="cliente_correo" Nullable="false" MaxLength="250" />
-          <Property Type="String" Name="cliente_telefono" Nullable="false" MaxLength="250" />
-          <Property Type="String" Name="cliente_direccion" Nullable="false" MaxLength="1260" />
-          <Property Type="Int32" Name="piezas" Nullable="false" />
-          <Property Type="DateTime" Name="fecha_recolectada" Nullable="true" Precision="16" />
-          <Property Type="String" Name="metodo_entrega" Nullable="false" MaxLength="8" />
-          <Property Type="String" Name="numero_guia" Nullable="true" MaxLength="4000" />
-          <Property Type="DateTime" Name="fecha_entrega" Nullable="true" Precision="16" />
-          <Property Type="String" Name="estatus_gnc" Nullable="true" MaxLength="100" />
-          <Property Type="Decimal" Name="total_orden" Nullable="true" Precision="10" Scale="2" />
-          <Property Type="String" Name="tienda_origen" Nullable="false" MaxLength="111" />
-          <Property Type="String" Name="tienda_surtido" Nullable="false" MaxLength="111" />
-          <Property Type="Int32" Name="RequestId" Nullable="false" />
-          <Property Type="String" Name="paqueteria" Nullable="true" MaxLength="64" />
-          <Property Type="String" Name="metodo_pago" Nullable="true" MaxLength="32" />
-          <Property Type="Decimal" Name="T1_Tiempo_en_que_llega_la_orden" Nullable="false" Precision="17" Scale="6" />
-          <Property Type="Decimal" Name="TO2_surtido" Nullable="true" Precision="19" Scale="6" />
-          <Property Type="Decimal" Name="TO3_generacion_guia" Nullable="true" Precision="14" Scale="2" />
-          <Property Type="Decimal" Name="T4_Tiempo_de_recoleccion" Nullable="false" Precision="17" Scale="6" />
-          <Property Type="Decimal" Name="T5_Tiempo_de_tránsito" Nullable="false" Precision="17" Scale="6" />
-          <Property Type="Int32" Name="Pedido_entregado" Nullable="false" />
-          <Property Type="Int32" Name="sla_carrier" Nullable="true" />
-          <Property Type="Int32" Name="sla_gnc" Nullable="true" />
-          <Property Type="String" Name="id_tienda_surtido" Nullable="true" MaxLength="10" />
-          <Property Type="Decimal" Name="Tiempo_Real" Nullable="true" Precision="23" Scale="6" />
-          <Property Type="Int32" Name="entregados_a_tiempo_carrier" Nullable="false" />
-          <Property Type="Int32" Name="entregados_a_tiempo_gnc" Nullable="false" />
-          <!-- <Property Type="String" Name="membresia" Nullable="false" /> -->
-          <!-- <Property Type="String" Name="tienda_ubicacion" Nullable="false" /> -->
         </ComplexType>
         <ComplexType Name="getOrdersDetail_Result1">
           <Property Type="String" Name="orden" Nullable="true" MaxLength="100" />
@@ -1345,6 +1309,35 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
           <End Type="GNCiPickModel.SupplyOrder" Role="SupplyOrder" Multiplicity="1" />
           <End Type="GNCiPickModel.ExternalDestination_Ipick" Role="ExternalDestination" Multiplicity="*" />
         </Association>
+        <ComplexType Name="SpOrdersDetail_Estandar_Result">
+          <Property Type="String" Name="orden" Nullable="true" MaxLength="32" />
+          <Property Type="String" Name="metodo_compra" Nullable="false" MaxLength="16" />
+          <Property Type="String" Name="ciudad_compra" Nullable="false" MaxLength="250" />
+          <Property Type="String" Name="cliente_nombre" Nullable="false" MaxLength="250" />
+          <Property Type="String" Name="cliente_correo" Nullable="false" MaxLength="250" />
+          <Property Type="String" Name="cliente_telefono" Nullable="false" MaxLength="250" />
+          <Property Type="String" Name="cliente_direccion" Nullable="false" MaxLength="1260" />
+          <Property Type="Int32" Name="piezas" Nullable="false" />
+          <Property Type="String" Name="metodo_entrega" Nullable="false" MaxLength="8" />
+          <Property Type="String" Name="numero_guia" Nullable="true" MaxLength="4000" />
+          <Property Type="String" Name="estatus_gnc" Nullable="true" MaxLength="100" />
+          <Property Type="Decimal" Name="total_orden" Nullable="true" Precision="10" Scale="2" />
+          <Property Type="String" Name="tienda_origen" Nullable="false" MaxLength="113" />
+          <Property Type="String" Name="tienda_surtido" Nullable="false" MaxLength="113" />
+          <Property Type="Int32" Name="RequestId" Nullable="false" />
+          <Property Type="String" Name="paqueteria" Nullable="true" MaxLength="64" />
+          <Property Type="String" Name="metodo_pago" Nullable="true" MaxLength="32" />
+          <Property Type="DateTime" Name="fecha_orden" Nullable="true" Precision="16" />
+          <Property Type="DateTime" Name="fecha_con_guia" Nullable="true" Precision="16" />
+          <Property Type="DateTime" Name="fecha_surtido" Nullable="true" Precision="16" />
+          <Property Type="DateTime" Name="fecha_recolectada" Nullable="true" Precision="16" />
+          <Property Type="DateTime" Name="fecha_entrega" Nullable="true" Precision="16" />
+          <Property Type="Int32" Name="Pedido_entregado" Nullable="false" />
+          <Property Type="Int32" Name="sla_carrier" Nullable="true" />
+          <Property Type="Int32" Name="sla_gnc" Nullable="true" />
+          <Property Type="String" Name="id_tienda_surtido" Nullable="true" MaxLength="10" />
+          <Property Type="String" Name="tienda_ubicacion" Nullable="false" MaxLength="141" />
+        </ComplexType>
       </Schema>
     </edmx:ConceptualModels>
     <!-- C-S mapping content -->
@@ -1423,44 +1416,6 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
                 <ScalarProperty Name="RequestQtty" ColumnName="RequestQtty" />
                 <ScalarProperty Name="SuppliedQtty" ColumnName="SuppliedQtty" />
                 <ScalarProperty Name="balance" ColumnName="balance" />
-              </ComplexTypeMapping>
-            </ResultMapping>
-          </FunctionImportMapping>
-          <FunctionImportMapping FunctionImportName="SpOrdersDetail_Estandar" FunctionName="GNCiPickModel.Store.SpOrdersDetail_Estandar">
-            <ResultMapping>
-              <ComplexTypeMapping TypeName="GNCiPickModel.SpOrdersDetail_Estandar_Result">
-                <ScalarProperty Name="orden" ColumnName="orden" />
-                <ScalarProperty Name="fecha_orden" ColumnName="fecha_orden" />
-                <ScalarProperty Name="metodo_compra" ColumnName="metodo_compra" />
-                <ScalarProperty Name="ciudad_compra" ColumnName="ciudad_compra" />
-                <ScalarProperty Name="cliente_nombre" ColumnName="cliente_nombre" />
-                <ScalarProperty Name="cliente_correo" ColumnName="cliente_correo" />
-                <ScalarProperty Name="cliente_telefono" ColumnName="cliente_telefono" />
-                <ScalarProperty Name="cliente_direccion" ColumnName="cliente_direccion" />
-                <ScalarProperty Name="piezas" ColumnName="piezas" />
-                <ScalarProperty Name="fecha_recolectada" ColumnName="fecha_recolectada" />
-                <ScalarProperty Name="metodo_entrega" ColumnName="metodo_entrega" />
-                <ScalarProperty Name="numero_guia" ColumnName="numero_guia" />
-                <ScalarProperty Name="fecha_entrega" ColumnName="fecha_entrega" />
-                <ScalarProperty Name="estatus_gnc" ColumnName="estatus_gnc" />
-                <ScalarProperty Name="total_orden" ColumnName="total_orden" />
-                <ScalarProperty Name="tienda_origen" ColumnName="tienda_origen" />
-                <ScalarProperty Name="tienda_surtido" ColumnName="tienda_surtido" />
-                <ScalarProperty Name="RequestId" ColumnName="RequestId" />
-                <ScalarProperty Name="paqueteria" ColumnName="paqueteria" />
-                <ScalarProperty Name="metodo_pago" ColumnName="metodo_pago" />
-                <ScalarProperty Name="T1_Tiempo_en_que_llega_la_orden" ColumnName="T1_Tiempo_en_que_llega_la_orden" />
-                <ScalarProperty Name="TO2_surtido" ColumnName="TO2_surtido" />
-                <ScalarProperty Name="TO3_generacion_guia" ColumnName="TO3_generacion_guia" />
-                <ScalarProperty Name="T4_Tiempo_de_recoleccion" ColumnName="T4_Tiempo_de_recoleccion" />
-                <ScalarProperty Name="T5_Tiempo_de_tránsito" ColumnName="T5_Tiempo de tránsito" />
-                <ScalarProperty Name="Pedido_entregado" ColumnName="Pedido_entregado" />
-                <ScalarProperty Name="sla_carrier" ColumnName="sla_carrier" />
-                <ScalarProperty Name="sla_gnc" ColumnName="sla_gnc" />
-                <ScalarProperty Name="id_tienda_surtido" ColumnName="id_tienda_surtido" />
-                <ScalarProperty Name="Tiempo_Real" ColumnName="Tiempo_Real" />
-                <ScalarProperty Name="entregados_a_tiempo_carrier" ColumnName="entregados_a_tiempo_carrier" />
-                <ScalarProperty Name="entregados_a_tiempo_gnc" ColumnName="entregados_a_tiempo_gnc" />
               </ComplexTypeMapping>
             </ResultMapping>
           </FunctionImportMapping>
@@ -1788,6 +1743,39 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
+          <FunctionImportMapping FunctionImportName="SpOrdersDetail_Estandar" FunctionName="GNCiPickModel.Store.SpOrdersDetail_Estandar">
+            <ResultMapping>
+              <ComplexTypeMapping TypeName="GNCiPickModel.SpOrdersDetail_Estandar_Result">
+                <ScalarProperty Name="orden" ColumnName="orden" />
+                <ScalarProperty Name="metodo_compra" ColumnName="metodo_compra" />
+                <ScalarProperty Name="ciudad_compra" ColumnName="ciudad_compra" />
+                <ScalarProperty Name="cliente_nombre" ColumnName="cliente_nombre" />
+                <ScalarProperty Name="cliente_correo" ColumnName="cliente_correo" />
+                <ScalarProperty Name="cliente_telefono" ColumnName="cliente_telefono" />
+                <ScalarProperty Name="cliente_direccion" ColumnName="cliente_direccion" />
+                <ScalarProperty Name="piezas" ColumnName="piezas" />
+                <ScalarProperty Name="metodo_entrega" ColumnName="metodo_entrega" />
+                <ScalarProperty Name="numero_guia" ColumnName="numero_guia" />
+                <ScalarProperty Name="estatus_gnc" ColumnName="estatus_gnc" />
+                <ScalarProperty Name="total_orden" ColumnName="total_orden" />
+                <ScalarProperty Name="tienda_origen" ColumnName="tienda_origen" />
+                <ScalarProperty Name="tienda_surtido" ColumnName="tienda_surtido" />
+                <ScalarProperty Name="RequestId" ColumnName="RequestId" />
+                <ScalarProperty Name="paqueteria" ColumnName="paqueteria" />
+                <ScalarProperty Name="metodo_pago" ColumnName="metodo_pago" />
+                <ScalarProperty Name="fecha_orden" ColumnName="fecha_orden" />
+                <ScalarProperty Name="fecha_con_guia" ColumnName="fecha_con_guia" />
+                <ScalarProperty Name="fecha_surtido" ColumnName="fecha_surtido" />
+                <ScalarProperty Name="fecha_recolectada" ColumnName="fecha_recolectada" />
+                <ScalarProperty Name="fecha_entrega" ColumnName="fecha_entrega" />
+                <ScalarProperty Name="Pedido_entregado" ColumnName="Pedido_entregado" />
+                <ScalarProperty Name="sla_carrier" ColumnName="sla_carrier" />
+                <ScalarProperty Name="sla_gnc" ColumnName="sla_gnc" />
+                <ScalarProperty Name="id_tienda_surtido" ColumnName="id_tienda_surtido" />
+                <ScalarProperty Name="tienda_ubicacion" ColumnName="tienda_ubicacion" />
+              </ComplexTypeMapping>
+            </ResultMapping>
+          </FunctionImportMapping>
         </EntityContainerMapping>
       </Mapping>
     </edmx:Mappings>
