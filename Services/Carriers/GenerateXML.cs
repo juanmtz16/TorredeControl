@@ -64,7 +64,7 @@ namespace TorreControl.Services.Carriers
 
             xml += $"<ShipTimestamp>{_DHLRate.ShipTimestamp}</ShipTimestamp>";
             xml += $"<UnitOfMeasurement>{_DHLRate.UnitOfMeasurement}</UnitOfMeasurement>";
-            xml += $"<Content>{_DHLRate.Content}</Content>";
+            //xml += $"<Content>{ _DHLRate.Content }</Content>";
             xml += $"<PaymentInfo>{_DHLRate.PaymentInfo}</PaymentInfo>";
             xml += $"<Account>{_DHLRate.Account}</Account>";
             xml += "</RequestedShipment>";
