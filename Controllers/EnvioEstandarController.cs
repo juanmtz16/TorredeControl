@@ -1058,6 +1058,34 @@ GROUP BY so.ID, SOD.sku,VI.descripcion,SO.RequestQtty,SO.SuppliedQtty,INV.balanc
                         }
                     }
 
+
+                    //Consulta Carriers disponibles 
+                    using (var db = new iPickEntities())
+                    {
+                        var supplyid = db.SupplyOrder.Where(w => w.RequestId == modelo.requestId).Select(s => s.Id).FirstOrDefault();
+                        var lista_carriers = CarrierService.GetAllCarrierPriority(supplyid, (int)modelo.requestId);
+                        
+                        if (lista_carriers != null)
+                        {
+                            modelo.carriers = new List<ViewModelOrdenCarriers>();
+
+                            foreach (var item in lista_carriers)
+                            {
+                                var data_carrier = db.CarriersCatalog.Where(w => w.Id == item.CarrierId).FirstOrDefault();
+                                if (data_carrier != null) {
+                                    modelo.carriers.Add(new ViewModelOrdenCarriers()
+                                    {
+                                        CarrierId = item.CarrierId,
+                                        Description = data_carrier.ShortName,
+                                        Logo = $"logo_{data_carrier.ShortName}"
+
+                                    });
+                                }
+                                
+                            }
+                        }
+                    }
+
                 }
                 else if (modelo.metodo_entrega == "pickup")
                 {
@@ -1338,7 +1366,7 @@ GROUP BY so.ID, SOD.sku,VI.descripcion,SO.RequestQtty,SO.SuppliedQtty,INV.balanc
         }
 
 
-        public JsonResult GenerateCarrierGuide(int RequestId)
+        public JsonResult GenerateAutoLabel(int RequestId)
         {
             VMAlert avm = new VMAlert();
             var listaCarrier = new List<PostalCodeAndStoreViewModel>();
@@ -1384,7 +1412,7 @@ GROUP BY so.ID, SOD.sku,VI.descripcion,SO.RequestQtty,SO.SuppliedQtty,INV.balanc
                         }
                         else if (CarrierService.GetCarrier(item.CarrierId) == "Teiker")
                         {
-                            MoovaMex _TeikerMex = new MoovaMex();
+                            TeikerMex _TeikerMex = new TeikerMex();
                             avm = _TeikerMex.CarrierShipment(orden.Id, orden.ExternalOrderId, RequestId, item.CarrierId);
                             //agregar intento
                             item.intento = 1;
@@ -1429,6 +1457,46 @@ GROUP BY so.ID, SOD.sku,VI.descripcion,SO.RequestQtty,SO.SuppliedQtty,INV.balanc
             return Json(avm);
         }
 
+        public JsonResult GenerateCarrierLabel(int RequestId,int CarrierId)
+        {
+            VMAlert avm = new VMAlert();
+            var orden = _contextiPick.SupplyOrder.Where(w => w.RequestId == RequestId).FirstOrDefault();
+            var paqueteria = CarrierService.GetCarrier(CarrierId);
+
+            if (ModelState.IsValid)
+            {
+                switch (paqueteria)
+                {
+                    case "DHL":
+                        DhlMex _DhlMex = new DhlMex();
+                        avm = _DhlMex.DhlRate(orden.Id, orden.ExternalOrderId, RequestId);
+                        break;
+                    case "99minutos":
+                        C99MinutosMex _n99MinutosMex = new C99MinutosMex();
+                        avm = _n99MinutosMex.CarrierShipment(orden.Id, orden.ExternalOrderId, RequestId,CarrierId);
+                        break;
+                    case "Teiker":
+                        TeikerMex _TeikerMex = new TeikerMex();
+                        avm = _TeikerMex.CarrierShipment(orden.Id, orden.ExternalOrderId, RequestId,CarrierId);
+                        break;
+                    case "Moova":
+                        MoovaMex _MoovaMex = new MoovaMex();
+                        avm = _MoovaMex.CarrierShipment(orden.Id, orden.ExternalOrderId, RequestId,CarrierId);
+                        break;
+                    default:
+                        avm.success = false;
+                        avm.Message = "No se encuentra disponible el Transportista";
+                        break;
+                }
+                return Json(avm);
+            }
+            else
+            {
+                avm.success = false;
+                avm.Message = "No se encuentra disponible el Transportista";
+                return Json(avm);
+            }
+        }
         [HttpGet]
         public JsonResult HistorialGuias(int RequestId)
         {

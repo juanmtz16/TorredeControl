@@ -17,8 +17,7 @@
     <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
     <MvcBuildViews>false</MvcBuildViews>
     <UseIISExpress>true</UseIISExpress>
-    <Use64BitIISExpress>
-    </Use64BitIISExpress>
+    <Use64BitIISExpress>false</Use64BitIISExpress>
     <IISExpressSSLPort>44396</IISExpressSSLPort>
     <IISExpressAnonymousAuthentication />
     <IISExpressWindowsAuthentication />
@@ -443,6 +442,9 @@
     <Compile Include="LogEstatusTienda_Alterno.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
     </Compile>
+    <Compile Include="LogEvent.cs">
+      <DependentUpon>iPick.tt</DependentUpon>
+    </Compile>
     <Compile Include="LogEventosRappi.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
     </Compile>
@@ -493,6 +495,7 @@
     <Compile Include="Models\PostalCodeAndStoreViewModel.cs" />
     <Compile Include="Models\TipoInventario.cs" />
     <Compile Include="Models\ViewModelOrdenesCanceladas.cs" />
+    <Compile Include="Models\ViewModelOrdenCarriers.cs" />
     <Compile Include="Models\ViewModelOrdenTracking.cs" />
     <Compile Include="Models\ViewModelOrdenProduct.cs" />
     <Compile Include="Models\ProductModel.cs" />
@@ -4296,6 +4299,12 @@
     <Content Include="Content\images\AuditRed.png" />
     <Content Include="Content\images\Captura.PNG" />
     <Content Include="Content\images\Captura2.PNG" />
+    <Content Include="Content\images\Carrier\logo_iVoy.png" />
+    <Content Include="Content\images\Carrier\logo_Spidy.png" />
+    <Content Include="Content\images\Carrier\logo_99minutos.png" />
+    <Content Include="Content\images\Carrier\logo_DHL.png" />
+    <Content Include="Content\images\Carrier\logo_Moova.png" />
+    <Content Include="Content\images\Carrier\logo_Teiker.png" />
     <Content Include="Content\images\Consulta_ruta_06.png" />
     <Content Include="Content\images\DeniedProduct.png" />
     <Content Include="Content\images\DSC_0203 v2-min.jpg" />
@@ -4687,6 +4696,7 @@
       <DependentUpon>crmEntity.edmx</DependentUpon>
       <LastGenOutput>crmEntity.cs</LastGenOutput>
     </Content>
+    <Content Include="EmailTemplates\ErrorLogsTemplate.html" />
     <Content Include="EmailTemplates\RetrasoAsignacion.html" />
     <Content Include="EOM.Context.tt">
       <Generator>TextTemplatingFileGenerator</Generator>
