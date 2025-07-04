@@ -20,10 +20,10 @@
         <i class="fas fa-spinner fa-spin" style="margin:4px;"></i> Cargando ordenes, por favor espere...
     </div>
     <div id="overlay2" style="display: none; position: fixed; top: 0; left: 0;
-     width: 100%; height: 100%; background: rgba(0,0,0,0.5);
-     z-index: 100000; align-items: center; justify-content: center; color: white; font-size: 1.5em;">
+         width: 100%; height: 100%; background: rgba(0,0,0,0.5);
+         z-index: 100000; align-items: center; justify-content: center; color: white; font-size: 1.5em;">
         <div style="display: flex; width: 100%; height: 100%; align-items: center; justify-content: center;">
-            Cargando...
+            Actualizando informacion<span id="puntos">...</span>
         </div>
     </div>
     <div id="windowForAssign3">
@@ -33,7 +33,7 @@
         <!-- Columna izquierda: tarjetas -->
         <div class="columna-izquierda">
             <div class="totales-container">
-                <div class="tarjeta-total" style="margin: 10px 0px 20px 0px;">
+                <div class="tarjeta-total"  style="margin: 10px 0px 20px 0px;" onclick="CargarOrdenes('todos')">
                     <div class="icono"><i class="fas fa-box-open"></i></div>
                     <div class="titulo">Órdenes</div>
                     <div id="totalOrdenes" class="valor">--</div>
@@ -178,6 +178,7 @@
     }
 
     function CargarOrdenes(filtroMetodoEntrega = null) {
+        document.getElementById('overlay').style.display = 'block';
         $.get('@Url.Action("OrdenesNoAsignadas", "Home")', function (response) {
             console.log("Respuesta OrdenesNoAsignadas", response);
             if (response.success && response.ord.length > 0 || response.ordenesIpick.length > 0) {
@@ -197,26 +198,36 @@
                         html += '<thead><tr>';
                         html += '<th>Fecha de orden</th>';
                         html += '<th>Orden</th>';
+                        html += '<th>Método de compra</th>';
+                        html += '<th>Método de entrega</th>';
                         html += '<th>Calle</th>';
                         html += '<th>Numero</th>';
                         html += '<th>Colonia</th>';
                         html += '<th>Ciudad</th>';
                         html += '<th>Estado</th>';
                         html += '<th>Codigo Postal</th>';
+                        html += '<th>Tiempo en espera</th>';
+                        html += '<th>Motivo</th>';
                         html += '<th>Editar</th>';
                         html += '</tr></thead><tbody>';
 
                         ordipick.forEach(function (item) {
-
+                            var horas = getHoursDifference(item.FechaCreacion, new Date().toISOString());
+                            let tiempoFormateado = formatearHorasDecimal(horas);
                             html += '<tr>';
                             html += '<td>' + parseDotNetDate(item.FechaCreacion) + '</td>';
                             html += `<td class="link"><a onclick="btnDetalleRecuperadasDetail('${item.NumeroOrden}')">${item.NumeroOrden}</a></td>`;
+                            let metodoCompra = item.TiendaVende === "1198" ? "En Línea" : "En Tienda";
+                            html += '<td>' + metodoCompra + '</td>';
+                            html += '<td>' + "Entrega Estándar" + '</td>';
                             html += '<td>' + item.Street + '</td>';
                             html += '<td>' + item.Number + '</td>';
                             html += '<td>' + item.Suburb + '</td>';
                             html += '<td>' + item.Ciudad + '</td>';
                             html += '<td>' + item.Estado + '</td>';
                             html += '<td>' + item.CodigoPostal + '</td>';
+                            html += '<td>' + tiempoFormateado + '</td>';
+                            html += '<td>' + "--" + '</td>';
                             html += `<td><button class="btn-editar" onclick="abrirEditorOrden('${item.NumeroOrden}', ${item.Id_SupplyOrder})"><div><i class="fas fa-pencil"></i></div></button></td>`;
                             html += '</tr>';
                         });
@@ -228,7 +239,79 @@
                         $('#resultadoDashboard').html('<div class="alert alert-warning">No se encontraron resultados.</div>');
                         document.getElementById('overlay').style.display = 'none';
                     }
-                } else {
+                }
+                else if (filtroMetodoEntrega === 'todos') {
+                    if (ordipick.length > 0 || ordenesValidas.length > 0) {
+                        document.getElementById('busExp').style.display = 'block';
+
+                        var html = '<table>';
+                        html += '<thead><tr>';
+                        html += '<th>Fecha de orden</th>';
+                        html += '<th>Orden</th>';
+                        html += '<th>Método de compra</th>';
+                        html += '<th>Método de entrega</th>';
+                        html += '<th>Calle</th>';
+                        html += '<th>Numero</th>';
+                        html += '<th>Colonia</th>';
+                        html += '<th>Ciudad</th>';
+                        html += '<th>Estado</th>';
+                        html += '<th>Codigo Postal</th>';
+                        html += '<th>Tiempo en espera</th>';
+                        html += '<th>Motivo</th>';
+                        html += '<th>Editar</th>';
+                        html += '</tr></thead><tbody>';
+
+                        ordenesValidas.forEach(function (item) {
+                            var horas = getHoursDifference(item.FechaCreacion, new Date().toISOString());
+                            let tiempoFormateado = formatearHorasDecimal(horas);
+                            html += '<tr>';
+                            html += '<td>' + parseDotNetDate(item.FechaCreacion) + '</td>';
+                            html += `<td class="link"><a onclick="btnDetalleRecuperadasDetail('${item.NumeroOrden}')">${item.NumeroOrden}</a></td>`;
+                            let metodoCompra = item.TiendaVende === "1198" ? "En Línea" : "En Tienda";
+                            html += '<td>' + metodoCompra + '</td>';
+                            html += '<td>' + item.MetodoEnvio + '</td>';
+                            html += '<td>' + item.Street + '</td>';
+                            html += '<td>' + item.Number + '</td>';
+                            html += '<td>' + item.Suburb + '</td>';
+                            html += '<td>' + item.Ciudad + '</td>';
+                            html += '<td>' + item.Estado + '</td>';
+                            html += '<td>' + item.CodigoPostal + '</td>';
+                            html += '<td>' + tiempoFormateado + ' </td>';
+                            html += '<td>' + item.MotivoError + '</td>';
+                            html += `<td><button class="btn-editar" onclick="abrirEditorOrdenGenerico('${item.NumeroOrden}', ${item.Id_SupplyOrder})"><div><i class="fas fa-pencil"></i></div></button></td>`;
+                            html += '</tr>';
+                        });
+
+                        ordipick.forEach(function (item) {
+                            var horas = getHoursDifference(item.FechaCreacion, new Date().toISOString());
+                            let tiempoFormateado = formatearHorasDecimal(horas);
+                            html += '<tr>';
+                            html += '<td>' + parseDotNetDate(item.FechaCreacion) + '</td>';
+                            html += `<td class="link"><a onclick="btnDetalleRecuperadasDetail('${item.NumeroOrden}')">${item.NumeroOrden}</a></td>`;
+                            let metodoCompra = item.TiendaVende === "1198" ? "En Línea" : "En Tienda";
+                            html += '<td>' + metodoCompra + '</td>';
+                            html += '<td>' + "Entrega Estándar" + '</td>';
+                            html += '<td>' + item.Street + '</td>';
+                            html += '<td>' + item.Number + '</td>';
+                            html += '<td>' + item.Suburb + '</td>';
+                            html += '<td>' + item.Ciudad + '</td>';
+                            html += '<td>' + item.Estado + '</td>';
+                            html += '<td>' + item.CodigoPostal + '</td>';
+                            html += '<td>' + tiempoFormateado + '</td>';
+                            html += '<td>' + "--" + '</td>';
+                            html += `<td><button class="btn-editar" onclick="abrirEditorOrden('${item.NumeroOrden}', ${item.Id_SupplyOrder})"><div><i class="fas fa-pencil"></i></div></button></td>`;
+                            html += '</tr>';
+                        });
+
+                        html += '</tbody></table>';
+                        $('#resultadoDashboard').html(html);
+                        document.getElementById('overlay').style.display = 'none';
+                    } else {
+                        $('#resultadoDashboard').html('<div class="alert alert-warning">No se encontraron resultados.</div>');
+                        document.getElementById('overlay').style.display = 'none';
+                    }
+                }
+                else {
 
                     if (filtroMetodoEntrega) {
                         ordenesValidas = ordenesValidas.filter(o => o.MetodoEnvio === filtroMetodoEntrega);
@@ -438,12 +521,12 @@
 
         const celdas = fila.querySelectorAll("td");
 
-        const street = celdas[2].textContent.trim();
-        const number = celdas[3].textContent.trim();
-        const suburb = celdas[4].textContent.trim();
-        const ciudad = celdas[5].textContent.trim();
-        const estado = celdas[6].textContent.trim();
-        const codigopostal = celdas[7].textContent.trim();
+        const street = celdas[4].textContent.trim();
+        const number = celdas[5].textContent.trim();
+        const suburb = celdas[6].textContent.trim();
+        const ciudad = celdas[7].textContent.trim();
+        const estado = celdas[8].textContent.trim();
+        const codigopostal = celdas[9].textContent.trim();
 
         // Llenar los campos del formulario
         document.getElementById("editarIdSupplyOrder").value = idSupplyOrder;
@@ -517,7 +600,47 @@
         } else {
             mensajeError.style.display = "none";
         }
+        // Validar que no contenga caracteres no permitidos ni espacios al final
+        const caracteresNoPermitidos = /[#$%&*<>|]/;
+        const espaciosAlFinal = /\s+$/;
+        const camposTexto = ['calle', 'numero', 'colonia', 'ciudad', 'estado'];
 
+        for (let campo of camposTexto) {
+            const valor = data[campo];
+
+            if (caracteresNoPermitidos.test(valor)) {
+                mensajeError.style.display = "block";
+                mensajeError.textContent = 'El campo "' + campo + '" contiene caracteres no permitidos (#, $, %, &, *, <, >, |).';
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Caracteres Inválidos',
+                    text: 'Por favor elimina los caracteres no permitidos del campo "' + campo + '".',
+                    toast: true,
+                    position: 'top-end',
+                    showConfirmButton: false,
+                    timer: 6000,
+                    timerProgressBar: true
+                });
+                return;
+            }
+
+            if (espaciosAlFinal.test(valor)) {
+                mensajeError.style.display = "block";
+                mensajeError.textContent = 'El campo "' + campo + '" no debe terminar con espacios en blanco.';
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Espacios al final',
+                    text: 'Por favor elimina los espacios en blanco al final del campo "' + campo + '".',
+                    toast: true,
+                    position: 'top-end',
+                    showConfirmButton: false,
+                    timer: 6000,
+                    timerProgressBar: true
+                });
+                return;
+            }
+        }
+        let puntosInterval;
         // Si todos los campos están completos, continúa con el envío AJAX
         $.ajax({
             type: "POST",
@@ -525,9 +648,19 @@
             data: data,
             beforeSend: function () {
                 document.getElementById('overlay2').style.display = 'flex';
+                // Iniciar animación de puntos
+                const puntos = document.getElementById("puntos");
+                let count = 0;
+                puntosInterval = setInterval(function () {
+                    count = (count + 1) % 4; // 0, 1, 2, 3
+                    puntos.textContent = ".".repeat(count);
+                }, 500);
             },
             complete: function () {
                 document.getElementById('overlay2').style.display = 'none';
+                // Detener animación de puntos
+                clearInterval(puntosInterval);
+                document.getElementById("puntos").textContent = "..."; // Restablecer
             },
             success: function (response) {
                 if (response.success) {
@@ -553,9 +686,9 @@
                         timerProgressBar: true
                     });
                     if (esPre === "true") {
-                        CargarOrdenes();
+                        CargarOrdenes('todos');
                     } else {
-                        CargarOrdenes('Pendientes');
+                        CargarOrdenes('todos');
                     }
                 } else {
                     Swal.fire({
@@ -614,7 +747,7 @@
     }
 
 
-    CargarOrdenes();
+    CargarOrdenes('todos');
 </script>
 
 <style>

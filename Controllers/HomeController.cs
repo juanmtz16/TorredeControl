@@ -59,7 +59,7 @@ namespace TorreControl.Controllers
             return View();
         }
 
-        // POST: Login
+        //POST: Login
         [HttpPost]
         [AllowAnonymous]
         [ValidateAntiForgeryToken]
@@ -67,91 +67,35 @@ namespace TorreControl.Controllers
         {
             var db = new iRouteEntities();
 
-            // Asignar valores predeterminados si no se proporcionan
-            string vlUsername = string.IsNullOrEmpty(model.Username) ? "admin" : model.Username;
-            string vlPassword = string.IsNullOrEmpty(model.Password) ? "admin1234" : model.Password;
+            string vlUsername = model.Username;
+            string vlPassword = model.Password;
 
-            // Comprobar si los valores son los predeterminados (admin / admin1234)
-            if (vlUsername == "admin" && vlPassword == "admin1234")
+            Usuarios login = new Usuarios();
+
+            login = db.Usuarios.Where(w => w.Username == vlUsername).FirstOrDefault();
+
+            if (login != null)
             {
-                // Simulamos un login exitoso con los valores predeterminados
-                // Omitimos la validación de base de datos y Active Directory
-                int rol = db.Perfil_Usuarios.Where(w => w.Perfil_ID == 1).Select(s => s.Perfil_ID).FirstOrDefault();
-                HttpContext.Session["Usuario_ID"] = rol;
-                HttpContext.Session["Usuario"] = vlUsername;
-
-                // Redirigir a la página principal después de un login exitoso
-                return RedirectToAction("IndexPedidos");
-            }
-            else
-            {
-                // Si no son los valores predeterminados, buscamos al usuario en la base de datos
-                Usuarios login = db.Usuarios.Where(w => w.Username == vlUsername).FirstOrDefault();
-
-                if (login != null)
+                if (ActiveDirectoryValidation(vlUsername, vlPassword))
+                //if (login.Password == vlPassword)
                 {
-                    // Validamos las credenciales con Active Directory o con la base de datos
-                    if (ActiveDirectoryValidation(vlUsername, vlPassword))
-                    {
-                        int rol = db.Perfil_Usuarios.Where(w => w.Perfil_ID == login.Perfil_ID).Select(s => s.Perfil_ID).FirstOrDefault();
-                        HttpContext.Session["Usuario_ID"] = rol;
-                        HttpContext.Session["Usuario"] = vlUsername;
-
-                        // Redirigir a la página principal después de un login exitoso
-                        return RedirectToAction("IndexPedidos");
-                    }
-                    else
-                    {
-                        ModelState.AddModelError("", "Error en Credenciales");
-                    }
+                    int rol = db.Perfil_Usuarios.Where(w => w.Perfil_ID == login.Perfil_ID).Select(s => s.Perfil_ID).FirstOrDefault();
+                    HttpContext.Session["Usuario_ID"] = rol;
+                    HttpContext.Session["Usuario"] = vlUsername;
+                    return RedirectToAction("IndexPedidos");
                 }
                 else
                 {
-                    ModelState.AddModelError("", "No se encontró el usuario");
+                    ModelState.AddModelError("", "Error en Credenciales");
                 }
             }
+            else
+            {
+                ModelState.AddModelError("", "No se encontro el usuario");
+            }
 
-            // Si las credenciales no coinciden, regresamos a la vista de login con un mensaje de error
             return View();
         }
-
-        ////POST: Login
-        //[HttpPost]
-        //[AllowAnonymous]
-        //[ValidateAntiForgeryToken]
-        //public ActionResult LogIn(Usuarios model, string returnUrl)
-        //{
-        //    var db = new iRouteEntities();
-
-        //    string vlUsername = model.Username;
-        //    string vlPassword = model.Password;
-
-        //    Usuarios login = new Usuarios();
-
-        //    login = db.Usuarios.Where(w => w.Username == vlUsername).FirstOrDefault();
-
-        //    if (login != null)
-        //    {
-        //        if (ActiveDirectoryValidation(vlUsername, vlPassword))
-        //        //if (login.Password == vlPassword)
-        //        {
-        //            int rol = db.Perfil_Usuarios.Where(w => w.Perfil_ID == login.Perfil_ID).Select(s => s.Perfil_ID).FirstOrDefault();
-        //            HttpContext.Session["Usuario_ID"] = rol;
-        //            HttpContext.Session["Usuario"] = vlUsername;
-        //            return RedirectToAction("IndexPedidos");
-        //        }
-        //        else
-        //        {
-        //            ModelState.AddModelError("", "Error en Credenciales");
-        //        }
-        //    }
-        //    else
-        //    {
-        //        ModelState.AddModelError("", "No se encontro el usuario");
-        //    }
-
-        //    return View();
-        //}
 
         protected bool ActiveDirectoryValidation(string username, string password)
         {
@@ -4643,8 +4587,8 @@ namespace TorreControl.Controllers
                         so.StartDateSupply as FechaInicio,
                         so.EndDateSupplied as FechaFinal,
                         sosc.ShortName as EstatusSupplyOrder,
-                        req.SourceId as TiendaVende,
-                        req.OrderSourceId as TiendaSurte,
+                        req.OrderSourceId as TiendaVende,
+                        req.SourceId as TiendaSurte,
                         reqec.ShortName as EstatusSurtido,
                         (
                             SELECT TOP 1 g.estatus_gnc
@@ -5050,7 +4994,7 @@ namespace TorreControl.Controllers
 
                     if (parsed.Status < 0)
                     {
-                        errorMessage = parsed.Message ?? "Error desconocido del servicio externo.";
+                        errorMessage = errorMessage = parsed.Details.Error ?? "Error desconocido del servicio externo.";
                         return false;
                     }
 
