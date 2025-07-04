@@ -42,5 +42,7 @@ namespace TorreControl
         public string membresia { get; set; }
         public string tienda_ubicacion { get; set; }
         public string tracking_url { get; set; }
+        public string opening_hour { get; set; }
+        public string closing_hour { get; set; }
     }
 }

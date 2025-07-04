@@ -961,6 +961,8 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
           <Property Type="String" Name="membresia" Nullable="false" MaxLength="14" />
           <Property Type="String" Name="tienda_ubicacion" Nullable="false" MaxLength="783" />
           <Property Type="String" Name="tracking_url" Nullable="true" MaxLength="255" />
+          <Property Type="String" Name="opening_hour" Nullable="false" />
+          <Property Type="String" Name="closing_hour" Nullable="false" />
         </ComplexType>
       </Schema>
     </edmx:ConceptualModels>

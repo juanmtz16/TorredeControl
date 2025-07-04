@@ -40,5 +40,7 @@ namespace TorreControl
         public Nullable<int> sla_gnc { get; set; }
         public string id_tienda_surtido { get; set; }
         public string tienda_ubicacion { get; set; }
+        public string opening_hour { get; set; }
+        public string closing_hour { get; set; }
     }
 }
