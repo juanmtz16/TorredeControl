@@ -14,7 +14,6 @@ namespace TorreControl
     public partial class SpOrdersDetail_Estandar_Result
     {
         public string orden { get; set; }
-        public Nullable<System.DateTime> fecha_orden { get; set; }
         public string metodo_compra { get; set; }
         public string ciudad_compra { get; set; }
         public string cliente_nombre { get; set; }
@@ -22,10 +21,8 @@ namespace TorreControl
         public string cliente_telefono { get; set; }
         public string cliente_direccion { get; set; }
         public int piezas { get; set; }
-        public Nullable<System.DateTime> fecha_recolectada { get; set; }
         public string metodo_entrega { get; set; }
         public string numero_guia { get; set; }
-        public Nullable<System.DateTime> fecha_entrega { get; set; }
         public string estatus_gnc { get; set; }
         public Nullable<decimal> total_orden { get; set; }
         public string tienda_origen { get; set; }
@@ -33,17 +30,17 @@ namespace TorreControl
         public int RequestId { get; set; }
         public string paqueteria { get; set; }
         public string metodo_pago { get; set; }
-        public decimal T1_Tiempo_en_que_llega_la_orden { get; set; }
-        public Nullable<decimal> TO2_surtido { get; set; }
-        public Nullable<decimal> TO3_generacion_guia { get; set; }
-        public decimal T4_Tiempo_de_recoleccion { get; set; }
-        public decimal T5_Tiempo_de_tránsito { get; set; }
+        public Nullable<System.DateTime> fecha_orden { get; set; }
+        public Nullable<System.DateTime> fecha_con_guia { get; set; }
+        public Nullable<System.DateTime> fecha_surtido { get; set; }
+        public Nullable<System.DateTime> fecha_recolectada { get; set; }
+        public Nullable<System.DateTime> fecha_entrega { get; set; }
         public int Pedido_entregado { get; set; }
         public Nullable<int> sla_carrier { get; set; }
         public Nullable<int> sla_gnc { get; set; }
         public string id_tienda_surtido { get; set; }
-        public Nullable<decimal> Tiempo_Real { get; set; }
-        public int entregados_a_tiempo_carrier { get; set; }
-        public int entregados_a_tiempo_gnc { get; set; }
+        public string tienda_ubicacion { get; set; }
+        public string opening_hour { get; set; }
+        public string closing_hour { get; set; }
     }
 }

@@ -68,28 +68,28 @@ namespace TorreControl
     
             return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<SpInventarioPedidoEstandar_Result1>("SpInventarioPedidoEstandar", no_pedidoParameter, id_tienda_surtidoParameter);
         }
-    
+
         public virtual ObjectResult<SpOrdersDetail_Estandar_Result> SpOrdersDetail_Estandar(string fecha_inicial, string fecha_final, string no_pedido, string status)
         {
             var fecha_inicialParameter = fecha_inicial != null ?
                 new ObjectParameter("fecha_inicial", fecha_inicial) :
                 new ObjectParameter("fecha_inicial", typeof(string));
-    
+
             var fecha_finalParameter = fecha_final != null ?
                 new ObjectParameter("fecha_final", fecha_final) :
                 new ObjectParameter("fecha_final", typeof(string));
-    
+
             var no_pedidoParameter = no_pedido != null ?
                 new ObjectParameter("no_pedido", no_pedido) :
                 new ObjectParameter("no_pedido", typeof(string));
-    
+
             var statusParameter = status != null ?
                 new ObjectParameter("status", status) :
                 new ObjectParameter("status", typeof(string));
-    
+
             return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<SpOrdersDetail_Estandar_Result>("SpOrdersDetail_Estandar", fecha_inicialParameter, fecha_finalParameter, no_pedidoParameter, statusParameter);
         }
-    
+
         public virtual ObjectResult<getOrdersDetail_Result1> getOrdersDetail(string fecha_inicial, string fecha_final, string no_pedido, Nullable<int> status)
         {
             var fecha_inicialParameter = fecha_inicial != null ?
@@ -127,6 +127,27 @@ namespace TorreControl
         public virtual ObjectResult<GetConfigParameter_Result> GetConfigParameter()
         {
             return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<GetConfigParameter_Result>("GetConfigParameter");
+        }
+    
+        public virtual ObjectResult<SpOrdersDetail_Estandar_Result> SpOrdersDetail_Estandar(string fecha_inicial, string fecha_final, string no_pedido, string status)
+        {
+            var fecha_inicialParameter = fecha_inicial != null ?
+                new ObjectParameter("fecha_inicial", fecha_inicial) :
+                new ObjectParameter("fecha_inicial", typeof(string));
+    
+            var fecha_finalParameter = fecha_final != null ?
+                new ObjectParameter("fecha_final", fecha_final) :
+                new ObjectParameter("fecha_final", typeof(string));
+    
+            var no_pedidoParameter = no_pedido != null ?
+                new ObjectParameter("no_pedido", no_pedido) :
+                new ObjectParameter("no_pedido", typeof(string));
+    
+            var statusParameter = status != null ?
+                new ObjectParameter("status", status) :
+                new ObjectParameter("status", typeof(string));
+    
+            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<SpOrdersDetail_Estandar_Result>("SpOrdersDetail_Estandar", fecha_inicialParameter, fecha_finalParameter, no_pedidoParameter, statusParameter);
         }
     }
 }
