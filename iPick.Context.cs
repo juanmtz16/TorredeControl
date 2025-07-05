@@ -45,6 +45,17 @@ namespace TorreControl
         public virtual DbSet<TrackShipmentCarrier> TrackShipmentCarrier { get; set; }
         public virtual DbSet<Request> Request { get; set; }
         public virtual DbSet<ArchivedLabels> ArchivedLabels { get; set; }
+        public virtual DbSet<PREExternalDestination> PREExternalDestination { get; set; }
+        public virtual DbSet<PRERequestErrors> PRERequestErrors { get; set; }
+        public virtual DbSet<PRESuppliedSheet> PRESuppliedSheet { get; set; }
+        public virtual DbSet<PRESupplyOrder> PRESupplyOrder { get; set; }
+        public virtual DbSet<PRESupplyOrderDetail> PRESupplyOrderDetail { get; set; }
+        public virtual DbSet<PRERequest> PRERequest { get; set; }
+        public virtual DbSet<DestinationType> DestinationType { get; set; }
+        public virtual DbSet<GroupingReference> GroupingReference { get; set; }
+        public virtual DbSet<OrderTypeCatalog> OrderTypeCatalog { get; set; }
+        public virtual DbSet<InventorySource> InventorySource { get; set; }
+    
         public virtual DbSet<LogEvent> LogEvent { get; set; }
     
         public virtual ObjectResult<getEOMSupplyHistory_Result> getEOMSupplyHistory(string eom_order)

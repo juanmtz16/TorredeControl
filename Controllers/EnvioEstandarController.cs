@@ -337,6 +337,9 @@ namespace TorreControl.Controllers
         [HttpGet]
         public async Task<JsonResult> ConsultarOrdenGNC(string pedido)
         {
+            // Forzar el uso de TLS 1.2
+            System.Net.ServicePointManager.SecurityProtocol = System.Net.SecurityProtocolType.Tls12;
+
             var client = new HttpClient();
             var token = "1cqdpw6sgnd51tkmeucgngf1da0ogj8j";
 
@@ -344,21 +347,59 @@ namespace TorreControl.Controllers
 
             try
             {
-                var response = await client.GetAsync($"https://gnc.com.mx/rest/default/V2/orders/{pedido}");
-                if (!response.IsSuccessStatusCode)
-                {
-                    return Json(new { encontrado = false }, JsonRequestBehavior.AllowGet);
-                }
+                var url = $"https://gnc.com.mx/rest/default/V2/orders/{pedido}";
+                var response = await client.GetAsync(url);
 
                 var jsonResponse = await response.Content.ReadAsStringAsync();
-                var jsonData = JObject.Parse(jsonResponse);
-                var model = JsonConvert.DeserializeObject<VMOrderMagento>(jsonResponse);
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    return Json(new
+                    {
+                        encontrado = false,
+                        errorHttp = (int)response.StatusCode,
+                        mensaje = $"Error en respuesta HTTP: {response.ReasonPhrase}",
+                        detalle = jsonResponse
+                    }, JsonRequestBehavior.AllowGet);
+                }
+
+                JObject jsonData;
+                try
+                {
+                    jsonData = JObject.Parse(jsonResponse);
+                }
+                catch (JsonReaderException jsonEx)
+                {
+                    return Json(new
+                    {
+                        encontrado = false,
+                        mensaje = "Error al parsear JSON",
+                        detalle = jsonEx.Message,
+                        raw = jsonResponse
+                    }, JsonRequestBehavior.AllowGet);
+                }
+
+                VMOrderMagento model;
+                try
+                {
+                    model = JsonConvert.DeserializeObject<VMOrderMagento>(jsonResponse);
+                }
+                catch (Exception deserializationEx)
+                {
+                    return Json(new
+                    {
+                        encontrado = false,
+                        mensaje = "Error al deserializar a VMOrderMagento",
+                        detalle = deserializationEx.Message,
+                        raw = jsonResponse
+                    }, JsonRequestBehavior.AllowGet);
+                }
 
                 var status = jsonData["status"]?.ToString()?.ToLowerInvariant();
 
                 if (string.IsNullOrWhiteSpace(status))
                 {
-                    return Json(new { encontrado = false }, JsonRequestBehavior.AllowGet);
+                    return Json(new { encontrado = false, mensaje = "Estado vacío o no encontrado" }, JsonRequestBehavior.AllowGet);
                 }
 
                 return Json(new
@@ -368,11 +409,18 @@ namespace TorreControl.Controllers
                     datos = model
                 }, JsonRequestBehavior.AllowGet);
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                return Json(new { encontrado = false }, JsonRequestBehavior.AllowGet);
+                return Json(new
+                {
+                    encontrado = false,
+                    mensaje = "Excepción general atrapada",
+                    detalle = ex.Message,
+                    stacktrace = ex.StackTrace
+                }, JsonRequestBehavior.AllowGet);
             }
         }
+
 
         public async Task<ActionResult> ConsultaPedidosMag(string pedido)
         {
@@ -384,7 +432,7 @@ namespace TorreControl.Controllers
 
             if (!response.IsSuccessStatusCode)
             {
-                return View("ErrorConsulta"); // o una vista con mensaje de error
+                return View("ErrorConsulta");
             }
 
             var jsonResponse = await response.Content.ReadAsStringAsync();

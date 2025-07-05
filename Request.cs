@@ -44,5 +44,14 @@ namespace TorreControl
         public virtual ICollection<TrackShipmentCarrier> TrackShipmentCarrier { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<TrackShipmentDHL> TrackShipmentDHL { get; set; }
+        public virtual DestinationType DestinationType { get; set; }
+        public virtual DestinationType DestinationType1 { get; set; }
+        public virtual DestinationType DestinationType2 { get; set; }
+        public virtual InventorySource InventorySource { get; set; }
+        public virtual InventorySource InventorySource1 { get; set; }
+        public virtual InventorySource InventorySource2 { get; set; }
+        public virtual InventorySource InventorySource3 { get; set; }
+        public virtual InventorySource InventorySource4 { get; set; }
+        public virtual InventorySource InventorySource5 { get; set; }
     }
 }

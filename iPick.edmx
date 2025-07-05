@@ -85,6 +85,16 @@
           <Property Name="sla_carrier" Type="int" />
           <Property Name="sla_gnc" Type="int" />
         </EntityType>
+        <EntityType Name="DestinationType">
+          <Key>
+            <PropertyRef Name="DestinationId" />
+          </Key>
+          <Property Name="DestinationId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="DestinationName" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="ActiveFlag" Type="bit" Nullable="false" />
+          <Property Name="CreateDate" Type="smalldatetime" Nullable="false" />
+          <Property Name="LastModifiedDate" Type="smalldatetime" Nullable="false" />
+        </EntityType>
         <EntityType Name="EstatusGNC">
           <Key>
             <PropertyRef Name="Id" />
@@ -108,6 +118,34 @@
           <Property Name="Number" Type="nvarchar" MaxLength="250" Nullable="false" />
           <Property Name="PostalCode" Type="nvarchar" MaxLength="5" Nullable="false" />
           <Property Name="AddressReference" Type="nvarchar" MaxLength="250" Nullable="false" />
+          <Property Name="CreatedDate" Type="datetime" />
+        </EntityType>
+        <EntityType Name="GroupingReference">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="InventorySourceId" Type="nvarchar" MaxLength="10" Nullable="false" />
+          <Property Name="Name" Type="nvarchar" MaxLength="32" Nullable="false" />
+          <Property Name="CreatedDate" Type="datetime" />
+        </EntityType>
+        <EntityType Name="InventorySource">
+          <Key>
+            <PropertyRef Name="SourceId" />
+          </Key>
+          <Property Name="SourceId" Type="nvarchar" MaxLength="10" Nullable="false" />
+          <Property Name="SourceName" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="CreateDate" Type="smalldatetime" Nullable="false" />
+          <Property Name="ActiveFlag" Type="bit" Nullable="false" />
+          <Property Name="LastModifiedDate" Type="smalldatetime" Nullable="false" />
+        </EntityType>
+        <EntityType Name="OrderTypeCatalog">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="ShortName" Type="nvarchar" MaxLength="100" />
+          <Property Name="LargeName" Type="nvarchar" MaxLength="500" />
           <Property Name="CreatedDate" Type="datetime" />
         </EntityType>
         <EntityType Name="LogEvent">
@@ -141,6 +179,98 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.PostalCode' no tiene definida n
           <Property Name="SourceId" Type="nvarchar" MaxLength="10" Nullable="false" />
           <Property Name="CarrierId" Type="int" Nullable="false" />
           <Property Name="Priority" Type="int" />
+        </EntityType>
+        <EntityType Name="PREExternalDestination">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="ExternalId" Type="nvarchar" MaxLength="250" Nullable="false" />
+          <Property Name="SupplyOrderId" Type="int" Nullable="false" />
+          <Property Name="Name" Type="nvarchar" MaxLength="250" />
+          <Property Name="Phone" Type="nvarchar" MaxLength="250" />
+          <Property Name="State" Type="nvarchar" MaxLength="250" />
+          <Property Name="City" Type="nvarchar" MaxLength="250" />
+          <Property Name="Street" Type="nvarchar" MaxLength="250" />
+          <Property Name="Suburb" Type="nvarchar" MaxLength="250" />
+          <Property Name="Number" Type="nvarchar" MaxLength="250" />
+          <Property Name="PostalCode" Type="varchar" MaxLength="10" />
+          <Property Name="AddressReference" Type="nvarchar" MaxLength="250" />
+          <Property Name="CreatedDate" Type="datetime" />
+        </EntityType>
+        <EntityType Name="PRERequest">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="SourceId" Type="nvarchar" MaxLength="10" Nullable="false" />
+          <Property Name="Description" Type="varchar" MaxLength="512" Nullable="false" />
+          <Property Name="OrdersCount" Type="int" Nullable="false" />
+          <Property Name="StatusId" Type="int" Nullable="false" />
+          <Property Name="DestinationId" Type="int" Nullable="false" />
+          <Property Name="IsActive" Type="bit" />
+          <Property Name="CreatedDate" Type="datetime" />
+          <Property Name="OrderSourceId" Type="nvarchar" MaxLength="10" />
+        </EntityType>
+        <EntityType Name="PRERequestErrors">
+          <Key>
+            <PropertyRef Name="ErrorId" />
+          </Key>
+          <Property Name="ErrorId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="RequestId" Type="int" Nullable="false" />
+          <Property Name="ErrorMessage" Type="nvarchar" MaxLength="500" Nullable="false" />
+          <Property Name="CreatedDate" Type="datetime" Nullable="false" />
+        </EntityType>
+        <EntityType Name="PRESuppliedSheet">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="RequestId" Type="int" Nullable="false" />
+          <Property Name="Barcode" Type="nvarchar" MaxLength="32" />
+          <Property Name="OrderDate" Type="datetime" />
+          <Property Name="PayMethod" Type="nvarchar" MaxLength="32" />
+          <Property Name="Subtotal" Type="decimal" Precision="10" Scale="2" />
+          <Property Name="Discount" Type="decimal" Precision="10" Scale="2" />
+          <Property Name="ShippingCosts" Type="decimal" Precision="10" Scale="2" />
+          <Property Name="IVA" Type="decimal" Precision="10" Scale="2" />
+          <Property Name="Total" Type="decimal" Precision="10" Scale="2" />
+          <Property Name="CreatedDate" Type="datetime" />
+        </EntityType>
+        <EntityType Name="PRESupplyOrder">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="RequestId" Type="int" Nullable="false" />
+          <Property Name="GroupingReferenceId" Type="int" Nullable="false" />
+          <Property Name="ExternalOrderId" Type="nvarchar" MaxLength="32" Nullable="false" />
+          <Property Name="StatusId" Type="int" Nullable="false" />
+          <Property Name="RequestQtty" Type="int" Nullable="false" />
+          <Property Name="SuppliedQtty" Type="int" Nullable="false" />
+          <Property Name="StartDateSupply" Type="datetime" />
+          <Property Name="EndDateSupplied" Type="datetime" />
+          <Property Name="SupplyUserMobileId" Type="int" />
+          <Property Name="CreatedDate" Type="datetime" />
+          <Property Name="OrderTypeId" Type="int" />
+        </EntityType>
+        <EntityType Name="PRESupplyOrderDetail">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="SupplyOrderId" Type="int" Nullable="false" />
+          <Property Name="SKU" Type="nvarchar" MaxLength="16" Nullable="false" />
+          <Property Name="Price" Type="decimal" Precision="10" Scale="2" />
+          <Property Name="ToSendQtty" Type="int" Nullable="false" />
+          <Property Name="SuppliedQtty" Type="int" Nullable="false" />
+          <Property Name="IsAnomaly" Type="bit" />
+          <Property Name="AuditedQtty" Type="int" />
+          <Property Name="CreatedDate" Type="datetime" />
+          <Property Name="ExternalItemID" Type="int" />
+          <Property Name="UnitDiscount" Type="decimal" Precision="10" Scale="4" />
+          <Property Name="UnitIVA" Type="decimal" Precision="10" Scale="4" />
+          <Property Name="UnitVits" Type="decimal" Precision="10" Scale="4" />
         </EntityType>
         <EntityType Name="Request">
           <Key>
@@ -333,6 +463,234 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
             </Dependent>
           </ReferentialConstraint>
         </Association>
+        <Association Name="FK__GroupingR__Inven__47A6A41B">
+          <End Role="InventorySource" Type="Self.InventorySource" Multiplicity="1" />
+          <End Role="GroupingReference" Type="Self.GroupingReference" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="InventorySource">
+              <PropertyRef Name="SourceId" />
+            </Principal>
+            <Dependent Role="GroupingReference">
+              <PropertyRef Name="InventorySourceId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__PREExtern__Suppl__0F824689">
+          <End Role="PRESupplyOrder" Type="Self.PRESupplyOrder" Multiplicity="1" />
+          <End Role="PREExternalDestination" Type="Self.PREExternalDestination" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="PRESupplyOrder">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="PREExternalDestination">
+              <PropertyRef Name="SupplyOrderId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__PREReques__Desti__7C6F7215">
+          <End Role="DestinationType" Type="Self.DestinationType" Multiplicity="1" />
+          <End Role="PRERequest" Type="Self.PRERequest" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="DestinationType">
+              <PropertyRef Name="DestinationId" />
+            </Principal>
+            <Dependent Role="PRERequest">
+              <PropertyRef Name="DestinationId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__PREReques__Order__7D63964E">
+          <End Role="InventorySource" Type="Self.InventorySource" Multiplicity="0..1" />
+          <End Role="PRERequest" Type="Self.PRERequest" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="InventorySource">
+              <PropertyRef Name="SourceId" />
+            </Principal>
+            <Dependent Role="PRERequest">
+              <PropertyRef Name="OrderSourceId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__PRESuppli__Reque__1352D76D">
+          <End Role="PRERequest" Type="Self.PRERequest" Multiplicity="1" />
+          <End Role="PRESuppliedSheet" Type="Self.PRESuppliedSheet" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="PRERequest">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="PRESuppliedSheet">
+              <PropertyRef Name="RequestId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__PRESuppli__Reque__1446FBA6">
+          <End Role="PRERequest" Type="Self.PRERequest" Multiplicity="1" />
+          <End Role="PRESuppliedSheet" Type="Self.PRESuppliedSheet" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="PRERequest">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="PRESuppliedSheet">
+              <PropertyRef Name="RequestId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__PRESupply__Group__02284B6B">
+          <End Role="GroupingReference" Type="Self.GroupingReference" Multiplicity="1" />
+          <End Role="PRESupplyOrder" Type="Self.PRESupplyOrder" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="GroupingReference">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="PRESupplyOrder">
+              <PropertyRef Name="GroupingReferenceId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__PRESupply__Reque__031C6FA4">
+          <End Role="PRERequest" Type="Self.PRERequest" Multiplicity="1" />
+          <End Role="PRESupplyOrder" Type="Self.PRESupplyOrder" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="PRERequest">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="PRESupplyOrder">
+              <PropertyRef Name="RequestId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__PRESupply__Suppl__0BB1B5A5">
+          <End Role="PRESupplyOrder" Type="Self.PRESupplyOrder" Multiplicity="1" />
+          <End Role="PRESupplyOrderDetail" Type="Self.PRESupplyOrderDetail" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="PRESupplyOrder">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="PRESupplyOrderDetail">
+              <PropertyRef Name="SupplyOrderId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__Request__Destina__39AD8A7F">
+          <End Role="DestinationType" Type="Self.DestinationType" Multiplicity="1" />
+          <End Role="Request" Type="Self.Request" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="DestinationType">
+              <PropertyRef Name="DestinationId" />
+            </Principal>
+            <Dependent Role="Request">
+              <PropertyRef Name="DestinationId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__Request__Destina__3E723F9C">
+          <End Role="DestinationType" Type="Self.DestinationType" Multiplicity="1" />
+          <End Role="Request" Type="Self.Request" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="DestinationType">
+              <PropertyRef Name="DestinationId" />
+            </Principal>
+            <Dependent Role="Request">
+              <PropertyRef Name="DestinationId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__Request__Destina__498EEC8D">
+          <End Role="DestinationType" Type="Self.DestinationType" Multiplicity="1" />
+          <End Role="Request" Type="Self.Request" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="DestinationType">
+              <PropertyRef Name="DestinationId" />
+            </Principal>
+            <Dependent Role="Request">
+              <PropertyRef Name="DestinationId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__Request__OrderSo__2704CA5F">
+          <End Role="InventorySource" Type="Self.InventorySource" Multiplicity="0..1" />
+          <End Role="Request" Type="Self.Request" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="InventorySource">
+              <PropertyRef Name="SourceId" />
+            </Principal>
+            <Dependent Role="Request">
+              <PropertyRef Name="OrderSourceId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__Request__OrderSo__3AA1AEB8">
+          <End Role="InventorySource" Type="Self.InventorySource" Multiplicity="0..1" />
+          <End Role="Request" Type="Self.Request" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="InventorySource">
+              <PropertyRef Name="SourceId" />
+            </Principal>
+            <Dependent Role="Request">
+              <PropertyRef Name="OrderSourceId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__Request__OrderSo__3F6663D5">
+          <End Role="InventorySource" Type="Self.InventorySource" Multiplicity="0..1" />
+          <End Role="Request" Type="Self.Request" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="InventorySource">
+              <PropertyRef Name="SourceId" />
+            </Principal>
+            <Dependent Role="Request">
+              <PropertyRef Name="OrderSourceId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__Request__SourceI__3B95D2F1">
+          <End Role="InventorySource" Type="Self.InventorySource" Multiplicity="1" />
+          <End Role="Request" Type="Self.Request" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="InventorySource">
+              <PropertyRef Name="SourceId" />
+            </Principal>
+            <Dependent Role="Request">
+              <PropertyRef Name="SourceId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__Request__SourceI__405A880E">
+          <End Role="InventorySource" Type="Self.InventorySource" Multiplicity="1" />
+          <End Role="Request" Type="Self.Request" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="InventorySource">
+              <PropertyRef Name="SourceId" />
+            </Principal>
+            <Dependent Role="Request">
+              <PropertyRef Name="SourceId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__Request__SourceI__4A8310C6">
+          <End Role="InventorySource" Type="Self.InventorySource" Multiplicity="1" />
+          <End Role="Request" Type="Self.Request" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="InventorySource">
+              <PropertyRef Name="SourceId" />
+            </Principal>
+            <Dependent Role="Request">
+              <PropertyRef Name="SourceId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__SupplyOrd__Group__4F47C5E3">
+          <End Role="GroupingReference" Type="Self.GroupingReference" Multiplicity="1" />
+          <End Role="SupplyOrder" Type="Self.SupplyOrder" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="GroupingReference">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="SupplyOrder">
+              <PropertyRef Name="GroupingReferenceId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
         <Association Name="FK__SupplyOrd__Reque__503BEA1C">
           <End Role="Request" Type="Self.Request" Multiplicity="1" />
           <End Role="SupplyOrder" Type="Self.SupplyOrder" Multiplicity="*" />
@@ -393,6 +751,18 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
             </Dependent>
           </ReferentialConstraint>
         </Association>
+        <Association Name="FK_PostalCode_InventorySource">
+          <End Role="InventorySource" Type="Self.InventorySource" Multiplicity="0..1" />
+          <End Role="PostalCode" Type="Self.PostalCode" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="InventorySource">
+              <PropertyRef Name="SourceId" />
+            </Principal>
+            <Dependent Role="PostalCode">
+              <PropertyRef Name="SourceId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
         <Association Name="FK_PostalCodeAndStore_CarrierId">
           <End Role="CarriersCatalog" Type="Self.CarriersCatalog" Multiplicity="1" />
           <End Role="PostalCodeAndStore" Type="Self.PostalCodeAndStore" Multiplicity="*" />
@@ -402,6 +772,30 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
             </Principal>
             <Dependent Role="PostalCodeAndStore">
               <PropertyRef Name="CarrierId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_PostalCodeAndStore_SourceId">
+          <End Role="InventorySource" Type="Self.InventorySource" Multiplicity="1" />
+          <End Role="PostalCodeAndStore" Type="Self.PostalCodeAndStore" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="InventorySource">
+              <PropertyRef Name="SourceId" />
+            </Principal>
+            <Dependent Role="PostalCodeAndStore">
+              <PropertyRef Name="SourceId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_PRERequestErrors_PRERequest">
+          <End Role="PRERequest" Type="Self.PRERequest" Multiplicity="1" />
+          <End Role="PRERequestErrors" Type="Self.PRERequestErrors" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="PRERequest">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="PRERequestErrors">
+              <PropertyRef Name="RequestId" />
             </Dependent>
           </ReferentialConstraint>
         </Association>
@@ -426,6 +820,18 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
             </Principal>
             <Dependent Role="ShipmentTracking">
               <PropertyRef Name="RequestId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_SupplyOrder_OrderTypeId">
+          <End Role="OrderTypeCatalog" Type="Self.OrderTypeCatalog" Multiplicity="0..1" />
+          <End Role="SupplyOrder" Type="Self.SupplyOrder" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="OrderTypeCatalog">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="SupplyOrder">
+              <PropertyRef Name="OrderTypeId" />
             </Dependent>
           </ReferentialConstraint>
         </Association>
@@ -501,6 +907,18 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
             </Dependent>
           </ReferentialConstraint>
         </Association>
+        <Association Name="PREFK_SupplyOrder_OrderTypeId">
+          <End Role="OrderTypeCatalog" Type="Self.OrderTypeCatalog" Multiplicity="0..1" />
+          <End Role="PRESupplyOrder" Type="Self.PRESupplyOrder" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="OrderTypeCatalog">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="PRESupplyOrder">
+              <PropertyRef Name="OrderTypeId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
         <Function Name="GetConfigParameter" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo" />
         <Function Name="getEOMSupplyHistory" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
           <Parameter Name="eom_order" Type="nvarchar" Mode="In" />
@@ -530,10 +948,20 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
           <EntitySet Name="CarrierRates" EntityType="Self.CarrierRates" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="CarriersCatalog" EntityType="Self.CarriersCatalog" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="CarrierSLA" EntityType="Self.CarrierSLA" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="DestinationType" EntityType="Self.DestinationType" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="EstatusGNC" EntityType="Self.EstatusGNC" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="ExternalDestination" EntityType="Self.ExternalDestination" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="GroupingReference" EntityType="Self.GroupingReference" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="InventorySource" EntityType="Self.InventorySource" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="OrderTypeCatalog" EntityType="Self.OrderTypeCatalog" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="LogEvent" EntityType="Self.LogEvent" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="PostalCodeAndStore" EntityType="Self.PostalCodeAndStore" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="PREExternalDestination" EntityType="Self.PREExternalDestination" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="PRERequest" EntityType="Self.PRERequest" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="PRERequestErrors" EntityType="Self.PRERequestErrors" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="PRESuppliedSheet" EntityType="Self.PRESuppliedSheet" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="PRESupplyOrder" EntityType="Self.PRESupplyOrder" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="PRESupplyOrderDetail" EntityType="Self.PRESupplyOrderDetail" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Request" EntityType="Self.Request" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="ShipmentDetail" EntityType="Self.ShipmentDetail" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="ShipmentTracking" EntityType="Self.ShipmentTracking" Schema="dbo" store:Type="Tables" />
@@ -607,6 +1035,82 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
             <End Role="SupplyOrder" EntitySet="SupplyOrder" />
             <End Role="ExternalDestination" EntitySet="ExternalDestination" />
           </AssociationSet>
+          <AssociationSet Name="FK__GroupingR__Inven__47A6A41B" Association="Self.FK__GroupingR__Inven__47A6A41B">
+            <End Role="InventorySource" EntitySet="InventorySource" />
+            <End Role="GroupingReference" EntitySet="GroupingReference" />
+          </AssociationSet>
+          <AssociationSet Name="FK__PREExtern__Suppl__0F824689" Association="Self.FK__PREExtern__Suppl__0F824689">
+            <End Role="PRESupplyOrder" EntitySet="PRESupplyOrder" />
+            <End Role="PREExternalDestination" EntitySet="PREExternalDestination" />
+          </AssociationSet>
+          <AssociationSet Name="FK__PREReques__Desti__7C6F7215" Association="Self.FK__PREReques__Desti__7C6F7215">
+            <End Role="DestinationType" EntitySet="DestinationType" />
+            <End Role="PRERequest" EntitySet="PRERequest" />
+          </AssociationSet>
+          <AssociationSet Name="FK__PREReques__Order__7D63964E" Association="Self.FK__PREReques__Order__7D63964E">
+            <End Role="InventorySource" EntitySet="InventorySource" />
+            <End Role="PRERequest" EntitySet="PRERequest" />
+          </AssociationSet>
+          <AssociationSet Name="FK__PRESuppli__Reque__1352D76D" Association="Self.FK__PRESuppli__Reque__1352D76D">
+            <End Role="PRERequest" EntitySet="PRERequest" />
+            <End Role="PRESuppliedSheet" EntitySet="PRESuppliedSheet" />
+          </AssociationSet>
+          <AssociationSet Name="FK__PRESuppli__Reque__1446FBA6" Association="Self.FK__PRESuppli__Reque__1446FBA6">
+            <End Role="PRERequest" EntitySet="PRERequest" />
+            <End Role="PRESuppliedSheet" EntitySet="PRESuppliedSheet" />
+          </AssociationSet>
+          <AssociationSet Name="FK__PRESupply__Group__02284B6B" Association="Self.FK__PRESupply__Group__02284B6B">
+            <End Role="GroupingReference" EntitySet="GroupingReference" />
+            <End Role="PRESupplyOrder" EntitySet="PRESupplyOrder" />
+          </AssociationSet>
+          <AssociationSet Name="FK__PRESupply__Reque__031C6FA4" Association="Self.FK__PRESupply__Reque__031C6FA4">
+            <End Role="PRERequest" EntitySet="PRERequest" />
+            <End Role="PRESupplyOrder" EntitySet="PRESupplyOrder" />
+          </AssociationSet>
+          <AssociationSet Name="FK__PRESupply__Suppl__0BB1B5A5" Association="Self.FK__PRESupply__Suppl__0BB1B5A5">
+            <End Role="PRESupplyOrder" EntitySet="PRESupplyOrder" />
+            <End Role="PRESupplyOrderDetail" EntitySet="PRESupplyOrderDetail" />
+          </AssociationSet>
+          <AssociationSet Name="FK__Request__Destina__39AD8A7F" Association="Self.FK__Request__Destina__39AD8A7F">
+            <End Role="DestinationType" EntitySet="DestinationType" />
+            <End Role="Request" EntitySet="Request" />
+          </AssociationSet>
+          <AssociationSet Name="FK__Request__Destina__3E723F9C" Association="Self.FK__Request__Destina__3E723F9C">
+            <End Role="DestinationType" EntitySet="DestinationType" />
+            <End Role="Request" EntitySet="Request" />
+          </AssociationSet>
+          <AssociationSet Name="FK__Request__Destina__498EEC8D" Association="Self.FK__Request__Destina__498EEC8D">
+            <End Role="DestinationType" EntitySet="DestinationType" />
+            <End Role="Request" EntitySet="Request" />
+          </AssociationSet>
+          <AssociationSet Name="FK__Request__OrderSo__2704CA5F" Association="Self.FK__Request__OrderSo__2704CA5F">
+            <End Role="InventorySource" EntitySet="InventorySource" />
+            <End Role="Request" EntitySet="Request" />
+          </AssociationSet>
+          <AssociationSet Name="FK__Request__OrderSo__3AA1AEB8" Association="Self.FK__Request__OrderSo__3AA1AEB8">
+            <End Role="InventorySource" EntitySet="InventorySource" />
+            <End Role="Request" EntitySet="Request" />
+          </AssociationSet>
+          <AssociationSet Name="FK__Request__OrderSo__3F6663D5" Association="Self.FK__Request__OrderSo__3F6663D5">
+            <End Role="InventorySource" EntitySet="InventorySource" />
+            <End Role="Request" EntitySet="Request" />
+          </AssociationSet>
+          <AssociationSet Name="FK__Request__SourceI__3B95D2F1" Association="Self.FK__Request__SourceI__3B95D2F1">
+            <End Role="InventorySource" EntitySet="InventorySource" />
+            <End Role="Request" EntitySet="Request" />
+          </AssociationSet>
+          <AssociationSet Name="FK__Request__SourceI__405A880E" Association="Self.FK__Request__SourceI__405A880E">
+            <End Role="InventorySource" EntitySet="InventorySource" />
+            <End Role="Request" EntitySet="Request" />
+          </AssociationSet>
+          <AssociationSet Name="FK__Request__SourceI__4A8310C6" Association="Self.FK__Request__SourceI__4A8310C6">
+            <End Role="InventorySource" EntitySet="InventorySource" />
+            <End Role="Request" EntitySet="Request" />
+          </AssociationSet>
+          <AssociationSet Name="FK__SupplyOrd__Group__4F47C5E3" Association="Self.FK__SupplyOrd__Group__4F47C5E3">
+            <End Role="GroupingReference" EntitySet="GroupingReference" />
+            <End Role="SupplyOrder" EntitySet="SupplyOrder" />
+          </AssociationSet>
           <AssociationSet Name="FK__SupplyOrd__Reque__503BEA1C" Association="Self.FK__SupplyOrd__Reque__503BEA1C">
             <End Role="Request" EntitySet="Request" />
             <End Role="SupplyOrder" EntitySet="SupplyOrder" />
@@ -627,9 +1131,21 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
             <End Role="CarriersCatalog" EntitySet="CarriersCatalog" />
             <End Role="PostalCode" EntitySet="PostalCode" />
           </AssociationSet>
+          <AssociationSet Name="FK_PostalCode_InventorySource" Association="Self.FK_PostalCode_InventorySource">
+            <End Role="InventorySource" EntitySet="InventorySource" />
+            <End Role="PostalCode" EntitySet="PostalCode" />
+          </AssociationSet>
           <AssociationSet Name="FK_PostalCodeAndStore_CarrierId" Association="Self.FK_PostalCodeAndStore_CarrierId">
             <End Role="CarriersCatalog" EntitySet="CarriersCatalog" />
             <End Role="PostalCodeAndStore" EntitySet="PostalCodeAndStore" />
+          </AssociationSet>
+          <AssociationSet Name="FK_PostalCodeAndStore_SourceId" Association="Self.FK_PostalCodeAndStore_SourceId">
+            <End Role="InventorySource" EntitySet="InventorySource" />
+            <End Role="PostalCodeAndStore" EntitySet="PostalCodeAndStore" />
+          </AssociationSet>
+          <AssociationSet Name="FK_PRERequestErrors_PRERequest" Association="Self.FK_PRERequestErrors_PRERequest">
+            <End Role="PRERequest" EntitySet="PRERequest" />
+            <End Role="PRERequestErrors" EntitySet="PRERequestErrors" />
           </AssociationSet>
           <AssociationSet Name="FK_ShipmentTracking_CarrierId" Association="Self.FK_ShipmentTracking_CarrierId">
             <End Role="CarriersCatalog" EntitySet="CarriersCatalog" />
@@ -638,6 +1154,10 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
           <AssociationSet Name="FK_ShipmentTracking_RequestId" Association="Self.FK_ShipmentTracking_RequestId">
             <End Role="Request" EntitySet="Request" />
             <End Role="ShipmentTracking" EntitySet="ShipmentTracking" />
+          </AssociationSet>
+          <AssociationSet Name="FK_SupplyOrder_OrderTypeId" Association="Self.FK_SupplyOrder_OrderTypeId">
+            <End Role="OrderTypeCatalog" EntitySet="OrderTypeCatalog" />
+            <End Role="SupplyOrder" EntitySet="SupplyOrder" />
           </AssociationSet>
           <AssociationSet Name="FK_TrackShipment99Minutos_RequestId" Association="Self.FK_TrackShipment99Minutos_RequestId">
             <End Role="Request" EntitySet="Request" />
@@ -662,6 +1182,10 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
           <AssociationSet Name="FK_TrackShipmentDHL_ShipmentTrackingId" Association="Self.FK_TrackShipmentDHL_ShipmentTrackingId">
             <End Role="ShipmentTracking" EntitySet="ShipmentTracking" />
             <End Role="TrackShipmentDHL" EntitySet="TrackShipmentDHL" />
+          </AssociationSet>
+          <AssociationSet Name="PREFK_SupplyOrder_OrderTypeId" Association="Self.PREFK_SupplyOrder_OrderTypeId">
+            <End Role="OrderTypeCatalog" EntitySet="OrderTypeCatalog" />
+            <End Role="PRESupplyOrder" EntitySet="PRESupplyOrder" />
           </AssociationSet>
         </EntityContainer>
       </Schema></edmx:StorageModels>
@@ -694,6 +1218,8 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
           <NavigationProperty Name="SupplyOrderDetail" Relationship="Self.FK__SupplyOrd__Suppl__55F4C372" FromRole="SupplyOrder" ToRole="SupplyOrderDetail" />
           <NavigationProperty Name="ExternalDestination" Relationship="GNCiPickModel.FK__ExternalD__Suppl__46B27FE2" FromRole="SupplyOrder" ToRole="ExternalDestination" />
           <NavigationProperty Name="Request" Relationship="GNCiPickModel.FK__SupplyOrd__Reque__503BEA1C" FromRole="SupplyOrder" ToRole="Request" />
+          <NavigationProperty Name="GroupingReference" Relationship="GNCiPickModel.FK__SupplyOrd__Group__4F47C5E3" FromRole="SupplyOrder" ToRole="GroupingReference" />
+          <NavigationProperty Name="OrderTypeCatalog" Relationship="GNCiPickModel.FK_SupplyOrder_OrderTypeId" FromRole="SupplyOrder" ToRole="OrderTypeCatalog" />
         </EntityType>
         <EntityType Name="SupplyOrderDetail">
           <Key>
@@ -814,6 +1340,112 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
             <End Role="TrackShipmentDHL" EntitySet="TrackShipmentDHLs" />
           </AssociationSet>
           <EntitySet Name="ArchivedLabels" EntityType="GNCiPickModel.ArchivedLabels" />
+          <EntitySet Name="PREExternalDestination" EntityType="GNCiPickModel.PREExternalDestination" />
+          <EntitySet Name="PRERequestErrors" EntityType="GNCiPickModel.PRERequestErrors" />
+          <EntitySet Name="PRESuppliedSheet" EntityType="GNCiPickModel.PRESuppliedSheet" />
+          <EntitySet Name="PRESupplyOrder" EntityType="GNCiPickModel.PRESupplyOrder" />
+          <EntitySet Name="PRESupplyOrderDetail" EntityType="GNCiPickModel.PRESupplyOrderDetail" />
+          <AssociationSet Name="FK__PREExtern__Suppl__0F824689" Association="GNCiPickModel.FK__PREExtern__Suppl__0F824689">
+            <End Role="PRESupplyOrder" EntitySet="PRESupplyOrder" />
+            <End Role="PREExternalDestination" EntitySet="PREExternalDestination" />
+          </AssociationSet>
+          <AssociationSet Name="FK__PRESupply__Suppl__0BB1B5A5" Association="GNCiPickModel.FK__PRESupply__Suppl__0BB1B5A5">
+            <End Role="PRESupplyOrder" EntitySet="PRESupplyOrder" />
+            <End Role="PRESupplyOrderDetail" EntitySet="PRESupplyOrderDetail" />
+          </AssociationSet>
+          <EntitySet Name="PRERequest" EntityType="GNCiPickModel.PRERequest" />
+          <AssociationSet Name="FK__PRESuppli__Reque__1352D76D" Association="GNCiPickModel.FK__PRESuppli__Reque__1352D76D">
+            <End Role="PRERequest" EntitySet="PRERequest" />
+            <End Role="PRESuppliedSheet" EntitySet="PRESuppliedSheet" />
+          </AssociationSet>
+          <AssociationSet Name="FK__PRESuppli__Reque__1446FBA6" Association="GNCiPickModel.FK__PRESuppli__Reque__1446FBA6">
+            <End Role="PRERequest" EntitySet="PRERequest" />
+            <End Role="PRESuppliedSheet" EntitySet="PRESuppliedSheet" />
+          </AssociationSet>
+          <AssociationSet Name="FK__PRESupply__Reque__031C6FA4" Association="GNCiPickModel.FK__PRESupply__Reque__031C6FA4">
+            <End Role="PRERequest" EntitySet="PRERequest" />
+            <End Role="PRESupplyOrder" EntitySet="PRESupplyOrder" />
+          </AssociationSet>
+          <AssociationSet Name="FK_PRERequestErrors_PRERequest" Association="GNCiPickModel.FK_PRERequestErrors_PRERequest">
+            <End Role="PRERequest" EntitySet="PRERequest" />
+            <End Role="PRERequestErrors" EntitySet="PRERequestErrors" />
+          </AssociationSet>
+          <EntitySet Name="DestinationType" EntityType="GNCiPickModel.DestinationType" />
+          <EntitySet Name="GroupingReference" EntityType="GNCiPickModel.GroupingReference" />
+          <EntitySet Name="OrderTypeCatalog" EntityType="GNCiPickModel.OrderTypeCatalog" />
+          <AssociationSet Name="FK__PREReques__Desti__7C6F7215" Association="GNCiPickModel.FK__PREReques__Desti__7C6F7215">
+            <End Role="DestinationType" EntitySet="DestinationType" />
+            <End Role="PRERequest" EntitySet="PRERequest" />
+          </AssociationSet>
+          <AssociationSet Name="FK__Request__Destina__39AD8A7F" Association="GNCiPickModel.FK__Request__Destina__39AD8A7F">
+            <End Role="DestinationType" EntitySet="DestinationType" />
+            <End Role="Request" EntitySet="Request" />
+          </AssociationSet>
+          <AssociationSet Name="FK__Request__Destina__3E723F9C" Association="GNCiPickModel.FK__Request__Destina__3E723F9C">
+            <End Role="DestinationType" EntitySet="DestinationType" />
+            <End Role="Request" EntitySet="Request" />
+          </AssociationSet>
+          <AssociationSet Name="FK__Request__Destina__498EEC8D" Association="GNCiPickModel.FK__Request__Destina__498EEC8D">
+            <End Role="DestinationType" EntitySet="DestinationType" />
+            <End Role="Request" EntitySet="Request" />
+          </AssociationSet>
+          <AssociationSet Name="FK__PRESupply__Group__02284B6B" Association="GNCiPickModel.FK__PRESupply__Group__02284B6B">
+            <End Role="GroupingReference" EntitySet="GroupingReference" />
+            <End Role="PRESupplyOrder" EntitySet="PRESupplyOrder" />
+          </AssociationSet>
+          <AssociationSet Name="FK__SupplyOrd__Group__4F47C5E3" Association="GNCiPickModel.FK__SupplyOrd__Group__4F47C5E3">
+            <End Role="GroupingReference" EntitySet="GroupingReference" />
+            <End Role="SupplyOrder" EntitySet="SupplyOrder" />
+          </AssociationSet>
+          <AssociationSet Name="FK_SupplyOrder_OrderTypeId" Association="GNCiPickModel.FK_SupplyOrder_OrderTypeId">
+            <End Role="OrderTypeCatalog" EntitySet="OrderTypeCatalog" />
+            <End Role="SupplyOrder" EntitySet="SupplyOrder" />
+          </AssociationSet>
+          <AssociationSet Name="PREFK_SupplyOrder_OrderTypeId" Association="GNCiPickModel.PREFK_SupplyOrder_OrderTypeId">
+            <End Role="OrderTypeCatalog" EntitySet="OrderTypeCatalog" />
+            <End Role="PRESupplyOrder" EntitySet="PRESupplyOrder" />
+          </AssociationSet>
+          <EntitySet Name="InventorySource" EntityType="GNCiPickModel.InventorySource" />
+          <AssociationSet Name="FK__GroupingR__Inven__47A6A41B" Association="GNCiPickModel.FK__GroupingR__Inven__47A6A41B">
+            <End Role="InventorySource" EntitySet="InventorySource" />
+            <End Role="GroupingReference" EntitySet="GroupingReference" />
+          </AssociationSet>
+          <AssociationSet Name="FK__PREReques__Order__7D63964E" Association="GNCiPickModel.FK__PREReques__Order__7D63964E">
+            <End Role="InventorySource" EntitySet="InventorySource" />
+            <End Role="PRERequest" EntitySet="PRERequest" />
+          </AssociationSet>
+          <AssociationSet Name="FK__Request__OrderSo__2704CA5F" Association="GNCiPickModel.FK__Request__OrderSo__2704CA5F">
+            <End Role="InventorySource" EntitySet="InventorySource" />
+            <End Role="Request" EntitySet="Request" />
+          </AssociationSet>
+          <AssociationSet Name="FK__Request__OrderSo__3AA1AEB8" Association="GNCiPickModel.FK__Request__OrderSo__3AA1AEB8">
+            <End Role="InventorySource" EntitySet="InventorySource" />
+            <End Role="Request" EntitySet="Request" />
+          </AssociationSet>
+          <AssociationSet Name="FK__Request__OrderSo__3F6663D5" Association="GNCiPickModel.FK__Request__OrderSo__3F6663D5">
+            <End Role="InventorySource" EntitySet="InventorySource" />
+            <End Role="Request" EntitySet="Request" />
+          </AssociationSet>
+          <AssociationSet Name="FK__Request__SourceI__3B95D2F1" Association="GNCiPickModel.FK__Request__SourceI__3B95D2F1">
+            <End Role="InventorySource" EntitySet="InventorySource" />
+            <End Role="Request" EntitySet="Request" />
+          </AssociationSet>
+          <AssociationSet Name="FK__Request__SourceI__405A880E" Association="GNCiPickModel.FK__Request__SourceI__405A880E">
+            <End Role="InventorySource" EntitySet="InventorySource" />
+            <End Role="Request" EntitySet="Request" />
+          </AssociationSet>
+          <AssociationSet Name="FK__Request__SourceI__4A8310C6" Association="GNCiPickModel.FK__Request__SourceI__4A8310C6">
+            <End Role="InventorySource" EntitySet="InventorySource" />
+            <End Role="Request" EntitySet="Request" />
+          </AssociationSet>
+          <AssociationSet Name="FK_PostalCode_InventorySource" Association="GNCiPickModel.FK_PostalCode_InventorySource">
+            <End Role="InventorySource" EntitySet="InventorySource" />
+            <End Role="PostalCode" EntitySet="PostalCode" />
+          </AssociationSet>
+          <AssociationSet Name="FK_PostalCodeAndStore_SourceId" Association="GNCiPickModel.FK_PostalCodeAndStore_SourceId">
+            <End Role="InventorySource" EntitySet="InventorySource" />
+            <End Role="PostalCodeAndStore" EntitySet="PostalCodeAndStore" />
+          </AssociationSet>
           <FunctionImport Name="SpOrdersDetail_Estandar" ReturnType="Collection(GNCiPickModel.SpOrdersDetail_Estandar_Result)">
             <Parameter Name="fecha_inicial" Mode="In" Type="String" />
             <Parameter Name="fecha_final" Mode="In" Type="String" />
@@ -946,6 +1578,7 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
           <Property Name="CarrierId" Type="Int32" Nullable="false" />
           <Property Name="Priority" Type="Int32" />
           <NavigationProperty Name="CarriersCatalog" Relationship="GNCiPickModel.FK_PostalCodeAndStore_CarrierId" FromRole="PostalCodeAndStore" ToRole="CarriersCatalog" />
+          <NavigationProperty Name="InventorySource" Relationship="GNCiPickModel.FK_PostalCodeAndStore_SourceId" FromRole="PostalCodeAndStore" ToRole="InventorySource" />
         </EntityType>
         <EntityType Name="PostalCode">
           <Key>
@@ -956,6 +1589,7 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
           <Property Name="ServiceTypeDHL" Type="String" MaxLength="10" FixedLength="false" Unicode="true" />
           <Property Name="ServiceLocal" Type="Boolean" />
           <NavigationProperty Name="CarriersCatalog" Relationship="GNCiPickModel.FK_PostalCode_CarrierId" FromRole="PostalCode" ToRole="CarriersCatalog" />
+          <NavigationProperty Name="InventorySource" Relationship="GNCiPickModel.FK_PostalCode_InventorySource" FromRole="PostalCode" ToRole="InventorySource" />
         </EntityType>
         <Association Name="FK_PostalCode_CarrierId">
           <End Type="GNCiPickModel.CarriersCatalog" Role="CarriersCatalog" Multiplicity="0..1" />
@@ -1221,6 +1855,15 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
           <NavigationProperty Name="ShipmentTracking" Relationship="GNCiPickModel.FK_ShipmentTracking_RequestId" FromRole="Request" ToRole="ShipmentTracking" />
           <NavigationProperty Name="TrackShipmentCarrier" Relationship="GNCiPickModel.FK_TrackShipment99Minutos_RequestId" FromRole="Request" ToRole="TrackShipmentCarrier" />
           <NavigationProperty Name="TrackShipmentDHL" Relationship="GNCiPickModel.FK_TrackShipmentDHL_RequestId" FromRole="Request" ToRole="TrackShipmentDHL" />
+          <NavigationProperty Name="DestinationType" Relationship="GNCiPickModel.FK__Request__Destina__39AD8A7F" FromRole="Request" ToRole="DestinationType" />
+          <NavigationProperty Name="DestinationType1" Relationship="GNCiPickModel.FK__Request__Destina__3E723F9C" FromRole="Request" ToRole="DestinationType" />
+          <NavigationProperty Name="DestinationType2" Relationship="GNCiPickModel.FK__Request__Destina__498EEC8D" FromRole="Request" ToRole="DestinationType" />
+          <NavigationProperty Name="InventorySource" Relationship="GNCiPickModel.FK__Request__OrderSo__2704CA5F" FromRole="Request" ToRole="InventorySource" />
+          <NavigationProperty Name="InventorySource1" Relationship="GNCiPickModel.FK__Request__OrderSo__3AA1AEB8" FromRole="Request" ToRole="InventorySource" />
+          <NavigationProperty Name="InventorySource2" Relationship="GNCiPickModel.FK__Request__OrderSo__3F6663D5" FromRole="Request" ToRole="InventorySource" />
+          <NavigationProperty Name="InventorySource3" Relationship="GNCiPickModel.FK__Request__SourceI__3B95D2F1" FromRole="Request" ToRole="InventorySource" />
+          <NavigationProperty Name="InventorySource4" Relationship="GNCiPickModel.FK__Request__SourceI__405A880E" FromRole="Request" ToRole="InventorySource" />
+          <NavigationProperty Name="InventorySource5" Relationship="GNCiPickModel.FK__Request__SourceI__4A8310C6" FromRole="Request" ToRole="InventorySource" />
         </EntityType>
         <Association Name="FK_CarrierRates_RequestId">
           <End Type="GNCiPickModel.Request" Role="Request" Multiplicity="1" />
@@ -1319,6 +1962,459 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
         <Association Name="FK__ExternalD__Suppl__46B27FE2">
           <End Type="GNCiPickModel.SupplyOrder" Role="SupplyOrder" Multiplicity="1" />
           <End Type="GNCiPickModel.ExternalDestination_Ipick" Role="ExternalDestination" Multiplicity="*" />
+        </Association>
+        <EntityType Name="PREExternalDestination">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="ExternalId" Type="String" Nullable="false" MaxLength="250" FixedLength="false" Unicode="true" />
+          <Property Name="SupplyOrderId" Type="Int32" Nullable="false" />
+          <Property Name="Name" Type="String" MaxLength="250" FixedLength="false" Unicode="true" />
+          <Property Name="Phone" Type="String" MaxLength="250" FixedLength="false" Unicode="true" />
+          <Property Name="State" Type="String" MaxLength="250" FixedLength="false" Unicode="true" />
+          <Property Name="City" Type="String" MaxLength="250" FixedLength="false" Unicode="true" />
+          <Property Name="Street" Type="String" MaxLength="250" FixedLength="false" Unicode="true" />
+          <Property Name="Suburb" Type="String" MaxLength="250" FixedLength="false" Unicode="true" />
+          <Property Name="Number" Type="String" MaxLength="250" FixedLength="false" Unicode="true" />
+          <Property Name="PostalCode" Type="String" MaxLength="10" FixedLength="false" Unicode="false" />
+          <Property Name="AddressReference" Type="String" MaxLength="250" FixedLength="false" Unicode="true" />
+          <Property Name="CreatedDate" Type="DateTime" Precision="3" />
+          <NavigationProperty Name="PRESupplyOrder" Relationship="GNCiPickModel.FK__PREExtern__Suppl__0F824689" FromRole="PREExternalDestination" ToRole="PRESupplyOrder" />
+        </EntityType>
+        <EntityType Name="PRERequestErrors">
+          <Key>
+            <PropertyRef Name="ErrorId" />
+          </Key>
+          <Property Name="ErrorId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="RequestId" Type="Int32" Nullable="false" />
+          <Property Name="ErrorMessage" Type="String" Nullable="false" MaxLength="500" FixedLength="false" Unicode="true" />
+          <Property Name="CreatedDate" Type="DateTime" Nullable="false" Precision="3" />
+          <NavigationProperty Name="PRERequest" Relationship="GNCiPickModel.FK_PRERequestErrors_PRERequest" FromRole="PRERequestErrors" ToRole="PRERequest" />
+        </EntityType>
+        <EntityType Name="PRESuppliedSheet">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="RequestId" Type="Int32" Nullable="false" />
+          <Property Name="Barcode" Type="String" MaxLength="32" FixedLength="false" Unicode="true" />
+          <Property Name="OrderDate" Type="DateTime" Precision="3" />
+          <Property Name="PayMethod" Type="String" MaxLength="32" FixedLength="false" Unicode="true" />
+          <Property Name="Subtotal" Type="Decimal" Precision="10" Scale="2" />
+          <Property Name="Discount" Type="Decimal" Precision="10" Scale="2" />
+          <Property Name="ShippingCosts" Type="Decimal" Precision="10" Scale="2" />
+          <Property Name="IVA" Type="Decimal" Precision="10" Scale="2" />
+          <Property Name="Total" Type="Decimal" Precision="10" Scale="2" />
+          <Property Name="CreatedDate" Type="DateTime" Precision="3" />
+          <NavigationProperty Name="PRERequest" Relationship="GNCiPickModel.FK__PRESuppli__Reque__1352D76D" FromRole="PRESuppliedSheet" ToRole="PRERequest" />
+          <NavigationProperty Name="PRERequest1" Relationship="GNCiPickModel.FK__PRESuppli__Reque__1446FBA6" FromRole="PRESuppliedSheet" ToRole="PRERequest" />
+        </EntityType>
+        <EntityType Name="PRESupplyOrder">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="RequestId" Type="Int32" Nullable="false" />
+          <Property Name="GroupingReferenceId" Type="Int32" Nullable="false" />
+          <Property Name="ExternalOrderId" Type="String" Nullable="false" MaxLength="32" FixedLength="false" Unicode="true" />
+          <Property Name="StatusId" Type="Int32" Nullable="false" />
+          <Property Name="RequestQtty" Type="Int32" Nullable="false" />
+          <Property Name="SuppliedQtty" Type="Int32" Nullable="false" />
+          <Property Name="StartDateSupply" Type="DateTime" Precision="3" />
+          <Property Name="EndDateSupplied" Type="DateTime" Precision="3" />
+          <Property Name="SupplyUserMobileId" Type="Int32" />
+          <Property Name="CreatedDate" Type="DateTime" Precision="3" />
+          <Property Name="OrderTypeId" Type="Int32" />
+          <NavigationProperty Name="PREExternalDestination" Relationship="GNCiPickModel.FK__PREExtern__Suppl__0F824689" FromRole="PRESupplyOrder" ToRole="PREExternalDestination" />
+          <NavigationProperty Name="PRESupplyOrderDetail" Relationship="GNCiPickModel.FK__PRESupply__Suppl__0BB1B5A5" FromRole="PRESupplyOrder" ToRole="PRESupplyOrderDetail" />
+          <NavigationProperty Name="PRERequest" Relationship="GNCiPickModel.FK__PRESupply__Reque__031C6FA4" FromRole="PRESupplyOrder" ToRole="PRERequest" />
+          <NavigationProperty Name="GroupingReference" Relationship="GNCiPickModel.FK__PRESupply__Group__02284B6B" FromRole="PRESupplyOrder" ToRole="GroupingReference" />
+          <NavigationProperty Name="OrderTypeCatalog" Relationship="GNCiPickModel.PREFK_SupplyOrder_OrderTypeId" FromRole="PRESupplyOrder" ToRole="OrderTypeCatalog" />
+        </EntityType>
+        <EntityType Name="PRESupplyOrderDetail">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="SupplyOrderId" Type="Int32" Nullable="false" />
+          <Property Name="SKU" Type="String" Nullable="false" MaxLength="16" FixedLength="false" Unicode="true" />
+          <Property Name="Price" Type="Decimal" Precision="10" Scale="2" />
+          <Property Name="ToSendQtty" Type="Int32" Nullable="false" />
+          <Property Name="SuppliedQtty" Type="Int32" Nullable="false" />
+          <Property Name="IsAnomaly" Type="Boolean" />
+          <Property Name="AuditedQtty" Type="Int32" />
+          <Property Name="CreatedDate" Type="DateTime" Precision="3" />
+          <Property Name="ExternalItemID" Type="Int32" />
+          <Property Name="UnitDiscount" Type="Decimal" Precision="10" Scale="4" />
+          <Property Name="UnitIVA" Type="Decimal" Precision="10" Scale="4" />
+          <Property Name="UnitVits" Type="Decimal" Precision="10" Scale="4" />
+          <NavigationProperty Name="PRESupplyOrder" Relationship="GNCiPickModel.FK__PRESupply__Suppl__0BB1B5A5" FromRole="PRESupplyOrderDetail" ToRole="PRESupplyOrder" />
+        </EntityType>
+        <Association Name="FK__PREExtern__Suppl__0F824689">
+          <End Type="GNCiPickModel.PRESupplyOrder" Role="PRESupplyOrder" Multiplicity="1" />
+          <End Type="GNCiPickModel.PREExternalDestination" Role="PREExternalDestination" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="PRESupplyOrder">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="PREExternalDestination">
+              <PropertyRef Name="SupplyOrderId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__PRESupply__Suppl__0BB1B5A5">
+          <End Type="GNCiPickModel.PRESupplyOrder" Role="PRESupplyOrder" Multiplicity="1" />
+          <End Type="GNCiPickModel.PRESupplyOrderDetail" Role="PRESupplyOrderDetail" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="PRESupplyOrder">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="PRESupplyOrderDetail">
+              <PropertyRef Name="SupplyOrderId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityType Name="PRERequest">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="SourceId" Type="String" Nullable="false" MaxLength="10" FixedLength="false" Unicode="true" />
+          <Property Name="Description" Type="String" Nullable="false" MaxLength="512" FixedLength="false" Unicode="false" />
+          <Property Name="OrdersCount" Type="Int32" Nullable="false" />
+          <Property Name="StatusId" Type="Int32" Nullable="false" />
+          <Property Name="DestinationId" Type="Int32" Nullable="false" />
+          <Property Name="IsActive" Type="Boolean" />
+          <Property Name="CreatedDate" Type="DateTime" Precision="3" />
+          <Property Name="OrderSourceId" Type="String" MaxLength="10" FixedLength="false" Unicode="true" />
+          <NavigationProperty Name="PRESuppliedSheet" Relationship="GNCiPickModel.FK__PRESuppli__Reque__1352D76D" FromRole="PRERequest" ToRole="PRESuppliedSheet" />
+          <NavigationProperty Name="PRESuppliedSheet1" Relationship="GNCiPickModel.FK__PRESuppli__Reque__1446FBA6" FromRole="PRERequest" ToRole="PRESuppliedSheet" />
+          <NavigationProperty Name="PRESupplyOrder" Relationship="GNCiPickModel.FK__PRESupply__Reque__031C6FA4" FromRole="PRERequest" ToRole="PRESupplyOrder" />
+          <NavigationProperty Name="PRERequestErrors" Relationship="GNCiPickModel.FK_PRERequestErrors_PRERequest" FromRole="PRERequest" ToRole="PRERequestErrors" />
+          <NavigationProperty Name="DestinationType" Relationship="GNCiPickModel.FK__PREReques__Desti__7C6F7215" FromRole="PRERequest" ToRole="DestinationType" />
+          <NavigationProperty Name="InventorySource" Relationship="GNCiPickModel.FK__PREReques__Order__7D63964E" FromRole="PRERequest" ToRole="InventorySource" />
+        </EntityType>
+        <Association Name="FK__PRESuppli__Reque__1352D76D">
+          <End Type="GNCiPickModel.PRERequest" Role="PRERequest" Multiplicity="1" />
+          <End Type="GNCiPickModel.PRESuppliedSheet" Role="PRESuppliedSheet" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="PRERequest">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="PRESuppliedSheet">
+              <PropertyRef Name="RequestId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__PRESuppli__Reque__1446FBA6">
+          <End Type="GNCiPickModel.PRERequest" Role="PRERequest" Multiplicity="1" />
+          <End Type="GNCiPickModel.PRESuppliedSheet" Role="PRESuppliedSheet" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="PRERequest">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="PRESuppliedSheet">
+              <PropertyRef Name="RequestId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__PRESupply__Reque__031C6FA4">
+          <End Type="GNCiPickModel.PRERequest" Role="PRERequest" Multiplicity="1" />
+          <End Type="GNCiPickModel.PRESupplyOrder" Role="PRESupplyOrder" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="PRERequest">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="PRESupplyOrder">
+              <PropertyRef Name="RequestId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_PRERequestErrors_PRERequest">
+          <End Type="GNCiPickModel.PRERequest" Role="PRERequest" Multiplicity="1" />
+          <End Type="GNCiPickModel.PRERequestErrors" Role="PRERequestErrors" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="PRERequest">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="PRERequestErrors">
+              <PropertyRef Name="RequestId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityType Name="DestinationType">
+          <Key>
+            <PropertyRef Name="DestinationId" />
+          </Key>
+          <Property Name="DestinationId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="DestinationName" Type="String" Nullable="false" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="ActiveFlag" Type="Boolean" Nullable="false" />
+          <Property Name="CreateDate" Type="DateTime" Nullable="false" Precision="0" />
+          <Property Name="LastModifiedDate" Type="DateTime" Nullable="false" Precision="0" />
+          <NavigationProperty Name="PRERequest" Relationship="GNCiPickModel.FK__PREReques__Desti__7C6F7215" FromRole="DestinationType" ToRole="PRERequest" />
+          <NavigationProperty Name="Request" Relationship="GNCiPickModel.FK__Request__Destina__39AD8A7F" FromRole="DestinationType" ToRole="Request" />
+          <NavigationProperty Name="Request1" Relationship="GNCiPickModel.FK__Request__Destina__3E723F9C" FromRole="DestinationType" ToRole="Request" />
+          <NavigationProperty Name="Request2" Relationship="GNCiPickModel.FK__Request__Destina__498EEC8D" FromRole="DestinationType" ToRole="Request" />
+        </EntityType>
+        <EntityType Name="GroupingReference">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="InventorySourceId" Type="String" Nullable="false" MaxLength="10" FixedLength="false" Unicode="true" />
+          <Property Name="Name" Type="String" Nullable="false" MaxLength="32" FixedLength="false" Unicode="true" />
+          <Property Name="CreatedDate" Type="DateTime" Precision="3" />
+          <NavigationProperty Name="PRESupplyOrder" Relationship="GNCiPickModel.FK__PRESupply__Group__02284B6B" FromRole="GroupingReference" ToRole="PRESupplyOrder" />
+          <NavigationProperty Name="SupplyOrder" Relationship="GNCiPickModel.FK__SupplyOrd__Group__4F47C5E3" FromRole="GroupingReference" ToRole="SupplyOrder" />
+          <NavigationProperty Name="InventorySource" Relationship="GNCiPickModel.FK__GroupingR__Inven__47A6A41B" FromRole="GroupingReference" ToRole="InventorySource" />
+        </EntityType>
+        <EntityType Name="OrderTypeCatalog">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="ShortName" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="LargeName" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
+          <Property Name="CreatedDate" Type="DateTime" Precision="3" />
+          <NavigationProperty Name="SupplyOrder" Relationship="GNCiPickModel.FK_SupplyOrder_OrderTypeId" FromRole="OrderTypeCatalog" ToRole="SupplyOrder" />
+          <NavigationProperty Name="PRESupplyOrder" Relationship="GNCiPickModel.PREFK_SupplyOrder_OrderTypeId" FromRole="OrderTypeCatalog" ToRole="PRESupplyOrder" />
+        </EntityType>
+        <Association Name="FK__PREReques__Desti__7C6F7215">
+          <End Type="GNCiPickModel.DestinationType" Role="DestinationType" Multiplicity="1" />
+          <End Type="GNCiPickModel.PRERequest" Role="PRERequest" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="DestinationType">
+              <PropertyRef Name="DestinationId" />
+            </Principal>
+            <Dependent Role="PRERequest">
+              <PropertyRef Name="DestinationId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__Request__Destina__39AD8A7F">
+          <End Type="GNCiPickModel.DestinationType" Role="DestinationType" Multiplicity="1" />
+          <End Type="GNCiPickModel.Request" Role="Request" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="DestinationType">
+              <PropertyRef Name="DestinationId" />
+            </Principal>
+            <Dependent Role="Request">
+              <PropertyRef Name="DestinationId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__Request__Destina__3E723F9C">
+          <End Type="GNCiPickModel.DestinationType" Role="DestinationType" Multiplicity="1" />
+          <End Type="GNCiPickModel.Request" Role="Request" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="DestinationType">
+              <PropertyRef Name="DestinationId" />
+            </Principal>
+            <Dependent Role="Request">
+              <PropertyRef Name="DestinationId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__Request__Destina__498EEC8D">
+          <End Type="GNCiPickModel.DestinationType" Role="DestinationType" Multiplicity="1" />
+          <End Type="GNCiPickModel.Request" Role="Request" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="DestinationType">
+              <PropertyRef Name="DestinationId" />
+            </Principal>
+            <Dependent Role="Request">
+              <PropertyRef Name="DestinationId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__PRESupply__Group__02284B6B">
+          <End Type="GNCiPickModel.GroupingReference" Role="GroupingReference" Multiplicity="1" />
+          <End Type="GNCiPickModel.PRESupplyOrder" Role="PRESupplyOrder" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="GroupingReference">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="PRESupplyOrder">
+              <PropertyRef Name="GroupingReferenceId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__SupplyOrd__Group__4F47C5E3">
+          <End Type="GNCiPickModel.GroupingReference" Role="GroupingReference" Multiplicity="1" />
+          <End Type="GNCiPickModel.SupplyOrder" Role="SupplyOrder" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="GroupingReference">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="SupplyOrder">
+              <PropertyRef Name="GroupingReferenceId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_SupplyOrder_OrderTypeId">
+          <End Type="GNCiPickModel.OrderTypeCatalog" Role="OrderTypeCatalog" Multiplicity="0..1" />
+          <End Type="GNCiPickModel.SupplyOrder" Role="SupplyOrder" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="OrderTypeCatalog">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="SupplyOrder">
+              <PropertyRef Name="OrderTypeId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="PREFK_SupplyOrder_OrderTypeId">
+          <End Type="GNCiPickModel.OrderTypeCatalog" Role="OrderTypeCatalog" Multiplicity="0..1" />
+          <End Type="GNCiPickModel.PRESupplyOrder" Role="PRESupplyOrder" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="OrderTypeCatalog">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="PRESupplyOrder">
+              <PropertyRef Name="OrderTypeId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityType Name="InventorySource">
+          <Key>
+            <PropertyRef Name="SourceId" />
+          </Key>
+          <Property Name="SourceId" Type="String" Nullable="false" MaxLength="10" FixedLength="false" Unicode="true" />
+          <Property Name="SourceName" Type="String" Nullable="false" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="CreateDate" Type="DateTime" Nullable="false" Precision="0" />
+          <Property Name="ActiveFlag" Type="Boolean" Nullable="false" />
+          <Property Name="LastModifiedDate" Type="DateTime" Nullable="false" Precision="0" />
+          <NavigationProperty Name="GroupingReference" Relationship="GNCiPickModel.FK__GroupingR__Inven__47A6A41B" FromRole="InventorySource" ToRole="GroupingReference" />
+          <NavigationProperty Name="PRERequest" Relationship="GNCiPickModel.FK__PREReques__Order__7D63964E" FromRole="InventorySource" ToRole="PRERequest" />
+          <NavigationProperty Name="Request" Relationship="GNCiPickModel.FK__Request__OrderSo__2704CA5F" FromRole="InventorySource" ToRole="Request" />
+          <NavigationProperty Name="Request1" Relationship="GNCiPickModel.FK__Request__OrderSo__3AA1AEB8" FromRole="InventorySource" ToRole="Request" />
+          <NavigationProperty Name="Request2" Relationship="GNCiPickModel.FK__Request__OrderSo__3F6663D5" FromRole="InventorySource" ToRole="Request" />
+          <NavigationProperty Name="Request3" Relationship="GNCiPickModel.FK__Request__SourceI__3B95D2F1" FromRole="InventorySource" ToRole="Request" />
+          <NavigationProperty Name="Request4" Relationship="GNCiPickModel.FK__Request__SourceI__405A880E" FromRole="InventorySource" ToRole="Request" />
+          <NavigationProperty Name="Request5" Relationship="GNCiPickModel.FK__Request__SourceI__4A8310C6" FromRole="InventorySource" ToRole="Request" />
+          <NavigationProperty Name="PostalCode" Relationship="GNCiPickModel.FK_PostalCode_InventorySource" FromRole="InventorySource" ToRole="PostalCode" />
+          <NavigationProperty Name="PostalCodeAndStore" Relationship="GNCiPickModel.FK_PostalCodeAndStore_SourceId" FromRole="InventorySource" ToRole="PostalCodeAndStore" />
+        </EntityType>
+        <Association Name="FK__GroupingR__Inven__47A6A41B">
+          <End Type="GNCiPickModel.InventorySource" Role="InventorySource" Multiplicity="1" />
+          <End Type="GNCiPickModel.GroupingReference" Role="GroupingReference" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="InventorySource">
+              <PropertyRef Name="SourceId" />
+            </Principal>
+            <Dependent Role="GroupingReference">
+              <PropertyRef Name="InventorySourceId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__PREReques__Order__7D63964E">
+          <End Type="GNCiPickModel.InventorySource" Role="InventorySource" Multiplicity="0..1" />
+          <End Type="GNCiPickModel.PRERequest" Role="PRERequest" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="InventorySource">
+              <PropertyRef Name="SourceId" />
+            </Principal>
+            <Dependent Role="PRERequest">
+              <PropertyRef Name="OrderSourceId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__Request__OrderSo__2704CA5F">
+          <End Type="GNCiPickModel.InventorySource" Role="InventorySource" Multiplicity="0..1" />
+          <End Type="GNCiPickModel.Request" Role="Request" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="InventorySource">
+              <PropertyRef Name="SourceId" />
+            </Principal>
+            <Dependent Role="Request">
+              <PropertyRef Name="OrderSourceId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__Request__OrderSo__3AA1AEB8">
+          <End Type="GNCiPickModel.InventorySource" Role="InventorySource" Multiplicity="0..1" />
+          <End Type="GNCiPickModel.Request" Role="Request" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="InventorySource">
+              <PropertyRef Name="SourceId" />
+            </Principal>
+            <Dependent Role="Request">
+              <PropertyRef Name="OrderSourceId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__Request__OrderSo__3F6663D5">
+          <End Type="GNCiPickModel.InventorySource" Role="InventorySource" Multiplicity="0..1" />
+          <End Type="GNCiPickModel.Request" Role="Request" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="InventorySource">
+              <PropertyRef Name="SourceId" />
+            </Principal>
+            <Dependent Role="Request">
+              <PropertyRef Name="OrderSourceId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__Request__SourceI__3B95D2F1">
+          <End Type="GNCiPickModel.InventorySource" Role="InventorySource" Multiplicity="1" />
+          <End Type="GNCiPickModel.Request" Role="Request" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="InventorySource">
+              <PropertyRef Name="SourceId" />
+            </Principal>
+            <Dependent Role="Request">
+              <PropertyRef Name="SourceId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__Request__SourceI__405A880E">
+          <End Type="GNCiPickModel.InventorySource" Role="InventorySource" Multiplicity="1" />
+          <End Type="GNCiPickModel.Request" Role="Request" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="InventorySource">
+              <PropertyRef Name="SourceId" />
+            </Principal>
+            <Dependent Role="Request">
+              <PropertyRef Name="SourceId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__Request__SourceI__4A8310C6">
+          <End Type="GNCiPickModel.InventorySource" Role="InventorySource" Multiplicity="1" />
+          <End Type="GNCiPickModel.Request" Role="Request" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="InventorySource">
+              <PropertyRef Name="SourceId" />
+            </Principal>
+            <Dependent Role="Request">
+              <PropertyRef Name="SourceId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_PostalCode_InventorySource">
+          <End Type="GNCiPickModel.InventorySource" Role="InventorySource" Multiplicity="0..1" />
+          <End Type="GNCiPickModel.PostalCode" Role="PostalCode" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="InventorySource">
+              <PropertyRef Name="SourceId" />
+            </Principal>
+            <Dependent Role="PostalCode">
+              <PropertyRef Name="SourceId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_PostalCodeAndStore_SourceId">
+          <End Type="GNCiPickModel.InventorySource" Role="InventorySource" Multiplicity="1" />
+          <End Type="GNCiPickModel.PostalCodeAndStore" Role="PostalCodeAndStore" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="InventorySource">
+              <PropertyRef Name="SourceId" />
+            </Principal>
+            <Dependent Role="PostalCodeAndStore">
+              <PropertyRef Name="SourceId" />
+            </Dependent>
+          </ReferentialConstraint>
         </Association>
         <ComplexType Name="SpOrdersDetail_Estandar_Result">
           <Property Type="String" Name="orden" Nullable="true" MaxLength="32" />
@@ -1765,6 +2861,135 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
+          <EntitySetMapping Name="PREExternalDestination">
+            <EntityTypeMapping TypeName="GNCiPickModel.PREExternalDestination">
+              <MappingFragment StoreEntitySet="PREExternalDestination">
+                <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
+                <ScalarProperty Name="AddressReference" ColumnName="AddressReference" />
+                <ScalarProperty Name="PostalCode" ColumnName="PostalCode" />
+                <ScalarProperty Name="Number" ColumnName="Number" />
+                <ScalarProperty Name="Suburb" ColumnName="Suburb" />
+                <ScalarProperty Name="Street" ColumnName="Street" />
+                <ScalarProperty Name="City" ColumnName="City" />
+                <ScalarProperty Name="State" ColumnName="State" />
+                <ScalarProperty Name="Phone" ColumnName="Phone" />
+                <ScalarProperty Name="Name" ColumnName="Name" />
+                <ScalarProperty Name="SupplyOrderId" ColumnName="SupplyOrderId" />
+                <ScalarProperty Name="ExternalId" ColumnName="ExternalId" />
+                <ScalarProperty Name="Id" ColumnName="Id" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="PRERequestErrors">
+            <EntityTypeMapping TypeName="GNCiPickModel.PRERequestErrors">
+              <MappingFragment StoreEntitySet="PRERequestErrors">
+                <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
+                <ScalarProperty Name="ErrorMessage" ColumnName="ErrorMessage" />
+                <ScalarProperty Name="RequestId" ColumnName="RequestId" />
+                <ScalarProperty Name="ErrorId" ColumnName="ErrorId" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="PRESuppliedSheet">
+            <EntityTypeMapping TypeName="GNCiPickModel.PRESuppliedSheet">
+              <MappingFragment StoreEntitySet="PRESuppliedSheet">
+                <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
+                <ScalarProperty Name="Total" ColumnName="Total" />
+                <ScalarProperty Name="IVA" ColumnName="IVA" />
+                <ScalarProperty Name="ShippingCosts" ColumnName="ShippingCosts" />
+                <ScalarProperty Name="Discount" ColumnName="Discount" />
+                <ScalarProperty Name="Subtotal" ColumnName="Subtotal" />
+                <ScalarProperty Name="PayMethod" ColumnName="PayMethod" />
+                <ScalarProperty Name="OrderDate" ColumnName="OrderDate" />
+                <ScalarProperty Name="Barcode" ColumnName="Barcode" />
+                <ScalarProperty Name="RequestId" ColumnName="RequestId" />
+                <ScalarProperty Name="Id" ColumnName="Id" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="PRESupplyOrder">
+            <EntityTypeMapping TypeName="GNCiPickModel.PRESupplyOrder">
+              <MappingFragment StoreEntitySet="PRESupplyOrder">
+                <ScalarProperty Name="OrderTypeId" ColumnName="OrderTypeId" />
+                <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
+                <ScalarProperty Name="SupplyUserMobileId" ColumnName="SupplyUserMobileId" />
+                <ScalarProperty Name="EndDateSupplied" ColumnName="EndDateSupplied" />
+                <ScalarProperty Name="StartDateSupply" ColumnName="StartDateSupply" />
+                <ScalarProperty Name="SuppliedQtty" ColumnName="SuppliedQtty" />
+                <ScalarProperty Name="RequestQtty" ColumnName="RequestQtty" />
+                <ScalarProperty Name="StatusId" ColumnName="StatusId" />
+                <ScalarProperty Name="ExternalOrderId" ColumnName="ExternalOrderId" />
+                <ScalarProperty Name="GroupingReferenceId" ColumnName="GroupingReferenceId" />
+                <ScalarProperty Name="RequestId" ColumnName="RequestId" />
+                <ScalarProperty Name="Id" ColumnName="Id" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="PRESupplyOrderDetail">
+            <EntityTypeMapping TypeName="GNCiPickModel.PRESupplyOrderDetail">
+              <MappingFragment StoreEntitySet="PRESupplyOrderDetail">
+                <ScalarProperty Name="UnitVits" ColumnName="UnitVits" />
+                <ScalarProperty Name="UnitIVA" ColumnName="UnitIVA" />
+                <ScalarProperty Name="UnitDiscount" ColumnName="UnitDiscount" />
+                <ScalarProperty Name="ExternalItemID" ColumnName="ExternalItemID" />
+                <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
+                <ScalarProperty Name="AuditedQtty" ColumnName="AuditedQtty" />
+                <ScalarProperty Name="IsAnomaly" ColumnName="IsAnomaly" />
+                <ScalarProperty Name="SuppliedQtty" ColumnName="SuppliedQtty" />
+                <ScalarProperty Name="ToSendQtty" ColumnName="ToSendQtty" />
+                <ScalarProperty Name="Price" ColumnName="Price" />
+                <ScalarProperty Name="SKU" ColumnName="SKU" />
+                <ScalarProperty Name="SupplyOrderId" ColumnName="SupplyOrderId" />
+                <ScalarProperty Name="Id" ColumnName="Id" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="PRERequest">
+            <EntityTypeMapping TypeName="GNCiPickModel.PRERequest">
+              <MappingFragment StoreEntitySet="PRERequest">
+                <ScalarProperty Name="OrderSourceId" ColumnName="OrderSourceId" />
+                <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
+                <ScalarProperty Name="IsActive" ColumnName="IsActive" />
+                <ScalarProperty Name="DestinationId" ColumnName="DestinationId" />
+                <ScalarProperty Name="StatusId" ColumnName="StatusId" />
+                <ScalarProperty Name="OrdersCount" ColumnName="OrdersCount" />
+                <ScalarProperty Name="Description" ColumnName="Description" />
+                <ScalarProperty Name="SourceId" ColumnName="SourceId" />
+                <ScalarProperty Name="Id" ColumnName="Id" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="DestinationType">
+            <EntityTypeMapping TypeName="GNCiPickModel.DestinationType">
+              <MappingFragment StoreEntitySet="DestinationType">
+                <ScalarProperty Name="LastModifiedDate" ColumnName="LastModifiedDate" />
+                <ScalarProperty Name="CreateDate" ColumnName="CreateDate" />
+                <ScalarProperty Name="ActiveFlag" ColumnName="ActiveFlag" />
+                <ScalarProperty Name="DestinationName" ColumnName="DestinationName" />
+                <ScalarProperty Name="DestinationId" ColumnName="DestinationId" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="GroupingReference">
+            <EntityTypeMapping TypeName="GNCiPickModel.GroupingReference">
+              <MappingFragment StoreEntitySet="GroupingReference">
+                <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
+                <ScalarProperty Name="Name" ColumnName="Name" />
+                <ScalarProperty Name="InventorySourceId" ColumnName="InventorySourceId" />
+                <ScalarProperty Name="Id" ColumnName="Id" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="OrderTypeCatalog">
+            <EntityTypeMapping TypeName="GNCiPickModel.OrderTypeCatalog">
+              <MappingFragment StoreEntitySet="OrderTypeCatalog">
+                <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
+                <ScalarProperty Name="LargeName" ColumnName="LargeName" />
+                <ScalarProperty Name="ShortName" ColumnName="ShortName" />
+                <ScalarProperty Name="Id" ColumnName="Id" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
           <FunctionImportMapping FunctionImportName="SpOrdersDetail_Estandar" FunctionName="GNCiPickModel.Store.SpOrdersDetail_Estandar">
             <ResultMapping>
               <ComplexTypeMapping TypeName="GNCiPickModel.SpOrdersDetail_Estandar_Result">
@@ -1805,6 +3030,17 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
                 <ScalarProperty Name="LogMessageUser" ColumnName="LogMessageUser" />
                 <ScalarProperty Name="LogErrorMessage" ColumnName="LogErrorMessage" />
                 <ScalarProperty Name="LogEventId" ColumnName="LogEventId" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="InventorySource">
+            <EntityTypeMapping TypeName="GNCiPickModel.InventorySource">
+              <MappingFragment StoreEntitySet="InventorySource">
+                <ScalarProperty Name="LastModifiedDate" ColumnName="LastModifiedDate" />
+                <ScalarProperty Name="ActiveFlag" ColumnName="ActiveFlag" />
+                <ScalarProperty Name="CreateDate" ColumnName="CreateDate" />
+                <ScalarProperty Name="SourceName" ColumnName="SourceName" />
+                <ScalarProperty Name="SourceId" ColumnName="SourceId" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
