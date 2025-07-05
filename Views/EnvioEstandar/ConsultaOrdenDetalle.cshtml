@@ -162,7 +162,7 @@
                     <div class="carrier-buttons">
                         @foreach (var item in Model.carriers)
                         {
-                            <button type="button" class="btn-carrier" onclick="generarGuiaCarrierEspecifico(@Model.requestId,@item.CarrierId)">
+                            <button type="button" class="btn-carrier" id="btn-carrier" onclick="generarGuiaCarrierEspecifico(@Model.requestId,@item.CarrierId)">
                                 <div class="carrier-logo @item.Logo"></div>
                                 <span>@item.Description</span>
                             </button>
