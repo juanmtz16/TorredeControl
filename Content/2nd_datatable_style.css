@@ -38,9 +38,9 @@ p {
 }
 
 .btn-custom-dark {
-    color: #fff !important;
-    background-color: #212529 !important;
-    border-color: #212529 !important;
+    color: #444444 !important;
+    /*    background-color: #212529 !important;*/
+    /*    border-color: #212529 !important;*/
 }
 
 .dt-input {
@@ -85,7 +85,7 @@ table.dataTable thead > tr > td.dt-orderable-asc, table.dataTable thead > tr > t
 
 .p-datatable-wrapper {
     display: block;
-    max-height: 80vh; /* Ajusta según tu necesidad */
+    /*max-height: 80vh;*/ /* Ajusta según tu necesidad */
     overflow-y: auto;
 }
 

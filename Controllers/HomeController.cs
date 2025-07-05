@@ -598,14 +598,15 @@ namespace TorreControl.Controllers
                 int saved = bo.GuardarXML_OUT_Shipping(nuevo_no_pedido, shippingxml, String.Format("{0}_{1}{2}{3}{4}{5}{6}_OUT.xml", header.no_pedido_nuevo, t.Year, t.Month, t.Day, t.Hour, t.Minute, t.Second));
                 if (saved != 1)
                 {
-                    return Json("Hubo un problema al recuperar la orden.", JsonRequestBehavior.AllowGet);
+                    return Json("No se recuperó la orden, inténtelo más tarde.", JsonRequestBehavior.AllowGet);
                 }
                 db.SaveChanges();
-                return Json("Se recupero la orden correctamente.", JsonRequestBehavior.AllowGet);
+                return Json("Se recuperó la orden correctamente.", JsonRequestBehavior.AllowGet);
             }
             catch (Exception ex)
             {
-                return Json(ex.Message, JsonRequestBehavior.AllowGet);
+                Console.WriteLine("Error al intentar recuperar la orden, Error: " + ex.Message);
+                return Json("No se recuperó la orden, inténtelo más tarde.", JsonRequestBehavior.AllowGet);
             }
         }
 

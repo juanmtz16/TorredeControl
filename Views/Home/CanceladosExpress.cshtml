@@ -295,6 +295,7 @@
                 if (response)
                     $("#overlay").hide();
                     alert(response);
+                    location.reload();
             },
             error: function (xhr, status, error) {
                 $("#overlay").hide();
