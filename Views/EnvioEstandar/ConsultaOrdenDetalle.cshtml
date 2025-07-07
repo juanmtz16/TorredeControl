@@ -8,7 +8,7 @@
     string fechaOrdenFormateada = "No identificada";
     if (Model.fecha_orden.HasValue)
     {
-            fechaOrdenFormateada = Model.fecha_orden.Value.ToString("dd-MM-yyyy HH:mm tt");
+        fechaOrdenFormateada = Model.fecha_orden.Value.ToString("dd-MM-yyyy HH:mm tt");
     }
 
     var fecha_entrega_str = Request.QueryString["fecha_entrega_str"];
@@ -33,7 +33,7 @@
     if (Model.metodo_entrega == "express" || Model.metodo_entrega == "Next day")
     {
         estadosSeguimiento = new List<string>
-        {
+{
         "Pendiente",
         "Con Guia",
         "Surtida",
@@ -45,7 +45,7 @@
     else if (Model.metodo_entrega == "shipping")
     {
         estadosSeguimiento = new List<string>
-        {
+{
         "Pendiente",
         "Con Guia",
         "Surtida",
@@ -58,7 +58,7 @@
     {
         // Para otros métodos de entrega pickup
         estadosSeguimiento = new List<string>
-        {
+{
         "Orden Creada",
         "Ready for Pickup",
         "Pedido Entregado"
@@ -168,29 +168,32 @@
                     <h3>Seleccionar Paquetería</h3>
                     <div class="carrier-buttons">
                         @*@foreach (var item in Model.carriers)
-                        {
-                            <button type="button" class="btn-carrier" id="btn-carrier" onclick="generarGuiaCarrierEspecifico(@Model.requestId,@item.CarrierId)">
-                                <div class="carrier-logo @item.Logo"></div>
-                                <span>@item.Description</span>
-                            </button>
+                            {
+                                <button type="button" class="btn-carrier" id="btn-carrier" onclick="generarGuiaCarrierEspecifico(@Model.requestId,@item.CarrierId)">
+                                    <div class="carrier-logo @item.Logo"></div>
+                                    <span>@item.Description</span>
+                                </button>
 
-                        }*@
-                        @foreach (var item in Model.carriers)
+                            }*@
+                        @if (Model.metodo_entrega == "estándar" || Model.metodo_entrega == "shipping")
                         {
-                            <button type="button" class="btn-carrier" data-carrier-id="@item.CarrierId" onclick="generarGuiaCarrierEspecifico(@Model.requestId,@item.CarrierId)">
-                                <div class="carrier-logo @item.Logo"></div>
-                                <span>@item.Description</span>
-                            </button>
+                            foreach (var item in Model.carriers)
+                            {
+                                <button type="button" class="btn-carrier" data-carrier-id="@item.CarrierId" onclick="generarGuiaCarrierEspecifico(@Model.requestId,@item.CarrierId)">
+                                    <div class="carrier-logo @item.Logo"></div>
+                                    <span>@item.Description</span>
+                                </button>
+                            }
                         }
                     </div>
                 </div>
             </div>
 
             @*<div class="form-group">
-                <button id="btn_generacr" type="button" onclick="guardarNuevoCarrier(@Model.requestId)">
-                    <span class="btngenera-text">Generar guia</span>
-                </button>
-            </div>*@
+                    <button id="btn_generacr" type="button" onclick="guardarNuevoCarrier(@Model.requestId)">
+                        <span class="btngenera-text">Generar guia</span>
+                    </button>
+                </div>*@
 
             <div class="table-responsive">
                 <table id="dataTable" class="table table-striped">
@@ -1090,29 +1093,29 @@
                 opacity: .5
             }
 
-    /* ===== ESTILOS PARA EL SISTEMA DE SEGUIMIENTO ===== */
+            /* ===== ESTILOS PARA EL SISTEMA DE SEGUIMIENTO ===== */
 
-    /* Estados de los círculos */
-    .timeline-steps .timeline-content .inner-circle.active {
-        background-color: #17a2b8;
-        /* Azul celeste para estados completados */
-    }
+            /* Estados de los círculos */
+            .timeline-steps .timeline-content .inner-circle.active {
+                background-color: #17a2b8;
+                /* Azul celeste para estados completados */
+            }
 
-    .timeline-steps .timeline-content .inner-circle.inactive {
-        background-color: #6c757d;
-        /* Gris para estados no completados */
-    }
+            .timeline-steps .timeline-content .inner-circle.inactive {
+                background-color: #6c757d;
+                /* Gris para estados no completados */
+            }
 
-    /* Efectos de los círculos */
-    .timeline-steps .timeline-content .inner-circle.active:before {
-        background-color: #17a2b8;
-        opacity: 0.3;
-    }
+            /* Efectos de los círculos */
+            .timeline-steps .timeline-content .inner-circle.active:before {
+                background-color: #17a2b8;
+                opacity: 0.3;
+            }
 
-    .timeline-steps .timeline-content .inner-circle.inactive:before {
-        background-color: #6c757d;
-        opacity: 0.3;
-    }
+            .timeline-steps .timeline-content .inner-circle.inactive:before {
+                background-color: #6c757d;
+                opacity: 0.3;
+            }
 
     /* Estilos de texto para estados completados */
     .timeline-step.completed .timeline-content p.h6:first-of-type {
@@ -1222,7 +1225,6 @@
     }
 
     #btn_generacr {
-     
         background-color: #2c3e50;
         color: white;
         border: none;
@@ -1268,9 +1270,11 @@
         font-size: 14px;
         width: 100%;
     }
+
         .btn-generar-guia:hover {
             background-color: #0056b3;
         }
+
     .carrier-buttons {
         display: flex;
         gap: 15px;
@@ -1340,7 +1344,7 @@
     .logo_Teiker {
         background-color: rgb(204, 97, 3);
         background-image: url('../../content/images/carrier/logo_Teiker.png');
-       /* background-size: 95%; Ajusta el tamaño de la imagen */
+        /* background-size: 95%; Ajusta el tamaño de la imagen */
         background-position: center;
         background-repeat: no-repeat;
     }
@@ -1385,11 +1389,11 @@
         border-collapse: collapse;
     }
 
-    #dataTable th, #dataTable td {
-        padding: 8px;
-        text-align: left;
-        border-bottom: 1px solid #ddd;
-    }
+        #dataTable th, #dataTable td {
+            padding: 8px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
 
     /* Responsive Adjustments */
     @@media (max-width: 768px) {
@@ -1418,35 +1422,35 @@
             display: block;
         }
 
-        #dataTable thead {
-            display: none;
-        }
+            #dataTable thead {
+                display: none;
+            }
 
-        #dataTable tbody, #dataTable tr, #dataTable td {
-            display: block;
-            width: 100%;
-        }
+            #dataTable tbody, #dataTable tr, #dataTable td {
+                display: block;
+                width: 100%;
+            }
 
-        #dataTable tr {
-            margin-bottom: 15px;
-            border: 1px solid #ddd;
-        }
+            #dataTable tr {
+                margin-bottom: 15px;
+                border: 1px solid #ddd;
+            }
 
-        #dataTable td {
-            text-align: right;
-            padding-left: 50%;
-            position: relative;
-        }
+            #dataTable td {
+                text-align: right;
+                padding-left: 50%;
+                position: relative;
+            }
 
-        #dataTable td::before {
-            content: attr(data-label);
-            position: absolute;
-            left: 10px;
-            width: 45%;
-            padding-right: 10px;
-            font-weight: bold;
-            text-align: left;
-        }
+                #dataTable td::before {
+                    content: attr(data-label);
+                    position: absolute;
+                    left: 10px;
+                    width: 45%;
+                    padding-right: 10px;
+                    font-weight: bold;
+                    text-align: left;
+                }
     }
 
     /*************** MODAL DE EDITAR **************************/
