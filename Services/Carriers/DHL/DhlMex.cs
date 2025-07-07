@@ -120,6 +120,7 @@ namespace TorreControl.Services.Carriers
                     if (saveShip)
                     {
                         _AlertViewModel.Message = $"Guía generada exitosamente '{responseShip.ShipmentIdentificationNumber}', ahora puedes realizar su impresion.";
+                        _AlertViewModel.success = true;
                         _AlertViewModel.Type = "success";
                     }
                     else

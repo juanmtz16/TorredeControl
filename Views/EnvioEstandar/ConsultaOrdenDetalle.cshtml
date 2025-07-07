@@ -135,6 +135,13 @@
 @* Modal REASIGNACION DE GUIA*@
 <div id="modalRCarrier" class="modal-overlay" style="display:none;">
     <div class="modal-contenido">
+        @*Avisos*@
+        <div id="processing-message" style="display: none;">
+            <div class="alert alert-info">
+                <i class="fa fa-spinner fa-spin"></i> Procesando solicitud, espera porfavor
+            </div>
+        </div>
+
         <span class="cerrar-modal" onclick="cerrarModalRCarrier()">&times;</span>
         <h2>Reasignar Carrier</h2>
         <form id="formReasignarGuia">
@@ -152,7 +159,7 @@
                     <h3>Generar Guía Automática</h3>
                     <p>El sistema seleccionará automáticamente el mejor carrier basado en destino, peso y disponibilidad.</p>
                     <button type="button" class="btn-generar-guia" onclick="generarGuiaAuto(@Model.requestId)">
-                        <span class="btngenera-text" >📋 Generar Guía Automática</span>
+                        <span class="btngenera-text">📋 Generar Guía Automática</span>
                     </button>
                 </div>
 
@@ -160,26 +167,21 @@
                 <div class="section">
                     <h3>Seleccionar Paquetería</h3>
                     <div class="carrier-buttons">
-                        @foreach (var item in Model.carriers)
+                        @*@foreach (var item in Model.carriers)
                         {
                             <button type="button" class="btn-carrier" id="btn-carrier" onclick="generarGuiaCarrierEspecifico(@Model.requestId,@item.CarrierId)">
                                 <div class="carrier-logo @item.Logo"></div>
                                 <span>@item.Description</span>
                             </button>
 
+                        }*@
+                        @foreach (var item in Model.carriers)
+                        {
+                            <button type="button" class="btn-carrier" data-carrier-id="@item.CarrierId" onclick="generarGuiaCarrierEspecifico(@Model.requestId,@item.CarrierId)">
+                                <div class="carrier-logo @item.Logo"></div>
+                                <span>@item.Description</span>
+                            </button>
                         }
-                        @*<button type="button" class="btn-carrier" onclick="seleccionarCarrier('fedex')">
-                            <div class="carrier-logo fedex-logo"></div>
-                            <span>Moova</span>
-                        </button>
-                        <button type="button" class="btn-carrier" onclick="seleccionarCarrier('ups')">
-                            <div class="carrier-logo ups-logo"></div>
-                            <span>DHL</span>
-                        </button>
-                        <button type="button" class="btn-carrier" onclick="seleccionarCarrier('dhl')">
-                            <div class="carrier-logo dhl-logo"></div>
-                            <span>99 minutos</span>
-                        </button>*@
                     </div>
                 </div>
             </div>
@@ -1596,7 +1598,7 @@
         };
 
         // Fill form fields
-        document.getElementById("textGuia").value = guia;
+        //document.getElementById("textGuia").value = guia;
 
         // Show loading state (optional)
         $('#table_historial').html('<tr><td colspan="4"><i class="fa fa-spinner fa-spin"></i> Cargando...</td></tr>');
@@ -1627,6 +1629,7 @@
                     return;
                 }
 
+                document.getElementById("textGuia").value = dataArray[0]?.label
                 // Build table rows
                 dataArray.forEach(function (item, index) {
                     const row = $('<tr></tr>');
@@ -1651,6 +1654,7 @@
                 console.log('Table populated with', dataArray.length, 'records');
             },
             error: function (xhr, status, error) {
+                document.getElementById("textGuia").value = guia;
                 console.error('AJAX Error:', xhr.responseText);
                 $('#table_historial').html(`<tr><td colspan="4" class="text-danger">Error: ${xhr.status} - ${error}</td></tr>`);
             }
@@ -1719,17 +1723,59 @@
         document.getElementById("modalRCarrier").style.display = "none";
     }
 
+    function disableAllCarrierButtons() {
+        const buttons = document.querySelectorAll('.btn-carrier');
+        const btn_auto = document.querySelectorAll('.btn-generar-guia');
+
+        if (btn_auto.length > 0) {
+            btn_auto[0].disabled = true;           // First element
+            btn_auto[0].style.opacity = '0.5';
+            btn_auto[0].style.cursor = 'not-allowed';
+        }
+
+        buttons.forEach(button => {
+            button.disabled = true;
+            button.style.opacity = '0.5'; // Optional: visual feedback
+            button.style.cursor = 'not-allowed'; // Optional: cursor change
+        });
+
+
+        showProcessingMessage();
+    }
+
+    function enableAllCarrierButtons() {
+        const buttons = document.querySelectorAll('.btn-carrier');
+        const btn_auto = document.querySelectorAll('.btn-generar-guia');
+
+        if (btn_auto.length > 0) {
+            btn_auto[0].disabled = false;
+            btn_auto[0].style.opacity = '1';
+            btn_auto[0].style.cursor = 'pointer';
+            btn_auto[0].classList.remove('disabled');
+        }
+
+        buttons.forEach(button => {
+            button.disabled = false;
+            button.style.opacity = '1';
+            button.style.cursor = 'pointer';
+            button.classList.remove('disabled');
+        });
+        hideProcessingMessage();
+    }
+
+    function showProcessingMessage() {
+        document.getElementById('processing-message').style.display = 'block';
+    }
+
+    function hideProcessingMessage() {
+        document.getElementById('processing-message').style.display = 'none';
+    }
+
     function generarGuiaAuto(RequesId) {
         const data = {
             RequestId: RequesId
         };
-
-        const btn = document.getElementById('btn-generar-guia');
-        const btnText = btn.querySelector('.btngenera-text');
-        const originalText = btnText.textContent;
-        // Change button text and disable
-        btnText.textContent = 'En proceso...';
-        btn.disabled = true;
+        disableAllCarrierButtons();
 
         $.ajax({
             type: "POST",
@@ -1749,11 +1795,8 @@
                     //    timerProgressBar: true
                     //});
                     // Restore button
-                    btnText.textContent = originalText;
-                    btn.disabled = false;
-                    cerrarModalRCarrier();
-                    location.reload();
-                    //CargarOrdenes('Pendientes');
+                    enableAllCarrierButtons();
+                    abrirRCarrier(@Model.numero_guia,@Model.requestId);
                 } else {
                     alert(response.Message);
                     //Swal.fire({
@@ -1766,10 +1809,7 @@
                     //    timer: 3000,
                     //    timerProgressBar: true
                     //});
-                    btnText.textContent = originalText;
-                    btn.disabled = false;
-                    cerrarModalRCarrier();
-                    location.reload();
+                    enableAllCarrierButtons();
                 }
             },
             error: function (response) {
@@ -1785,8 +1825,7 @@
                 //});
                 console.log("Respuesta del servidor:", response.Message);
                 // Restore button
-                btnText.textContent = originalText;
-                btn.disabled = false;
+                enableAllCarrierButtons();
                 console.error(error);
             }
         });
@@ -1798,11 +1837,7 @@
             CarrierId: CarrierId
         };
 
-        const btn = document.getElementById('btn-carrier');
-        //const originalText = btnText.textContent;
-        // Change button text and disable
-       // btnText.textContent = '...';
-        btn.disabled = true;
+        disableAllCarrierButtons();
 
         $.ajax({
             type: "POST",
@@ -1821,12 +1856,13 @@
                     //    timer: 2500,
                     //    timerProgressBar: true
                     //});
-                    // Restore button
-                    btnText.textContent = originalText;
-                    btn.disabled = false;
-                    cerrarModalRCarrier();
-                    location.reload();
-                    //CargarOrdenes('Pendientes');
+
+                    // Habilitar botones
+                    enableAllCarrierButtons();
+                    //Actualizar los datos
+                    abrirRCarrier(@Model.numero_guia,@Model.requestId);
+                    //cerrarModalRCarrier();
+                    //location.reload();
                 } else {
                     alert(response.Message);
                     //Swal.fire({
@@ -1839,11 +1875,10 @@
                     //    timer: 3000,
                     //    timerProgressBar: true
                     //});
-                    //btnText.textContent = originalText;
-                    btn.disabled = false;
+                    enableAllCarrierButtons();
                     // Actualizar datos
-                    cerrarModalRCarrier();
-                    location.reload();
+                   // cerrarModalRCarrier();
+                   // location.reload();
                 }
             },
             error: function (response) {
@@ -1859,8 +1894,7 @@
                 //});
                 console.log("Respuesta del servidor:", response.Message);
                 // Restore button
-                btnText.textContent = originalText;
-                btn.disabled = false;
+                enableAllCarrierButtons();
                 console.error(error);
             }
         });

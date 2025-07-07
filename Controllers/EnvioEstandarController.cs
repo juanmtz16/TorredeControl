@@ -415,7 +415,7 @@ namespace TorreControl.Controllers
                 {
                     encontrado = false,
                     mensaje = "Excepción general atrapada",
-                    detalle = ex.Message,
+                    detalle = ex.Message +" "+ex.InnerException,
                     stacktrace = ex.StackTrace
                 }, JsonRequestBehavior.AllowGet);
             }
