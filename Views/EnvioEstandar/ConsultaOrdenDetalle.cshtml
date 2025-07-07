@@ -381,7 +381,16 @@
                     }
                     <div class="detail-row">
                         <span class="detail-label" style="font-size: 20px">T. Total:</span>
-                        <span class="detail-label" style="font-size: 20px">@Model.tiempo_total hrs</span>
+                        <span class="detail-label" style="font-size: 20px">
+                            @if (Model.metodo_entrega != "pickup")
+                            {
+                                @((Model.tiempo_preparacion + Model.tiempo_recoleccion + Model.tiempo_transito) + "hrs")
+                            }
+                            else
+                            {
+                                @((Model.tiempo_preparacion + Model.tiempo_recoleccion) + "hrs")
+                            }
+                        </span>
                     </div>
                     <div class="detail-row">
                         <span class="detail-label" style="font-size: 20px">SLA:</span>

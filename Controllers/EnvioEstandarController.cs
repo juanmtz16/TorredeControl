@@ -1602,7 +1602,7 @@ namespace TorreControl.Controllers
                 }
 
                 // Consulta pedidos Express (solo si se incluye en el filtro)
-                if ((sel_metodo == "all" || sel_metodo == "express") && sel_estatus != "40")
+                if ((sel_metodo == "all" || sel_metodo == "express" || sel_metodo == "Next day") && sel_estatus != "40")
                 {
                     await Task.Run(() =>
                     {
