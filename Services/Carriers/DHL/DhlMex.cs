@@ -120,6 +120,7 @@ namespace TorreControl.Services.Carriers
                     if (saveShip)
                     {
                         _AlertViewModel.Message = $"Guía generada exitosamente '{responseShip.ShipmentIdentificationNumber}', ahora puedes realizar su impresion.";
+                        _AlertViewModel.success = true;
                         _AlertViewModel.Type = "success";
                     }
                     else
@@ -727,7 +728,7 @@ namespace TorreControl.Services.Carriers
 
                 // Obtener guias anterirores
                 var guias_anteriores = db.ShipmentTrackings.Where(x => x.RequestId == RequestId).ToList();
-
+                var tracking = db.TrackShipmentDHLs.Where(x => x.RequestId == RequestId).ToList();
 
                 using (var com = db.Database.BeginTransaction())
                 {
@@ -750,6 +751,10 @@ namespace TorreControl.Services.Carriers
                                     ExpirationDate = DateTime.Now,
                                     Attempt = CarrierService.GetNextAttemptNumber(RequestId, db)
                                 });
+                            }
+
+                            if(tracking != null) { 
+                                db.TrackShipmentDHLs.RemoveRange(tracking);
                             }
                             // Eliminar guias existentes despues de respaldar info
                             db.ShipmentTrackings.RemoveRange(guias_anteriores);
@@ -776,8 +781,11 @@ namespace TorreControl.Services.Carriers
                     {
                         com.Rollback();
 
-                        var errorMessage = $"Error al insertar RequestId: {RequestId}, nueva guía: {_DHLShipmentResponse.ShipmentIdentificationNumber.ToString()}";
+                        var errorMessage = $"Error al insertar RequestId: {RequestId}, ShipmentIdentificationNumber: {_DHLShipmentResponse.ShipmentIdentificationNumber}, GraphicImage: {_DHLShipmentResponse.LabelImage.GraphicImage}";
                         var saveJsonError = CarrierService.SaveErrorLogs(ex.Message, errorMessage);
+
+                        EmailService email = new EmailService();
+                        email.SendErrorLogNotificationV(email.ErrorLogNotificationTemplate(RequestId.ToString(), "Error al guardar guia", errorMessage + $" carrierId:DHL, TRACKING_NUMBER:{_DHLShipmentResponse.PackagesResult.PackageResult.TrackingNumber}"));
 
                         System.Diagnostics.Debug.WriteLine($"CarrierSaveNewShipmentTracking Error: {ex}");
 

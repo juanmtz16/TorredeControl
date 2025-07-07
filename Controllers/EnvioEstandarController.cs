@@ -337,6 +337,9 @@ namespace TorreControl.Controllers
         [HttpGet]
         public async Task<JsonResult> ConsultarOrdenGNC(string pedido)
         {
+            // Forzar el uso de TLS 1.2
+            System.Net.ServicePointManager.SecurityProtocol = System.Net.SecurityProtocolType.Tls12;
+
             var client = new HttpClient();
             var token = "1cqdpw6sgnd51tkmeucgngf1da0ogj8j";
 
@@ -344,21 +347,59 @@ namespace TorreControl.Controllers
 
             try
             {
-                var response = await client.GetAsync($"https://gnc.com.mx/rest/default/V2/orders/{pedido}");
-                if (!response.IsSuccessStatusCode)
-                {
-                    return Json(new { encontrado = false }, JsonRequestBehavior.AllowGet);
-                }
+                var url = $"https://gnc.com.mx/rest/default/V2/orders/{pedido}";
+                var response = await client.GetAsync(url);
 
                 var jsonResponse = await response.Content.ReadAsStringAsync();
-                var jsonData = JObject.Parse(jsonResponse);
-                var model = JsonConvert.DeserializeObject<VMOrderMagento>(jsonResponse);
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    return Json(new
+                    {
+                        encontrado = false,
+                        errorHttp = (int)response.StatusCode,
+                        mensaje = $"Error en respuesta HTTP: {response.ReasonPhrase}",
+                        detalle = jsonResponse
+                    }, JsonRequestBehavior.AllowGet);
+                }
+
+                JObject jsonData;
+                try
+                {
+                    jsonData = JObject.Parse(jsonResponse);
+                }
+                catch (JsonReaderException jsonEx)
+                {
+                    return Json(new
+                    {
+                        encontrado = false,
+                        mensaje = "Error al parsear JSON",
+                        detalle = jsonEx.Message,
+                        raw = jsonResponse
+                    }, JsonRequestBehavior.AllowGet);
+                }
+
+                VMOrderMagento model;
+                try
+                {
+                    model = JsonConvert.DeserializeObject<VMOrderMagento>(jsonResponse);
+                }
+                catch (Exception deserializationEx)
+                {
+                    return Json(new
+                    {
+                        encontrado = false,
+                        mensaje = "Error al deserializar a VMOrderMagento",
+                        detalle = deserializationEx.Message,
+                        raw = jsonResponse
+                    }, JsonRequestBehavior.AllowGet);
+                }
 
                 var status = jsonData["status"]?.ToString()?.ToLowerInvariant();
 
                 if (string.IsNullOrWhiteSpace(status))
                 {
-                    return Json(new { encontrado = false }, JsonRequestBehavior.AllowGet);
+                    return Json(new { encontrado = false, mensaje = "Estado vacío o no encontrado" }, JsonRequestBehavior.AllowGet);
                 }
 
                 return Json(new
@@ -368,11 +409,18 @@ namespace TorreControl.Controllers
                     datos = model
                 }, JsonRequestBehavior.AllowGet);
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                return Json(new { encontrado = false }, JsonRequestBehavior.AllowGet);
+                return Json(new
+                {
+                    encontrado = false,
+                    mensaje = "Excepción general atrapada",
+                    detalle = ex.Message +" "+ex.InnerException,
+                    stacktrace = ex.StackTrace
+                }, JsonRequestBehavior.AllowGet);
             }
         }
+
 
         public async Task<ActionResult> ConsultaPedidosMag(string pedido)
         {
@@ -384,7 +432,7 @@ namespace TorreControl.Controllers
 
             if (!response.IsSuccessStatusCode)
             {
-                return View("ErrorConsulta"); // o una vista con mensaje de error
+                return View("ErrorConsulta");
             }
 
             var jsonResponse = await response.Content.ReadAsStringAsync();
@@ -1111,15 +1159,43 @@ namespace TorreControl.Controllers
                             }
                         }
 
-                    }
-                    else if (modelo.metodo_entrega == "pickup")
+
+                    //Consulta Carriers disponibles 
+                    using (var db = new iPickEntities())
                     {
-                        //llamada json
-                        string URLBase = "https://services.axera.com:9000";
-                        string endpoint = "/cxf/clickandcollect/orders/api/v1/order?orderNumber=";
-                        string user = "srvgncops";
-                        string password = "j16pLfqk23pk";
-                        ClickAndCollectOrderResult clickandcollectResponse = new ClickAndCollectOrderResult();
+                        var supplyid = db.SupplyOrder.Where(w => w.RequestId == modelo.requestId).Select(s => s.Id).FirstOrDefault();
+                        var lista_carriers = CarrierService.GetAllCarrierPriority(supplyid, (int)modelo.requestId);
+                        
+                        if (lista_carriers != null)
+                        {
+                            modelo.carriers = new List<ViewModelOrdenCarriers>();
+
+                            foreach (var item in lista_carriers)
+                            {
+                                var data_carrier = db.CarriersCatalog.Where(w => w.Id == item.CarrierId).FirstOrDefault();
+                                if (data_carrier != null) {
+                                    modelo.carriers.Add(new ViewModelOrdenCarriers()
+                                    {
+                                        CarrierId = item.CarrierId,
+                                        Description = data_carrier.ShortName,
+                                        Logo = $"logo_{data_carrier.ShortName}"
+
+                                    });
+                                }
+                                
+                            }
+                        }
+                    }
+
+                }
+                else if (modelo.metodo_entrega == "pickup")
+                {
+                    //llamada json
+                    string URLBase = "https://services.axera.com:9000";
+                    string endpoint = "/cxf/clickandcollect/orders/api/v1/order?orderNumber=";
+                    string user = "srvgncops";
+                    string password = "j16pLfqk23pk";
+                    ClickAndCollectOrderResult clickandcollectResponse = new ClickAndCollectOrderResult();
 
                         using (var client = new HttpClient())
                         {
@@ -1398,7 +1474,7 @@ namespace TorreControl.Controllers
         }
 
 
-        public JsonResult GenerateCarrierGuide(int RequestId)
+        public JsonResult GenerateAutoLabel(int RequestId)
         {
             VMAlert avm = new VMAlert();
             var listaCarrier = new List<PostalCodeAndStoreViewModel>();
@@ -1444,7 +1520,7 @@ namespace TorreControl.Controllers
                         }
                         else if (CarrierService.GetCarrier(item.CarrierId) == "Teiker")
                         {
-                            MoovaMex _TeikerMex = new MoovaMex();
+                            TeikerMex _TeikerMex = new TeikerMex();
                             avm = _TeikerMex.CarrierShipment(orden.Id, orden.ExternalOrderId, RequestId, item.CarrierId);
                             //agregar intento
                             item.intento = 1;
@@ -1489,6 +1565,46 @@ namespace TorreControl.Controllers
             return Json(avm);
         }
 
+        public JsonResult GenerateCarrierLabel(int RequestId,int CarrierId)
+        {
+            VMAlert avm = new VMAlert();
+            var orden = _contextiPick.SupplyOrder.Where(w => w.RequestId == RequestId).FirstOrDefault();
+            var paqueteria = CarrierService.GetCarrier(CarrierId);
+
+            if (ModelState.IsValid)
+            {
+                switch (paqueteria)
+                {
+                    case "DHL":
+                        DhlMex _DhlMex = new DhlMex();
+                        avm = _DhlMex.DhlRate(orden.Id, orden.ExternalOrderId, RequestId);
+                        break;
+                    case "99minutos":
+                        C99MinutosMex _n99MinutosMex = new C99MinutosMex();
+                        avm = _n99MinutosMex.CarrierShipment(orden.Id, orden.ExternalOrderId, RequestId,CarrierId);
+                        break;
+                    case "Teiker":
+                        TeikerMex _TeikerMex = new TeikerMex();
+                        avm = _TeikerMex.CarrierShipment(orden.Id, orden.ExternalOrderId, RequestId,CarrierId);
+                        break;
+                    case "Moova":
+                        MoovaMex _MoovaMex = new MoovaMex();
+                        avm = _MoovaMex.CarrierShipment(orden.Id, orden.ExternalOrderId, RequestId,CarrierId);
+                        break;
+                    default:
+                        avm.success = false;
+                        avm.Message = "No se encuentra disponible el Transportista";
+                        break;
+                }
+                return Json(avm);
+            }
+            else
+            {
+                avm.success = false;
+                avm.Message = "No se encuentra disponible el Transportista";
+                return Json(avm);
+            }
+        }
         [HttpGet]
         public JsonResult HistorialGuias(int RequestId)
         {

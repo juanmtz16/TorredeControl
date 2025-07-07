@@ -327,6 +327,9 @@
     <Compile Include="customer_loyalty_plan.cs">
       <DependentUpon>crmEntity.tt</DependentUpon>
     </Compile>
+    <Compile Include="DestinationType.cs">
+      <DependentUpon>iPick.tt</DependentUpon>
+    </Compile>
     <Compile Include="EOM.Context.cs">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
@@ -393,11 +396,17 @@
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
+    <Compile Include="GroupingReference.cs">
+      <DependentUpon>iPick.tt</DependentUpon>
+    </Compile>
     <Compile Include="HistoricoEstatusRappi.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
     </Compile>
     <Compile Include="Inventario.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
+    </Compile>
+    <Compile Include="InventorySource.cs">
+      <DependentUpon>iPick.tt</DependentUpon>
     </Compile>
     <Compile Include="iPick.Context.cs">
       <AutoGen>True</AutoGen>
@@ -441,6 +450,9 @@
     </Compile>
     <Compile Include="LogEstatusTienda_Alterno.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
+    </Compile>
+    <Compile Include="LogEvent.cs">
+      <DependentUpon>iPick.tt</DependentUpon>
     </Compile>
     <Compile Include="LogEventosRappi.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
@@ -486,12 +498,14 @@
     <Compile Include="Models\DTO\responseTotalForHeaderDTO.cs" />
     <Compile Include="Models\EmailModel.cs" />
     <Compile Include="Models\EstadoPedido.cs" />
+    <Compile Include="Models\ExternalServiceResponse.cs" />
     <Compile Include="Models\InventarioProducto.cs" />
     <Compile Include="Models\MotivosReasignacion.cs" />
     <Compile Include="Models\OrderShip.cs" />
     <Compile Include="Models\PostalCodeAndStoreViewModel.cs" />
     <Compile Include="Models\TipoInventario.cs" />
     <Compile Include="Models\ViewModelOrdenesCanceladas.cs" />
+    <Compile Include="Models\ViewModelOrdenCarriers.cs" />
     <Compile Include="Models\ViewModelOrdenTracking.cs" />
     <Compile Include="Models\ViewModelOrdenProduct.cs" />
     <Compile Include="Models\ProductModel.cs" />
@@ -529,8 +543,12 @@
     <Compile Include="Models\VMRappi.cs" />
     <Compile Include="Models\VMReporteUTF.cs" />
     <Compile Include="Models\VMSinGuia.cs" />
+    <Compile Include="Models\VMSinGuia2.cs" />
     <Compile Include="MotivosRechazos.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
+    </Compile>
+    <Compile Include="OrderTypeCatalog.cs">
+      <DependentUpon>iPick.tt</DependentUpon>
     </Compile>
     <Compile Include="PedidoDetail.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
@@ -554,6 +572,24 @@
       <DependentUpon>iPick.tt</DependentUpon>
     </Compile>
     <Compile Include="PostalCodeAndStore.cs">
+      <DependentUpon>iPick.tt</DependentUpon>
+    </Compile>
+    <Compile Include="PREExternalDestination.cs">
+      <DependentUpon>iPick.tt</DependentUpon>
+    </Compile>
+    <Compile Include="PRERequest.cs">
+      <DependentUpon>iPick.tt</DependentUpon>
+    </Compile>
+    <Compile Include="PRERequestErrors.cs">
+      <DependentUpon>iPick.tt</DependentUpon>
+    </Compile>
+    <Compile Include="PRESuppliedSheet.cs">
+      <DependentUpon>iPick.tt</DependentUpon>
+    </Compile>
+    <Compile Include="PRESupplyOrder.cs">
+      <DependentUpon>iPick.tt</DependentUpon>
+    </Compile>
+    <Compile Include="PRESupplyOrderDetail.cs">
       <DependentUpon>iPick.tt</DependentUpon>
     </Compile>
     <Compile Include="Producto.cs">
@@ -4295,6 +4331,12 @@
     <Content Include="Content\images\AuditRed.png" />
     <Content Include="Content\images\Captura.PNG" />
     <Content Include="Content\images\Captura2.PNG" />
+    <Content Include="Content\images\Carrier\logo_iVoy.png" />
+    <Content Include="Content\images\Carrier\logo_Spidy.png" />
+    <Content Include="Content\images\Carrier\logo_99minutos.png" />
+    <Content Include="Content\images\Carrier\logo_DHL.png" />
+    <Content Include="Content\images\Carrier\logo_Moova.png" />
+    <Content Include="Content\images\Carrier\logo_Teiker.png" />
     <Content Include="Content\images\Consulta_ruta_06.png" />
     <Content Include="Content\images\DeniedProduct.png" />
     <Content Include="Content\images\DSC_0203 v2-min.jpg" />
@@ -4686,6 +4728,7 @@
       <DependentUpon>crmEntity.edmx</DependentUpon>
       <LastGenOutput>crmEntity.cs</LastGenOutput>
     </Content>
+    <Content Include="EmailTemplates\ErrorLogsTemplate.html" />
     <Content Include="EmailTemplates\RetrasoAsignacion.html" />
     <Content Include="EOM.Context.tt">
       <Generator>TextTemplatingFileGenerator</Generator>

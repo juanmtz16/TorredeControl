@@ -75,5 +75,96 @@ namespace TorreControl.Services
             }
             return true;
         }
+
+
+        public async void SendErrorLogNotificationV(string bodyTemplate)
+        {
+            try
+            {
+                var Email_Name = ConfigurationManager.AppSettings["Email_Name"].ToString();
+                var Email_Pass = ConfigurationManager.AppSettings["Email_Pass"].ToString();
+                var Environment = ConfigurationManager.AppSettings["Environment"].ToString();
+                var Email_Host = ConfigurationManager.AppSettings["Email_Host"].ToString();
+                var Email_Dest_Log = ConfigurationManager.AppSettings["Email_Name_Dest_Log"].ToString();
+
+
+                var Email_Port = ConfigurationManager.AppSettings["Email_Port"].ToString();
+                var intEmail_Port = int.Parse(Email_Port);
+                var Email_EnableSsl = ConfigurationManager.AppSettings["Email_EnableSsl"].ToString();
+                var boolEmail_EnableSsl = bool.Parse(Email_EnableSsl);
+                var Email_UseDefaultCredentials = ConfigurationManager.AppSettings["Email_UseDefaultCredentials"].ToString();
+                var boolEmail_UseDefaultCredentials = bool.Parse(Email_UseDefaultCredentials);
+                var fromAddress = new MailAddress(Email_Name, "GNC iRoute");
+                string fromPassword = Email_Pass;
+
+                System.Net.Mail.AlternateView htmlView = System.Net.Mail.AlternateView.CreateAlternateViewFromString(bodyTemplate, null, "text/html");
+                var smtp = new SmtpClient
+                {
+                    Host = Email_Host,
+                    Port = intEmail_Port,
+                    EnableSsl = boolEmail_EnableSsl,
+                    UseDefaultCredentials = boolEmail_UseDefaultCredentials,
+                    DeliveryMethod = SmtpDeliveryMethod.Network,
+                    Credentials = new NetworkCredential(fromAddress.Address, fromPassword)
+                };
+
+                var toAddress = new MailAddress(Email_Dest_Log);
+                using (var msg = new MailMessage(fromAddress, toAddress)
+                {
+                    Subject = "Notificación iRoute",
+                    IsBodyHtml = true
+                })
+                {
+                    msg.AlternateViews.Add(htmlView);
+                    smtp.Send(msg);
+                }
+
+                //}
+                // return false;
+            }
+            catch (Exception e)
+            {
+                if (e.InnerException != null)
+                {
+                    Loggs.File_errors(e.InnerException.Message, 1);
+                }
+                else
+                {
+                    Loggs.File_errors(e.Message, 1);
+                }
+            }
+        }
+
+        public string ErrorLogNotificationTemplate(string ExternalOrderId, string message, string innermessage)
+        {
+            try
+            {
+                using (var db = new iRouteEntities())
+                {
+                    var baseDir = AppDomain.CurrentDomain.BaseDirectory;
+                    var TemplatePath = Path.Combine(baseDir, "EmailTemplates", "ErrorLogsTemplate.html");
+                    string body = File.ReadAllText(TemplatePath);
+                    body = body.Replace("_RequestId_", ExternalOrderId.ToString());
+                    body = body.Replace("_Message_", message);
+                    body = body.Replace("_InnerMessage_", innermessage);
+                    body = body.Replace("_ActualDate_", DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
+                    return body;
+                }
+            }
+            catch (Exception e)
+            {
+                if (e.InnerException != null)
+                {
+                    Loggs.File_errors(e.InnerException.Message, 1);
+                    return "";
+                }
+                else
+                {
+                    Loggs.File_errors(e.Message, 1);
+                    return "";
+                }
+            }
+        }
+
     }
 }

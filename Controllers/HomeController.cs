@@ -34,6 +34,9 @@ using System.Xml.Serialization;
 using TorreControl.OrderServiceWS;
 using OrderServ = TorreControl.Services;
 using Microsoft.AspNetCore.Mvc;
+using Antlr.Runtime.Tree;
+using Newtonsoft.Json;
+using System.Net;
 
 namespace TorreControl.Controllers
 {
@@ -1739,8 +1742,8 @@ namespace TorreControl.Controllers
             }
 
             ViewBag.dropMotivos = dropMotivos;
-            ViewBag.MotivosGrafica = JsonSerializer.Serialize(vlMotivosGrafica.ToArray());
-            ViewBag.CantMotivos = JsonSerializer.Serialize(CantMotivos.ToArray());
+            ViewBag.MotivosGrafica = System.Text.Json.JsonSerializer.Serialize(vlMotivosGrafica.ToArray());
+            ViewBag.CantMotivos = System.Text.Json.JsonSerializer.Serialize(CantMotivos.ToArray());
             ViewBag.motivos = listamotivos;
             ViewBag.FechaIni = "" + prmFechaIni.Year.ToString() + "-" + prmFechaIni.Month.ToString("D2") + "-" + prmFechaIni.Day.ToString("D2");
             ViewBag.FechaFin = "" + prmFechaFin.Year.ToString() + "-" + prmFechaFin.Month.ToString("D2") + "-" + prmFechaFin.Day.ToString("D2");
@@ -4585,8 +4588,8 @@ namespace TorreControl.Controllers
                         so.StartDateSupply as FechaInicio,
                         so.EndDateSupplied as FechaFinal,
                         sosc.ShortName as EstatusSupplyOrder,
-                        req.SourceId as TiendaVende,
-                        req.OrderSourceId as TiendaSurte,
+                        req.OrderSourceId as TiendaVende,
+                        req.SourceId as TiendaSurte,
                         reqec.ShortName as EstatusSurtido,
                         (
                             SELECT TOP 1 g.estatus_gnc
@@ -4664,60 +4667,43 @@ namespace TorreControl.Controllers
                     ";
                     // 1. Obtener órdenes base (de eom_reserve_transaction)
                     string queryOrdenes = @"
-                   SELECT DISTINCT cust_order_no, transaction_date
-                    FROM BDPROEPSQL16.me_xpr_01.dbo.eom_reserve_transaction ERT
-                    WHERE CONVERT(DATE, ERT.transaction_date) >= CONVERT(DATE, DATEADD(WEEK, -1, GETDATE()))
-                    AND NOT EXISTS (
-                        SELECT *
-                        FROM SupplyOrder SO
-                        WHERE SO.OrderTypeId = 1
-                        AND CONVERT(DATE, SO.CreatedDate) >= CONVERT(DATE, DATEADD(WEEK, -1, GETDATE()))
-                        AND SUBSTRING(SO.ExternalOrderId, CHARINDEX('|', SO.ExternalOrderId) + 1, 100) = ERT.cust_order_no
-                    )
-                    AND ERT.transaction_cancelled = 0";
+                    select 
+                         preso.Id as Id_SupplyOrder,
+	                     prereq.id as Id_RequestId,
+                         preso.ExternalOrderId as ExternalOrderId,
+                         SUBSTRING(preso.ExternalOrderId, CHARINDEX('|', preso.ExternalOrderId) + 1, 100) AS NumeroOrden,
+	                     press.OrderDate as FechaCreacion,
+	                     sosc.ShortName as EstatusSupplyOrder,
+                         prereq.OrderSourceId as TiendaVende,
+                         prereq.SourceId as TiendaSurte,
+	                     press.PayMethod AS MetodoPago,
+                         preed.ExternalId as Correo,
+                         preed.Name as Cliente,
+                         preed.Phone as Telefono,
+                         preed.State as Estado,
+                         preed.City as Ciudad,
+                         preed.Street as Street,
+                         preed.Suburb as Suburb,
+                         preed.Number as Number,
+                         preed.PostalCode as CodigoPostal,
+                         preed.AddressReference as Referencia,
+	                     prere.ErrorMessage as MotivoError
+                    from PRESupplyOrder as preso
+                     LEFT JOIN PRESuppliedSheet press ON press.RequestId = preso.RequestId
+                     LEFT JOIN SupplyOrderStatusCatalog sosc ON preso.StatusId = sosc.Id
+                     LEFT JOIN PRERequest prereq ON prereq.Id = preso.RequestId
+                     LEFT JOIN PREExternalDestination preed ON preed.SupplyOrderId = preso.Id
+                     LEFT JOIN PRERequestErrors prere ON prere.RequestId = prereq.Id
+                    where ExternalOrderId not in (select ExternalOrderId from SupplyOrder)
+                    ";
 
-                    var ordenesMerch = await db.Database.SqlQuery<VMordermerch>(queryOrdenes).ToListAsync();
                     var ordenesIpick = await db.Database.SqlQuery<VMSinGuia>(queryOrdenIpick).ToListAsync();
-
-                    //if (!ordenesMerch.Any() && !ordenesIpick.Any())
-                    //    return Json(new { success = false, mensaje = "No se encontraron órdenes." }, JsonRequestBehavior.AllowGet);
-
-                    // 2. Obtener ordenes eom (HeaderPickUp)
-                    string queryHeaderPickUp = @"
-                    SELECT DISTINCT OrderNumber 
-                    FROM [BDPROSCSQL01\MSSQLINTERNA].EOMNotify.dbo.EOMNotification_HeaderPickUp
-                    WHERE OrderDate >= CONVERT(DATE, DATEADD(WEEK, -1, GETDATE()))";
-
-                    var ordenesEOMP = await db.Database.SqlQuery<string>(queryHeaderPickUp).ToListAsync();
-
-                    // 3. Obtener ordenes eom (Header)
-                    string queryHeader = @"
-                    SELECT DISTINCT orden_number 
-                    FROM [BDPROSCSQL01\MSSQLINTERNA].EOMNotify.dbo.EOMNotification_Header
-                    WHERE fecha_creacion >= CONVERT(DATE, DATEADD(WEEK, -1, GETDATE()))
-                    AND order_type = 'pickup'";
-                    var ordenesEOMH = await db.Database.SqlQuery<string>(queryHeader).ToListAsync();
-
-                    // 4. Unir todas las eom
-                    var ordenesEOM = ordenesEOMP
-                        .Concat(ordenesEOMH)
-                        .Distinct()
-                        .ToHashSet();
-
-                    // 5. Filtrar en memoria (simulando NOT IN)
-                    var ordenes = ordenesMerch
-                        .Where(o =>
-                            !ordenesEOM.Contains(o.cust_order_no) &&
-                            o.transaction_date <= DateTime.Now.AddMinutes(-15)) // Solo las que pasen de 15 minutos de tiempo de creación
-                        .ToList();
-
-                    //if (!ordenes.Any())
-                    //    return Json(new { success = false, mensaje = "Todas las órdenes ya han sido notificadas." }, JsonRequestBehavior.AllowGet);
+                    var ordenesPREIpick = await db.Database.SqlQuery<VMSinGuia2>(queryOrdenes).ToListAsync();
 
                     // 6. Consultar órdenes en PedidoHeader
                     using (var db2 = new iRouteEntities())
                     {
-                        var custOrderNos = ordenes.Select(o => o.cust_order_no).ToList();
+                        var custOrderNos = ordenesPREIpick.Select(o => o.NumeroOrden).ToList();
 
                         var ordenesExpress = db2.PedidoHeader
                             .Where(ph => custOrderNos.Contains(ph.no_pedido))
@@ -4726,23 +4712,23 @@ namespace TorreControl.Controllers
                             .ToList();
 
                         // 7. Asignar el campo 'metodo'
-                        foreach (var orden in ordenes)
+                        foreach (var orden in ordenesPREIpick)
                         {
-                            orden.metodo = ordenesExpress.Contains(orden.cust_order_no) ? "Entrega Express" : "Entrega Estandar";
+                            orden.MetodoEnvio = ordenesExpress.Contains(orden.NumeroOrden) ? "Entrega Express" : "Entrega Estandar";
                         }
                     }
 
                     // 8. Calcular totales por método
-                    var totalOrdenes = ordenes.Count() + ordenesIpick.Count();
+                    var totalOrdenes = ordenesPREIpick.Count() + ordenesIpick.Count();
                     var totalOrdenesIpick = ordenesIpick.Count();
-                    var totalEnvioExpress = ordenes.Count(o => o.metodo == "Entrega Express");
-                    var totalEnvioEstandar = ordenes.Count(o => o.metodo == "Entrega Estandar");
+                    var totalEnvioExpress = ordenesPREIpick.Count(o => o.MetodoEnvio == "Entrega Express");
+                    var totalEnvioEstandar = ordenesPREIpick.Count(o => o.MetodoEnvio == "Entrega Estandar");
 
                     // 9. Retornar resultado con totales
                     return Json(new
                     {
                         success = true,
-                        ord = ordenes,
+                        ord = ordenesPREIpick,
                         totalOrdenesIpick,
                         ordenesIpick,
                         totalOrdenes,
@@ -4816,29 +4802,173 @@ namespace TorreControl.Controllers
 
 
         [HttpPost]
-        public JsonResult ActualizarDireccionOrden(int idSupplyOrder, string calle, string numero, string colonia, string ciudad, string estado, string codigoPostal)
+        public JsonResult ActualizarDireccionOrden(int idSupplyOrder, string calle, string numero, string colonia, string ciudad, string estado, string codigoPostal, bool esPre)
         {
             try
             {
                 using (var db = new iPickEntities())
                 {
-                    var destino = db.ExternalDestination
-                        .FirstOrDefault(x => x.SupplyOrder.Id == idSupplyOrder);
-
-                    if (destino == null)
+                    if (esPre)
                     {
-                        return Json(new { success = false, message = "Destino no encontrado para la orden." });
+                        var destino = db.PREExternalDestination.FirstOrDefault(x => x.PRESupplyOrder.Id == idSupplyOrder);
+                        if (destino == null)
+                        {
+                            return Json(new { success = false, message = "Destino no encontrado para la orden." });
+                        }
+
+                        destino.Street = calle;
+                        destino.Number = numero;
+                        destino.Suburb = colonia;
+                        destino.City = ciudad;
+                        destino.State = estado;
+                        destino.PostalCode = codigoPostal;
+
+                        // Cargar la orden y sus detalles relacionados
+                        var orden = db.PRESupplyOrder
+                            .Include("PRERequest.PRESuppliedSheet")
+                            .Include("PRESupplyOrderDetail")
+                            .FirstOrDefault(o => o.Id == idSupplyOrder);
+
+                        if (orden == null)
+                        {
+                            return Json(new { success = false, message = "Orden no encontrada después de actualizar." });
+                        }
+
+                        var request = orden.PRERequest;
+                        var suppliedSheet = request.PRESuppliedSheet.FirstOrDefault();
+
+                        // Obtener DestinationName desde DestinationType
+                        var destinationType = db.DestinationType.FirstOrDefault(d => d.DestinationId == request.DestinationId);
+
+                        // Obtener OrderType ShortName
+                        var orderType = db.OrderTypeCatalog.FirstOrDefault(t => t.Id == orden.OrderTypeId);
+
+                        // Obtener GroupingReference Name
+                        var groupingRef = db.GroupingReference.FirstOrDefault(g => g.Id == orden.GroupingReferenceId);
+
+                        // Obtener SourceName desde InventorySource
+                        var inventorySource = db.InventorySource.FirstOrDefault(s => s.SourceId == request.SourceId);
+                        var inventoryOrderSourceId = db.InventorySource.FirstOrDefault(s => s.SourceId == request.OrderSourceId);
+
+                        var resultado = new
+                        {
+                            Description = request.Description,
+                            InventorySource = new
+                            {
+                                Id = request.SourceId,
+                                Name = inventorySource?.SourceName ?? request.SourceId
+                            },
+                            OrderSource = new
+                            {
+                                Id = request.OrderSourceId ?? "null algoo",
+                                Name = inventoryOrderSourceId?.SourceName ?? request.SourceId
+                            },
+                            Destination = new
+                            {
+                                Id = request.DestinationId,
+                                Name = destinationType?.DestinationName ?? "CLIENTE algoo"
+                            },
+                            SuppliedSheet = new
+                            {
+                                Barcode = suppliedSheet?.Barcode,
+                                OrderDate = suppliedSheet?.OrderDate.HasValue == true
+                                ? suppliedSheet.OrderDate.Value.ToString("yyyy-MM-ddTHH:mm:ss")
+                                : DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss"),
+                                PayMethod = suppliedSheet?.PayMethod ?? "Método no identificado",
+                                Subtotal = suppliedSheet?.Subtotal ?? 0,
+                                Discount = suppliedSheet?.Discount ?? 0,
+                                ShippingCosts = suppliedSheet?.ShippingCosts ?? 0,
+                                IVA = suppliedSheet?.IVA ?? 0,
+                                Total = suppliedSheet?.Total ?? 0
+                            },
+                            Orders = new[]
+                            {
+                                new
+                                {
+                                    OrderType = new
+                                    {
+                                        Id = orden.OrderTypeId,
+                                        Name = orderType?.ShortName ?? "EOM algoo"
+                                    },
+                                    GroupingReference = groupingRef?.Name ?? "ECOMMERCE algoo",
+                                    ExternalOrderId = orden.ExternalOrderId,
+                                    ExternalDestination = new
+                                    {
+                                        Id = destino.ExternalId,
+                                        Name = destino.Name,
+                                        Phone = destino.Phone,
+                                        State = destino.State,
+                                        City = destino.City,
+                                        Street = destino.Street,
+                                        Suburb = destino.Suburb,
+                                        Number = destino.Number,
+                                        PostalCode = destino.PostalCode,
+                                        AddressReference = destino.AddressReference
+                                    },
+                                    Products = orden.PRESupplyOrderDetail.Select(p => new
+                                    {
+                                        Sku = p.SKU,
+                                        ToSend = p.ToSendQtty,
+                                        ToCancel = 0,
+                                        Price = p.Price,
+                                        ExternalItemId = p.ExternalItemID,
+                                        UnitDiscount = p.UnitDiscount,
+                                        UnitIVA = p.UnitIVA,
+                                        UnitVits = p.UnitVits,
+                                        TrackingNumber = (string)null,
+                                        CarrierId = (string)null,
+                                        CarrierName = (string)null,
+                                        EndSuppliedDate = p.CreatedDate.HasValue
+                                        ? p.CreatedDate.Value.ToString("yyyy-MM-ddTHH:mm:ss")
+                                        : DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss")
+                                    }).ToList(),
+                                    TotalUnits = orden.RequestQtty
+                                }
+                            }
+                        };
+
+                        string error;
+                        int? folio;
+                        bool enviado = EnviarJsonExterno(resultado, out error, out folio);
+
+                        if (enviado)
+                        {
+                            db.SaveChanges();
+                            return Json(new
+                            {
+                                success = true,
+                                message = $"Dirección actualizada y enviada correctamente. Folio recibido: {folio}",
+                                json = resultado
+                            });
+                        }
+                        else
+                        {
+                            return Json(new
+                            {
+                                success = false,
+                                message = "Intenta Nuevamente:  " + error,
+                                json = resultado
+                            });
+                        }
+                    } 
+                    else
+                    {
+                        var destino = db.ExternalDestination.FirstOrDefault(x => x.SupplyOrder.Id == idSupplyOrder);
+                        if (destino == null)
+                        {
+                            return Json(new { success = false, message = "Destino no encontrado para la orden." });
+                        }
+
+                        destino.Street = calle;
+                        destino.Number = numero;
+                        destino.Suburb = colonia;
+                        destino.City = ciudad;
+                        destino.State = estado;
+                        destino.PostalCode = codigoPostal;
+
+                        db.SaveChanges();
+                        return Json(new { success = true, message = "Dirección actualizada correctamente." });
                     }
-
-                    destino.Street = calle;
-                    destino.Number = numero;
-                    destino.Suburb = colonia;
-                    destino.City = ciudad;
-                    destino.State = estado;
-                    destino.PostalCode = codigoPostal;
-
-                    db.SaveChanges();
-                    return Json(new { success = true, message = "Dirección actualizada correctamente." });
                 }
             }
             catch (Exception ex)
@@ -4846,6 +4976,44 @@ namespace TorreControl.Controllers
                 return Json(new { success = false, message = "Error al actualizar la orden: " + ex.Message });
             }
         }
+        private bool EnviarJsonExterno(object jsonData, out string errorMessage, out int? folio)
+        {
+            errorMessage = null;
+            folio = null;
+
+            try
+            {
+                using (var client = new WebClient())
+                {
+                    client.Headers[HttpRequestHeader.ContentType] = "application/json";
+                    string jsonString = JsonConvert.SerializeObject(jsonData);
+                    string url = "http://172.21.1.217/ipick/Service/NewRequest";
+
+                    string response = client.UploadString(url, "POST", jsonString);
+
+                    var parsed = JsonConvert.DeserializeObject<ExternalServiceResponse>(response);
+
+                    if (parsed.Status < 0)
+                    {
+                        errorMessage = errorMessage = parsed.Details.Error ?? "Error desconocido del servicio externo.";
+                        return false;
+                    }
+
+                    if (parsed.Details != null && parsed.Details.Folio != null)
+                    {
+                        folio = (int)parsed.Details.Folio;
+                    }
+
+                    return true;
+                }
+            }
+            catch (Exception ex)
+            {
+                errorMessage = "Error técnico al llamar al servicio externo: " + ex.Message;
+                return false;
+            }
+        }
+
 
         public ActionResult FlujoOTD(DateTime? fechaIni, DateTime? fechaFin)
         {

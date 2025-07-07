@@ -39,5 +39,7 @@ namespace TorreControl
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<ExternalDestination_Ipick> ExternalDestination { get; set; }
         public virtual Request Request { get; set; }
+        public virtual GroupingReference GroupingReference { get; set; }
+        public virtual OrderTypeCatalog OrderTypeCatalog { get; set; }
     }
 }

@@ -622,6 +622,7 @@ namespace TorreControl.Services
                     {
                         // Obtener guias anterirores
                         var guias_anteriores = db.ShipmentTrackings.Where(x => x.RequestId == RequestId).ToList();
+                        var tracking = db.TrackShipmentCarrier.Where(x => x.RequestId == RequestId).ToList();
 
                         //  Si existen guias, guardarlas en el historial
                         if (guias_anteriores.Any())
@@ -642,6 +643,11 @@ namespace TorreControl.Services
                                     ExpirationDate = DateTime.Now,
                                     Attempt = GetNextAttemptNumber(RequestId, db)
                                 });
+                            }
+
+                            if (tracking != null)
+                            {
+                                db.TrackShipmentCarrier.RemoveRange(tracking);
                             }
 
                             // Eliminar guias existentes despues de respaldar info
@@ -673,11 +679,13 @@ namespace TorreControl.Services
                     {
                         transaction.Rollback();
 
-                        var errorMessage = $"Error al insertar RequestId: {RequestId}, nueva guía: {_carrierShipmentResponse.trackingId}";
+                        var errorMessage = $"Error al insertar RequestId: {RequestId}, ShipmentIdentificationNumber: {_carrierShipmentResponse.trackingId}, GraphicImage: {_carrierShipmentResponse.pdf}";
                         var saveJsonError = SaveErrorLogs(ex.Message, errorMessage);
 
-                        System.Diagnostics.Debug.WriteLine($"CarrierSaveNewShipmentTracking Error: {ex}");
 
+                        System.Diagnostics.Debug.WriteLine($"CarrierSaveNewShipmentTracking Error: {ex}");
+                        EmailService email = new EmailService();
+                        email.SendErrorLogNotificationV(email.ErrorLogNotificationTemplate(RequestId.ToString(), "Error al guardar guia", errorMessage + $" carrierId:{CarrierId} TRACKING_NUMBER:{_carrierShipmentResponse.internalKey?.ToString() ?? string.Empty}" ));
                         return false;
                     }
                 }
@@ -1196,13 +1204,13 @@ namespace TorreControl.Services
             var db = DBHelper.GetDatabase();
             try
             {
-                //LogEvent log = new LogEvent
-                //{
-                //    LogDate = DateTime.Now,
-                //    LogErrorMessage = ErrorMessage,
-                //    LogMessageUser = UserMessage
-                //};
-                //db.LogEvents.Add(log);
+                LogEvent log = new LogEvent
+                {
+                    LogDate = DateTime.Now,
+                    LogErrorMessage = ErrorMessage,
+                    LogMessageUser = UserMessage
+                };
+                db.LogEvent.Add(log);
 
                 return db.SaveChanges() > 0;
             }

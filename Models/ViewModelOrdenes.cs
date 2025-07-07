@@ -62,5 +62,8 @@ namespace TorreControl.Models
 
         /*historial tracking*/
         public List<ViewModelOrdenTracking> tracking { get; set; }
+
+        /*listado carries disponibles*/
+        public List<ViewModelOrdenCarriers> carriers { get; set; }
     }
 }
