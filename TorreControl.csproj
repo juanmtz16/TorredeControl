@@ -5057,6 +5057,7 @@
     <Content Include="Views\Ventas\VentasPorCanal.cshtml" />
     <Content Include="Views\Home\PickPack.cshtml" />
     <Content Include="Views\EnvioEstandar\ConsultaPedidosMag.cshtml" />
+    <Content Include="Views\Home\RepInfoArt.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

@@ -3461,7 +3461,6 @@ namespace TorreControl.Controllers
 
         public ActionResult DetalleRecuperadasOrden(string No_pedido)
         {
-            // Crea el ViewModel para almacenar el número de pedido
             VMOrdRec detalle = new VMOrdRec();
             detalle.Productos = new List<VMdetprod>();  // Inicializamos la lista de productos
 
@@ -3472,8 +3471,10 @@ namespace TorreControl.Controllers
                 //EOMNotification_Detail productos = new EOMNotification_Detail();
 
 
-                pedido = db.EOMNotification_Header.Where(W => W.orden_number == No_pedido).FirstOrDefault();
-                //productos = db.EOMNotification_Detail.Where(W => W.order_number == No_pedido).FirstOrDefault();
+                pedido = db.EOMNotification_Header
+                    .Where(W => W.orden_number == No_pedido)
+                    .OrderByDescending(w => w.order_date) // ordenar por fecha descendente
+                    .FirstOrDefault(); // tomar el más reciente
 
                 if (pedido != null)
                 {
@@ -4145,7 +4146,10 @@ namespace TorreControl.Controllers
         {
             return View();
         }
-
+        public ActionResult RepInfoArt()
+        {
+            return View();
+        }
         public ActionResult InventarioGrupal()
         {
             List<ATARI_LOCATION_REGION_ZONE_V> tiendas = new List<ATARI_LOCATION_REGION_ZONE_V>();
