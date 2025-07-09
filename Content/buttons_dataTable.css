@@ -4,11 +4,11 @@
     padding: 2px !important;
 }
 
-.btn-custom-dark {
+/*.btn-custom-dark {
     color: #fff !important;
     background-color: #212529 !important;
     border-color: #212529 !important;
-}
+}*/
 
 .dt-input {
     /* border-radius: 10px !important;
@@ -27,16 +27,19 @@
     background-color: #f0ad4e !important;
     color: #fff !important;
     border-color: #f0ad4e !important;
+    border-radius: 10px;
 }
 
 .btn-custom-dark-excel:hover {
     background-color: #1cba63 !important;
     color: #fff !important;
     border-color: #1cba63 !important;
+    border-radius: 10px;
 }
 
 .btn-custom-dark-pdf:hover {
     background-color: #ef4844 !important;
     color: #fff !important;
     border-color: #ef4844 !important;
+    border-radius: 10px;
 }

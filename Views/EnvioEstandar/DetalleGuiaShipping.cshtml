@@ -51,7 +51,7 @@
             </div>
         </div>
 
-        @if (ViewBag.Tienda_ID != 0)
+        @*@if (ViewBag.Tienda_ID != 0)
         {
             <h3>Origen</h3>
             <label>Tienda: @Model.tienda.store_code - @Model.tienda.description</label>
@@ -62,17 +62,17 @@
             <label>Telefono: @Model.tienda.phone</label>
             <label>Email: @Model.tienda.email</label>
             <label>Horarios: @Model.tienda.opening_hour : @Model.tienda.closing_hour</label>
-        }
+        }*@
 
-        <h3>Destino</h3>
+        @*<h3>Destino</h3>*@
         @*<label>Cliente: @Model.externalDestination.nombre @Model.externalDestination.apellido</label>*@
-        <label>Direccion: @Model.direccion_destino</label>
+        @*<label>Direccion: @Model.direccion_destino</label>*@
         @*<label>@Model.externalDestination.address2</label>*@
         @*<label>@Model.externalDestination.ciudad, @Model.externalDestination.estado</label>
         <label>@Model.externalDestination.codigo_postal</label>
         <label>Telefono: @Model.externalDestination.telefono</label>
         <label>Email: @Model.externalDestination.email</label>*@
-        <h3>Tracking</h3>
+        @*<h3>Tracking</h3>*@
         @*@foreach (var m in ViewBag.Seguimiento)
         {
             <label class="control-label">
@@ -391,9 +391,10 @@ window.initMap = initMap;
 
     .parent {
         display: grid;
-        grid-template-columns: repeat(5, 1fr);
-        grid-template-rows: repeat(5, 1fr);
-        gap: 8px;
+        grid-template-columns: repeat(8, 1fr);
+        grid-template-rows: repeat(1, 1fr);
+        grid-column-gap: 0px;
+        grid-row-gap: 0px;
     }
 
     .div5 {

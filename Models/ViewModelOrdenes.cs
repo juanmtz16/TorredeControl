@@ -9,7 +9,6 @@ namespace TorreControl.Models
     {
         public int? requestId { get; set; }
         public string orden { get; set; }
-        public DateTime? fecha_orden { get; set; }
         public string metodo_compra { get; set; }
         public string ciudad_compra { get; set; }
         public string cliente_nombre { get; set; }
@@ -20,7 +19,6 @@ namespace TorreControl.Models
         public int? piezas { get; set; }
         public float? tiempo_preparacion { get; set; }
         public float? tiempo_recoleccion { get; set; }
-        public DateTime? fecha_recolectada { get; set; }
         public string id_tienda_surtido { get; set; }
         public string desc_tienda_surtido { get; set; }
 
@@ -28,7 +26,6 @@ namespace TorreControl.Models
         public string numero_guia { get; set; }
         public float? tiempo_transito { get; set; }
         public float? tiempo_total { get; set; }
-        public DateTime? fecha_entrega { get; set; }
         public decimal? total_orden { get; set; }
         public string metodo_pago { get; set; }
         public string desc_carrier { get; set; }
@@ -45,9 +42,15 @@ namespace TorreControl.Models
         public string paqueteria { get; set; }
 
         public string arch_guia { get; set; }
+        public string tracking_url { get; set; }
 
-        // public string membresia { get; set; }
-        // public string tienda_ubicacion { get; set; }
+        public Nullable<System.DateTime> fecha_orden { get; set; }
+        public Nullable<System.DateTime> fecha_con_guia { get; set; }
+        public Nullable<System.DateTime> fecha_surtido { get; set; }
+        public Nullable<System.DateTime> fecha_recolectada { get; set; }
+        public Nullable<System.DateTime> fecha_entrega { get; set; }
+
+         public string tienda_ubicacion { get; set; }
 
         // Propiedades formateadas como string ISO
         public string fecha_orden_str => fecha_orden?.ToString("yyyy-MM-ddTHH:mm:ss");
@@ -59,5 +62,8 @@ namespace TorreControl.Models
 
         /*historial tracking*/
         public List<ViewModelOrdenTracking> tracking { get; set; }
+
+        /*listado carries disponibles*/
+        public List<ViewModelOrdenCarriers> carriers { get; set; }
     }
 }

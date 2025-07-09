@@ -364,34 +364,14 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
             <PropertyRef Name="id" />
           </Key>
           <Property Name="id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
-          <Property Name="Username" Type="varchar" MaxLength="50" />
+          <Property Name="Username" Type="varchar" MaxLength="20" />
           <Property Name="Password" Type="varchar(max)" />
           <Property Name="Perfil_ID" Type="int" />
         </EntityType>
-        <Association Name="FK__Subcatego__categ__656C112C">
-          <End Role="Categoria" Type="Self.Categoria" Multiplicity="0..1" />
-          <End Role="Subcategoria" Type="Self.Subcategoria" Multiplicity="*" />
-          <ReferentialConstraint>
-            <Principal Role="Categoria">
-              <PropertyRef Name="id" />
-            </Principal>
-            <Dependent Role="Subcategoria">
-              <PropertyRef Name="category_id" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
         <Function Name="GetStoreDistanceList" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
           <Parameter Name="LAT" Type="float" Mode="In" />
           <Parameter Name="LNG" Type="float" Mode="In" />
           <Parameter Name="customer_zipcode" Type="varchar" Mode="In" />
-        </Function>
-        <Function Name="SP_GetTopTiendasSinInventario" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
-          <Parameter Name="FechaIni" Type="datetime" Mode="In" />
-          <Parameter Name="FechaFin" Type="datetime" Mode="In" />
-        </Function>
-        <Function Name="SP_ReporteDesgloseReasignadasSinInventario" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
-          <Parameter Name="FechaIni" Type="datetime" Mode="In" />
-          <Parameter Name="FechaFin" Type="datetime" Mode="In" />
         </Function>
         <Function Name="SP_ReporteDiarioEntregas" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
           <Parameter Name="FechaIni" Type="datetime" Mode="In" />
@@ -452,10 +432,6 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
     [Usuarios].[Perfil_ID] AS [Perfil_ID]
     FROM [dbo].[Usuarios] AS [Usuarios]</DefiningQuery>
           </EntitySet>
-          <AssociationSet Name="FK__Subcatego__categ__656C112C" Association="Self.FK__Subcatego__categ__656C112C">
-            <End Role="Categoria" EntitySet="Categoria" />
-            <End Role="Subcategoria" EntitySet="Subcategoria" />
-          </AssociationSet>
         </EntityContainer>
       </Schema></edmx:StorageModels>
     <!-- CSDL content -->
@@ -796,7 +772,7 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
             <PropertyRef Name="id" />
           </Key>
           <Property Name="id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
-          <Property Name="Username" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+          <Property Name="Username" Type="String" MaxLength="20" FixedLength="false" Unicode="false" />
           <Property Name="Password" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
           <Property Name="Perfil_ID" Type="Int32" />
         </EntityType>
@@ -859,12 +835,6 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
             <End Role="Categoria" EntitySet="Categoria" />
             <End Role="Subcategoria" EntitySet="Subcategoria" />
           </AssociationSet>
-          <FunctionImport Name="spOrdersDetail_Express" ReturnType="Collection(iRouteModel.spOrdersDetail_Express_Result)">
-            <Parameter Name="fecha_inicial" Mode="In" Type="String" />
-            <Parameter Name="fecha_final" Mode="In" Type="String" />
-            <Parameter Name="no_pedido" Mode="In" Type="String" />
-            <Parameter Name="status" Mode="In" Type="Int32" />
-          </FunctionImport>
           <FunctionImport Name="SP_GetTopTiendasSinInventario" ReturnType="Collection(iRouteModel.SP_GetTopTiendasSinInventario_Result)">
             <Parameter Name="FechaIni" Mode="In" Type="DateTime" />
             <Parameter Name="FechaFin" Mode="In" Type="DateTime" />
@@ -872,6 +842,12 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
           <FunctionImport Name="SP_ReporteDesgloseReasignadasSinInventario" ReturnType="Collection(iRouteModel.SP_ReporteDesgloseReasignadasSinInventario_Result)">
             <Parameter Name="FechaIni" Mode="In" Type="DateTime" />
             <Parameter Name="FechaFin" Mode="In" Type="DateTime" />
+          </FunctionImport>
+          <FunctionImport Name="spOrdersDetail_Express" ReturnType="Collection(iRouteModel.spOrdersDetail_Express_Result)">
+            <Parameter Name="fecha_inicial" Mode="In" Type="String" />
+            <Parameter Name="fecha_final" Mode="In" Type="String" />
+            <Parameter Name="no_pedido" Mode="In" Type="String" />
+            <Parameter Name="status" Mode="In" Type="Int32" />
           </FunctionImport>
         </EntityContainer>
         <ComplexType Name="GetStoreDistanceList_Result">
@@ -941,42 +917,6 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <ComplexType Name="spOrdersDetail_Express_Result">
-          <Property Type="String" Name="orden" Nullable="true" MaxLength="100" />
-          <Property Type="DateTime" Name="fecha_orden" Nullable="true" Precision="16" />
-          <Property Type="String" Name="metodo_compra" Nullable="false" MaxLength="15" />
-          <Property Type="String" Name="ciudad_compra" Nullable="true" MaxLength="255" />
-          <Property Type="String" Name="cliente_nombre" Nullable="true" MaxLength="511" />
-          <Property Type="String" Name="cliente_correo" Nullable="true" MaxLength="255" />
-          <Property Type="String" Name="cliente_telefono" Nullable="true" MaxLength="255" />
-          <Property Type="String" Name="cliente_direccion" Nullable="false" MaxLength="1031" />
-          <Property Type="Int32" Name="piezas" Nullable="true" />
-          <Property Type="DateTime" Name="fecha_recolectada" Nullable="true" Precision="16" />
-          <Property Type="String" Name="metodo_entrega" Nullable="false" MaxLength="8" />
-          <Property Type="String" Name="numero_guia" Nullable="true" MaxLength="255" />
-          <Property Type="DateTime" Name="fecha_entrega" Nullable="true" Precision="16" />
-          <Property Type="String" Name="estatus_gnc" Nullable="true" MaxLength="100" />
-          <Property Type="Decimal" Name="total_orden" Nullable="true" Precision="19" />
-          <Property Type="String" Name="tienda_origen" Nullable="false" MaxLength="16" />
-          <Property Type="String" Name="tienda_surtido" Nullable="false" MaxLength="113" />
-          <Property Type="String" Name="requestId" Nullable="false" MaxLength="1" />
-          <Property Type="String" Name="paqueteria" Nullable="true" MaxLength="200" />
-          <Property Type="String" Name="metodo_pago" Nullable="true" MaxLength="50" />
-          <Property Type="Decimal" Name="T1_Tiempo_en_que_llega_la_orden" Nullable="false" Precision="17" Scale="6" />
-          <Property Type="Decimal" Name="TO2_Tiempo_de_procesamiento_surtido" Nullable="true" Precision="14" Scale="2" />
-          <Property Type="Decimal" Name="TO3_Tiempo_de_generacion_de_guia" Nullable="true" Precision="14" Scale="2" />
-          <Property Type="Decimal" Name="T4_Tiempo_de_recoleccion" Nullable="false" Precision="17" Scale="6" />
-          <Property Type="Decimal" Name="T5_Tiempo_de_tránsito" Nullable="true" Precision="23" Scale="13" />
-          <Property Type="Int32" Name="Pedido_entregado" Nullable="false" />
-          <Property Type="String" Name="sla_carrier" Nullable="false" MaxLength="1" />
-          <Property Type="String" Name="sla_gnc" Nullable="false" MaxLength="1" />
-          <Property Type="Int32" Name="id_tienda_surtido" Nullable="true" />
-          <!-- <Property Type="String" Name="membresia" Nullable="false" MaxLength="14" /> -->
-          <!-- <Property Type="String" Name="tienda_ubicacion" Nullable="false" MaxLength="783" /> -->
-          <Property Type="Decimal" Name="Tiempo_Real" Nullable="true" Precision="29" Scale="13" />
-          <Property Type="Int32" Name="entregados_a_tiempo_carrier" Nullable="false" />
-          <Property Type="Int32" Name="entregados_a_tiempo_gnc" Nullable="false" />
-        </ComplexType>
         <ComplexType Name="SP_GetTopTiendasSinInventario_Result">
           <Property Type="String" Name="TiendaAnalizada" Nullable="true" MaxLength="308" />
           <Property Type="Int32" Name="cant" Nullable="true" />
@@ -990,6 +930,39 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
           <Property Type="Int32" Name="ordenado" Nullable="false" />
           <Property Type="Int32" Name="inventario_teorico" Nullable="false" />
           <Property Type="Int32" Name="Diferencia" Nullable="true" />
+        </ComplexType>
+        <ComplexType Name="spOrdersDetail_Express_Result">
+          <Property Type="String" Name="orden" Nullable="true" MaxLength="100" />
+          <Property Type="String" Name="metodo_compra" Nullable="false" MaxLength="15" />
+          <Property Type="String" Name="ciudad_compra" Nullable="true" MaxLength="255" />
+          <Property Type="String" Name="cliente_nombre" Nullable="true" MaxLength="511" />
+          <Property Type="String" Name="cliente_correo" Nullable="true" MaxLength="255" />
+          <Property Type="String" Name="cliente_telefono" Nullable="true" MaxLength="255" />
+          <Property Type="String" Name="cliente_direccion" Nullable="false" MaxLength="1031" />
+          <Property Type="Int32" Name="piezas" Nullable="true" />
+          <Property Type="String" Name="metodo_entrega" Nullable="false" MaxLength="8" />
+          <Property Type="String" Name="numero_guia" Nullable="true" MaxLength="255" />
+          <Property Type="String" Name="estatus_gnc" Nullable="true" MaxLength="100" />
+          <Property Type="Decimal" Name="total_orden" Nullable="true" Precision="19" />
+          <Property Type="String" Name="tienda_origen" Nullable="false" MaxLength="16" />
+          <Property Type="String" Name="tienda_surtido" Nullable="false" MaxLength="113" />
+          <Property Type="String" Name="requestId" Nullable="false" MaxLength="1" />
+          <Property Type="String" Name="paqueteria" Nullable="true" MaxLength="200" />
+          <Property Type="String" Name="metodo_pago" Nullable="true" MaxLength="50" />
+          <Property Type="DateTime" Name="fecha_orden" Nullable="true" Precision="16" />
+          <Property Type="DateTime" Name="fecha_con_guia" Nullable="true" Precision="23" />
+          <Property Type="DateTime" Name="fecha_surtido" Nullable="true" Precision="23" />
+          <Property Type="DateTime" Name="fecha_recolectada" Nullable="true" Precision="16" />
+          <Property Type="DateTime" Name="fecha_entrega" Nullable="true" Precision="16" />
+          <Property Type="Int32" Name="Pedido_entregado" Nullable="false" />
+          <Property Type="String" Name="sla_carrier" Nullable="false" MaxLength="1" />
+          <Property Type="String" Name="sla_gnc" Nullable="false" MaxLength="1" />
+          <Property Type="Int32" Name="id_tienda_surtido" Nullable="true" />
+          <Property Type="String" Name="membresia" Nullable="false" MaxLength="14" />
+          <Property Type="String" Name="tienda_ubicacion" Nullable="false" MaxLength="783" />
+          <Property Type="String" Name="tracking_url" Nullable="true" MaxLength="255" />
+          <Property Type="String" Name="opening_hour" Nullable="false" />
+          <Property Type="String" Name="closing_hour" Nullable="false" />
         </ComplexType>
       </Schema>
     </edmx:ConceptualModels>
@@ -1433,7 +1406,6 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
             <ResultMapping>
               <ComplexTypeMapping TypeName="iRouteModel.spOrdersDetail_Express_Result">
                 <ScalarProperty Name="orden" ColumnName="orden" />
-                <ScalarProperty Name="fecha_orden" ColumnName="fecha_orden" />
                 <ScalarProperty Name="metodo_compra" ColumnName="metodo_compra" />
                 <ScalarProperty Name="ciudad_compra" ColumnName="ciudad_compra" />
                 <ScalarProperty Name="cliente_nombre" ColumnName="cliente_nombre" />
@@ -1441,10 +1413,8 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
                 <ScalarProperty Name="cliente_telefono" ColumnName="cliente_telefono" />
                 <ScalarProperty Name="cliente_direccion" ColumnName="cliente_direccion" />
                 <ScalarProperty Name="piezas" ColumnName="piezas" />
-                <ScalarProperty Name="fecha_recolectada" ColumnName="fecha_recolectada" />
                 <ScalarProperty Name="metodo_entrega" ColumnName="metodo_entrega" />
                 <ScalarProperty Name="numero_guia" ColumnName="numero_guia" />
-                <ScalarProperty Name="fecha_entrega" ColumnName="fecha_entrega" />
                 <ScalarProperty Name="estatus_gnc" ColumnName="estatus_gnc" />
                 <ScalarProperty Name="total_orden" ColumnName="total_orden" />
                 <ScalarProperty Name="tienda_origen" ColumnName="tienda_origen" />
@@ -1452,46 +1422,22 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
                 <ScalarProperty Name="requestId" ColumnName="requestId" />
                 <ScalarProperty Name="paqueteria" ColumnName="paqueteria" />
                 <ScalarProperty Name="metodo_pago" ColumnName="metodo_pago" />
-                <ScalarProperty Name="T1_Tiempo_en_que_llega_la_orden" ColumnName="T1_Tiempo_en_que_llega_la_orden" />
-                <ScalarProperty Name="TO2_Tiempo_de_procesamiento_surtido" ColumnName="TO2_Tiempo_de_procesamiento_surtido" />
-                <ScalarProperty Name="TO3_Tiempo_de_generacion_de_guia" ColumnName="TO3_Tiempo_de_generacion_de_guia" />
-                <ScalarProperty Name="T4_Tiempo_de_recoleccion" ColumnName="T4_Tiempo_de_recoleccion" />
-                <ScalarProperty Name="T5_Tiempo_de_tránsito" ColumnName="T5_Tiempo de tránsito" />
+                <ScalarProperty Name="fecha_orden" ColumnName="fecha_orden" />
+                <ScalarProperty Name="fecha_con_guia" ColumnName="fecha_con_guia" />
+                <ScalarProperty Name="fecha_surtido" ColumnName="fecha_surtido" />
+                <ScalarProperty Name="fecha_recolectada" ColumnName="fecha_recolectada" />
+                <ScalarProperty Name="fecha_entrega" ColumnName="fecha_entrega" />
                 <ScalarProperty Name="Pedido_entregado" ColumnName="Pedido_entregado" />
                 <ScalarProperty Name="sla_carrier" ColumnName="sla_carrier" />
                 <ScalarProperty Name="sla_gnc" ColumnName="sla_gnc" />
                 <ScalarProperty Name="id_tienda_surtido" ColumnName="id_tienda_surtido" />
-                <!-- <ScalarProperty Name="membresia" ColumnName="membresia" /> -->
-                <!-- <ScalarProperty Name="tienda_ubicacion" ColumnName="tienda_ubicacion" /> -->
-                <ScalarProperty Name="Tiempo_Real" ColumnName="Tiempo_Real" />
-                <ScalarProperty Name="entregados_a_tiempo_carrier" ColumnName="entregados_a_tiempo_carrier" />
-                <ScalarProperty Name="entregados_a_tiempo_gnc" ColumnName="entregados_a_tiempo_gnc" />
+                <ScalarProperty Name="membresia" ColumnName="membresia" />
+                <ScalarProperty Name="tienda_ubicacion" ColumnName="tienda_ubicacion" />
+                <ScalarProperty Name="tracking_url" ColumnName="tracking_url" />
               </ComplexTypeMapping>
             </ResultMapping>
           </FunctionImportMapping>
-          <FunctionImportMapping FunctionImportName="SP_GetTopTiendasSinInventario" FunctionName="iRouteModel.Store.SP_GetTopTiendasSinInventario">
-            <ResultMapping>
-              <ComplexTypeMapping TypeName="iRouteModel.SP_GetTopTiendasSinInventario_Result">
-                <ScalarProperty Name="TiendaAnalizada" ColumnName="TiendaAnalizada" />
-                <ScalarProperty Name="cant" ColumnName="cant" />
-              </ComplexTypeMapping>
-            </ResultMapping>
-          </FunctionImportMapping>
-          <FunctionImportMapping FunctionImportName="SP_ReporteDesgloseReasignadasSinInventario" FunctionName="iRouteModel.Store.SP_ReporteDesgloseReasignadasSinInventario">
-            <ResultMapping>
-              <ComplexTypeMapping TypeName="iRouteModel.SP_ReporteDesgloseReasignadasSinInventario_Result">
-                <ScalarProperty Name="Orden" ColumnName="Orden" />
-                <ScalarProperty Name="FechaOrden" ColumnName="FechaOrden" />
-                <ScalarProperty Name="TiendaAnalizada" ColumnName="TiendaAnalizada" />
-                <ScalarProperty Name="sku" ColumnName="sku" />
-                <ScalarProperty Name="description" ColumnName="description" />
-                <ScalarProperty Name="ordenado" ColumnName="ordenado" />
-                <ScalarProperty Name="inventario_teorico" ColumnName="inventario_teorico" />
-                <ScalarProperty Name="Diferencia" ColumnName="Diferencia" />
-              </ComplexTypeMapping>
-            </ResultMapping>
-          </FunctionImportMapping>
-        </EntityContainerMapping>
+          </EntityContainerMapping>
       </Mapping>
     </edmx:Mappings>
   </edmx:Runtime>
