@@ -206,7 +206,13 @@
                                                     <option value="express">Express</option>
                                                     <option value="pickup">Pickup</option>
                                                 </select>
-                                                <label for="sel_metodo" style="font-size:12px;">Metodo de entrega</label>
+                                                <label for="sel_metodo" style="font-size:12px;">Método de entrega</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-lg-2 col-md-2">
+                                            <div class="form-floating">
+                                                @Html.DropDownList("vlMetodoCompra", ((IEnumerable<SelectListItem>)ViewBag.MetodosCompra).Select(m => new SelectListItem { Text = m.Text.ToString(), Value = m.Value.ToString() }), new { @class = "form-select", id = "sel_metodo_compra" })
+                                                <label for="floatingSelectGrid" style="font-size:12px;">Método de compra</label>
                                             </div>
                                         </div>
                                         <div class="col-lg-2 col-md-2">
@@ -410,7 +416,7 @@
             var params = new URLSearchParams({
                 requestId: reg.requestId,
                 orden: reg.orden,
-                metodo_entrega: reg.metodo_entrega,
+                metodo_entrega: reg.metodo_entrega ?? "all",
                 fecha_orden: formatearFecha(reg.fecha_orden, 'yyyy-MM-dd')
             });
             console.log("fecha ==> ", formatearFecha(reg.fecha_orden, 'yyyy-MM-dd'));
@@ -553,6 +559,7 @@
             prmFechaIni: $('#FechaDesde').val(),
             prmFechaFin: $('#FechaHasta').val(),
             sel_estatus: $('#sel_estatus').val(),
+            sel_metodo_compra: $('#sel_metodo_compra').val(),
             sel_metodo: $('#sel_metodo').val()
         };
 
@@ -573,6 +580,7 @@
             prmFechaIni: $('#FechaDesde').val(),
             prmFechaFin: $('#FechaHasta').val(),
             sel_estatus: $('#sel_estatus').val(),
+            sel_metodo_compra: $('#sel_metodo_compra').val(),
             sel_metodo: $('#sel_metodo').val()
         };
         cargarDatos(parametros);

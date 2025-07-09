@@ -577,7 +577,7 @@
                                     </tr>
                                 </thead>
                                 <tbody class="" role="rowgroup">
-                                    @if (Model.products.Count > 0 && Model.products[0] != null)
+                                    @if (Model?.products?.Count > 0)
                                     {
                                         foreach (var productos in Model.products)
                                         {
