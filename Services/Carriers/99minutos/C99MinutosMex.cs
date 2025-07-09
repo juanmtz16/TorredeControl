@@ -169,6 +169,7 @@ namespace TorreControl.Services.Carriers
                                     {
                                         _AlertViewModel.Message = $"Guía generada exitosamente '{trackingIds.TrimEnd(',', ' ')}', ahora puedes realizar su impresion.";
                                         _AlertViewModel.Type = "success";
+                                        _AlertViewModel.success = true;
 
 
                                         //lista de no. de guias generadas

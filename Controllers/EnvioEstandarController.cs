@@ -415,7 +415,7 @@ namespace TorreControl.Controllers
                 {
                     encontrado = false,
                     mensaje = "Excepción general atrapada",
-                    detalle = ex.Message,
+                    detalle = ex.Message +" "+ex.InnerException,
                     stacktrace = ex.StackTrace
                 }, JsonRequestBehavior.AllowGet);
             }
@@ -1718,7 +1718,7 @@ namespace TorreControl.Controllers
                 }
 
                 // Consulta pedidos Express (solo si se incluye en el filtro)
-                if ((sel_metodo == "all" || sel_metodo == "express") && sel_estatus != "40")
+                if ((sel_metodo == "all" || sel_metodo == "express" || sel_metodo == "Next day") && sel_estatus != "40")
                 {
                     await Task.Run(() =>
                     {
