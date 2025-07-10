@@ -5,6 +5,16 @@
     <!-- SSDL content -->
     <edmx:StorageModels>
     <Schema Namespace="iRouteModel.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+        <EntityType Name="Carrier_Pickup_Limit">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="carrierId" Type="int" Nullable="false" />
+          <Property Name="value" Type="int" Nullable="false" />
+          <Property Name="descriptionValue" Type="nvarchar" MaxLength="25" Nullable="false" />
+          <Property Name="active" Type="int" />
+        </EntityType>
         <EntityType Name="Categoria">
           <Key>
             <PropertyRef Name="id" />
@@ -324,6 +334,14 @@
           <Property Name="inicioIncidencia" Type="datetime" />
           <Property Name="fechaRecoleccion" Type="datetime" />
         </EntityType>
+        <EntityType Name="SLA_Status">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="textContent" Type="nchar" MaxLength="40" Nullable="false" />
+          <Property Name="active" Type="int" Nullable="false" />
+        </EntityType>
         <EntityType Name="Subcategoria">
           <Key>
             <PropertyRef Name="id" />
@@ -364,22 +382,10 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
             <PropertyRef Name="id" />
           </Key>
           <Property Name="id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
-          <Property Name="Username" Type="varchar" MaxLength="50" />
+          <Property Name="Username" Type="varchar" MaxLength="20" />
           <Property Name="Password" Type="varchar(max)" />
           <Property Name="Perfil_ID" Type="int" />
         </EntityType>
-        <Association Name="FK__Subcatego__categ__656C112C">
-          <End Role="Categoria" Type="Self.Categoria" Multiplicity="0..1" />
-          <End Role="Subcategoria" Type="Self.Subcategoria" Multiplicity="*" />
-          <ReferentialConstraint>
-            <Principal Role="Categoria">
-              <PropertyRef Name="id" />
-            </Principal>
-            <Dependent Role="Subcategoria">
-              <PropertyRef Name="category_id" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
         <Function Name="GetStoreDistanceList" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
           <Parameter Name="LAT" Type="float" Mode="In" />
           <Parameter Name="LNG" Type="float" Mode="In" />
@@ -416,6 +422,7 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
           <Parameter Name="status" Type="int" Mode="In" />
         </Function>
         <EntityContainer Name="iRouteModelStoreContainer">
+          <EntitySet Name="Carrier_Pickup_Limit" EntityType="Self.Carrier_Pickup_Limit" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Categoria" EntityType="Self.Categoria" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="ConfigRappi" EntityType="Self.ConfigRappi" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Estado" EntityType="Self.Estado" Schema="dbo" store:Type="Tables" />
@@ -442,6 +449,7 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
           <EntitySet Name="Perfil_Usuarios" EntityType="Self.Perfil_Usuarios" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Producto" EntityType="Self.Producto" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="RappiIncidencias" EntityType="Self.RappiIncidencias" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="SLA_Status" EntityType="Self.SLA_Status" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Subcategoria" EntityType="Self.Subcategoria" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Tienda" EntityType="Self.Tienda" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Usuarios" EntityType="Self.Usuarios" store:Type="Tables" store:Schema="dbo">
@@ -452,10 +460,6 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
     [Usuarios].[Perfil_ID] AS [Perfil_ID]
     FROM [dbo].[Usuarios] AS [Usuarios]</DefiningQuery>
           </EntitySet>
-          <AssociationSet Name="FK__Subcatego__categ__656C112C" Association="Self.FK__Subcatego__categ__656C112C">
-            <End Role="Categoria" EntitySet="Categoria" />
-            <End Role="Subcategoria" EntitySet="Subcategoria" />
-          </AssociationSet>
         </EntityContainer>
       </Schema></edmx:StorageModels>
     <!-- CSDL content -->
@@ -796,7 +800,7 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
             <PropertyRef Name="id" />
           </Key>
           <Property Name="id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
-          <Property Name="Username" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+          <Property Name="Username" Type="String" MaxLength="20" FixedLength="false" Unicode="false" />
           <Property Name="Password" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
           <Property Name="Perfil_ID" Type="Int32" />
         </EntityType>
@@ -873,6 +877,8 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
             <Parameter Name="FechaIni" Mode="In" Type="DateTime" />
             <Parameter Name="FechaFin" Mode="In" Type="DateTime" />
           </FunctionImport>
+          <EntitySet Name="Carrier_Pickup_Limit" EntityType="iRouteModel.Carrier_Pickup_Limit" />
+          <EntitySet Name="SLA_Status" EntityType="iRouteModel.SLA_Status" />
         </EntityContainer>
         <ComplexType Name="GetStoreDistanceList_Result">
           <Property Type="String" Name="description" Nullable="true" MaxLength="255" />
@@ -988,6 +994,24 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
           <Property Type="Int32" Name="inventario_teorico" Nullable="false" />
           <Property Type="Int32" Name="Diferencia" Nullable="true" />
         </ComplexType>
+        <EntityType Name="Carrier_Pickup_Limit">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="carrierId" Type="Int32" Nullable="false" />
+          <Property Name="value" Type="Int32" Nullable="false" />
+          <Property Name="descriptionValue" Type="String" Nullable="false" MaxLength="25" FixedLength="false" Unicode="true" />
+          <Property Name="active" Type="Int32" />
+        </EntityType>
+        <EntityType Name="SLA_Status">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="textContent" Type="String" Nullable="false" MaxLength="40" FixedLength="true" Unicode="true" />
+          <Property Name="active" Type="Int32" Nullable="false" />
+        </EntityType>
       </Schema>
     </edmx:ConceptualModels>
     <!-- C-S mapping content -->
@@ -1483,6 +1507,26 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
               </ComplexTypeMapping>
             </ResultMapping>
           </FunctionImportMapping>
+          <EntitySetMapping Name="Carrier_Pickup_Limit">
+            <EntityTypeMapping TypeName="iRouteModel.Carrier_Pickup_Limit">
+              <MappingFragment StoreEntitySet="Carrier_Pickup_Limit">
+                <ScalarProperty Name="active" ColumnName="active" />
+                <ScalarProperty Name="descriptionValue" ColumnName="descriptionValue" />
+                <ScalarProperty Name="value" ColumnName="value" />
+                <ScalarProperty Name="carrierId" ColumnName="carrierId" />
+                <ScalarProperty Name="id" ColumnName="id" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="SLA_Status">
+            <EntityTypeMapping TypeName="iRouteModel.SLA_Status">
+              <MappingFragment StoreEntitySet="SLA_Status">
+                <ScalarProperty Name="active" ColumnName="active" />
+                <ScalarProperty Name="textContent" ColumnName="textContent" />
+                <ScalarProperty Name="id" ColumnName="id" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
           </EntityContainerMapping>
       </Mapping>
     </edmx:Mappings>

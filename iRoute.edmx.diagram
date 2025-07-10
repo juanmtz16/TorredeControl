@@ -35,6 +35,8 @@
         <EntityTypeShape EntityType="iRouteModel.Categoria" Width="1.5" PointX="15.375" PointY="1" />
         <EntityTypeShape EntityType="iRouteModel.Subcategoria" Width="1.5" PointX="17.625" PointY="0.875" />
         <AssociationConnector Association="iRouteModel.FK__Subcatego__categ__656C112C" />
+        <EntityTypeShape EntityType="iRouteModel.Carrier_Pickup_Limit" Width="1.5" PointX="15.375" PointY="3.75" />
+        <EntityTypeShape EntityType="iRouteModel.SLA_Status" Width="1.5" PointX="5.375" PointY="15.75" />
       </Diagram>
     </edmx:Diagrams>
   </edmx:Designer>
