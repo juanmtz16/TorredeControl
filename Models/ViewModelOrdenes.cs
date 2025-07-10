@@ -50,7 +50,8 @@ namespace TorreControl.Models
         public Nullable<System.DateTime> fecha_recolectada { get; set; }
         public Nullable<System.DateTime> fecha_entrega { get; set; }
 
-         public string tienda_ubicacion { get; set; }
+        public string tienda_ubicacion { get; set; }
+        public string cumplimiento_recolec { get; set; }
 
         // Propiedades formateadas como string ISO
         public string fecha_orden_str => fecha_orden?.ToString("yyyy-MM-ddTHH:mm:ss");
