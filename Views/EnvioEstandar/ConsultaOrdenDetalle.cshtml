@@ -167,14 +167,6 @@
                 <div class="section">
                     <h3>Seleccionar Paquetería</h3>
                     <div class="carrier-buttons">
-                        @*@foreach (var item in Model.carriers)
-                            {
-                                <button type="button" class="btn-carrier" id="btn-carrier" onclick="generarGuiaCarrierEspecifico(@Model.requestId,@item.CarrierId)">
-                                    <div class="carrier-logo @item.Logo"></div>
-                                    <span>@item.Description</span>
-                                </button>
-
-                            }*@
                         @if (Model.metodo_entrega == "estándar" || Model.metodo_entrega == "shipping")
                         {
                             foreach (var item in Model.carriers)
@@ -188,12 +180,6 @@
                     </div>
                 </div>
             </div>
-
-            @*<div class="form-group">
-                    <button id="btn_generacr" type="button" onclick="guardarNuevoCarrier(@Model.requestId)">
-                        <span class="btngenera-text">Generar guia</span>
-                    </button>
-                </div>*@
 
             <div class="table-responsive">
                 <table id="dataTable" class="table table-striped">
@@ -227,11 +213,12 @@
             <button class="btn btn-danger icon-center" type="button" style="display: none;">
                 <i class='bx  bx-x'></i> Cancelar
             </button>
-            <button class="btn btn-warning icon-center" type="button" style="display: none;">
-                <i class='bx  bx-store-alt'></i> Reasignar tienda
-            </button>
-            @if (Model.metodo_entrega == "shipping" && !new string[] { "Pendiente", "Cancelada", "Devolucion"
-                        }.Contains(Model.estatus))
+            @if(Model.metodo_entrega == "shipping") {
+                <button class="btn btn-warning icon-center" type="button">
+                    <i class='bx  bx-store-alt'></i> Reasignar tienda UTF
+                </button>
+            }
+            @if (Model.metodo_entrega == "shipping" && !new string[] { "Surtida", "Pendiente", "Cancelada", "Devolucion" }.Contains(Model.estatus))
             {
                 <button class="btn btn-warning icon-center" type="button"
                         onclick="abrirRCarrier(@Model.numero_guia,@Model.requestId)">
