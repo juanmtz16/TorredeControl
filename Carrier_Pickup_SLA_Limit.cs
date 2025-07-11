@@ -12,12 +12,14 @@ namespace TorreControl
     using System;
     using System.Collections.Generic;
     
-    public partial class Carrier_Pickup_Limit
+    public partial class Carrier_Pickup_SLA_Limit
     {
         public int id { get; set; }
         public int carrierId { get; set; }
-        public int value { get; set; }
-        public string descriptionValue { get; set; }
-        public Nullable<int> active { get; set; }
+        public int valuePickup { get; set; }
+        public string descriptionValuePickup { get; set; }
+        public int valueSLA { get; set; }
+        public string descriptionValueSLA { get; set; }
+        public int active { get; set; }
     }
 }

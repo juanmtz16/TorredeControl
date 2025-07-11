@@ -97,7 +97,7 @@
     }
     else
     {
-        colorEstatus = "#17a2c8";
+        colorEstatus = "#ffa12c";
     }
 
     var urlGuia = "";
@@ -485,8 +485,8 @@
                                    onclick="btnDetalleGuia('@Model.orden','@Model.metodo_entrega','@Model.requestId','@Model.cliente_direccion','@Model.id_tienda_surtido','@Model.paqueteria')"
                                    style="text-decoration: none; cursor: pointer;">
                                     @(String.IsNullOrEmpty(Model.cliente_direccion)
-                                                                    ? "N/A"
-                                                                    : Model.cliente_direccion.Substring(0, 40) + "...")
+                                        ? "N/A"
+                                        : Model.cliente_direccion.Length > 40 ? Model.cliente_direccion.Substring(0, 40) + "..." : Model.cliente_direccion)
                                     <i class="bx bx-location" style="font-size: 18px"></i>
                                 </a>
                             </span>

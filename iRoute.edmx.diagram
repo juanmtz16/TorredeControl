@@ -4,7 +4,7 @@
   <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
     <!-- Diagram content (shape and connector positions) -->
     <edmx:Diagrams>
-      <Diagram DiagramId="d6fcfd833a614e8dbc92d85ba1ba9642" Name="Diagram1" ZoomLevel="64">
+      <Diagram DiagramId="d6fcfd833a614e8dbc92d85ba1ba9642" Name="Diagram1" ZoomLevel="109">
         <EntityTypeShape EntityType="iRouteModel.ConfigRappi" Width="1.5" PointX="0.75" PointY="0.75" IsExpanded="true" />
         <EntityTypeShape EntityType="iRouteModel.EstatusPedido" Width="1.5" PointX="2.75" PointY="0.75" IsExpanded="true" />
         <EntityTypeShape EntityType="iRouteModel.EstatusPedido_Alterno" Width="1.5" PointX="0.75" PointY="3.75" IsExpanded="true" />
@@ -35,8 +35,8 @@
         <EntityTypeShape EntityType="iRouteModel.Categoria" Width="1.5" PointX="15.375" PointY="1" />
         <EntityTypeShape EntityType="iRouteModel.Subcategoria" Width="1.5" PointX="17.625" PointY="0.875" />
         <AssociationConnector Association="iRouteModel.FK__Subcatego__categ__656C112C" />
-        <EntityTypeShape EntityType="iRouteModel.Carrier_Pickup_Limit" Width="1.5" PointX="15.375" PointY="3.75" />
         <EntityTypeShape EntityType="iRouteModel.SLA_Status" Width="1.5" PointX="5.375" PointY="15.75" />
+        <EntityTypeShape EntityType="iRouteModel.Carrier_Pickup_SLA_Limit" Width="1.5" PointX="15.375" PointY="3.75" />
       </Diagram>
     </edmx:Diagrams>
   </edmx:Designer>
