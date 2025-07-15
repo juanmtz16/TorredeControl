@@ -277,7 +277,7 @@
 
         <div class="div1-2 custom_container">
             <div class="titulo">
-                <i class='bx  bx-checklist'></i>
+                <i class='bx bx-stopwatch'></i>
                 <span>Seguimiento de pedido</span>
             </div>
             <div class="body-card">
@@ -347,7 +347,7 @@
 
         <div class="div2-2 custom_container">
             <div class="titulo">
-                <i class='bx  bx-department-store'></i>
+                <i class='bx bx-package'></i>
                 <span>Surtido</span>
             </div>
             <div class="row body-card">
@@ -356,9 +356,7 @@
 
                     <div class="detail-row">
                         <span class="detail-label">Estatus:</span>
-                        <div style=" background-color: @colorEstatus; padding: 4px 10px; border-radius: 13px;">
-                            <span class="detail-value" style="color: #fff">@(Model.estatus)</span>
-                        </div>
+                        @Html.Raw(CreateBadge("bx-package", Model.estatus, Model.estatus))
                     </div>
                     @if (Model.metodo_entrega != "pickup")
                     {
@@ -415,17 +413,34 @@
                 <div class="column" style="gap: 18px; display: grid; padding-right: 5%;">
                     <div class="detail-row">
                         <span class="detail-label">T. Preparación:</span>
-                        <span class="detail-value">@Model.tiempo_preparacion hrs</span>
+                        <div>
+                            <span class="detail-value">@Model.tiempo_preparacion hrs</span>
+                            @(Model.metodo_entrega == "pickup"
+                                ? Html.Raw(CreateBadge("bx-stopwatch", Model.estatus_recoleccion, Model.estatus_recoleccion))
+                                : Html.Raw(""))
+                        </div>
                     </div>
                     <div class="detail-row">
                         <span class="detail-label">T. Recolección:</span>
-                        <span class="detail-value">@Model.tiempo_recoleccion hrs</span>
+                        <div>
+                            <span class="detail-value">@Model.tiempo_recoleccion hrs</span>
+                            @(Model.metodo_entrega == "pickup"
+                                ? Html.Raw(CreateBadge("bx-stopwatch", Model.estatus_carrier, Model.estatus_carrier))
+                                : Model.estatus != "Unable to Fulfill"
+                                ? Html.Raw(CreateBadge("bx-stopwatch", Model.estatus_recoleccion, Model.estatus_recoleccion))
+                                : Html.Raw(""))
+                        </div>
                     </div>
                     @if (Model.metodo_entrega != "pickup")
                     {
                         <div class="detail-row">
                             <span class="detail-label">T. Transito:</span>
-                            <span class="detail-value">@Model.tiempo_transito hrs</span>
+                            <div>
+                                <span class="detail-value">@Model.tiempo_transito hrs</span>
+                                @(Model.estatus != "Unable to Fulfill"
+                                    ? Html.Raw(CreateBadge("bx-stopwatch", Model.estatus_carrier, Model.estatus_carrier))
+                                    : Html.Raw(""))
+                            </div>
                         </div>
                     }
                     <div class="detail-row">
@@ -657,10 +672,10 @@
         }
 
         .custom_container .titulo {
-            background: linear-gradient(45deg, #f8f9fa, #f8f9fa);
+            /*            background: linear-gradient(45deg, #f8f9fa, #f8f9fa);*/
             border-radius: 8px 8px 0 0;
             border: none;
-            padding: 6px 14px;
+            padding: 12px 20px 0px;
         }
 
         .custom_container .body-card {
@@ -696,6 +711,14 @@
         grid-template-rows: repeat(1, 1fr);
         grid-column-gap: 0px;
         grid-row-gap: 0px;
+    }
+
+    .badge-forma {
+        padding: 4px 10px;
+        border-radius: 13px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
     }
 
     .div1 {
@@ -871,8 +894,8 @@
         }
 
         .titulo span {
-            font-weight: 500;
-            font-size: 18px;
+            font-weight: 600;
+            font-size: 20px;
             font-family: system-ui;
             padding-left: 8px;
         }
@@ -1097,7 +1120,7 @@
 
             /* Estados de los círculos */
             .timeline-steps .timeline-content .inner-circle.active {
-                background-color: #17a2b8;
+                background-color: #e73b3b;
                 /* Azul celeste para estados completados */
             }
 
@@ -1108,64 +1131,40 @@
 
             /* Efectos de los círculos */
             .timeline-steps .timeline-content .inner-circle.active:before {
-                background-color: #17a2b8;
+                background-color: #e7afaf;
                 opacity: 0.3;
             }
 
             .timeline-steps .timeline-content .inner-circle.inactive:before {
-                background-color: #6c757d;
+                background-color: #b8c1c9;
                 opacity: 0.3;
             }
 
+    .timeline-steps .timeline-step.completed:not(:first-child):before {
+        border-top-color: #e73b3b;
+    }
+
+    .timeline-steps .timeline-step.completed:not(:last-child):after {
+        border-top-color: #e73b3b;
+    }
+
+    .timeline-steps .timeline-step:not(.completed):not(:first-child):before {
+        border-top-color: #6c757d;
+    }
+
+    .timeline-steps .timeline-step:not(.completed):not(:last-child):after {
+        border-top-color: #6c757d;
+    }
+
     /* Estilos de texto para estados completados */
     .timeline-step.completed .timeline-content p.h6:first-of-type {
-        color: #17a2b8;
+        color: #d53d3d;
         font-weight: 600;
     }
 
     /* Estilos de texto para estados no completados */
     .timeline-step:not(.completed) .timeline-content p.h6:first-of-type {
         color: #6c757d;
-    }
-
-    /* ===== LÍNEAS CONECTORAS - TABLET Y DESKTOP ===== */
-    @@media only screen and (min-width: 768px) {
-        /* Líneas después de estados completados */
-        .timeline-steps .timeline-step.completed:not(:last-child):after {
-            border-top-color: #17a2b8;
-        }
-        /* Líneas después de estados no completados */
-        .timeline-steps .timeline-step:not(.completed):not(:last-child):after {
-            border-top-color: #6c757d;
-        }
-        /* Líneas antes de estados completados */
-        .timeline-steps .timeline-step.completed:not(:first-child):before {
-            border-top-color: #17a2b8;
-        }
-        /* Líneas antes de estados no completados */
-        .timeline-steps .timeline-step:not(.completed):not(:first-child):before {
-            border-top-color: #6c757d;
-        }
-    }
-
-    /* ===== LÍNEAS CONECTORAS - PANTALLAS GRANDES ===== */
-    @@media only screen and (min-width: 1500px) {
-        /* Líneas después de estados completados */
-        .timeline-steps .timeline-step.completed:not(:last-child):after {
-            border-top-color: #17a2b8;
-        }
-        /* Líneas después de estados no completados */
-        .timeline-steps .timeline-step:not(.completed):not(:last-child):after {
-            border-top-color: #6c757d;
-        }
-        /* Líneas antes de estados completados */
-        .timeline-steps .timeline-step.completed:not(:first-child):before {
-            border-top-color: #17a2b8;
-        }
-        /* Líneas antes de estados no completados */
-        .timeline-steps .timeline-step:not(.completed):not(:first-child):before {
-            border-top-color: #6c757d;
-        }
     }
 </style>
 
@@ -1924,3 +1923,57 @@
 
 
 </script>
+
+@{
+    string CreateBadge(string iconClass, string text, string tipoEstatus)
+    {
+        var backgroundColor = "";
+        var color = "";
+        var borderColor = "";
+
+        switch (tipoEstatus)
+        {
+            case "Entregada":
+            case "Cumplio":
+                backgroundColor = "#dcfce7";
+                color = "#166534";
+                borderColor = "#9fefbd";
+                break;
+            case "Cancelada":
+            case "No cumple":
+                backgroundColor = "#ffe2e2";
+                color = "#740b0b";
+                borderColor = "#fbb8b8";
+                break;
+            case "Pendiente":
+            case "Surtida":
+            case "Con guia":
+            case "Recolectada":
+            case "Devolucion":
+            case "Unable to Fulfill":
+            case "En proceso":
+                backgroundColor = "#fff5e2";
+                color = "#bb7b06";
+                borderColor = "#e9ca92";
+                break;
+            default:
+                backgroundColor = "#efefee";
+                color = "#646464";
+                borderColor = "#d9d9d9";
+                break;
+        }
+
+        return $@"
+        <div class='badge-forma'
+             style='background-color: {backgroundColor};
+                    border: solid {borderColor} 1px;
+                    padding: 4px 10px;
+                    border-radius: 13px;
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 5px;'>
+            <i class='bx {iconClass}' style='color: {color};'></i>
+            <span style='color: {color}'>{text}</span>
+        </div>";
+    }
+}

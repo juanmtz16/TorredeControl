@@ -10,6 +10,7 @@
             <PropertyRef Name="id" />
           </Key>
           <Property Name="id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="serviceId" Type="int" Nullable="false" />
           <Property Name="carrierId" Type="int" Nullable="false" />
           <Property Name="valuePickup" Type="int" Nullable="false" />
           <Property Name="descriptionValuePickup" Type="varchar" MaxLength="25" Nullable="false" />
@@ -1031,6 +1032,7 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
           <Property Name="valueSLA" Type="Int32" Nullable="false" />
           <Property Name="descriptionValueSLA" Type="String" Nullable="false" MaxLength="25" FixedLength="false" Unicode="false" />
           <Property Name="active" Type="Int32" Nullable="false" />
+          <Property Name="serviceId" Type="Int32" Nullable="false" />
         </EntityType>
       </Schema>
     </edmx:ConceptualModels>
@@ -1539,6 +1541,7 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
           <EntitySetMapping Name="Carrier_Pickup_SLA_Limit">
             <EntityTypeMapping TypeName="iRouteModel.Carrier_Pickup_SLA_Limit">
               <MappingFragment StoreEntitySet="Carrier_Pickup_SLA_Limit">
+                <ScalarProperty Name="serviceId" ColumnName="serviceId" />
                 <ScalarProperty Name="active" ColumnName="active" />
                 <ScalarProperty Name="descriptionValueSLA" ColumnName="descriptionValueSLA" />
                 <ScalarProperty Name="valueSLA" ColumnName="valueSLA" />

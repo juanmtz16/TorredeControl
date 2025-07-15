@@ -21,5 +21,6 @@ namespace TorreControl
         public int valueSLA { get; set; }
         public string descriptionValueSLA { get; set; }
         public int active { get; set; }
+        public int serviceId { get; set; }
     }
 }

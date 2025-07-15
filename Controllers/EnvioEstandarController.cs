@@ -42,6 +42,7 @@ using TorreControl.Services.Carriers;
 using Microsoft.Ajax.Utilities;
 using Newtonsoft.Json.Linq;
 using Renci.SshNet.Common;
+using System.Diagnostics;
 
 namespace TorreControl.Controllers
 {
@@ -949,18 +950,19 @@ namespace TorreControl.Controllers
                             cliente_telefono = ordenDetalle.cliente_telefono,
                             cliente_direccion = ordenDetalle.cliente_direccion,
                             piezas = ordenDetalle.piezas,
-                            tiempo_preparacion = ordenDetalle.tiempo_preparacion,
-                            tiempo_recoleccion = ordenDetalle.tiempo_recoleccion,
                             id_tienda_surtido = ordenDetalle.id_tienda_surtido,
                             desc_tienda_surtido = ordenDetalle.desc_tienda_surtido,
                             metodo_entrega = ordenDetalle.metodo_entrega,
                             numero_guia = ordenDetalle.numero_guia,
+                            tiempo_preparacion = ordenDetalle.tiempo_preparacion,
+                            tiempo_recoleccion = ordenDetalle.tiempo_recoleccion,
                             tiempo_transito = ordenDetalle.tiempo_transito,
                             tiempo_total = ordenDetalle.tiempo_total,
                             total_orden = ordenDetalle.total_orden,
                             metodo_pago = ordenDetalle.metodo_pago,
                             desc_carrier = ordenDetalle.desc_carrier,
                             estatus = ordenDetalle.estatus,
+                            estatus_recoleccion = ordenDetalle.estatus_recoleccion,
                             estatus_carrier = ordenDetalle.estatus_carrier,
                             estatus_id = ordenDetalle.estatus_id,
                             sla_promesa = ordenDetalle.sla_promesa,
@@ -972,7 +974,7 @@ namespace TorreControl.Controllers
                             // Convertir las fechas de string a DateTime
                             fecha_orden = ordenDetalle.fecha_orden,
                             fecha_recolectada = ordenDetalle.fecha_recolectada,
-                            fecha_entrega = ordenDetalle.fecha_entrega
+                            fecha_entrega = ordenDetalle.fecha_entrega,
                         };
                     }
                 }
@@ -1287,8 +1289,16 @@ namespace TorreControl.Controllers
                     }
                 }
 
-
-                Console.WriteLine(modelo);
+                using (var db = new iRouteEntities())
+                {
+                    var procesStatus = new List<SelectListItem>();
+                    var lista_estatus = db.SLA_Status.Where(e => e.active == 1).DefaultIfEmpty().ToList();
+                    foreach (var item in lista_estatus)
+                    {
+                        procesStatus.Add(new SelectListItem { Value = item.id.ToString(), Text = item.textContent });
+                    }
+                    ViewData["procesStatus"] = procesStatus;
+                }
 
                 return View(modelo);
             }
@@ -1824,16 +1834,16 @@ namespace TorreControl.Controllers
             {
                 var dbiRoute = new iRouteEntities();
                 var lista_pedidos_ipick = db.SpOrdersDetail_Estandar(fechaIni.ToString("s"), fechaFin.ToString("s"), orden, sel_estatus_int?.ToString()).ToList();
-                var lista_limite_tiempo_recoleccion = dbiRoute.Carrier_Pickup_SLA_Limit.Where(e => e.active == 1).DefaultIfEmpty().ToList();
+                var lista_limite_tiempo_recoleccion = dbiRoute.Carrier_Pickup_SLA_Limit.Where(e => e.serviceId == 1 && e.active == 1).DefaultIfEmpty().ToList();
                 var lista_SLA_status = dbiRoute.SLA_Status.Where(e => e.active == 1).DefaultIfEmpty().ToList();
 
                 if (lista_pedidos_ipick != null)
                 {
                     pedidos = lista_pedidos_ipick.Select(item =>
                     {
-                        var tiempo_preparacion = (float)Math.Round(CalcularTiempoPreparacion(item.fecha_orden, item.fecha_surtido, String.IsNullOrEmpty(item.opening_hour) ? "0" : item.opening_hour.ToString(), String.IsNullOrEmpty(item.closing_hour) ? "0" : item.closing_hour), 2);
-                        var tiempo_recoleccion = (float)Math.Round(CalcularTiempoRecoleccion(item.fecha_surtido, item.fecha_recolectada), 2);
-                        var tiempo_transito = (float)Math.Round(CalcularTiempoTransito(item.fecha_recolectada, item.fecha_entrega), 2);
+                        var tiempo_preparacion = CalcularTiempoPreparacion(item.fecha_orden, item.fecha_surtido, String.IsNullOrEmpty(item.opening_hour) ? "0" : item.opening_hour.ToString(), String.IsNullOrEmpty(item.closing_hour) ? "0" : item.closing_hour);
+                        var tiempo_recoleccion = CalcularTiempoRecoleccion(item.fecha_surtido, item.fecha_recolectada);
+                        var tiempo_transito = CalcularTiempoTransito(item.fecha_recolectada, item.fecha_entrega);
                         if (item.estatus_gnc == "Cancelada")
                             tiempo_transito = 0f;
                         var tiempo_total = (float)Math.Round((tiempo_preparacion + tiempo_recoleccion + tiempo_transito), 2);
@@ -1903,9 +1913,9 @@ namespace TorreControl.Controllers
                             metodo_pago = (string)item.metodo_pago,
 
                             // Cálculo del tiempo de preparación (fecha_orden a fecha_surtido)
-                            tiempo_preparacion = tiempo_preparacion,
-                            tiempo_recoleccion = tiempo_recoleccion,
-                            tiempo_transito = tiempo_transito,
+                            tiempo_preparacion = (float)Math.Round(tiempo_preparacion, 2),
+                            tiempo_recoleccion = (float)Math.Round(tiempo_recoleccion, 2),
+                            tiempo_transito = (float)Math.Round(tiempo_transito, 2),
                             tiempo_total = tiempo_total,
 
                             estatus_recoleccion = statusTextReco,
@@ -1931,16 +1941,16 @@ namespace TorreControl.Controllers
                 using (var db = new iRouteEntities())
                 {
                     var lista_pedidos_iroute = db.spOrdersDetail_Express(fechaIni.ToString("s"), fechaFin.ToString("s"), orden, sel_estatus_int).ToList();
-                    var lista_limite_tiempo_recoleccion = db.Carrier_Pickup_SLA_Limit.Where(e => e.carrierId == 7 && e.active == 1).Take(1).DefaultIfEmpty().ToList();
+                    var lista_limite_tiempo_recoleccion = db.Carrier_Pickup_SLA_Limit.Where(e => e.serviceId == 2 && e.carrierId == 7 && e.active == 1).Take(1).DefaultIfEmpty().ToList();
                     var lista_SLA_status = db.SLA_Status.Where(e => e.active == 1).DefaultIfEmpty().ToList();
 
                     if (lista_pedidos_iroute != null)
                     {
                         pedidos = lista_pedidos_iroute.Select(item =>
                         {
-                            var tiempo_preparacion = (float)Math.Round(CalcularTiempoPreparacionExpress(item.fecha_orden, item.fecha_surtido, item.opening_hour, item.closing_hour), 2);
-                            var tiempo_recoleccion = (float)Math.Round(CalcularTiempoRecoleccion(item.fecha_surtido, item.fecha_recolectada), 2);
-                            var tiempo_transito = (float)Math.Round(CalcularTiempoTransito(item.fecha_recolectada, item.fecha_entrega), 2);
+                            var tiempo_preparacion = CalcularTiempoPreparacionExpress(item.fecha_orden, item.fecha_surtido, item.opening_hour, item.closing_hour);
+                            var tiempo_recoleccion = CalcularTiempoRecoleccion(item.fecha_surtido, item.fecha_recolectada);
+                            var tiempo_transito = CalcularTiempoTransito(item.fecha_recolectada, item.fecha_entrega);
                             if (item.estatus_gnc == "Cancelada")
                                 tiempo_transito = 0f;
                             var tiempo_total = (float)Math.Round((tiempo_preparacion + tiempo_recoleccion + tiempo_transito), 2);
@@ -1988,9 +1998,9 @@ namespace TorreControl.Controllers
                                 metodo_pago = (string)item.metodo_pago,
 
                                 // Cálculos
-                                tiempo_preparacion = tiempo_preparacion,
-                                tiempo_recoleccion = tiempo_recoleccion,
-                                tiempo_transito = tiempo_transito,
+                                tiempo_preparacion = (float)Math.Round(tiempo_preparacion, 2),
+                                tiempo_recoleccion = (float)Math.Round(tiempo_recoleccion, 2),
+                                tiempo_transito = (float)Math.Round(tiempo_transito, 2),
                                 tiempo_total = tiempo_total,
 
                                 estatus_recoleccion = statusTextReco,
@@ -2052,6 +2062,9 @@ namespace TorreControl.Controllers
             {
                 var db2 = _contextCRM;
 
+                var lista_limite_tiempo_recoleccion = dbIroute.Carrier_Pickup_SLA_Limit.Where(e => e.serviceId == 3 && e.carrierId == 0 && e.active == 1).Take(1).DefaultIfEmpty().ToList();
+                var lista_SLA_status = dbIroute.SLA_Status.Where(e => e.active == 1).DefaultIfEmpty().ToList();
+
                 var resultadosBase = (
                     from t1 in db.EOMNotification_HeaderPickUp.Where(w =>
                         (w.OrderDate.HasValue && w.OrderDate >= fechaIniDate && w.OrderDate <= fechaFinDate) &&
@@ -2094,6 +2107,13 @@ namespace TorreControl.Controllers
 
                 lista_pickup = resultadosConTienda.Select(x =>
                 {
+                    var estatusGNC = (
+                            x.t2?.item_status_id == "4" ? "Pendiente" :
+                            x.t2?.item_status_id == "15" ? "Surtida" :
+                            x.t2?.item_status_id == "17" ? "Entregada" :
+                            x.t2?.item_status_id == "29" ? "Cancelada" :
+                            x.t2?.item_status_description
+                        );
                     // Cálculo del tiempo de preparación
                     float tiempoPreparacion = 0f;
                     if (x.t1.OrderDate.HasValue && x.t2Ready?.fecha_creacion.HasValue == true)
@@ -2128,26 +2148,27 @@ namespace TorreControl.Controllers
                     }
 
                     // Cálculo del tiempo total
-                    float tiempoTotal = 0f;
-                    if (x.t1.OrderDate.HasValue && x.t2Fullfilled?.fecha_creacion.HasValue == true)
-                    {
-                        DateTime fechaOrden = x.t1.OrderDate.Value;
-                        DateTime fechaFulfilled = x.t2Fullfilled.fecha_creacion.Value;
+                    float tiempoTotal = (float)Math.Round((tiempoPreparacion + tiempoRecoleccion), 2);
 
-                        // Aplicar ajuste de horarios si hay información de tienda
-                        if (x.t4?.opening_hour != null && x.t4?.closing_hour != null)
-                        {
-                            DateTime fechaOrdenAjustada = AjustarFechaOrdenConHorarios(fechaOrden, x.t4.opening_hour, x.t4.closing_hour);
-                            TimeSpan diferencia = fechaFulfilled - fechaOrdenAjustada;
-                            tiempoTotal = diferencia.TotalHours >= 0 ? (float)diferencia.TotalHours : 0f;
-                        }
-                        else
-                        {
-                            // Sin información de tienda, usar cálculo normal
-                            TimeSpan diferencia = fechaFulfilled - fechaOrden;
-                            tiempoTotal = (float)diferencia.TotalHours;
-                        }
-                    }
+                    var statusTextPrepa = "";
+                    if (x.t1.OrderDate.HasValue == true && x.t2Ready?.fecha_creacion.HasValue == false && estatusGNC != "Cancelada")
+                        statusTextPrepa = lista_SLA_status[1].textContent; // En proceso
+                    else if (x.t1.OrderDate.HasValue == false || x.t2Ready?.fecha_creacion.HasValue == false)
+                        statusTextPrepa = lista_SLA_status[0].textContent; // N/A
+                    else if ((tiempoPreparacion > lista_limite_tiempo_recoleccion.First().valuePickup))
+                        statusTextPrepa = lista_SLA_status[2].textContent; // No cumplio
+                    else
+                        statusTextPrepa = lista_SLA_status[3].textContent; // Cumplio
+
+                    var statusTextEntreg = "";
+                    if ((x.t2Ready?.fecha_creacion.HasValue == false && x.t2Fullfilled?.fecha_creacion.HasValue == false) || estatusGNC == "Cancelada")
+                        statusTextEntreg = lista_SLA_status[0].textContent; // N/A
+                    else if (x.t2Ready?.fecha_creacion.HasValue == true && x.t2Ready?.fecha_creacion.HasValue == false && estatusGNC != "Cancelada")
+                        statusTextEntreg = lista_SLA_status[1].textContent; // En proceso
+                    else if ((tiempoRecoleccion > (lista_limite_tiempo_recoleccion.First().valueSLA * 24.0)))
+                        statusTextEntreg = lista_SLA_status[2].textContent; // No cumplio
+                    else
+                        statusTextEntreg = lista_SLA_status[3].textContent; // Cumplio
 
                     return new ViewModelOrdenes
                     {
@@ -2168,16 +2189,14 @@ namespace TorreControl.Controllers
                         metodo_entrega = x.t1.MetodoEntrega,
                         piezas = x.t1.TotalPiezas,
                         estatus_id = x.t2?.item_status_id,
-                        estatus = (
-                            x.t2?.item_status_id == "4" ? "Pendiente" :
-                            x.t2?.item_status_id == "15" ? "Surtida" :
-                            x.t2?.item_status_id == "17" ? "Entregada" :
-                            x.t2?.item_status_id == "29" ? "Cancelada" :
-                            x.t2?.item_status_description
-                        ),
+                        estatus = estatusGNC,
                         tiempo_preparacion = (float)Math.Round(tiempoPreparacion, 2),
                         tiempo_recoleccion = (float)Math.Round(tiempoRecoleccion, 2),
-                        tiempo_total = (float)Math.Round(tiempoPreparacion + tiempoRecoleccion, 2),
+                        tiempo_total = tiempoTotal,
+
+                        estatus_recoleccion = statusTextPrepa, // Preparación del producto
+                        estatus_carrier = statusTextEntreg, // Recolección por parte del cliente
+
                         total_orden = x.t1.TotalOrden
                     };
                 }).ToList();
@@ -2316,7 +2335,7 @@ namespace TorreControl.Controllers
         // Método para calcular tiempo de recolección
         private float CalcularTiempoRecoleccion(DateTime? fechaSurtido, DateTime? fechaRecolectada)
         {
-            if (fechaSurtido == null && fechaRecolectada == null)
+            if (fechaSurtido == null)
                 return 0f;
             else if (fechaSurtido != null && fechaRecolectada == null)
                 fechaRecolectada = DateTime.Now;
@@ -2328,7 +2347,7 @@ namespace TorreControl.Controllers
         // Método para calcular tiempo en tránsito
         private float CalcularTiempoTransito(DateTime? fechaRecolectada, DateTime? fechaEntrega)
         {
-            if (fechaRecolectada == null && fechaEntrega == null)
+            if (fechaRecolectada == null)
                 return 0f;
             else if (fechaRecolectada != null && fechaEntrega == null)
                 fechaEntrega = DateTime.Now;
