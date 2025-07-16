@@ -42,6 +42,7 @@ using TorreControl.Services.Carriers;
 using Microsoft.Ajax.Utilities;
 using Newtonsoft.Json.Linq;
 using Renci.SshNet.Common;
+using TorreControl.Services.EOM;
 
 namespace TorreControl.Controllers
 {
@@ -1612,6 +1613,139 @@ namespace TorreControl.Controllers
                 return Json(avm);
             }
         }
+
+        //public JsonResult ReassignStoreUTF(ViewModelOrdenes orden_tc)
+        //{
+        //    Task<VMAlert> avm = new Task<VMAlert>;
+        //    var orden = ObtenerOrdenUTF(orden_tc.orden);
+
+        //    // Validar que la orden que este en estatus UTF
+        //    var valid = orden.order.orderItems.item.All(z => z.ItemStatusId == "40");
+
+        //    // Actualizar estatus de la orden a : Reroute/ No Stock para mandar a nueva tienda
+        //    if (valid) {
+        //        var eom = new EOMOrders();
+        //        var outdata = eom.GetOutModelOrders(orden_tc, orden);
+
+        //        Task<VMAlert> avm = eom.SendUpdateOrdersEOM(outdata);
+
+
+        //    }
+
+        //    return Json(avm);
+        //}
+
+        public async Task<JsonResult> ReassignStoreUTF(string correo, string no_pedido)
+        {
+            try
+            {
+                // Obtener la orden (asumiendo que también puede ser asíncrono)
+                var orden = await ObtenerOrdenAsync(no_pedido);
+
+                // Validar que la orden esté en estatus UTF
+                var valid = orden.order.orderItems.item.All(z => z.ItemStatusId == "40");
+
+                VMAlert avm;
+
+                // Actualizar estatus de la orden a: Reroute/ No Stock para mandar a nueva tienda
+                if (valid)
+                {
+                    var eom = new EOMOrders();
+                    orden.order.OrderCustomer = new OrderServ.OrderCustomer();
+                    orden.order.OrderCustomer.CustomerEmail = correo;
+                    var outdata = eom.GetOutModelOrders(orden);
+
+
+                    avm = await eom.SendUpdateOrdersEOM(outdata);
+
+                    if (avm.success) {
+                        //Actualizar informacion de productos en modal UTF
+                        DetalleOrdenUTF(no_pedido);
+                    }
+                }
+                else
+                {
+                    // La orden no se encuentra con estatus UTF
+                    avm = new VMAlert
+                    {
+                        success = false,
+                        Message = "La orden no está en el estatus UTF requerido"
+                    };
+                }
+
+                return Json(avm);
+            }
+            catch (Exception ex)
+            {
+                // Manejo de errores
+                var errorAlert = new VMAlert
+                {
+                    success = false,
+                    Message = $"Error al procesar la orden: {ex.Message}"
+                };
+
+                return Json(errorAlert);
+            }
+        }
+
+        private async Task<OrderServ.Orders> ObtenerOrdenAsync(string ordenId)
+        {
+            return await Task.Run(() => ObtenerOrdenUTF(ordenId));
+        }
+
+
+        public OrderServ.Orders ObtenerOrdenUTF(string no_pedido) {
+            try
+            {
+                OrderServ.GetConfiguration conf = new OrderServ.GetConfiguration();
+                var client_name = conf.GetClientName_EOM();
+                var guid_soap = conf.GetGUID_EOM();
+
+                OrderServ.Orders result = null;
+                OrderServiceSoapClient client = new OrderServiceSoapClient();
+
+                if (client.InnerChannel.State != System.ServiceModel.CommunicationState.Faulted)
+                {
+                    var exist = client.GetOrderByOrderNumber(client_name, guid_soap, no_pedido, "");
+                    string xml = exist.OuterXml;
+
+                    var serializer = new XmlSerializer(typeof(OrderServ.Orders));
+
+                    using (TextReader reader = new StringReader(xml))
+                    {
+                        result = (OrderServ.Orders)serializer.Deserialize(reader);
+                    }
+                }
+                else
+                {
+                    // Reintentar en caso de fallo
+                    client = new OrderServiceSoapClient();
+                    var exist = client.GetOrderByOrderNumber(client_name, guid_soap, no_pedido, "");
+                    string xml = exist.OuterXml;
+
+                    var serializer = new XmlSerializer(typeof(OrderServ.Orders));
+
+                    using (TextReader reader = new StringReader(xml))
+                    {
+                        result = (OrderServ.Orders)serializer.Deserialize(reader);
+                    }
+                }
+
+                if (result != null && result.order != null)
+                {
+                    return result;
+                }
+                else
+                {
+                    return null;
+                }
+            }
+            catch (Exception ex)
+            {
+               return null;
+            }
+        }
+
         [HttpGet]
         public JsonResult HistorialGuias(int RequestId)
         {
@@ -2197,6 +2331,71 @@ namespace TorreControl.Controllers
 
             return pedidos;
         }
+
+
+        public ActionResult DetalleOrdenUTF(string No_pedido)
+        {
+            VMOrdRec detalle = new VMOrdRec();
+            detalle.Productos = new List<VMdetprod>();  // Inicializamos la lista de productos
+
+            using (var db = new EOMNotifyEntities())
+            //using (var dbProducto = new iRouteEntities())
+            {
+                EOMNotification_Header pedido = new EOMNotification_Header();
+                //EOMNotification_Detail productos = new EOMNotification_Detail();
+
+
+                pedido = db.EOMNotification_Header
+                    .Where(W => W.orden_number == No_pedido)
+                    .OrderByDescending(w => w.order_date) // ordenar por fecha descendente
+                    .FirstOrDefault(); // tomar el más reciente
+
+                if (pedido != null)
+                {
+                    detalle.No_pedido = No_pedido;
+                    detalle.OrderStatus = pedido.OrderStatus;
+                    detalle.Order_date = pedido.order_date;
+                    detalle.Order_type = pedido.order_type;
+                    detalle.Email = pedido.customer_email;
+                    detalle.Nombres = pedido.customer_firstname;
+                    detalle.Apellidos = pedido.customer_lastname;
+                    detalle.Total = Convert.ToDecimal(pedido.order_total);
+
+                    using (var dbProductos = new iRouteEntities())
+                    {
+                        // Obtener la lista de productos
+                        var productos = db.EOMNotification_Detail
+                            .Where(W => W.order_number == No_pedido)
+                            //.GroupBy(p => p.sku)  // Agrupar por SKU
+                            //.Select(g => g.OrderByDescending(p => p.fecha_creacion).FirstOrDefault()) // Tomar el más reciente por fecha_creacion
+                            .ToList();
+
+                        // Agregar cada producto a la lista
+                        foreach (var producto in productos)
+                        {
+                            VMdetprod Productos = new VMdetprod();
+
+                            Productos.SKU = producto.sku;
+                            Productos.Descripcion = dbProductos.Producto.Where(w => w.sku == producto.sku).Select(s => s.description).FirstOrDefault();
+                            Productos.Estatus = producto.item_status_description;
+                            Productos.Cantidad = producto.quantity;
+                            Productos.Precio = Convert.ToDecimal(producto.item_price);
+                            Productos.TotalProducto = Convert.ToDecimal(producto.item_total);
+
+                            detalle.Productos.Add(Productos);
+                        }
+                    }
+
+                }
+                else
+                {
+                    detalle.No_pedido = "Pedido no encontrado"; // Si no se encuentra, muestra un mensaje alternativo
+                }
+            }
+
+            return View(detalle);
+        }
+
 
         // Método para calcular tiempo de preparación
         private float CalcularTiempoPreparacion(DateTime? fechaOrden, DateTime? fechaSurtido, string openingHour, string closingHour)
