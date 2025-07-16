@@ -42,6 +42,7 @@ using TorreControl.Services.Carriers;
 using Microsoft.Ajax.Utilities;
 using Newtonsoft.Json.Linq;
 using Renci.SshNet.Common;
+using System.Diagnostics;
 
 namespace TorreControl.Controllers
 {
@@ -415,7 +416,7 @@ namespace TorreControl.Controllers
                 {
                     encontrado = false,
                     mensaje = "Excepción general atrapada",
-                    detalle = ex.Message +" "+ex.InnerException,
+                    detalle = ex.Message + " " + ex.InnerException,
                     stacktrace = ex.StackTrace
                 }, JsonRequestBehavior.AllowGet);
             }
@@ -465,6 +466,12 @@ namespace TorreControl.Controllers
                 }
                 ViewData["Estatus"] = vlEstatus;
             }
+
+            var vlMetodoCompra = new List<SelectListItem>();
+            vlMetodoCompra.Add(new SelectListItem { Value = "", Text = "Todos" });
+            vlMetodoCompra.Add(new SelectListItem { Value = "Compra en linea", Text = "En linea" });
+            vlMetodoCompra.Add(new SelectListItem { Value = "Compra en tienda", Text = "En tienda" });
+            ViewData["MetodosCompra"] = vlMetodoCompra;
 
             ViewBag.FechaIni = fechaIni.ToString("yyyy-MM-dd");
             ViewBag.FechaFin = fechaFin.ToString("yyyy-MM-dd");
@@ -920,7 +927,7 @@ namespace TorreControl.Controllers
             try
             {
                 DateTime fechaOrdenActual = Convert.ToDateTime(Result.fecha_orden);
-                var jsonResult = await this.ObtenerOrdenes(Result.orden, fechaOrdenActual, fechaOrdenActual, "all", Result.metodo_entrega);
+                var jsonResult = await this.ObtenerOrdenes(Result.orden, fechaOrdenActual, fechaOrdenActual, "all", Result.metodo_entrega, "");
                 dynamic jsonData = jsonResult.Data;
                 ViewModelOrdenes modelo = new ViewModelOrdenes();
                 if (jsonData.success)
@@ -943,18 +950,19 @@ namespace TorreControl.Controllers
                             cliente_telefono = ordenDetalle.cliente_telefono,
                             cliente_direccion = ordenDetalle.cliente_direccion,
                             piezas = ordenDetalle.piezas,
-                            tiempo_preparacion = ordenDetalle.tiempo_preparacion,
-                            tiempo_recoleccion = ordenDetalle.tiempo_recoleccion,
                             id_tienda_surtido = ordenDetalle.id_tienda_surtido,
                             desc_tienda_surtido = ordenDetalle.desc_tienda_surtido,
                             metodo_entrega = ordenDetalle.metodo_entrega,
                             numero_guia = ordenDetalle.numero_guia,
+                            tiempo_preparacion = ordenDetalle.tiempo_preparacion,
+                            tiempo_recoleccion = ordenDetalle.tiempo_recoleccion,
                             tiempo_transito = ordenDetalle.tiempo_transito,
                             tiempo_total = ordenDetalle.tiempo_total,
                             total_orden = ordenDetalle.total_orden,
                             metodo_pago = ordenDetalle.metodo_pago,
                             desc_carrier = ordenDetalle.desc_carrier,
                             estatus = ordenDetalle.estatus,
+                            estatus_recoleccion = ordenDetalle.estatus_recoleccion,
                             estatus_carrier = ordenDetalle.estatus_carrier,
                             estatus_id = ordenDetalle.estatus_id,
                             sla_promesa = ordenDetalle.sla_promesa,
@@ -966,7 +974,9 @@ namespace TorreControl.Controllers
                             // Convertir las fechas de string a DateTime
                             fecha_orden = ordenDetalle.fecha_orden,
                             fecha_recolectada = ordenDetalle.fecha_recolectada,
-                            fecha_entrega = ordenDetalle.fecha_entrega
+                            fecha_entrega = ordenDetalle.fecha_entrega,
+
+                            recuperado = ordenDetalle.recuperado,
                         };
                     }
                 }
@@ -1160,42 +1170,43 @@ namespace TorreControl.Controllers
                         }
 
 
-                    //Consulta Carriers disponibles 
-                    using (var db = new iPickEntities())
-                    {
-                        var supplyid = db.SupplyOrder.Where(w => w.RequestId == modelo.requestId).Select(s => s.Id).FirstOrDefault();
-                        var lista_carriers = CarrierService.GetAllCarrierPriority(supplyid, (int)modelo.requestId);
-                        
-                        if (lista_carriers != null)
+                        //Consulta Carriers disponibles 
+                        using (var db = new iPickEntities())
                         {
-                            modelo.carriers = new List<ViewModelOrdenCarriers>();
+                            var supplyid = db.SupplyOrder.Where(w => w.RequestId == modelo.requestId).Select(s => s.Id).FirstOrDefault();
+                            var lista_carriers = CarrierService.GetAllCarrierPriority(supplyid, (int)modelo.requestId);
 
-                            foreach (var item in lista_carriers)
+                            if (lista_carriers != null)
                             {
-                                var data_carrier = db.CarriersCatalog.Where(w => w.Id == item.CarrierId).FirstOrDefault();
-                                if (data_carrier != null) {
-                                    modelo.carriers.Add(new ViewModelOrdenCarriers()
-                                    {
-                                        CarrierId = item.CarrierId,
-                                        Description = data_carrier.ShortName,
-                                        Logo = $"logo_{data_carrier.ShortName}"
+                                modelo.carriers = new List<ViewModelOrdenCarriers>();
 
-                                    });
+                                foreach (var item in lista_carriers)
+                                {
+                                    var data_carrier = db.CarriersCatalog.Where(w => w.Id == item.CarrierId).FirstOrDefault();
+                                    if (data_carrier != null)
+                                    {
+                                        modelo.carriers.Add(new ViewModelOrdenCarriers()
+                                        {
+                                            CarrierId = item.CarrierId,
+                                            Description = data_carrier.ShortName,
+                                            Logo = $"logo_{data_carrier.ShortName}"
+
+                                        });
+                                    }
+
                                 }
-                                
                             }
                         }
-                    }
 
-                }
-                else if (modelo.metodo_entrega == "pickup")
-                {
-                    //llamada json
-                    string URLBase = "https://services.axera.com:9000";
-                    string endpoint = "/cxf/clickandcollect/orders/api/v1/order?orderNumber=";
-                    string user = "srvgncops";
-                    string password = "j16pLfqk23pk";
-                    ClickAndCollectOrderResult clickandcollectResponse = new ClickAndCollectOrderResult();
+                    }
+                    else if (modelo.metodo_entrega == "pickup")
+                    {
+                        //llamada json
+                        string URLBase = "https://services.axera.com:9000";
+                        string endpoint = "/cxf/clickandcollect/orders/api/v1/order?orderNumber=";
+                        string user = "srvgncops";
+                        string password = "j16pLfqk23pk";
+                        ClickAndCollectOrderResult clickandcollectResponse = new ClickAndCollectOrderResult();
 
                         using (var client = new HttpClient())
                         {
@@ -1280,8 +1291,16 @@ namespace TorreControl.Controllers
                     }
                 }
 
-
-                Console.WriteLine(modelo);
+                using (var db = new iRouteEntities())
+                {
+                    var procesStatus = new List<SelectListItem>();
+                    var lista_estatus = db.SLA_Status.Where(e => e.active == 1).DefaultIfEmpty().ToList();
+                    foreach (var item in lista_estatus)
+                    {
+                        procesStatus.Add(new SelectListItem { Value = item.id.ToString(), Text = item.textContent });
+                    }
+                    ViewData["procesStatus"] = procesStatus;
+                }
 
                 return View(modelo);
             }
@@ -1565,7 +1584,7 @@ namespace TorreControl.Controllers
             return Json(avm);
         }
 
-        public JsonResult GenerateCarrierLabel(int RequestId,int CarrierId)
+        public JsonResult GenerateCarrierLabel(int RequestId, int CarrierId)
         {
             VMAlert avm = new VMAlert();
             var orden = _contextiPick.SupplyOrder.Where(w => w.RequestId == RequestId).FirstOrDefault();
@@ -1581,15 +1600,15 @@ namespace TorreControl.Controllers
                         break;
                     case "99minutos":
                         C99MinutosMex _n99MinutosMex = new C99MinutosMex();
-                        avm = _n99MinutosMex.CarrierShipment(orden.Id, orden.ExternalOrderId, RequestId,CarrierId);
+                        avm = _n99MinutosMex.CarrierShipment(orden.Id, orden.ExternalOrderId, RequestId, CarrierId);
                         break;
                     case "Teiker":
                         TeikerMex _TeikerMex = new TeikerMex();
-                        avm = _TeikerMex.CarrierShipment(orden.Id, orden.ExternalOrderId, RequestId,CarrierId);
+                        avm = _TeikerMex.CarrierShipment(orden.Id, orden.ExternalOrderId, RequestId, CarrierId);
                         break;
                     case "Moova":
                         MoovaMex _MoovaMex = new MoovaMex();
-                        avm = _MoovaMex.CarrierShipment(orden.Id, orden.ExternalOrderId, RequestId,CarrierId);
+                        avm = _MoovaMex.CarrierShipment(orden.Id, orden.ExternalOrderId, RequestId, CarrierId);
                         break;
                     default:
                         avm.success = false;
@@ -1675,7 +1694,7 @@ namespace TorreControl.Controllers
         }
 
         [HttpGet]
-        public async Task<JsonResult> ObtenerOrdenes(string orden = null, DateTime? prmFechaIni = null, DateTime? prmFechaFin = null, string sel_estatus = "all", string sel_metodo = "all")
+        public async Task<JsonResult> ObtenerOrdenes(string orden = null, DateTime? prmFechaIni = null, DateTime? prmFechaFin = null, string sel_estatus = "all", string sel_metodo = "all", string sel_metodo_compra = "")
         {
             try
             {
@@ -1744,6 +1763,15 @@ namespace TorreControl.Controllers
                     });
                 }
 
+                // Filtrar por número de orden si se especifica
+                if (!string.IsNullOrEmpty(sel_metodo_compra))
+                {
+                    await Task.Run(() =>
+                    {
+                        headers = headers.Where(h => h.metodo_compra.Contains(sel_metodo_compra)).ToList();
+                    });
+                }
+
                 var dataConFechas = headers.Select(p => new
                 {
                     p.requestId,
@@ -1757,17 +1785,16 @@ namespace TorreControl.Controllers
                     p.piezas,
                     p.tiempo_preparacion,
                     p.tiempo_recoleccion,
+                    p.tiempo_transito,
+                    tiempo_total = (float)Math.Round(((p.tiempo_preparacion ?? 0) + (p.tiempo_recoleccion ?? 0) + (p.tiempo_transito ?? 0)), 2),
                     p.id_tienda_surtido,
                     p.desc_tienda_surtido,
                     p.metodo_entrega,
                     p.numero_guia,
-                    p.tiempo_transito,
-                    p.tiempo_total,
                     p.total_orden,
                     p.metodo_pago,
                     p.desc_carrier,
                     p.estatus,
-                    p.estatus_carrier,
                     p.estatus_id,
                     p.sla_promesa,
                     p.orden_perfecta,
@@ -1776,13 +1803,14 @@ namespace TorreControl.Controllers
                     p.paqueteria,
                     p.arch_guia,
                     p.fecha_orden,
-                    p.fecha_con_guia,
+                    //p.fecha_con_guia,
                     p.fecha_surtido,
                     p.fecha_recolectada,
                     p.fecha_entrega,
-                    //fecha_orden_str = p.fecha_orden?.ToString("dd-MM-yyyy HH:mm:ss"),
-                    //fecha_recolectada_str = p.fecha_recolectada?.ToString("dd-MM-yyyy HH:mm:ss"),
-                    //fecha_entrega_str = p.fecha_entrega?.ToString("dd-MM-yyyy HH:mm:ss"),
+                    p.estatus_carrier,
+                    p.estatus_recoleccion,
+                    
+                    p.recuperado,
 
                 }).ToList();
 
@@ -1805,41 +1833,102 @@ namespace TorreControl.Controllers
 
             using (var db = new iPickEntities())
             {
+                var dbiRoute = new iRouteEntities();
                 var lista_pedidos_ipick = db.SpOrdersDetail_Estandar(fechaIni.ToString("s"), fechaFin.ToString("s"), orden, sel_estatus_int?.ToString()).ToList();
+                var lista_limite_tiempo_recoleccion = dbiRoute.Carrier_Pickup_SLA_Limit.Where(e => e.serviceId == 1 && e.active == 1).DefaultIfEmpty().ToList();
+                var lista_SLA_status = dbiRoute.SLA_Status.Where(e => e.active == 1).DefaultIfEmpty().ToList();
 
                 if (lista_pedidos_ipick != null)
                 {
-                    pedidos = lista_pedidos_ipick.Select(item => new ViewModelOrdenes
+                    pedidos = lista_pedidos_ipick.Select(item =>
                     {
-                        requestId = item.RequestId,
-                        orden = item.orden.ToString(),
-                        fecha_orden = String.IsNullOrEmpty(item.fecha_orden?.ToString()) ? null : (DateTime?)item.fecha_orden,
-                        metodo_compra = item.metodo_compra.ToString(),
-                        ciudad_compra = item.ciudad_compra.ToString(),
-                        cliente_nombre = item.cliente_nombre.ToString(),
-                        cliente_correo = item.cliente_correo.ToString(),
-                        cliente_telefono = item.cliente_telefono.ToString(),
-                        cliente_direccion = item.cliente_direccion.ToString(),
-                        piezas = (int?)item.piezas,
-                        fecha_recolectada = String.IsNullOrEmpty(item.fecha_recolectada.ToString()) ? null : (DateTime?)item.fecha_recolectada,
-                        metodo_entrega = item.metodo_entrega.ToString(),
-                        numero_guia = item.numero_guia is null ? string.Empty : item.numero_guia.ToString(),
-                        fecha_entrega = String.IsNullOrEmpty(item.fecha_entrega.ToString()) ? null : (DateTime?)item.fecha_entrega,
-                        estatus = item.estatus_gnc.ToString(),
-                        total_orden = (decimal?)Convert.ToDecimal(String.Format("{0:0.00}", item.total_orden)),
-                        tienda_origen = item.tienda_origen.ToString(),
-                        tienda_surtido = item.tienda_surtido.ToString(),
-                        paqueteria = String.IsNullOrEmpty(item.paqueteria) ? string.Empty : item.paqueteria.ToString(),
-                        metodo_pago = (string)item.metodo_pago,
+                        var tiempo_preparacion = CalcularTiempoPreparacion(item.fecha_orden, item.fecha_surtido, String.IsNullOrEmpty(item.opening_hour) ? "0" : item.opening_hour.ToString(), String.IsNullOrEmpty(item.closing_hour) ? "0" : item.closing_hour);
+                        var tiempo_recoleccion = CalcularTiempoRecoleccion(item.fecha_surtido, item.fecha_recolectada);
+                        var tiempo_transito = CalcularTiempoTransito(item.fecha_recolectada, item.fecha_entrega);
+                        if (item.estatus_gnc == "Cancelada")
+                            tiempo_transito = 0f;
+                        var tiempo_total = (float)Math.Round((tiempo_preparacion + tiempo_recoleccion + tiempo_transito), 2);
 
-                        // Cálculo del tiempo de preparación (fecha_orden a fecha_surtido)
-                        tiempo_preparacion = (float)Math.Round(CalcularTiempoPreparacion(item.fecha_orden, item.fecha_surtido, String.IsNullOrEmpty(item.opening_hour) ? "0" : item.opening_hour.ToString(), String.IsNullOrEmpty(item.closing_hour) ? "0" : item.closing_hour), 2),
-                        tiempo_recoleccion = (float)Math.Round(CalcularTiempoRecoleccion(item.fecha_surtido, item.fecha_recolectada), 2),
-                        tiempo_transito = (float)Math.Round(CalcularTiempoTransito(item.fecha_recolectada, item.fecha_entrega), 2),
-                        tiempo_total = (float)Math.Round(CalcularTiempoTotal(item.fecha_orden, item.fecha_surtido, item.fecha_recolectada, item.fecha_entrega, String.IsNullOrEmpty(item.opening_hour) ? "0" : item.opening_hour.ToString(), String.IsNullOrEmpty(item.closing_hour) ? "0" : item.closing_hour), 2),
+                        var idCarrier = 0;
+                        switch (item.paqueteria)
+                        {
+                            case "DHL":
+                                idCarrier = 1;
+                                break;
+                            case "99minutos":
+                                idCarrier = 3;
+                                break;
+                            case "Teiker":
+                                idCarrier = 5;
+                                break;
+                            case "Moova":
+                                idCarrier = 6;
+                                break;
+                            default:
+                                idCarrier = 0;
+                                break;
+                        }
 
-                        tracking_url = "",
-                        id_tienda_surtido = item.id_tienda_surtido,
+
+                        var statusTextReco = "";
+                        if (item.fecha_surtido.HasValue && !item.fecha_recolectada.HasValue && item.estatus_gnc != "Cancelada")
+                            statusTextReco = lista_SLA_status[1].textContent; // En proceso
+                        else if (!item.fecha_surtido.HasValue || !item.fecha_recolectada.HasValue)
+                            statusTextReco = lista_SLA_status[0].textContent; // N/A
+                        else if ((tiempo_recoleccion > lista_limite_tiempo_recoleccion.Where(e => e.carrierId == idCarrier).First().valuePickup))
+                            statusTextReco = lista_SLA_status[2].textContent; // No cumplio
+                        else
+                            statusTextReco = lista_SLA_status[3].textContent; // Cumplio
+
+                        var statusTextEntreg = "";
+                        if ((!item.fecha_recolectada.HasValue && !item.fecha_entrega.HasValue) || item.estatus_gnc == "Cancelada")
+                            statusTextEntreg = lista_SLA_status[0].textContent; // N/A
+                        else if (item.fecha_recolectada.HasValue && !item.fecha_entrega.HasValue && item.estatus_gnc != "Cancelada")
+                            statusTextEntreg = lista_SLA_status[1].textContent; // En proceso
+                        else if ((tiempo_transito > (lista_limite_tiempo_recoleccion.Where(e => e.carrierId == idCarrier).First().valueSLA * 24.0)))
+                            statusTextEntreg = lista_SLA_status[2].textContent; // No cumplio
+                        else
+                            statusTextEntreg = lista_SLA_status[3].textContent; // Cumplio
+
+                        var esRecuperado = item.orden.ToString().StartsWith("9");
+
+                        return new ViewModelOrdenes
+                        {
+                            requestId = item.RequestId,
+                            orden = item.orden.ToString(),
+                            fecha_orden = String.IsNullOrEmpty(item.fecha_orden?.ToString()) ? null : (DateTime?)item.fecha_orden,
+                            metodo_compra = item.metodo_compra.ToString(),
+                            ciudad_compra = item.ciudad_compra.ToString(),
+                            cliente_nombre = item.cliente_nombre.ToString(),
+                            cliente_correo = item.cliente_correo.ToString(),
+                            cliente_telefono = item.cliente_telefono.ToString(),
+                            cliente_direccion = item.cliente_direccion.ToString(),
+                            piezas = (int?)item.piezas,
+                            fecha_recolectada = String.IsNullOrEmpty(item.fecha_recolectada.ToString()) ? null : (DateTime?)item.fecha_recolectada,
+                            metodo_entrega = item.metodo_entrega.ToString(),
+                            numero_guia = item.numero_guia is null ? string.Empty : item.numero_guia.ToString(),
+                            fecha_entrega = String.IsNullOrEmpty(item.fecha_entrega.ToString()) ? null : (DateTime?)item.fecha_entrega,
+                            estatus = item.estatus_gnc.ToString(),
+                            total_orden = (decimal?)Convert.ToDecimal(String.Format("{0:0.00}", item.total_orden)),
+                            tienda_origen = item.tienda_origen.ToString(),
+                            tienda_surtido = item.tienda_surtido.ToString(),
+                            paqueteria = String.IsNullOrEmpty(item.paqueteria) ? string.Empty : item.paqueteria.ToString(),
+                            metodo_pago = (string)item.metodo_pago,
+
+                            // Cálculo del tiempo de preparación (fecha_orden a fecha_surtido)
+                            tiempo_preparacion = (float)Math.Round(tiempo_preparacion, 2),
+                            tiempo_recoleccion = (float)Math.Round(tiempo_recoleccion, 2),
+                            tiempo_transito = (float)Math.Round(tiempo_transito, 2),
+                            tiempo_total = tiempo_total,
+
+                            estatus_recoleccion = statusTextReco,
+                            estatus_carrier = statusTextEntreg,
+
+                            tracking_url = "",
+                            id_tienda_surtido = item.id_tienda_surtido,
+
+                            recuperado = esRecuperado,
+                        };
                     }).ToList();
                 }
             }
@@ -1857,39 +1946,74 @@ namespace TorreControl.Controllers
                 using (var db = new iRouteEntities())
                 {
                     var lista_pedidos_iroute = db.spOrdersDetail_Express(fechaIni.ToString("s"), fechaFin.ToString("s"), orden, sel_estatus_int).ToList();
+                    var lista_limite_tiempo_recoleccion = db.Carrier_Pickup_SLA_Limit.Where(e => e.serviceId == 2 && e.carrierId == 7 && e.active == 1).Take(1).DefaultIfEmpty().ToList();
+                    var lista_SLA_status = db.SLA_Status.Where(e => e.active == 1).DefaultIfEmpty().ToList();
 
                     if (lista_pedidos_iroute != null)
                     {
-                        pedidos = lista_pedidos_iroute.Select(item => new ViewModelOrdenes
+                        pedidos = lista_pedidos_iroute.Select(item =>
                         {
-                            orden = item.orden.ToString(),
-                            fecha_orden = String.IsNullOrEmpty(item.fecha_orden.ToString()) ? null : (DateTime?)item.fecha_orden,
-                            metodo_compra = item.metodo_compra.ToString(),
-                            ciudad_compra = item.ciudad_compra.ToString(),
-                            cliente_nombre = item.cliente_nombre.ToString(),
-                            cliente_correo = item.cliente_correo.ToString(),
-                            cliente_telefono = item.cliente_telefono.ToString(),
-                            cliente_direccion = item.cliente_direccion.ToString(),
-                            piezas = (int?)item.piezas,
-                            fecha_recolectada = String.IsNullOrEmpty(item.fecha_recolectada.ToString()) ? null : (DateTime?)item.fecha_recolectada,
-                            metodo_entrega = item.metodo_entrega.ToString(),
-                            numero_guia = item.numero_guia is null ? string.Empty : item.numero_guia.ToString(),
-                            fecha_entrega = String.IsNullOrEmpty(item.fecha_entrega.ToString()) ? null : (DateTime?)item.fecha_entrega,
-                            estatus = item.estatus_gnc.ToString(),
-                            total_orden = (decimal?)item.total_orden,
-                            tienda_origen = item.tienda_origen.ToString(),
-                            tienda_surtido = item.tienda_surtido.ToString(),
-                            paqueteria = String.IsNullOrEmpty(item.paqueteria) ? string.Empty : item.paqueteria.ToString(),
-                            metodo_pago = (string)item.metodo_pago,
+                            var tiempo_preparacion = CalcularTiempoPreparacionExpress(item.fecha_orden, item.fecha_surtido, item.opening_hour, item.closing_hour);
+                            var tiempo_recoleccion = CalcularTiempoRecoleccion(item.fecha_surtido, item.fecha_recolectada);
+                            var tiempo_transito = CalcularTiempoTransito(item.fecha_recolectada, item.fecha_entrega);
+                            if (item.estatus_gnc == "Cancelada")
+                                tiempo_transito = 0f;
+                            var tiempo_total = (float)Math.Round((tiempo_preparacion + tiempo_recoleccion + tiempo_transito), 2);
 
-                            // Cálculos
-                            tiempo_preparacion = (float)Math.Round(CalcularTiempoPreparacionExpress(item.fecha_orden, item.fecha_surtido, item.opening_hour, item.closing_hour), 2),
-                            tiempo_recoleccion = (float)Math.Round(CalcularTiempoRecoleccion(item.fecha_surtido, item.fecha_recolectada), 2),
-                            tiempo_transito = (float)Math.Round(CalcularTiempoTransito(item.fecha_recolectada, item.fecha_entrega), 2),
-                            tiempo_total = (float)Math.Round(CalcularTiempoTotalExpress(item.fecha_orden, item.fecha_entrega, item.opening_hour, item.closing_hour), 2),
+                            var statusTextReco = "";
+                            if (item.fecha_surtido.HasValue && !item.fecha_recolectada.HasValue && item.estatus_gnc != "Cancelada")
+                                statusTextReco = lista_SLA_status[1].textContent; // En proceso
+                            else if (!item.fecha_surtido.HasValue || !item.fecha_recolectada.HasValue)
+                                statusTextReco = lista_SLA_status[0].textContent; // N/A
+                            else if ((tiempo_recoleccion > (lista_limite_tiempo_recoleccion.First().valuePickup / 60.0)))
+                                statusTextReco = lista_SLA_status[2].textContent; // No cumplio
+                            else
+                                statusTextReco = lista_SLA_status[3].textContent; // Cumplio
 
-                            tracking_url = item.tracking_url,
-                            id_tienda_surtido = item.id_tienda_surtido.ToString(),
+                            var statusTextEntreg = "";
+                            if ((!item.fecha_recolectada.HasValue && !item.fecha_entrega.HasValue) || item.estatus_gnc == "Cancelada")
+                                statusTextEntreg = lista_SLA_status[0].textContent; // N/A
+                            else if (item.fecha_recolectada.HasValue && !item.fecha_entrega.HasValue && item.estatus_gnc != "Cancelada")
+                                statusTextEntreg = lista_SLA_status[1].textContent; // En proceso
+                            else if ((tiempo_transito > (lista_limite_tiempo_recoleccion.First().valueSLA / 60.0)))
+                                statusTextEntreg = lista_SLA_status[2].textContent; // No cumplio
+                            else
+                                statusTextEntreg = lista_SLA_status[3].textContent; // Cumplio
+
+                            return new ViewModelOrdenes
+                            {
+                                orden = item.orden.ToString(),
+                                fecha_orden = String.IsNullOrEmpty(item.fecha_orden.ToString()) ? null : (DateTime?)item.fecha_orden,
+                                metodo_compra = item.metodo_compra.ToString(),
+                                ciudad_compra = item.ciudad_compra.ToString(),
+                                cliente_nombre = item.cliente_nombre.ToString(),
+                                cliente_correo = item.cliente_correo.ToString(),
+                                cliente_telefono = item.cliente_telefono.ToString(),
+                                cliente_direccion = item.cliente_direccion.ToString(),
+                                piezas = (int?)item.piezas,
+                                fecha_recolectada = String.IsNullOrEmpty(item.fecha_recolectada.ToString()) ? null : (DateTime?)item.fecha_recolectada,
+                                metodo_entrega = item.metodo_entrega.ToString(),
+                                numero_guia = item.numero_guia is null ? string.Empty : item.numero_guia.ToString(),
+                                fecha_entrega = String.IsNullOrEmpty(item.fecha_entrega.ToString()) ? null : (DateTime?)item.fecha_entrega,
+                                estatus = item.estatus_gnc,
+                                total_orden = (decimal?)item.total_orden,
+                                tienda_origen = item.tienda_origen.ToString(),
+                                tienda_surtido = item.tienda_surtido.ToString(),
+                                paqueteria = String.IsNullOrEmpty(item.paqueteria) ? string.Empty : item.paqueteria.ToString(),
+                                metodo_pago = (string)item.metodo_pago,
+
+                                // Cálculos
+                                tiempo_preparacion = (float)Math.Round(tiempo_preparacion, 2),
+                                tiempo_recoleccion = (float)Math.Round(tiempo_recoleccion, 2),
+                                tiempo_transito = (float)Math.Round(tiempo_transito, 2),
+                                tiempo_total = tiempo_total,
+
+                                estatus_recoleccion = statusTextReco,
+                                estatus_carrier = statusTextEntreg,
+
+                                tracking_url = item.tracking_url,
+                                id_tienda_surtido = item.id_tienda_surtido.ToString(),
+                            };
                         }).ToList();
                     }
                 }
@@ -1943,12 +2067,15 @@ namespace TorreControl.Controllers
             {
                 var db2 = _contextCRM;
 
+                var lista_limite_tiempo_recoleccion = dbIroute.Carrier_Pickup_SLA_Limit.Where(e => e.serviceId == 3 && e.carrierId == 0 && e.active == 1).Take(1).DefaultIfEmpty().ToList();
+                var lista_SLA_status = dbIroute.SLA_Status.Where(e => e.active == 1).DefaultIfEmpty().ToList();
+
                 var resultadosBase = (
                     from t1 in db.EOMNotification_HeaderPickUp.Where(w =>
                         (w.OrderDate.HasValue && w.OrderDate >= fechaIniDate && w.OrderDate <= fechaFinDate) &&
                         w.MetodoEntrega == "pickup" &&
                         (string.IsNullOrEmpty(orden) || w.OrderNumber == orden))
-                    from t2 in db.EOMNotification_Detail.Where(o => t1.OrderNumber == o.order_number).OrderByDescending(o => o.fecha_creacion).Take(1).DefaultIfEmpty()
+                    from t2 in db.EOMNotification_Detail.Where(o => t1.OrderNumber == o.order_number && (o.supplier_name != "")).OrderByDescending(o => o.fecha_creacion).Take(1).DefaultIfEmpty()
                     from t2Ready in db.EOMNotification_Detail.Where(o => t1.OrderNumber == o.order_number && o.item_status_description == "Processed - Ready for Pickup").OrderByDescending(o => o.fecha_creacion).Take(1).DefaultIfEmpty()
                     from t2Fullfilled in db.EOMNotification_Detail.Where(o => t1.OrderNumber == o.order_number && o.item_status_description == "Fulfilled").OrderByDescending(o => o.fecha_creacion).Take(1).DefaultIfEmpty()
                     from t3 in db.EOMNotification_Header.Where(h => t1.OrderNumber == h.orden_number).OrderByDescending(h => h.fecha_creacion).Take(1).DefaultIfEmpty()
@@ -1985,6 +2112,13 @@ namespace TorreControl.Controllers
 
                 lista_pickup = resultadosConTienda.Select(x =>
                 {
+                    var estatusGNC = (
+                            x.t2?.item_status_id == "4" ? "Pendiente" :
+                            x.t2?.item_status_id == "15" ? "Surtida" :
+                            x.t2?.item_status_id == "17" ? "Entregada" :
+                            x.t2?.item_status_id == "29" ? "Cancelada" :
+                            x.t2?.item_status_description
+                        );
                     // Cálculo del tiempo de preparación
                     float tiempoPreparacion = 0f;
                     if (x.t1.OrderDate.HasValue && x.t2Ready?.fecha_creacion.HasValue == true)
@@ -2019,32 +2153,34 @@ namespace TorreControl.Controllers
                     }
 
                     // Cálculo del tiempo total
-                    float tiempoTotal = 0f;
-                    if (x.t1.OrderDate.HasValue && x.t2Fullfilled?.fecha_creacion.HasValue == true)
-                    {
-                        DateTime fechaOrden = x.t1.OrderDate.Value;
-                        DateTime fechaFulfilled = x.t2Fullfilled.fecha_creacion.Value;
+                    float tiempoTotal = (float)Math.Round((tiempoPreparacion + tiempoRecoleccion), 2);
 
-                        // Aplicar ajuste de horarios si hay información de tienda
-                        if (x.t4?.opening_hour != null && x.t4?.closing_hour != null)
-                        {
-                            DateTime fechaOrdenAjustada = AjustarFechaOrdenConHorarios(fechaOrden, x.t4.opening_hour, x.t4.closing_hour);
-                            TimeSpan diferencia = fechaFulfilled - fechaOrdenAjustada;
-                            tiempoTotal = diferencia.TotalHours >= 0 ? (float)diferencia.TotalHours : 0f;
-                        }
-                        else
-                        {
-                            // Sin información de tienda, usar cálculo normal
-                            TimeSpan diferencia = fechaFulfilled - fechaOrden;
-                            tiempoTotal = (float)diferencia.TotalHours;
-                        }
-                    }
+                    var statusTextPrepa = "";
+                    if (x.t1.OrderDate.HasValue == true && x.t2Ready?.fecha_creacion.HasValue == false && estatusGNC != "Cancelada")
+                        statusTextPrepa = lista_SLA_status[1].textContent; // En proceso
+                    else if (x.t1.OrderDate.HasValue == false || x.t2Ready?.fecha_creacion.HasValue == false)
+                        statusTextPrepa = lista_SLA_status[0].textContent; // N/A
+                    else if ((tiempoPreparacion > lista_limite_tiempo_recoleccion.First().valuePickup))
+                        statusTextPrepa = lista_SLA_status[2].textContent; // No cumplio
+                    else
+                        statusTextPrepa = lista_SLA_status[3].textContent; // Cumplio
+
+                    var statusTextEntreg = "";
+                    if ((x.t2Ready?.fecha_creacion.HasValue == false && x.t2Fullfilled?.fecha_creacion.HasValue == false) || estatusGNC == "Cancelada")
+                        statusTextEntreg = lista_SLA_status[0].textContent; // N/A
+                    else if (x.t2Ready?.fecha_creacion.HasValue == true && x.t2Ready?.fecha_creacion.HasValue == false && estatusGNC != "Cancelada")
+                        statusTextEntreg = lista_SLA_status[1].textContent; // En proceso
+                    else if ((tiempoRecoleccion > (lista_limite_tiempo_recoleccion.First().valueSLA * 24.0)))
+                        statusTextEntreg = lista_SLA_status[2].textContent; // No cumplio
+                    else
+                        statusTextEntreg = lista_SLA_status[3].textContent; // Cumplio
 
                     return new ViewModelOrdenes
                     {
                         orden = x.t1.OrderNumber,
                         fecha_orden = x.t1.OrderDate,
-                        metodo_compra = x.t1.MetodoCompra,
+                        metodo_compra = x.t1.MetodoCompra == "En Linea" ? "Compra en linea" :
+                            x.t1.MetodoCompra == "En tienda" ? "Compra en tienda" : x.t1.MetodoCompra,
                         ciudad_compra = x.t1.Ciudad,
                         tienda_origen = x.t1.TiendaId + " - " + x.t1.Tienda,
                         tienda_surtido = (x.t4?.store_code.ToString() ?? "N/A") + " - " + (x.t4?.description ?? "N/A"),
@@ -2058,16 +2194,14 @@ namespace TorreControl.Controllers
                         metodo_entrega = x.t1.MetodoEntrega,
                         piezas = x.t1.TotalPiezas,
                         estatus_id = x.t2?.item_status_id,
-                        estatus = (
-                            x.t2?.item_status_id == "4" ? "Pendiente" :
-                            x.t2?.item_status_id == "15" ? "Surtida" :
-                            x.t2?.item_status_id == "17" ? "Entregada" :
-                            x.t2?.item_status_id == "29" ? "Cancelada" :
-                            x.t2?.item_status_description
-                        ),
+                        estatus = estatusGNC,
                         tiempo_preparacion = (float)Math.Round(tiempoPreparacion, 2),
                         tiempo_recoleccion = (float)Math.Round(tiempoRecoleccion, 2),
-                        tiempo_total = (float)Math.Round(tiempoPreparacion + tiempoRecoleccion, 2),
+                        tiempo_total = tiempoTotal,
+
+                        estatus_recoleccion = statusTextPrepa, // Preparación del producto
+                        estatus_carrier = statusTextEntreg, // Recolección por parte del cliente
+
                         total_orden = x.t1.TotalOrden
                     };
                 }).ToList();
@@ -2100,55 +2234,48 @@ namespace TorreControl.Controllers
             {
                 var db2 = _contextCRM;
                 var resultadosBase = (
-                    from t2 in db.EOMNotification_Detail.Where(o =>
-                        (string.IsNullOrEmpty(orden) || o.order_number == orden))
-                    .OrderByDescending(o => o.fecha_creacion)
-                    .Take(1)
-                    .DefaultIfEmpty()
+                    from t1 in (
+                        // Primero obtenemos el último registro de cada orden
+                        from header in db.EOMNotification_Header
+                        where header.order_date.HasValue &&
+                              header.order_date >= fechaIniDate &&
+                              header.order_date <= fechaFinDate
+                        group header by header.orden_number into g
+                        select g.OrderByDescending(h => h.fecha_creacion ?? h.order_date ?? DateTime.MinValue)
+                               .FirstOrDefault()
+                    )
 
-                    where t2 != null && t2.item_status_id == "40"
+                    where t1.OrderStatus == "Ordered"
 
-                    from t1 in db.EOMNotification_Header.Where(w =>
-                        (w.order_date.HasValue && w.order_date >= fechaIniDate && w.order_date <= fechaFinDate) &&
-                        (string.IsNullOrEmpty(orden) || w.orden_number == orden))
-
-                    let t3 = db.EOMNotification_Detail
+                    where db.EOMNotification_Detail.Any(d =>
+                        d.order_number == t1.orden_number &&
+                        d.item_status_id == "40" &&
+                        d.fecha_creacion.HasValue &&
+                        d.fecha_creacion >= fechaIniDate &&
+                        d.fecha_creacion <= fechaFinDate &&
+                        (string.IsNullOrEmpty(orden) || d.order_number == orden))
+                    let t2 = db.EOMNotification_Detail
+                        .Where(d => d.order_number == t1.orden_number &&
+                                    d.item_status_id == "40" &&
+                                    d.fecha_creacion.HasValue &&
+                                    d.fecha_creacion >= fechaIniDate &&
+                                    d.fecha_creacion <= fechaFinDate)
+                        .OrderByDescending(d => d.fecha_creacion)
+                        .FirstOrDefault()
+                    let totalPiezas = db.EOMNotification_Detail
                         .Where(o => t1.orden_number == o.order_number)
                         .GroupBy(o => o.sku)
-                        .Select(g => new
-                        {
-                            sku = g.Key,
-                            total_quantity = g.Sum(x => x.quantity)
-                        })
-                        .ToList()
+                        .Sum(g => g.Sum(x => x.quantity))
                     select new
                     {
                         t1,
                         t2,
-                        totalPiezas = t3.Sum(x => x.total_quantity)
+                        totalPiezas
                     })
                     .OrderByDescending(x => x.t1.order_date)
                     .ToList();
 
-                var resultadosConTienda = resultadosBase.Select(x =>
-                {
-                    int? supplierCode = null;
-                    if (int.TryParse(x.t2.supplier_name, out int parsed))
-                        supplierCode = parsed;
-
-                    var tienda = dbIroute.Tienda.FirstOrDefault(t => t.store_code == supplierCode);
-
-                    return new
-                    {
-                        x.t1,
-                        x.t2,
-                        x.totalPiezas,
-                        t4 = tienda,
-                    };
-                }).ToList();
-
-
-                lista_pickup = resultadosConTienda.Select(x =>
+                lista_pickup = resultadosBase.Select(x =>
                 {
                     float? horasTotal = null;
                     if (x.t1.order_date.HasValue && x.t2?.fecha_creacion.HasValue == true)
@@ -2161,11 +2288,11 @@ namespace TorreControl.Controllers
                     {
                         orden = x.t1.orden_number,
                         fecha_orden = x.t1.order_date,
-                        metodo_compra = x.t1.affiliate_externalid == "1198" ? "En linea" : "En tienda",
-                        ciudad_compra = x.t4.city,
-                        tienda_origen = x.t1.affiliate_externalid + " - " + x.t4.description,
-                        tienda_surtido = x.t4.store_code + " - " + x.t4.description,
-                        cliente_direccion = x.t4.address1 + ", " + x.t4.address2 + ", " + x.t4.city + ", " + x.t4.zipcode,
+                        metodo_compra = x.t1.affiliate_externalid == "1198" ? "Compra en linea" : "Compra en tienda",
+                        ciudad_compra = "",
+                        tienda_origen = x.t1.affiliate_externalid,
+                        tienda_surtido = "",
+                        cliente_direccion = "",
                         id_tienda_surtido = x.t2?.supplier_name,
                         cliente_nombre = x.t1.customer_firstname + " " + x.t1.customer_lastname,
                         cliente_telefono = null,
@@ -2181,9 +2308,10 @@ namespace TorreControl.Controllers
                             x.t2?.item_status_id == "29" ? "Cancelada" :
                             x.t2?.item_status_description
                         ),
-                        tiempo_total = x.t1.order_date.HasValue && x.t2?.fecha_creacion.HasValue == true
-                            ? (float)(x.t2.fecha_creacion.Value - x.t1.order_date.Value).TotalHours
-                            : (float?)null,
+                        tiempo_preparacion = 0f,
+                        tiempo_recoleccion = 0f,
+                        tiempo_transito = 0f,
+                        tiempo_total = 0f,
                         total_orden = (decimal?)x.t1.order_total,
                         // tienda_ubicacion = x.t1.Direccion1 + ", " + x.t1.Ciudad + ", " + x.t1.Estado + ", " + x.t1.CodigoPostal
                     };
@@ -2212,8 +2340,10 @@ namespace TorreControl.Controllers
         // Método para calcular tiempo de recolección
         private float CalcularTiempoRecoleccion(DateTime? fechaSurtido, DateTime? fechaRecolectada)
         {
-            if (fechaSurtido == null || fechaRecolectada == null)
+            if (fechaSurtido == null)
                 return 0f;
+            else if (fechaSurtido != null && fechaRecolectada == null)
+                fechaRecolectada = DateTime.Now;
 
             TimeSpan diferencia = fechaRecolectada.Value - fechaSurtido.Value;
             return (float)diferencia.TotalHours;
@@ -2222,8 +2352,10 @@ namespace TorreControl.Controllers
         // Método para calcular tiempo en tránsito
         private float CalcularTiempoTransito(DateTime? fechaRecolectada, DateTime? fechaEntrega)
         {
-            if (fechaRecolectada == null || fechaEntrega == null)
+            if (fechaRecolectada == null)
                 return 0f;
+            else if (fechaRecolectada != null && fechaEntrega == null)
+                fechaEntrega = DateTime.Now;
 
             TimeSpan diferencia = fechaEntrega.Value - fechaRecolectada.Value;
             return (float)diferencia.TotalHours;

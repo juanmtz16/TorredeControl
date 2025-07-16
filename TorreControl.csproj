@@ -17,7 +17,8 @@
     <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
     <MvcBuildViews>false</MvcBuildViews>
     <UseIISExpress>true</UseIISExpress>
-    <Use64BitIISExpress>false</Use64BitIISExpress>
+    <Use64BitIISExpress>
+    </Use64BitIISExpress>
     <IISExpressSSLPort>44396</IISExpressSSLPort>
     <IISExpressAnonymousAuthentication />
     <IISExpressWindowsAuthentication />
@@ -290,6 +291,9 @@
     </Compile>
     <Compile Include="CarrierSLA.cs">
       <DependentUpon>iPick.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Carrier_Pickup_SLA_Limit.cs">
+      <DependentUpon>iRoute.tt</DependentUpon>
     </Compile>
     <Compile Include="Categoria.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
@@ -639,6 +643,9 @@
     </Compile>
     <Compile Include="ShipmentTracking.cs">
       <DependentUpon>iPick.tt</DependentUpon>
+    </Compile>
+    <Compile Include="SLA_Status.cs">
+      <DependentUpon>iRoute.tt</DependentUpon>
     </Compile>
     <Compile Include="SpInventarioPedidoEstandar_Result.cs">
       <DependentUpon>iPick.tt</DependentUpon>
