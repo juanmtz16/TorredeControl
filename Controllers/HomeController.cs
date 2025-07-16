@@ -78,7 +78,7 @@ namespace TorreControl.Controllers
                         return RedirectToAction("FlujoOTD", "Home");
 
                     default:
-                        return RedirectToAction("FlujoOTD", "Home");
+                        return RedirectToAction("LogIn", "Home");
                 }
             }
 
@@ -137,7 +137,7 @@ namespace TorreControl.Controllers
                             return RedirectToAction("Dashboard", "EnvioEstandar");
 
                         default:
-                            return RedirectToAction("FlujoOTD", "Home");
+                            return RedirectToAction("LogIn", "Home");
                     }
                 }
                 else
@@ -185,12 +185,12 @@ namespace TorreControl.Controllers
         {
             Session.Clear();
             Session.Abandon();
-            return RedirectToAction("Login", "Home");
+            return RedirectToAction("LogIn", "Home");
         }
         public ActionResult IndexPedidos()
         {
             if (HttpContext.Session["Usuario_ID"] == null)
-                return RedirectToAction("LogIn");
+                return RedirectToAction("LogIn", "Home"); ;
 
             DateTime fechaFin = DateTime.Today.AddDays(1);
             DateTime fechaIni = fechaFin.AddDays(-1);
@@ -426,7 +426,7 @@ namespace TorreControl.Controllers
         public ActionResult IndexPorcentajes(DateTime prmFechaIni, DateTime prmFechaFin)
         {
             if (HttpContext.Session["Usuario_ID"] == null)
-                return RedirectToAction("LogIn");
+                return RedirectToAction("LogIn", "Home"); ;
             DateTime fechaIni = prmFechaIni.Date;
             DateTime fechaFin = prmFechaFin.Date.AddDays(1);
             ViewBag.FechaActual = DateTime.Now.Date;
@@ -511,7 +511,7 @@ namespace TorreControl.Controllers
         public ActionResult Index(int? op, DateTime prmFechaIni, DateTime prmFechaFin)
         {
             if (HttpContext.Session["Usuario_ID"] == null)
-                return RedirectToAction("LogIn");
+                return RedirectToAction("LogIn", "Home"); ;
             DateTime fechaIni = new DateTime();
             DateTime fechaFin = new DateTime();
             if (prmFechaIni != null && prmFechaFin != null)
@@ -676,7 +676,7 @@ namespace TorreControl.Controllers
         public ActionResult Transito(int? op)
         {
             if (HttpContext.Session["Usuario_ID"] == null)
-                return RedirectToAction("LogIn");
+                return RedirectToAction("LogIn", "Home"); ;
             if (op != null)
                 ViewBag.op = op;
             else
@@ -1134,7 +1134,7 @@ namespace TorreControl.Controllers
         public ActionResult Preparacion(int? op)
         {
             if (HttpContext.Session["Usuario_ID"] == null)
-                return RedirectToAction("LogIn");
+                return RedirectToAction("LogIn", "Home"); ;
             if (op != null)
                 ViewBag.op = op;
             else
@@ -1209,7 +1209,7 @@ namespace TorreControl.Controllers
         public ActionResult PreAsignados()
         {
             if (HttpContext.Session["Usuario_ID"] == null)
-                return RedirectToAction("LogIn");
+                return RedirectToAction("LogIn", "Home"); ;
             DateTime fechaFin = DateTime.Today.AddDays(1);
             DateTime fechaIni = fechaFin.AddDays(-1);
             List<PedidoHeader> pedidos = new List<PedidoHeader>();
@@ -1298,7 +1298,7 @@ namespace TorreControl.Controllers
         public ActionResult PedidosPorAceptar(int? op)
         {
             if (HttpContext.Session["Usuario_ID"] == null)
-                return RedirectToAction("LogIn");
+                return RedirectToAction("LogIn", "Home"); ;
             if (op != null)
                 ViewBag.op = op;
             else
@@ -1561,7 +1561,7 @@ namespace TorreControl.Controllers
         public ActionResult ReasignadasOmni(int? op, DateTime prmFechaIni, DateTime prmFechaFin)
         {
             if (HttpContext.Session["Usuario_ID"] == null)
-                return RedirectToAction("LogIn");
+                return RedirectToAction("LogIn", "Home"); ;
             DateTime fechaIni = new DateTime();
             DateTime fechaFin = new DateTime();
             if (prmFechaIni != null && prmFechaFin != null)
@@ -1818,7 +1818,7 @@ namespace TorreControl.Controllers
         public ActionResult ReasignadasOmniRefresh(DateTime prmFechaIni, DateTime prmFechaFin, string prmMotivo)
         {
             if (HttpContext.Session["Usuario_ID"] == null)
-                return RedirectToAction("LogIn");
+                return RedirectToAction("LogIn", "Home"); ;
             DateTime fechaIni = new DateTime();
             DateTime fechaFin = new DateTime();
             if (prmFechaIni != null && prmFechaFin != null)
@@ -2061,7 +2061,7 @@ namespace TorreControl.Controllers
         public ActionResult ReasignadasPorFaltaInventario(DateTime? prmFechaIni, DateTime? prmFechaFin)
         {
             if (HttpContext.Session["Usuario_ID"] == null)
-                return RedirectToAction("LogIn");
+                return RedirectToAction("LogIn", "Home"); ;
             DateTime fechaIni = new DateTime();
             DateTime fechaFin = new DateTime();
             if (prmFechaIni != null && prmFechaFin != null)
@@ -2116,7 +2116,7 @@ namespace TorreControl.Controllers
         public ActionResult ReasignadasPorFaltaInventarioRefresh(DateTime prmFechaIni, DateTime prmFechaFin)
         {
             if (HttpContext.Session["Usuario_ID"] == null)
-                return RedirectToAction("LogIn");
+                return RedirectToAction("LogIn", "Home"); ;
             DateTime fechaIni = new DateTime();
             DateTime fechaFin = new DateTime();
             if (prmFechaIni != null && prmFechaFin != null)
@@ -2457,7 +2457,7 @@ namespace TorreControl.Controllers
         public ActionResult CanceladosPrePickup(int? op, DateTime prmFechaIni, DateTime prmFechaFin)
         {
             if (HttpContext.Session["Usuario_ID"] == null)
-                return RedirectToAction("LogIn");
+                return RedirectToAction("LogIn", "Home"); ;
             DateTime fechaIni = new DateTime();
             DateTime fechaFin = new DateTime();
             if (prmFechaIni != null && prmFechaFin != null)
@@ -4771,7 +4771,7 @@ namespace TorreControl.Controllers
                     using (var db2 = new iRouteEntities())
                     {
                         var custOrderNos = ordenesPREIpick.Select(o => o.NumeroOrden).ToList();
-
+                        // *********** AGREGAR QUE EL ESTATUSID SEA DISTINTO A 8 *****************
                         var ordenesExpress = db2.PedidoHeader
                             .Where(ph => custOrderNos.Contains(ph.no_pedido))
                             .Select(ph => ph.no_pedido)
