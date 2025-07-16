@@ -528,6 +528,10 @@
                 "default": "default"
             });
 
+            let colorRecuperada = getStatusColor("default", {
+                "default": "default"
+            });
+
             // Variables auxiliares
             var metodoEnvio = reg.metodo_entrega === "shipping" ? "estándar" : reg.metodo_entrega || '';
             var fechaRecoleccion = reg.fecha_recolectada ? formatearFecha(reg.fecha_recolectada) : 'Sin recolectar';
@@ -540,9 +544,12 @@
             <tr tabindex="-1" role="row">
                 <!-- Columna Orden -->
                 <td role="cell">
-                    <p class="orden">
-                        <a href="${detalleUrl}">${reg.orden}</a>
-                    </p>
+                    <div class="column-content-horizontal">
+                        <p class="orden">
+                            <a href="${detalleUrl}">${reg.orden}</a> 
+                            ${reg.recuperado ? createBadge('bx-reply-big', "Recuperada", colorRecuperada) : ""}
+                        </p>
+                    </div>
                     ${createTooltip('Fecha de orden', formatearFecha(reg.fecha_orden))}
                     ${createTooltip('Método de compra', reg.metodo_compra || '')}
                     ${createTooltip('Método de envío', metodoEnvio)}

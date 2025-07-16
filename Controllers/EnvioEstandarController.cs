@@ -975,6 +975,8 @@ namespace TorreControl.Controllers
                             fecha_orden = ordenDetalle.fecha_orden,
                             fecha_recolectada = ordenDetalle.fecha_recolectada,
                             fecha_entrega = ordenDetalle.fecha_entrega,
+
+                            recuperado = ordenDetalle.recuperado,
                         };
                     }
                 }
@@ -1807,9 +1809,8 @@ namespace TorreControl.Controllers
                     p.fecha_entrega,
                     p.estatus_carrier,
                     p.estatus_recoleccion,
-                    //fecha_orden_str = p.fecha_orden?.ToString("dd-MM-yyyy HH:mm:ss"),
-                    //fecha_recolectada_str = p.fecha_recolectada?.ToString("dd-MM-yyyy HH:mm:ss"),
-                    //fecha_entrega_str = p.fecha_entrega?.ToString("dd-MM-yyyy HH:mm:ss"),
+                    
+                    p.recuperado,
 
                 }).ToList();
 
@@ -1889,6 +1890,8 @@ namespace TorreControl.Controllers
                         else
                             statusTextEntreg = lista_SLA_status[3].textContent; // Cumplio
 
+                        var esRecuperado = item.orden.ToString().StartsWith("9");
+
                         return new ViewModelOrdenes
                         {
                             requestId = item.RequestId,
@@ -1923,6 +1926,8 @@ namespace TorreControl.Controllers
 
                             tracking_url = "",
                             id_tienda_surtido = item.id_tienda_surtido,
+
+                            recuperado = esRecuperado,
                         };
                     }).ToList();
                 }

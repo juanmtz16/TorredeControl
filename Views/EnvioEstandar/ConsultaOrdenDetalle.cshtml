@@ -3,7 +3,7 @@
 @{
     var orden = Request.QueryString["orden"];
     var tipo = Request.QueryString["tipo"];
-    var fecha_orden_str = Request.QueryString["fecha_orden"];
+    var fecha_orden_url = Request.QueryString["fecha_orden"];
 
     string fechaOrdenFormateada = "No identificada";
     if (Model.fecha_orden.HasValue)
@@ -126,6 +126,17 @@
         urlGuia = "";
     }
 
+    var urlOrdenOriginal = "";
+    if (Model.recuperado)
+    {
+        var request = HttpContext.Current.Request;
+        var hostname = $"{request.Url.Scheme}://{request.Url.Authority}";
+        var orden_original = !string.IsNullOrEmpty(orden) && orden.Length > 0
+            ? "0" + orden.Substring(1)
+            : orden;
+        urlOrdenOriginal = $"{hostname}/EnvioEstandar/ConsultaOrdenDetalle?requestId=null&orden={orden_original}&metodo_entrega=express&fecha_orden={fecha_orden_url}";
+    }
+
 }
 <header>
 
@@ -222,6 +233,15 @@
         <div class="col-12 title-bold" style="display: flex; align-items: center; gap: 10px;">
             <i class='bx bx-cart' style="margin-top: 20px; margin-bottom: 10px; font-size: 33px;"></i>
             <h3> Orden #@orden</h3>
+            @(Model.recuperado
+                ? Html.Raw(CreateBadge("bx-reply-big", "Recuperada", "Recuperada"))
+                : Html.Raw(""))
+            @if (Model.recuperado)
+            {
+                <a target="_blank" href="@urlOrdenOriginal" style="text-decoration: none; cursor: pointer; display: flex; gap: 5px;">
+                    Ir a original
+                </a>
+            }
         </div>
         <div class="flex-row gap-15">
             <button class="btn btn-danger icon-center" type="button" style="display: none;">
@@ -453,23 +473,6 @@
                             else
                             {
                                 @((Model.tiempo_preparacion + Model.tiempo_recoleccion) + "hrs")
-                            }
-                        </span>
-                    </div>
-                    <div class="detail-row">
-                        <span class="detail-label" style="font-size: 20px">SLA:</span>
-                        <span class="detail-label" style="font-size: 20px">
-                            @if (Model.metodo_entrega == "pickup")
-                            {
-                                <p>N/A</p>
-                            }
-                            else if (String.IsNullOrEmpty(Model.sla_promesa) == true || Model.sla_promesa == "0")
-                            {
-                                <i class="fa fa-times" style="color:darkred;font-size:large"></i>
-                            }
-                            else
-                            {
-                                <i class="fa fa-check" style="color: darkgreen; font-size:large"></i>
                             }
                         </span>
                     </div>
@@ -1964,16 +1967,16 @@
         }
 
         return $@"
-        <div class='badge-forma'
-             style='background-color: {backgroundColor};
-                    border: solid {borderColor} 1px;
-                    padding: 4px 10px;
-                    border-radius: 13px;
-                    display: inline-flex;
-                    align-items: center;
-                    gap: 5px;'>
-            <i class='bx {iconClass}' style='color: {color};'></i>
-            <span style='color: {color}'>{text}</span>
-        </div>";
+<div class='badge-forma'
+     style='background-color: {backgroundColor};
+            border: solid {borderColor} 1px;
+            padding: 4px 10px;
+            border-radius: 13px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;'>
+    <i class='bx {iconClass}' style='color: {color};'></i>
+    <span style='color: {color}'>{text}</span>
+</div>";
     }
 }

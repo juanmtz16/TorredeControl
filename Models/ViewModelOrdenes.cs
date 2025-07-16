@@ -53,6 +53,8 @@ namespace TorreControl.Models
 
         public string tienda_ubicacion { get; set; }
 
+        public Boolean recuperado { get; set; }
+
         // Propiedades formateadas como string ISO
         public string fecha_orden_str => fecha_orden?.ToString("yyyy-MM-ddTHH:mm:ss");
         public string fecha_recolectada_str => fecha_recolectada?.ToString("yyyy-MM-ddTHH:mm:ss");
