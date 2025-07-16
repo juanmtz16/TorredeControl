@@ -2158,7 +2158,7 @@ namespace TorreControl.Controllers
                     var statusTextPrepa = "";
                     if (x.t1.OrderDate.HasValue == true && x.t2Ready?.fecha_creacion.HasValue == false && estatusGNC != "Cancelada")
                         statusTextPrepa = lista_SLA_status[1].textContent; // En proceso
-                    else if (x.t1.OrderDate.HasValue == false || x.t2Ready?.fecha_creacion.HasValue == false)
+                    else if (x.t1.OrderDate.HasValue == false || x.t2Ready?.fecha_creacion.HasValue == false || x.t2Ready?.fecha_creacion.HasValue == null)
                         statusTextPrepa = lista_SLA_status[0].textContent; // N/A
                     else if ((tiempoPreparacion > lista_limite_tiempo_recoleccion.First().valuePickup))
                         statusTextPrepa = lista_SLA_status[2].textContent; // No cumplio
@@ -2168,7 +2168,7 @@ namespace TorreControl.Controllers
                     var statusTextEntreg = "";
                     if ((x.t2Ready?.fecha_creacion.HasValue == false && x.t2Fullfilled?.fecha_creacion.HasValue == false) || estatusGNC == "Cancelada")
                         statusTextEntreg = lista_SLA_status[0].textContent; // N/A
-                    else if (x.t2Ready?.fecha_creacion.HasValue == true && x.t2Ready?.fecha_creacion.HasValue == false && estatusGNC != "Cancelada")
+                    else if (x.t2Ready?.fecha_creacion.HasValue == true && x.t2Fullfilled?.fecha_creacion.HasValue == null && estatusGNC != "Cancelada")
                         statusTextEntreg = lista_SLA_status[1].textContent; // En proceso
                     else if ((tiempoRecoleccion > (lista_limite_tiempo_recoleccion.First().valueSLA * 24.0)))
                         statusTextEntreg = lista_SLA_status[2].textContent; // No cumplio
