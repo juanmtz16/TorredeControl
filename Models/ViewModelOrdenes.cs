@@ -31,8 +31,9 @@ namespace TorreControl.Models
         public string desc_carrier { get; set; }
 
         public string estatus { get; set; }
-        public string estatus_carrier { get; set; }
         public string estatus_id { get; set; }
+        public string estatus_carrier { get; set; }
+        public string estatus_recoleccion { get; set; }
 
         public string sla_promesa { get; set; }
         public string orden_perfecta { get; set; }
@@ -51,7 +52,8 @@ namespace TorreControl.Models
         public Nullable<System.DateTime> fecha_entrega { get; set; }
 
         public string tienda_ubicacion { get; set; }
-        public string cumplimiento_recolec { get; set; }
+
+        public Boolean recuperado { get; set; }
 
         // Propiedades formateadas como string ISO
         public string fecha_orden_str => fecha_orden?.ToString("yyyy-MM-ddTHH:mm:ss");

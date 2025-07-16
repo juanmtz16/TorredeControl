@@ -6,6 +6,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-datalabels/2.0.0/chartjs-plugin-datalabels.min.js" integrity="sha512-R/QOHLpV1Ggq22vfDAWYOaMd5RopHrJNMxi8/lJu8Oihwi4Ho4BRFeiMiCefn9rasajKjnx9/fTQ/xkWnkDACg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <link rel="stylesheet" type="text/css" href="~/Content/loader.css">
 </head>
 <input hidden="hidden" value="@ViewBag.Usuario_ID" id="Usuario_ID" />
@@ -42,10 +43,26 @@
                     <button class="btn btn-lg icon-btn" onclick="IndexNormal()">
                         <i class="bi bi-grid icon-size"></i> <!-- Icono de cuadrícula -->
                     </button>
-                    @*<button style="font-size: medium;" onclick="CambioPorcentajes()">%</button>*@
-                    @*<button type="button" onclick="htmlExcel()">Exportar a Excel</button>*@
                 </div>
             </div>
+            @if (HttpContext.Current.Session["Usuario_ID"] != null &&
+                (Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 1 ||
+                 Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 3 ||
+                 Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 5))
+            { 
+            <div id="notificacionesWrapper" style="position: relative; display: inline-block;">
+                <button id="btnNotificaciones" class="btn btn-lg btn-outline-secondary" onclick="toggleDropdown()" title="Notificaciones">
+                    <i class="bi bi-bell-fill icon-size"></i>
+                    <span id="badgeNotificaciones" class="badge" style="position: absolute; top: 0; right: 0; display: none; background-color: red;">0</span>
+                </button>
+
+                <div id="dropdownNotificaciones" class="dropdown-content-notif" style="display: none;">
+                    <a id="mensajeNotificacion" class="dropdown-item text-danger">
+                    </a>
+                </div>
+            </div>
+            }
+            
         </nav>
         <div class="container">
             <main>
@@ -267,7 +284,7 @@
                 $("#Refresh").html(response);
                 $("#Normal").show();
                 $("#Cuadricular").hide();
-                
+
             }, error: function () {
                 $("#overlay").hide();  // Ocultar el loader
                 // Mostrar un mensaje de error personalizado
@@ -344,7 +361,7 @@
             success: function (response) {
                 $("#overlay").hide();  // Ocultar el loader
                 $("#Refresh").html(response);
-                
+
             },
             error: function () {
                 $("#overlay").hide();  // Ocultar el loader
@@ -394,7 +411,7 @@
             success: function (response) {
                 document.getElementById('overlay').style.display = 'none';
                 $("#Pantalla").html(response);
-                
+
                 /*window.location = "/Home/ReasignadasOmni?op=" + 1 + "&prmFechaIni=" + vlFechaIni + "&prmFechaFin=" + vlFechaFin;*/
             }
         })
@@ -471,7 +488,7 @@
             success: function (response) {
                 document.getElementById('overlay').style.display = 'none';
                 $("#Pantalla").html(response);
-                
+
             }
         })
         //document.location.href = '@Url.Action("CanceladosPrePickup", "Home")?op=' + 1 + "&prmFechaIni=" + vlFechaIni + "&prmFechaFin=" + vlFechaFin;
@@ -512,7 +529,7 @@
             success: function (response) {
                 document.getElementById('overlay').style.display = 'none';
                 $("#Pantalla").html(response);
-                
+
             }
         })
           //document.location.href = '@Url.Action("PedidosEntregados","Home")';
@@ -540,7 +557,7 @@
             success: function (response) {
                 document.getElementById('overlay').style.display = 'none';
                 $("#Pantalla").html(response);
-                
+
             }
         })
         @*document.location.href = '@Url.Action("CanceladosPostPickup", "Home")?op=' + 1 + "&prmFechaIni=" + vlFechaIni + "&prmFechaFin=" + vlFechaFin;*@
@@ -585,6 +602,79 @@
             //Ejecutar la función
             linkDescarga.click();
         }
+    }
+    // ************************ NOTIFICACIONES **************************
+    var puedeVerNotificaciones = @(
+    (HttpContext.Current.Session["Usuario_ID"] != null &&
+            (Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 1 ||
+            Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 3 ||
+            Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 5))
+    ? "true" : "false"
+    );
+    if (puedeVerNotificaciones === true) {
+        function toggleDropdown() {
+            const dropdown = document.getElementById("dropdownNotificaciones");
+            dropdown.style.display = dropdown.style.display === "none" ? "block" : "none";
+        }
+
+        async function cargarNotificacionesPRE() {
+            try {
+                const response = await fetch('@Url.Action("OrdenesNoAsignadas", "Home")');
+                const data = await response.json();
+
+                const badge = document.getElementById("badgeNotificaciones");
+                const btn = document.getElementById("btnNotificaciones");
+                const mensaje = document.getElementById("mensajeNotificacion");
+
+                if (data.success) {
+                    const totalPRE = data.ord.length;
+
+                    if (totalPRE > 0) {
+                        badge.innerText = totalPRE;
+                        badge.style.display = "inline-block";
+                        badge.classList.remove("btn-secondary");
+                        badge.classList.add("btn-danger");
+
+                        mensaje.innerHTML = `
+                            <i class="bi bi-box-seam icono-orden"></i>
+                            <span>Hay ${totalPRE} órdenes que no se encuentran en iPick, por favor revísalas.</span>
+                        `;
+                        mensaje.href = "@Url.Action("NoReply", "Home")";
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'Revisa las notificaciones...',
+                            text: `Hay ${totalPRE} órdenes que requieren atención`,
+                            toast: true,
+                            position: 'bottom-end',
+                            showConfirmButton: false,
+                            timer: 6000,
+                            timerProgressBar: true
+                        });
+                    } else {
+                        badge.innerText = totalPRE;
+                        badge.style.display = "inline-block";
+                        badge.style.backgroundColor = "#6c757d";
+                        mensaje.innerText = "Sin notificaciones.";
+                    }
+                }
+            } catch (error) {
+                console.error("Error al cargar notificaciones:", error);
+            }
+        }
+
+        // Ocultar dropdown si se hace clic fuera de él
+        document.addEventListener("click", function (event) {
+            const dropdown = document.getElementById("dropdownNotificaciones");
+            const wrapper = document.getElementById("notificacionesWrapper");
+
+            if (!wrapper.contains(event.target)) {
+                dropdown.style.display = "none";
+            }
+        });
+
+        document.addEventListener("DOMContentLoaded", function () {
+            cargarNotificacionesPRE();
+        });
     }
 
 </script>
@@ -809,5 +899,74 @@
 
     .calendario:hover {
         transform: scale(1.02); /* Agranda el icono ligeramente */
+    }
+
+    /********* NOTIFICACIONES ***************/
+    .dropdown-content-notif {
+        position: absolute;
+        background-color: #f9f9f9;
+        min-width: 320px;
+        border: 1px solid #ddd;
+        z-index: 1000;
+        right: 0;
+        top: 100%;
+        padding: 12px 0;
+        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+        border-radius: 8px;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    .dropdown-item i {
+        padding-right: 10px;
+        border-right: 1px solid #ccc;
+        margin-right: 10px;
+    }
+    .icono-orden {
+        font-size: 1.8rem;
+        color: #007bff; 
+        padding-right: 12px;
+        border-right: 2px solid #007bff;
+        margin-right: 12px;
+    }
+    .dropdown-item {
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 16px;
+        color: #333;
+        font-weight: 500;
+        background-color: transparent;
+        border: none;
+        transition: background-color 0.2s ease, color 0.2s ease;
+        cursor: pointer;
+    }
+
+        .dropdown-item:hover {
+            background-color: #e0ecff;
+            color: #1a73e8;
+            border-radius: 0;
+        }
+
+        .dropdown-item + .dropdown-item {
+            border-top: 1px solid #eee;
+        }
+    /***************Swalfire******************/
+    /* Aplica a todos los SweetAlert2 popups */
+    .swal2-container {
+        z-index: 99999 !important; /* Muy por encima del modal, overlays, etc. */
+    }
+
+    .swal2-popup {
+        font-size: 1.5rem !important; /* Hace más grande el texto del popup */
+        width: 40em !important; /* Ajusta el tamaño del cuadro */
+        padding: 0.5em 2em !important;
+    }
+
+    /* Para los toasts específicamente */
+    .swal2-toast {
+        z-index: 99999 !important;
+        font-size: 1.5rem !important;
+        background-color: rgba(184, 28, 52, 0.75) !important; 
+        color: white;
     }
 </style>

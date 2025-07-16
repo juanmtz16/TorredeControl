@@ -50,16 +50,16 @@
             .form_custom_control input {
                 border: none;
                 border-bottom: 2px solid red;
-                margin: 10px 0px 20px 0px;
-                padding-top: 30px !important;
-                font-size: 14px;
+                /*                margin: 10px 0px 10px 0px;*/
+                padding-top: 18px !important;
+                font-size: 13px;
                 transition: all 0.3s ease;
             }
 
             .form_custom_control select {
                 border: none;
                 border-bottom: 2px solid red;
-                margin: 10px 0px 20px 0px;
+                /*                margin: 10px 0px 20px 0px;*/
                 padding-bottom: 0px !important;
                 */ /* Más espacio interno */
                 /*font-size: 14px;*/ /* Tamaño de texto más grande */
@@ -73,12 +73,13 @@
             }
 
         .custom-btn {
-            background-color: #F5F5F5;
-            border-radius: 50%; /* Bordes redondeados */
-            color: blue;
-            border: 1px solid #D9D9D9;
+            background-color: #ffffff;
+            border-radius: 8px;
+            color: #6e6e6e;
+            border: 1px solid #c1c1c1;
             font-family: 'Gotham Rounded Book', Arial, sans-serif;
-            transition: background-color 0.3s, transform 0.2s; /* Efecto de transición para el hover */
+            transition: background-color 0.3s, transform 0.2s;
+            height: 4rem; /* Efecto de transición para el hover */
         }
 
             .custom-btn:hover {
@@ -158,6 +159,32 @@
         thead {
             background-color: #f8f9fa;
         }
+
+        .column-content {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+            align-items: flex-start;
+        }
+
+        .badge-forma {
+            padding: 4px 10px;
+            border-radius: 13px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .column-content-horizontal {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-floating > label {
+            font-weight: 500;
+            color: #6a6a6a !important;
+        }
     </style>
 </head>
 
@@ -174,16 +201,21 @@
                 <div class="col-xxl-12 col-xl-12">
                     <div class="card">
                         <div class="card-body">
+                            <div>
+                                <h2 style="font-weight: 800; margin-top: 0;">
+                                    Visor de órdenes
+                                </h2>
+                            </div>
                             <div class="navbar">
                                 <div class="form_custom_control">
-                                    <div class="row">
-                                        <div class="col-lg-2 col-md-2">
+                                    <div class="row" style="display: flex; align-items: center; margin-top: 2rem;">
+                                        <div class="col-lg-1 col-md-2">
                                             <div class="form-floating">
                                                 <input type="date" class="form-control" id="FechaDesde" value="@ViewBag.FechaIni">
                                                 <label for="FechaDesde">Fecha Inicio</label>
                                             </div>
                                         </div>
-                                        <div class="col-lg-2 col-md-2">
+                                        <div class="col-lg-1 col-md-2">
                                             <div class="form-floating">
                                                 <input type="date" class="form-control" id="FechaHasta" value="@ViewBag.FechaFin">
                                                 <label for="FechaHasta">Fecha Final</label>
@@ -193,26 +225,26 @@
                                             <div class="form-floating">
                                                 @*<select name="storeList"class="form-select" asp-for="vlEstatus" asp-items="@(((IEnumerable<SelectListItem>) ViewBag.Estatus).Select(m => new SelectListItem { Text = m.Text.ToString(), Value = m.Value.ToString() }))">
                                                     </select>*@
-                                                @Html.DropDownList("vlEstatus", ((IEnumerable<SelectListItem>)ViewBag.Estatus).Select(m => new SelectListItem { Text = m.Text.ToString(), Value = m.Value.ToString() }), new { @class = "form-select", id = "sel_estatus" })
+                                                @Html.DropDownList("vlEstatus", ((IEnumerable<SelectListItem>)ViewBag.Estatus).Select(m => new SelectListItem { Text = m.Text.ToString(), Value = m.Value.ToString() }), new { @class = "form-control", id = "sel_estatus" })
 
-                                                <label for="floatingSelectGrid" style="font-size:12px;">Estatus</label>
+                                                <label for="floatingSelectGrid">Estatus</label>
                                             </div>
                                         </div>
                                         <div class="col-lg-2 col-md-2">
                                             <div class="form-floating">
-                                                <select class="form-select" id="sel_metodo">
+                                                <select class="form-control" id="sel_metodo">
                                                     <option value="all">Todos</option>
                                                     <option value="shipping">Estándar</option>
                                                     <option value="express">Express</option>
                                                     <option value="pickup">Pickup</option>
                                                 </select>
-                                                <label for="sel_metodo" style="font-size:12px;">Método de entrega</label>
+                                                <label for="sel_metodo">Método de entrega</label>
                                             </div>
                                         </div>
                                         <div class="col-lg-2 col-md-2">
                                             <div class="form-floating">
-                                                @Html.DropDownList("vlMetodoCompra", ((IEnumerable<SelectListItem>)ViewBag.MetodosCompra).Select(m => new SelectListItem { Text = m.Text.ToString(), Value = m.Value.ToString() }), new { @class = "form-select", id = "sel_metodo_compra" })
-                                                <label for="floatingSelectGrid" style="font-size:12px;">Método de compra</label>
+                                                @Html.DropDownList("vlMetodoCompra", ((IEnumerable<SelectListItem>)ViewBag.MetodosCompra).Select(m => new SelectListItem { Text = m.Text.ToString(), Value = m.Value.ToString() }), new { @class = "form-control", id = "sel_metodo_compra" })
+                                                <label for="floatingSelectGrid">Método de compra</label>
                                             </div>
                                         </div>
                                         <div class="col-lg-2 col-md-2">
@@ -221,11 +253,10 @@
                                                 <label for="InputOrden">Orden</label>
                                             </div>
                                         </div>
-                                        <div class="col-lg-2 col-md-2">
+                                        <div class="col-lg-1 col-md-2">
                                             <div class="row">
-                                                <button type="button" class="btn round-button" onclick="Refresh()">
-                                                    <i class="bx bx-filter-alt"></i>
-                                                    <span class="tooltip-text">Buscar</span>
+                                                <button type="button" class="btn btn-lg btn-block custom-btn" onclick="Refresh()">
+                                                    Buscar
                                                 </button>
                                             </div>
                                         </div>
@@ -247,7 +278,6 @@
                                                 <td>Entrega</td>
                                                 <td>Total</td>
                                                 <td>Estatus</td>
-                                                @*<td>SLA</td>*@
                                             </tr>
                                         </thead>
                                         <tbody class="tbody" role="rowgroup">
@@ -321,37 +351,47 @@
 
         myDataTable = new DataTable('#table', {
             pageLength: 100,
+            columnDefs: [
+                {
+                    targets: 4, // Columna Total (índice 4, empezando desde 0)
+                    width: "150px",
+                    className: "text-center" // Opcional: centrar el contenido
+                }
+            ],
             language: {
                 url: 'https://cdn.datatables.net/plug-ins/2.2.2/i18n/es-MX.json',
                 emptyTable: "No hay datos disponibles"
             },
             layout: {
                 topStart: {
+                    search: true,
                     buttons: [
-                        {
-                            extend: 'copyHtml5',
-                            text: '<i class="bx bxs-copy-alt icon-dt"></i><span class="tooltip-text">Copiar</span>',
-                            className: 'btn-custom-dark btn-custom-dark-copy',
-                            title: 'Ordenes' + '\n'
-                        },
-                        {
-                            extend: 'excelHtml5',
-                            text: '<i class="bx bxs-file-export icon-dt"></i> <span class="tooltip-text">Exportar a Excel</span>',
-                            className: 'btn-custom-dark btn-custom-dark-excel',
-                            title: 'Ordenes' + '\n',
-                            filename: 'Ordenes'
-                        },
-                        {
-                            extend: 'pdfHtml5',
-                            pageSize: 'LEGAL',
-                            orientation: 'landscape',
-                            text: '<i class="bx bxs-file-pdf icon-dt"></i> <span class="tooltip-text">Exportar a PDF</span>',
-                            className: 'btn-custom-dark btn-custom-dark-pdf',
-                            title: 'Ordenes' + '\n',
-                            footer: false,
-                            filename: 'Ordenes'
-                        }
+                        //{
+                        //    extend: 'copyHtml5',
+                        //    text: '<i class="bx bxs-copy-alt icon-dt"></i><span class="tooltip-text">Copiar</span>',
+                        //    className: 'btn-custom-dark btn-custom-dark-copy',
+                        //    title: 'Ordenes' + '\n'
+                        //},
+                        //{
+                        //    extend: 'excelHtml5',
+                        //    text: '<i class="bx bxs-file-export icon-dt"></i> <span class="tooltip-text">Exportar a Excel</span>',
+                        //    className: 'btn-custom-dark btn-custom-dark-excel',
+                        //    title: 'Ordenes' + '\n',
+                        //    filename: 'Ordenes'
+                        //},
+                        //{
+                        //    extend: 'pdfHtml5',
+                        //    pageSize: 'LEGAL',
+                        //    orientation: 'landscape',
+                        //    text: '<i class="bx bxs-file-pdf icon-dt"></i> <span class="tooltip-text">Exportar a PDF</span>',
+                        //    className: 'btn-custom-dark btn-custom-dark-pdf',
+                        //    title: 'Ordenes' + '\n',
+                        //    footer: false,
+                        //    filename: 'Ordenes'
+                        //}
                     ]
+                },
+                topEnd: {
                 }
             }
         });
@@ -403,107 +443,177 @@
         return fecha.toLocaleString(); // Formato por defecto
     }
 
+    const coloresBadge = {
+        inProcess: { backgroundColor: "#fff5e2", color: "#bb7b06", borderColor: "#e9ca92" },
+        success: { backgroundColor: "#dcfce7", color: "#166534", borderColor: "#9fefbd" },
+        error: { backgroundColor: "#ffe2e2", color: "#740b0b", borderColor: "#fbb8b8" },
+        default: { backgroundColor: "#efefee", color: "#646464", borderColor: "#d9d9d9" }
+    }
+
+    // Funciones auxiliares
+    function getStatusColor(status, statusMap) {
+        const statusKey = Object.keys(statusMap).find(key => key === status) || 'default';
+        return coloresBadge[statusMap[statusKey]];
+    }
+
+    function createBadge(iconClass, text, colors) {
+        return `
+        <div class="badge-forma"
+             style="background-color: ${colors.backgroundColor};
+                    border: solid ${colors.borderColor} 1px">
+            <i class="bx ${iconClass}" style="color: ${colors.color};"></i>
+            <span style="color: ${colors.color}">${text}</span>
+        </div>
+    `;
+    }
+
+    function truncateText(text, maxLength) {
+        return text && text.length > maxLength ? text.substring(0, maxLength) + '...' : text;
+    }
+
+    function createTooltip(title, content) {
+        return `
+        <p class="dato_sec"
+           data-toggle="tooltip"
+           data-placement="top"
+           title="${title}">
+            ${content}
+        </p>
+    `;
+    }
+
+    function createTooltipStrong(title, content) {
+        return `
+        <strong
+           data-toggle="tooltip"
+           data-placement="top"
+           title="${title}">
+            ${content}
+        </strong>
+    `;
+    }
+
     // Función para construir las filas de la tabla
     function buildTableRows(data) {
         var rows = '';
 
         data.forEach(function (reg) {
-
-            //var urlParams = new URLSearchParams();
-            //for (const [key, value] of Object.entries(reg.p)) {
-            //    urlParams.append(key, value ?? '');
-            //}
             var params = new URLSearchParams({
                 requestId: reg.requestId,
                 orden: reg.orden,
                 metodo_entrega: reg.metodo_entrega ?? "all",
                 fecha_orden: formatearFecha(reg.fecha_orden, 'yyyy-MM-dd')
             });
-            console.log("fecha ==> ", formatearFecha(reg.fecha_orden, 'yyyy-MM-dd'));
+
             var detalleUrl = `ConsultaOrdenDetalle?${params.toString()}`;
 
-            rows += '<tr tabindex="-1" role="row">';
+            // Configuración de colores para badges
+            let colorOrdenEstatus = getStatusColor(reg.estatus, {
+                "Cancelada": "error",
+                "Entregada": "success",
+                "default": "inProcess"
+            });
 
-            // Columna Orden
-            rows += '<td role="cell">';
-            rows += '<p class="orden">';
-            rows += `<a href="${detalleUrl}">${reg.orden}</a>`;
-            rows += '</p>';
-            rows += '<p class="dato_sec" data-toggle="tooltip" data-placement="top" title="Fecha de orden">' + formatearFecha(reg.fecha_orden) + '</p>';
-            rows += '<p class="dato_sec" data-toggle="tooltip" data-placement="top" title="Método de compra">' + (reg.metodo_compra || '') + '</p>';
-            rows += '<p class="dato_sec" data-toggle="tooltip" data-placement="top" title="Método de envío">' + (reg.metodo_entrega === "shipping" ? "estándar" : reg.metodo_entrega || '') + '</p>';
-            rows += '</td>';
+            let colorRecoleccionEstatus = getStatusColor(reg.estatus_recoleccion, {
+                "No cumple": "error",
+                "Cumplio": "success",
+                "En proceso": "inProcess",
+                "default": "default"
+            });
 
-            // Columna Cliente
-            rows += '<td>';
-            rows += '<p>' + (reg.cliente_nombre || '') + '</p>';
-            rows += '<p class="dato_sec" data-toggle="tooltip" data-placement="top" title="Correo electrónico">' + (reg.cliente_correo || '') + '</p>';
-            rows += '<p class="dato_sec" data-toggle="tooltip" data-placement="top" title="Teléfono">' + (reg.cliente_telefono || '') + '</p>';
-            @* rows += '<p class="dato_sec" data-toggle="tooltip" data-placement="top" title="Tipo de cliente">'+ (reg.membresia) +'</p>'; *@
-            rows += '</td>';
+            let colorCarrierEstatus = getStatusColor(reg.estatus_carrier, {
+                "No cumple": "error",
+                "Cumplio": "success",
+                "En proceso": "inProcess",
+                "default": "default"
+            });
 
-            // Columna Surtido
-            rows += '<td>';
-            @* var tiendaUbicacion = reg.tienda_ubicacion || '';
-            var tiendaUbicacionCorta = tiendaUbicacion.length > 30 ? tiendaUbicacion.substring(0, 30) + '...' : tiendaUbicacion;
-            rows += '<p data-toggle="tooltip" data-placement="top" title="Dirección: ' + tiendaUbicacionCorta + '">' + (tiendaUbicacionCorta) +'</p>'; *@
-            rows += '<p class="dato_sec">Pzs: ' + (reg.piezas || 0) + '</p>';
-            rows += '<p class="dato_sec">T. Recolección: ' + (reg.tiempo_recoleccion || 0) + ' hrs</p>';
-            if (reg.fecha_recolectada == null) {
-                rows += '<p class="dato_sec">F. Recolección: Sin recolectar</p>';
-            } else {
-                rows += '<p class="dato_sec">F. Recolección: ' + formatearFecha(reg.fecha_recolectada_str) + '</p>';
-            }
-            rows += '</td>';
+            let colorRecuperada = getStatusColor("default", {
+                "default": "default"
+            });
 
-            // Columna Entrega
-            rows += '<td>';
-            rows += '<p>' + (reg.tienda_surtido) +'</p>';
-            var direccion = reg.cliente_direccion || '';
-            var direccionCorta = direccion.length > 30 ? direccion.substring(0, 30) + '...' : direccion;
-            rows += '<p class="dato_sec" data-toggle="tooltip" data-placement="top" title="Dirección: ' + direccion + '">' + direccionCorta + '</p>';
-            var guia = reg.numero_guia ? 'Guia: ' + reg.numero_guia : 'Sin guia';
-            rows += '<p class="dato_sec" data-toggle="tooltip" data-placement="top" title="Tipo de entrega | Guia">' + (reg.metodo_entrega || '') + ' | ' + guia + '</p>';
-            if (reg.fecha_entrega == null) {
-                rows += '<p class="dato_sec">F. Entrega: Sin entrega</p>';
-            } else {
-                rows += '<p class="dato_sec">F. Entrega: ' + formatearFecha(reg.fecha_entrega_str) + '</p>';
-            }
-            rows += '</td>';
+            // Variables auxiliares
+            var metodoEnvio = reg.metodo_entrega === "shipping" ? "estándar" : reg.metodo_entrega || '';
+            var fechaRecoleccion = reg.fecha_recolectada ? formatearFecha(reg.fecha_recolectada) : 'Sin recolectar';
+            var fechaEntrega = reg.fecha_entrega ? formatearFecha(reg.fecha_entrega) : 'Sin entrega';
+            var direccionCorta = truncateText(reg.cliente_direccion || '', 30);
+            var guia = reg.numero_guia ? `Guia: ${reg.numero_guia}` : 'Sin guia';
+            var tiempoTotal = `T. Total: ${reg.tiempo_total.toFixed(2)} hrs`;
 
-            // Columna Total
-            rows += '<td>';
-            rows += '<p>' + formatearPesosMX(reg.total_orden) + '</p>';
-            rows += '<p class="dato_sec">' + (reg.metodo_pago || '') + '</p>';
-            rows += '</td>';
+            rows += `
+            <tr tabindex="-1" role="row">
+                <!-- Columna Orden -->
+                <td role="cell">
+                    <div class="column-content-horizontal">
+                        <p class="orden">
+                            <a href="${detalleUrl}">${reg.orden}</a> 
+                            ${reg.recuperado ? createBadge('bx-reply-big', "Recuperada", colorRecuperada) : ""}
+                        </p>
+                    </div>
+                    ${createTooltip('Fecha de orden', formatearFecha(reg.fecha_orden))}
+                    ${createTooltip('Método de compra', reg.metodo_compra || '')}
+                    ${createTooltip('Método de envío', metodoEnvio)}
+                </td>
 
-            // Columna Estatus
-            rows += '<td>';
-            var colorEstatus = "";
-            if (reg.estatus === "Cancelada") {
-                colorEstatus = "#df3b3b";
-            }
-            else if (reg.estatus === "Entregada") {
-                colorEstatus = "#4fdf3b";
-            }
-            else {
-                colorEstatus = "#17a2c8";
-            }
-            rows += '<div style="display: inline-block; background-color: ' + colorEstatus + '; padding: 4px 10px; border-radius: 13px;"><span style="color: #fff">' + (reg.estatus || '') + '</span></div>';
-            rows += '<p>';
-            if (reg.metodo_entrega == "pickup") {
-                rows += 'N/A';
-            } else if (!reg.sla_promesa || reg.sla_promesa == "0") {
-                rows += '<i class="fa fa-times" style="color:darkred;font-size:large"></i>';
-            } else {
-                rows += '<i class="fa fa-check" style="color: darkgreen; font-size:large"></i>';
-            }
-            rows += '</p>';
-            var tiempoTotal = 'T. Total: ' + (reg.tiempo_total.toFixed(2)) + ' hrs';
-            rows += '<p>' + tiempoTotal + '</p>';
-            rows += '</td>';
+                <!-- Columna Cliente -->
+                <td>
+                    <strong>${reg.cliente_nombre || ''}</strong>
+                    ${createTooltip('Correo electrónico', reg.cliente_correo || '')}
+                    ${createTooltip('Teléfono', reg.cliente_telefono || '')}
+                </td>
 
-            rows += '</tr>';
+                <!-- Columna Surtido -->
+                <td>
+                    <div class="column-content">
+                        <strong>${reg.tienda_surtido}</strong>
+                        <p class="dato_sec">Pzs: ${reg.piezas || 0}</p>
+                        <p class="dato_sec">F. Recolección: ${fechaRecoleccion}</p>
+                        <div class="column-content-horizontal">
+                            <p class="dato_sec">
+                                ${reg.metodo_entrega !== "pickup" ?
+                                    "T. Recolección:" : "T. Preparación:"}
+                                ${reg.metodo_entrega === "pickup" ?
+                                    reg.tiempo_preparacion : reg.tiempo_recoleccion || 0 } hrs
+                            </p>
+                            ${reg.estatus !== "Unable to Fulfill" ? createBadge('bx-stopwatch', reg.estatus_recoleccion || '', colorRecoleccionEstatus) : ""}
+                        </div>
+                    </div>
+                </td>
+
+                <!-- Columna Entrega -->
+                <td>
+                    <div class="column-content">
+                        ${createTooltipStrong(`Dirección: ${reg.cliente_direccion || ''}`, direccionCorta)}
+                        ${reg.metodo_entrega !== "pickup" ? createTooltip('Carrier | Guia', `${reg.paqueteria || ''} | ${guia}`) : ""}
+                        <p class="dato_sec">F. Entrega: ${fechaEntrega}</p>
+                        ${reg.metodo_entrega !== "pickup" ? `
+                        ` : ''}
+                        <div class="column-content-horizontal">
+                            <p class="dato_sec">
+                            ${reg.metodo_entrega !== "pickup" ?
+                                "T. Tránsito:" : "T. Recolección:"}
+                            ${reg.metodo_entrega === "pickup" ? reg.tiempo_recoleccion : reg.tiempo_transito || 0
+        } hrs</p >
+                            ${reg.estatus !== "Unable to Fulfill" ? createBadge('bx-stopwatch', reg.estatus_carrier || '', colorCarrierEstatus) : ""}
+                        </div>
+                    </div>
+                </td>
+
+                <!-- Columna Total -->
+                <td style="width: 145px; min-width: 145px;">
+                    <strong style="font-size: 18px;">${formatearPesosMX(reg.total_orden)}</strong>
+                    <p class="dato_sec">${reg.metodo_pago || ''}</p>
+                </td>
+
+                <!-- Columna Estatus -->
+                <td>
+                    <div class="column-content">
+                        ${createBadge('bx-package', reg.estatus || '', colorOrdenEstatus)}
+                        <p>${tiempoTotal}</p>
+                    </div>
+                </td>
+            </tr>
+        `;
         });
 
         return rows;
