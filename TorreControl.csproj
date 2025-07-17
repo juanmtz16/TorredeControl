@@ -501,6 +501,8 @@
     <Compile Include="Models\ClickAndCollectOrderResult.cs" />
     <Compile Include="Models\DTO\responseTotalForHeaderDTO.cs" />
     <Compile Include="Models\EmailModel.cs" />
+    <Compile Include="Models\EOM\OutFileModel.cs" />
+    <Compile Include="Models\EOM\TokenResponse.cs" />
     <Compile Include="Models\EstadoPedido.cs" />
     <Compile Include="Models\ExternalServiceResponse.cs" />
     <Compile Include="Models\InventarioProducto.cs" />
@@ -629,6 +631,7 @@
     <Compile Include="Services\Carriers\Teiker\TeikerMex.cs" />
     <Compile Include="Services\EmailService.cs" />
     <Compile Include="Services\EnvioEstandarService.cs" />
+    <Compile Include="Services\EOM\EOMFuseOrders.cs" />
     <Compile Include="Services\GetConfiguration.cs" />
     <Compile Include="Services\GetData.cs" />
     <Compile Include="Services\GetXMLFile.cs" />
@@ -5075,6 +5078,7 @@
     <Content Include="Views\Home\PickPack.cshtml" />
     <Content Include="Views\EnvioEstandar\ConsultaPedidosMag.cshtml" />
     <Content Include="Views\Home\RepInfoArt.cshtml" />
+    <Content Include="Views\EnvioEstandar\DetalleOrdenUTF.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
