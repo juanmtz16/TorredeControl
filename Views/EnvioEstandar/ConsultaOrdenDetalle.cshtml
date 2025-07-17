@@ -149,7 +149,7 @@
         <!-- Header del modal -->
         <div>
             <h2 style="margin:0; font-size: 22px; font-weight: 700; display: flex; align-items: center; gap: 10px;">
-                <span style="font-size: 26px;">🚚</span> Reasignar Carrier
+                <span style="font-size: 26px;"></span> Reasignar Carrier
             </h2>
             <span class="cerrar-modal" onclick="closeModal('modalRCarrier')">&times;</span>
         </div>
@@ -242,12 +242,12 @@
             <button class="btn btn-danger icon-center" type="button" style="display: none;">
                 <i class='bx  bx-x'></i> Cancelar
             </button>
-            @if (Model.metodo_entrega == null && Model.estatus_id == "40")
+            @*@if (Model.metodo_entrega == null && Model.estatus_id == "40")
             {
                 <button class="btn btn-warning icon-center" type="button"  onclick="btnDetalleUTF('@Model.orden')" >
                     <i class='bx  bx-store-alt'></i> Reasignar tienda UTF
                 </button>
-            }
+            }*@
             @if (Model.metodo_entrega == "shipping" && !new string[] { "Surtida", "Pendiente", "Cancelada", "Devolucion" }.Contains(Model.estatus))
             {
                 <button class="btn btn-warning icon-center" type="button" onclick="openModal('modalRCarrier')">

@@ -1253,9 +1253,9 @@ namespace TorreControl.Controllers
 
                                         if (productos != null && productos.Count > 0)
                                         {
+                                            modelo.products = new List<ViewModelOrdenProduct>();
                                             foreach (var item in productos)
                                             {
-                                                modelo.products = new List<ViewModelOrdenProduct>();
                                                 ViewModelOrdenProduct vmprod = new ViewModelOrdenProduct();
                                                 vmprod.sku = item.sku;
                                                 vmprod.descripcion = clickandcollectResponse.OrderItems.Where(w => w.ProductPartNo == item.sku).Select(s => s.ProductCode).FirstOrDefault();
@@ -2494,8 +2494,8 @@ namespace TorreControl.Controllers
                         // Obtener la lista de productos
                         var productos = db.EOMNotification_Detail
                             .Where(W => W.order_number == No_pedido)
-                            //.GroupBy(p => p.sku)  // Agrupar por SKU
-                            //.Select(g => g.OrderByDescending(p => p.fecha_creacion).FirstOrDefault()) // Tomar el más reciente por fecha_creacion
+                            .GroupBy(p => p.sku)  // Agrupar por SKU
+                            .Select(g => g.OrderByDescending(p => p.fecha_creacion).FirstOrDefault()) // Tomar el más reciente por fecha_creacion
                             .ToList();
 
                         // Agregar cada producto a la lista
