@@ -307,7 +307,7 @@
                             @for (int i = 0; i < estadosSeguimiento.Count; i++)
                             {
                                 var estadoActual = estadosSeguimiento[i];
-                                var isCompleted = estadosActuales.Contains(estadoActual);
+                                var isCompleted = (estadosActuales.Contains(estadoActual) || estadosActuales.Contains("Entregado a cliente"));
                                 var cssClass = isCompleted ? "completed" : "";
 
                                 // Buscar la fecha correspondiente si existe
