@@ -29,34 +29,29 @@
     <div id="windowForAssign3">
 
     </div>
-    <div style="display: flex; padding: 20px;">
-        <!-- Columna izquierda: tarjetas -->
-        <div class="columna-izquierda">
-            <div class="totales-container">
-                <div class="tarjeta-total"  style="margin: 10px 0px 20px 0px;" onclick="CargarOrdenes('todos')">
-                    <div class="icono"><i class="fas fa-box-open"></i></div>
-                    <div class="titulo">Órdenes</div>
-                    <div id="totalOrdenes" class="valor">--</div>
-                </div>
-                <div class="tarjeta-total" onclick="CargarOrdenes('Entrega Express')">
-                    <div class="icono"><i class="fas fa-motorcycle"></i></div>
-                    <div class="titulo">Express</div>
-                    <div id="totalExpress" class="valor">--</div>
-                </div>
-                <div class="tarjeta-total" onclick="CargarOrdenes('Entrega Estandar')">
-                    <div class="icono"><i class="fas fa-truck-moving"></i></div>
-                    <div class="titulo">Estandar</div>
-                    <div id="totalEstandar" class="valor">--</div>
-                </div>
-                <div class="tarjeta-total" style="margin-bottom: 30px;" onclick="CargarOrdenes('Pendientes')">
-                    <div class="icono"><i class="fas fa-hourglass-half"></i></div>
-                    <div class="titulo">Pendientes</div>
-                    <div id="totalPendientes" class="valor">--</div>
-                </div>
-            </div>
+    <div class="totales-container">
+        <div class="tarjeta-total" onclick="CargarOrdenes('todos')">
+            <div class="icono"><i class="fas fa-box-open"></i></div>
+            <div class="titulo">Total sin asignar</div>
+            <div id="totalOrdenes" class="valor">--</div>
         </div>
-
-        <!-- Columna derecha: tabla y botones -->
+        <div class="tarjeta-total" onclick="CargarOrdenes('Entrega Express')">
+            <div class="icono"><i class="fas fa-motorcycle"></i></div>
+            <div class="titulo">Pendientes Express</div>
+            <div id="totalExpress" class="valor">--</div>
+        </div>
+        <div class="tarjeta-total" onclick="CargarOrdenes('Pendientes')">
+            <div class="icono"><i class="fas fa-truck-moving"></i></div>
+            <div class="titulo">Pendientes estándar</div>
+            <div id="totalPendientes" class="valor">--</div>
+        </div>
+        <div class="tarjeta-total" onclick="CargarOrdenes('Entrega Estandar')">
+            <div class="icono"><i class="fas fa-map-marked-alt"></i></div>
+            <div class="titulo">Datos erróneos</div>
+            <div id="totalEstandar" class="valor">--</div>
+        </div>
+    </div>
+    <div style="display: flex;">
         <div class="columna-derecha">
             <div id="busExp" style="display: flex; justify-content: flex-end; margin: 0 30px 0 0;">
                 <div style="display: flex; justify-content: flex-end; align-items: center; margin: 0 0 0 0;">
@@ -80,34 +75,55 @@
     <div id="modalEditarOrden" class="modal-overlay" style="display:none;">
         <div class="modal-contenido">
             <span class="cerrar-modal" onclick="cerrarModalEditar()">&times;</span>
-            <h2>Editar Direccion</h2>
+            <h2>Editar Dirección</h2>
             <form id="formEditarOrden">
                 <input type="hidden" id="editarIdSupplyOrder" />
                 <input type="hidden" id="editarEsPre" value="false" />
 
-                <label>Número de Orden:</label>
-                <input type="text" id="editarNumeroOrden" disabled />
+                <div class="form-row">
+                    <label for="editarNumeroOrden">Orden:</label>
+                    <input type="text" id="editarNumeroOrden" disabled />
+                </div>
 
-                <label>Calle:</label>
-                <input type="text" id="editarCalle" />
+                <div class="form-row">
+                    <label for="editarCalle">Calle:</label>
+                    <input type="text" id="editarCalle" />
+                </div>
 
-                <label>Numero:</label>
-                <input type="text" id="editarNumero" />
+                <div class="form-row">
+                    <label for="editarNumero">Número:</label>
+                    <input type="text" id="editarNumero" />
+                </div>
 
-                <label>Colonia:</label>
-                <input type="text" id="editarColonia" />
+                <div class="form-row">
+                    <label for="editarColonia">Colonia:</label>
+                    <input type="text" id="editarColonia" />
+                </div>
 
-                <label>Ciudad:</label>
-                <input type="text" id="editarCiudad" />
+                <div class="form-row">
+                    <label for="editarCiudad">Ciudad:</label>
+                    <input type="text" id="editarCiudad" />
+                </div>
 
-                <label>Estado:</label>
-                <input type="text" id="editarEstado" />
+                <div class="form-row">
+                    <label for="editarEstado">Estado:</label>
+                    <input type="text" id="editarEstado" />
+                </div>
 
-                <label>Código Postal:</label>
-                <input type="text" id="editarCodigoPostal" />
+                <div class="form-row">
+                    <label for="editarCodigoPostal">Código Postal:</label>
+                    <input type="text" id="editarCodigoPostal" />
+                </div>
+
+                <div class="form-row">
+                    <label for="editarReferencia">Referencia:</label>
+                    <textarea id="editarReferencia" rows="3" style="resize: vertical;"></textarea>
+                </div>
+
                 <div id="mensajeErrorCampos" style="color: red; margin-top: 10px; display: none;">
                     Por favor completa todos los campos antes de guardar.
                 </div>
+
                 <button type="button" onclick="guardarCambiosOrden()">Guardar Cambios</button>
             </form>
         </div>
@@ -189,34 +205,39 @@
                 document.getElementById('totalPendientes').textContent = response.totalOrdenesIpick;
                 var ordipick = response.ordenesIpick;
                 var ordenesValidas = response.ord;
+                var ordenesRappi = response.ordenesRappi;
+
+                var html = '<table>';
+                html += '<thead><tr>';
+                html += '<th>Orden</th>';
+                html += '<th>Fecha de orden</th>';
+                html += '<th>Método de compra</th>';
+                html += '<th>Método de entrega</th>';
+                html += '<th>Calle</th>';
+                html += '<th>Numero</th>';
+                html += '<th>Colonia</th>';
+                html += '<th>Ciudad</th>';
+                html += '<th>Estado</th>';
+                html += '<th>Codigo Postal</th>';
+                html += '<th>Referencia</th>';
+                html += '<th>Tiempo en espera</th>';
+                html += '<th>Estatus</th>';
+                html += '<th>Motivo</th>';
+                html += '<th>Editar</th>';
+                html += '</tr></thead><tbody>';
+
+                // ORDENES ESTANDAR
                 if (filtroMetodoEntrega === 'Pendientes') {
 
                     if (ordipick.length > 0) {
                         document.getElementById('busExp').style.display = 'block';
 
-                        var html = '<table>';
-                        html += '<thead><tr>';
-                        html += '<th>Fecha de orden</th>';
-                        html += '<th>Orden</th>';
-                        html += '<th>Método de compra</th>';
-                        html += '<th>Método de entrega</th>';
-                        html += '<th>Calle</th>';
-                        html += '<th>Numero</th>';
-                        html += '<th>Colonia</th>';
-                        html += '<th>Ciudad</th>';
-                        html += '<th>Estado</th>';
-                        html += '<th>Codigo Postal</th>';
-                        html += '<th>Tiempo en espera</th>';
-                        html += '<th>Motivo</th>';
-                        html += '<th>Editar</th>';
-                        html += '</tr></thead><tbody>';
-
                         ordipick.forEach(function (item) {
                             var horas = getHoursDifference(item.FechaCreacion, new Date().toISOString());
                             let tiempoFormateado = formatearHorasDecimal(horas);
                             html += '<tr>';
-                            html += '<td>' + parseDotNetDate(item.FechaCreacion) + '</td>';
                             html += `<td class="link"><a onclick="btnDetalleRecuperadasDetail('${item.NumeroOrden}')">${item.NumeroOrden}</a></td>`;
+                            html += '<td>' + parseDotNetDate(item.FechaCreacion) + '</td>';
                             let metodoCompra = item.TiendaVende === "1198" ? "En Línea" : "En Tienda";
                             html += '<td>' + metodoCompra + '</td>';
                             html += '<td>' + "Entrega Estándar" + '</td>';
@@ -226,8 +247,10 @@
                             html += '<td>' + item.Ciudad + '</td>';
                             html += '<td>' + item.Estado + '</td>';
                             html += '<td>' + item.CodigoPostal + '</td>';
+                            html += '<td>' + item.Referencia + '</td>';
                             html += '<td>' + tiempoFormateado + '</td>';
-                            html += '<td>' + "--" + '</td>';
+                            html += '<td>' + item.EstatusGNC + '</td>';
+                            html += '<td>' + "Sin motivo" + '</td>';
                             html += `<td><button class="btn-editar" onclick="abrirEditorOrden('${item.NumeroOrden}', ${item.Id_SupplyOrder})"><div><i class="fas fa-pencil"></i></div></button></td>`;
                             html += '</tr>';
                         });
@@ -244,29 +267,12 @@
                     if (ordipick.length > 0 || ordenesValidas.length > 0) {
                         document.getElementById('busExp').style.display = 'block';
 
-                        var html = '<table>';
-                        html += '<thead><tr>';
-                        html += '<th>Fecha de orden</th>';
-                        html += '<th>Orden</th>';
-                        html += '<th>Método de compra</th>';
-                        html += '<th>Método de entrega</th>';
-                        html += '<th>Calle</th>';
-                        html += '<th>Numero</th>';
-                        html += '<th>Colonia</th>';
-                        html += '<th>Ciudad</th>';
-                        html += '<th>Estado</th>';
-                        html += '<th>Codigo Postal</th>';
-                        html += '<th>Tiempo en espera</th>';
-                        html += '<th>Motivo</th>';
-                        html += '<th>Editar</th>';
-                        html += '</tr></thead><tbody>';
-
                         ordenesValidas.forEach(function (item) {
                             var horas = getHoursDifference(item.FechaCreacion, new Date().toISOString());
                             let tiempoFormateado = formatearHorasDecimal(horas);
                             html += '<tr>';
-                            html += '<td>' + parseDotNetDate(item.FechaCreacion) + '</td>';
                             html += `<td class="link"><a onclick="btnDetalleRecuperadasDetail('${item.NumeroOrden}')">${item.NumeroOrden}</a></td>`;
+                            html += '<td>' + parseDotNetDate(item.FechaCreacion) + '</td>';
                             let metodoCompra = item.TiendaVende === "1198" ? "En Línea" : "En Tienda";
                             html += '<td>' + metodoCompra + '</td>';
                             html += '<td>' + item.MetodoEnvio + '</td>';
@@ -276,7 +282,9 @@
                             html += '<td>' + item.Ciudad + '</td>';
                             html += '<td>' + item.Estado + '</td>';
                             html += '<td>' + item.CodigoPostal + '</td>';
+                            html += '<td>' + item.Referencia + '</td>';
                             html += '<td>' + tiempoFormateado + ' </td>';
+                            html += '<td>' + "No se encuentra en Ipick" + '</td>';
                             html += '<td>' + item.MotivoError + '</td>';
                             html += `<td><button class="btn-editar" onclick="abrirEditorOrdenGenerico('${item.NumeroOrden}', ${item.Id_SupplyOrder})"><div><i class="fas fa-pencil"></i></div></button></td>`;
                             html += '</tr>';
@@ -286,8 +294,8 @@
                             var horas = getHoursDifference(item.FechaCreacion, new Date().toISOString());
                             let tiempoFormateado = formatearHorasDecimal(horas);
                             html += '<tr>';
-                            html += '<td>' + parseDotNetDate(item.FechaCreacion) + '</td>';
                             html += `<td class="link"><a onclick="btnDetalleRecuperadasDetail('${item.NumeroOrden}')">${item.NumeroOrden}</a></td>`;
+                            html += '<td>' + parseDotNetDate(item.FechaCreacion) + '</td>';
                             let metodoCompra = item.TiendaVende === "1198" ? "En Línea" : "En Tienda";
                             html += '<td>' + metodoCompra + '</td>';
                             html += '<td>' + "Entrega Estándar" + '</td>';
@@ -297,9 +305,34 @@
                             html += '<td>' + item.Ciudad + '</td>';
                             html += '<td>' + item.Estado + '</td>';
                             html += '<td>' + item.CodigoPostal + '</td>';
+                            html += '<td>' + item.Referencia + '</td>';
                             html += '<td>' + tiempoFormateado + '</td>';
-                            html += '<td>' + "--" + '</td>';
+                            html += '<td>' + item.EstatusGNC + '</td>';
+                            html += '<td>' + "Sin motivo" + '</td>';
                             html += `<td><button class="btn-editar" onclick="abrirEditorOrden('${item.NumeroOrden}', ${item.Id_SupplyOrder})"><div><i class="fas fa-pencil"></i></div></button></td>`;
+                            html += '</tr>';
+                        });
+
+                        ordenesRappi.forEach(function (item) {
+                            var horas = getHoursDifference(item.FechaCreacion, new Date().toISOString());
+                            let tiempoFormateado = formatearHorasDecimal(horas);
+                            html += '<tr>';
+                            html += `<td class="link"><a onclick="btnDetalleRecuperadasDetail('${item.NumeroOrden}')">${item.NumeroOrden}</a></td>`;
+                            html += '<td>' + parseDotNetDate(item.FechaCreacion) + '</td>';
+                            let metodoCompra = item.TiendaVende === "1198" ? "En Línea" : "En Tienda";
+                            html += '<td>' + metodoCompra + '</td>';
+                            html += '<td>' + item.Tipo_Servicio + '</td>';
+                            html += '<td>' + item.Calle + '</td>';
+                            html += '<td>' + "--" + '</td>';
+                            html += '<td>' + item.Colonia + '</td>';
+                            html += '<td>' + item.Ciudad + '</td>';
+                            html += '<td>' + item.Estado + '</td>';
+                            html += '<td>' + item.CodigoPostal + '</td>';
+                            html += '<td>' + item.Referencia + '</td>';
+                            html += '<td>' + tiempoFormateado + '</td>';
+                            html += '<td>' + item.Estatus + '</td>';
+                            html += '<td>' + "Sin motivo" + '</td>';
+                            html += `<td><button class="btn btn-secondary"><div><i class="fas fa-pencil"></i></div></button></td>`;
                             html += '</tr>';
                         });
 
@@ -311,37 +344,17 @@
                         document.getElementById('overlay').style.display = 'none';
                     }
                 }
-                else {
-
-                    if (filtroMetodoEntrega) {
-                        ordenesValidas = ordenesValidas.filter(o => o.MetodoEnvio === filtroMetodoEntrega);
-                    }
+                else if (filtroMetodoEntrega === 'Entrega Estandar') {
                     if (ordenesValidas.length > 0) {
                         document.getElementById('busExp').style.display = 'block';
                         document.getElementById('overlay').style.display = 'block';
-                        var html = '<table>';
-                        html += '<thead><tr>';
-                        html += '<th>Fecha de orden</th>';
-                        html += '<th>Orden</th>';
-                        html += '<th>Método de compra</th>';
-                        html += '<th>Método de entrega</th>';
-                        html += '<th>Calle</th>';
-                        html += '<th>Numero</th>';
-                        html += '<th>Colonia</th>';
-                        html += '<th>Ciudad</th>';
-                        html += '<th>Estado</th>';
-                        html += '<th>Codigo Postal</th>';
-                        html += '<th>Tiempo en espera</th>';
-                        html += '<th>Motivo</th>';
-                        html += '<th>Editar</th>';
-                        html += '</tr></thead><tbody>';
 
                         ordenesValidas.forEach(function (item) {
                             var horas = getHoursDifference(item.FechaCreacion, new Date().toISOString());
                             let tiempoFormateado = formatearHorasDecimal(horas);
                             html += '<tr>';
-                            html += '<td>' + parseDotNetDate(item.FechaCreacion) + '</td>';
                             html += `<td class="link"><a onclick="btnDetalleRecuperadasDetail('${item.NumeroOrden}')">${item.NumeroOrden}</a></td>`;
+                            html += '<td>' + parseDotNetDate(item.FechaCreacion) + '</td>';
                             let metodoCompra = item.TiendaVende === "1198" ? "En Línea" : "En Tienda";
                             html += '<td>' + metodoCompra + '</td>';
                             html += '<td>' + item.MetodoEnvio + '</td>';
@@ -351,7 +364,9 @@
                             html += '<td>' + item.Ciudad + '</td>';
                             html += '<td>' + item.Estado + '</td>';
                             html += '<td>' + item.CodigoPostal + '</td>';
+                            html += '<td>' + item.Referencia + '</td>';
                             html += '<td>' + tiempoFormateado + ' </td>';
+                            html += '<td>' + "No se encuentra en Ipick" + '</td>';
                             html += '<td>' + item.MotivoError + '</td>';
                             html += `<td><button class="btn-editar" onclick="abrirEditorOrdenGenerico('${item.NumeroOrden}', ${item.Id_SupplyOrder})"><div><i class="fas fa-pencil"></i></div></button></td>`;
                             html += '</tr>';
@@ -362,6 +377,43 @@
                         document.getElementById('overlay').style.display = 'none';
                     } else {
                         $('#resultadoDashboard').html('<div class="alert alert-warning">Por el momento, no se encontraron órdenes que no esten en Ipick.</div>');
+                        document.getElementById('busExp').style.display = 'none';
+                        document.getElementById('overlay').style.display = 'none';
+                    }
+                }
+                else if (filtroMetodoEntrega === 'Entrega Express') {
+                    if (ordenesRappi.length > 0) {
+                        document.getElementById('busExp').style.display = 'block';
+                        document.getElementById('overlay').style.display = 'block';
+
+                        ordenesRappi.forEach(function (item) {
+                            var horas = getHoursDifference(item.FechaCreacion, new Date().toISOString());
+                            let tiempoFormateado = formatearHorasDecimal(horas);
+                            html += '<tr>';
+                            html += `<td class="link"><a onclick="btnDetalleRecuperadasDetail('${item.NumeroOrden}')">${item.NumeroOrden}</a></td>`;
+                            html += '<td>' + parseDotNetDate(item.FechaCreacion) + '</td>';
+                            let metodoCompra = item.TiendaVende === "1198" ? "En Línea" : "En Tienda";
+                            html += '<td>' + metodoCompra + '</td>';
+                            html += '<td>' + item.Tipo_Servicio + '</td>';
+                            html += '<td>' + item.Calle + '</td>';
+                            html += '<td>' + "--" + '</td>';
+                            html += '<td>' + item.Colonia + '</td>';
+                            html += '<td>' + item.Ciudad + '</td>';
+                            html += '<td>' + item.Estado + '</td>';
+                            html += '<td>' + item.CodigoPostal + '</td>';
+                            html += '<td>' + item.Referencia + '</td>';
+                            html += '<td>' + tiempoFormateado + '</td>';
+                            html += '<td>' + item.Estatus + '</td>';
+                            html += '<td>' + "Sin motivo" + '</td>';
+                            html += `<td><button class="btn btn-secondary"><div><i class="fas fa-pencil"></i></div></button></td>`;
+                            html += '</tr>';
+                        });
+
+                        html += '</tbody></table>';
+                        $('#resultadoDashboard').html(html);
+                        document.getElementById('overlay').style.display = 'none';
+                    } else {
+                        $('#resultadoDashboard').html('<div class="alert alert-warning">Por el momento, no se encontraron órdenes express</div>');
                         document.getElementById('busExp').style.display = 'none';
                         document.getElementById('overlay').style.display = 'none';
                     }
@@ -527,6 +579,7 @@
         const ciudad = celdas[7].textContent.trim();
         const estado = celdas[8].textContent.trim();
         const codigopostal = celdas[9].textContent.trim();
+        const referencia = celdas[10].textContent.trim();
 
         // Llenar los campos del formulario
         document.getElementById("editarIdSupplyOrder").value = idSupplyOrder;
@@ -537,6 +590,7 @@
         document.getElementById("editarCiudad").value = ciudad;
         document.getElementById("editarEstado").value = estado;
         document.getElementById("editarCodigoPostal").value = codigopostal;
+        document.getElementById("editarReferencia").value = referencia;
         document.getElementById("editarEsPre").value = "false";
 
         document.getElementById("modalEditarOrden").style.display = "flex";
@@ -559,13 +613,14 @@
             ciudad: document.getElementById("editarCiudad").value.trim(),
             estado: document.getElementById("editarEstado").value.trim(),
             codigoPostal: document.getElementById("editarCodigoPostal").value.trim(),
+            referencia: document.getElementById("editarReferencia").value.trim(),
             esPre: esPre
         };
 
         const mensajeError = document.getElementById("mensajeErrorCampos");
         // ****************************** VALIDACIONES **************************
         // Validar campos vacíos
-        if (!data.calle || !data.numero || !data.colonia || !data.ciudad || !data.estado || !data.codigoPostal) {
+        if (!data.calle || !data.numero || !data.colonia || !data.ciudad || !data.estado || !data.codigoPostal || !data.referencia) {
             mensajeError.style.display = "block";
             mensajeError.textContent = "Por favor completa todos los campos antes de guardar.";
             Swal.fire({
@@ -603,7 +658,7 @@
         // Validar que no contenga caracteres no permitidos ni espacios al final
         const caracteresNoPermitidos = /[#$%&*<>|]/;
         const espaciosAlFinal = /\s+$/;
-        const camposTexto = ['calle', 'numero', 'colonia', 'ciudad', 'estado'];
+        const camposTexto = ['calle', 'numero', 'colonia', 'ciudad', 'estado', 'referencia'];
 
         for (let campo of camposTexto) {
             const valor = data[campo];
@@ -742,7 +797,7 @@
         document.getElementById("editarCiudad").value = limpiarValor(celdas[7]?.textContent);
         document.getElementById("editarEstado").value = limpiarValor(celdas[8]?.textContent);
         document.getElementById("editarCodigoPostal").value = limpiarValor(celdas[9]?.textContent);
-
+        document.getElementById("editarReferencia").value = limpiarValor(celdas[10]?.textContent);
         document.getElementById("modalEditarOrden").style.display = "flex";
     }
 
@@ -785,26 +840,19 @@
         margin-right: 20px;
         font-size: 24px;
     }
-    /* CONTENEDORES DE COLUMNAS */
-    .columna-izquierda {
-        width: 10%;
-        position: sticky;
-        top: 0;
-        align-self: flex-start;
-        overflow-y: auto; /* Scroll interno si es necesario */
-        z-index: 1; /* Para que esté por encima si hay solapamiento */
-    }
 
     .columna-derecha {
-        flex: 1;
         display: flex;
-        width: 80%;
+        width: 100%;
         flex-direction: column;
     }
     /************** TOTALES ***************/
     .totales-container {
         display: flex;
-        flex-direction: column;
+        /*justify-content: center;*/
+        align-content: center;
+        width: 80%;
+        padding: 20px 20px 0px 20px;
         gap: 20px;
     }
 
@@ -813,10 +861,14 @@
         border-radius: 12px;
         box-shadow: 0 8px 20px rgb(0 0 0 / 0.08);
         padding: 0px;
-        width: 100%;
+        width: 20%;
+        height: 20%;
         display: flex;
         flex-direction: column;
+        align-content: space-between;
+        /*gap: 5px;*/
         align-items: center;
+        justify-content: center;
         transition: transform 0.3s ease, box-shadow 0.3s ease;
         cursor: pointer;
     }
@@ -873,7 +925,7 @@
     /* Contenedor principal */
     #resultadoDashboard {
         width: 100%;
-        padding: 0 20px 30px 30px;
+        padding: 0 20px 30px 20px;
         overflow-x: hidden;
         font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     }
@@ -999,7 +1051,10 @@
         background: white;
         padding: 30px;
         border-radius: 16px;
-        width: 400px;
+        width: 90%;
+        max-width: 600px;
+        max-height: 90vh;
+        overflow-y: auto;
         box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
         animation: fadeIn 0.3s ease-in-out;
     }
@@ -1015,16 +1070,6 @@
 
     .modal-contenido h2 {
         margin-top: 0;
-        margin-bottom: 10px;
-    }
-
-    .modal-contenido input {
-        width: 100%;
-        padding: 10px;
-        margin: 3px 0;
-        border: 1px solid #ddd;
-        border-radius: 8px;
-        box-sizing: border-box;
     }
 
     .modal-contenido button {
@@ -1040,9 +1085,9 @@
         transition: background-color 0.3s ease;
     }
 
-        .modal-contenido button:hover {
-            background-color: #1a252f;
-        }
+    .modal-contenido button:hover {
+        background-color: #1a252f;
+    }
 
     .btn-editar {
         background-color: #3498db;
@@ -1055,11 +1100,59 @@
         transition: background 0.3s ease;
     }
 
-        .btn-editar:hover {
-            background-color: #2980b9;
-        }
+    .btn-editar:hover {
+        background-color: #2980b9;
+    }
 
     .swal-por-encima {
         z-index: 99999 !important;
     }
+
+    .form-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 12px;
+        flex-wrap: wrap;
+    }
+
+    .form-row label {
+        width: 120px;
+        font-weight: bold;
+    }
+
+    .form-row input,
+    .form-row textarea {
+        flex: 1;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        font-size: 14px;
+        box-sizing: border-box;
+    }
+
+    /* ✅ MEDIA QUERY SOLO PARA AJUSTES EN PANTALLAS PEQUEÑAS */
+    @@media (max-width: 480px) {
+        .modal-contenido {
+            padding: 20px;
+            width: 95%;
+            max-height: 95vh;
+        }
+
+        .modal-contenido h2 {
+            font-size: 18px;
+        }
+
+        .modal-contenido button {
+            padding: 10px;
+            font-size: 16px;
+        }
+
+        .cerrar-modal {
+            font-size: 24px;
+            top: 12px;
+            right: 16px;
+        }
+    }
+
 </style>
