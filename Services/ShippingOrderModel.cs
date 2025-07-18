@@ -35,6 +35,10 @@ namespace TorreControl.Services
         public string OrderPaymentTypeId { get; set; }
         [XmlElement(ElementName = "OrderPaymentType")]
         public string OrderPaymentType { get; set; }
+
+        [XmlElement(ElementName = "OrderDiscountDetailsTotal")]
+        public string OrderDiscountDetailsTotal { get; set; }
+
         [XmlElement(ElementName = "OrderAmountShipping")]
         public string OrderAmountShipping { get; set; }
         [XmlElement(ElementName = "OrderAmountTotal")]
@@ -184,6 +188,8 @@ namespace TorreControl.Services
     [XmlRoot(ElementName = "Item")]
     public class Item
     {
+        [XmlElement(ElementName = "ItemID")]
+        public int? ItemID { get; set; }
         [XmlElement(ElementName = "ItemStatusId")]
         public string ItemStatusId { get; set; }
         [XmlElement(ElementName = "ItemProduct")]
