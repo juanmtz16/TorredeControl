@@ -386,31 +386,49 @@
                         document.getElementById('busExp').style.display = 'block';
                         document.getElementById('overlay').style.display = 'block';
 
+                        var html2 = '<table>';
+                        html2 += '<thead><tr>';
+                        html2 += '<th>Orden</th>';
+                        html2 += '<th>Fecha de orden</th>';
+                        html2 += '<th>Método de compra</th>';
+                        html2 += '<th>Método de entrega</th>';
+                        html2 += '<th>Calle</th>';
+                        html2 += '<th>Numero</th>';
+                        html2 += '<th>Colonia</th>';
+                        html2 += '<th>Ciudad</th>';
+                        html2 += '<th>Estado</th>';
+                        html2 += '<th>Codigo Postal</th>';
+                        html2 += '<th>Referencia</th>';
+                        html2 += '<th>Tiempo en espera</th>';
+                        html2 += '<th>Estatus</th>';
+                        html2 += '<th>Motivo</th>';
+                        html2 += '</tr></thead><tbody>';
+
                         ordenesRappi.forEach(function (item) {
                             var horas = getHoursDifference(item.FechaCreacion, new Date().toISOString());
                             let tiempoFormateado = formatearHorasDecimal(horas);
-                            html += '<tr>';
-                            html += `<td class="link"><a onclick="btnDetalleRecuperadasDetail('${item.NumeroOrden}')">${item.NumeroOrden}</a></td>`;
-                            html += '<td>' + parseDotNetDate(item.FechaCreacion) + '</td>';
+                            html2 += '<tr>';
+                            html2 += `<td class="link"><a onclick="btnDetalleRecuperadasDetail('${item.NumeroOrden}')">${item.NumeroOrden}</a></td>`;
+                            html2 += '<td>' + parseDotNetDate(item.FechaCreacion) + '</td>';
                             let metodoCompra = item.TiendaVende === "1198" ? "En Línea" : "En Tienda";
-                            html += '<td>' + metodoCompra + '</td>';
-                            html += '<td>' + item.Tipo_Servicio + '</td>';
-                            html += '<td>' + item.Calle + '</td>';
-                            html += '<td>' + "--" + '</td>';
-                            html += '<td>' + item.Colonia + '</td>';
-                            html += '<td>' + item.Ciudad + '</td>';
-                            html += '<td>' + item.Estado + '</td>';
-                            html += '<td>' + item.CodigoPostal + '</td>';
-                            html += '<td>' + item.Referencia + '</td>';
-                            html += '<td>' + tiempoFormateado + '</td>';
-                            html += '<td>' + item.Estatus + '</td>';
-                            html += '<td>' + "Sin motivo" + '</td>';
-                            html += `<td><button class="btn btn-secondary"><div><i class="fas fa-pencil"></i></div></button></td>`;
-                            html += '</tr>';
+                            html2 += '<td>' + metodoCompra + '</td>';
+                            html2 += '<td>' + item.Tipo_Servicio + '</td>';
+                            html2 += '<td>' + item.Calle + '</td>';
+                            html2 += '<td>' + "--" + '</td>';
+                            html2 += '<td>' + item.Colonia + '</td>';
+                            html2 += '<td>' + item.Ciudad + '</td>';
+                            html2 += '<td>' + item.Estado + '</td>';
+                            html2 += '<td>' + item.CodigoPostal + '</td>';
+                            html2 += '<td>' + item.Referencia + '</td>';
+                            html2 += '<td>' + tiempoFormateado + '</td>';
+                            html2 += '<td>' + item.Estatus + '</td>';
+                            html2 += '<td>' + "Sin motivo" + '</td>';
+                            //html += `<td><button class="btn btn-secondary"><div><i class="fas fa-pencil"></i></div></button></td>`;
+                            html2 += '</tr>';
                         });
 
-                        html += '</tbody></table>';
-                        $('#resultadoDashboard').html(html);
+                        html2 += '</tbody></table>';
+                        $('#resultadoDashboard').html(html2);
                         document.getElementById('overlay').style.display = 'none';
                     } else {
                         $('#resultadoDashboard').html('<div class="alert alert-warning">Por el momento, no se encontraron órdenes express</div>');
@@ -849,10 +867,10 @@
     /************** TOTALES ***************/
     .totales-container {
         display: flex;
-        /*justify-content: center;*/
+        justify-content: center;
         align-content: center;
-        width: 80%;
-        padding: 20px 20px 0px 20px;
+        width: 100%;
+        padding: 10px 20px 10px 20px;
         gap: 20px;
     }
 
@@ -860,7 +878,6 @@
         background: white;
         border-radius: 12px;
         box-shadow: 0 8px 20px rgb(0 0 0 / 0.08);
-        padding: 0px;
         width: 20%;
         height: 20%;
         display: flex;
