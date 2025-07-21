@@ -101,6 +101,7 @@ namespace TorreControl.Controllers
             if (login != null)
             {
                 if (ActiveDirectoryValidation(vlUsername, vlPassword))
+                //if (login != null)
                 {
                     int rol = db.Perfil_Usuarios
                                 .Where(w => w.Perfil_ID == login.Perfil_ID)
@@ -190,7 +191,7 @@ namespace TorreControl.Controllers
         public ActionResult IndexPedidos()
         {
             if (HttpContext.Session["Usuario_ID"] == null)
-                return RedirectToAction("LogIn", "Home"); ;
+                return RedirectToAction("LogIn", "Home");
 
             DateTime fechaFin = DateTime.Today.AddDays(1);
             DateTime fechaIni = fechaFin.AddDays(-1);
@@ -4763,17 +4764,50 @@ namespace TorreControl.Controllers
                      LEFT JOIN PRERequestErrors prere ON prere.RequestId = prereq.Id
                     where ExternalOrderId not in (select ExternalOrderId from SupplyOrder)
                     ";
-
+                    // PENDIENTES EXPRESS
+                    string queryExpress = @"
+                        WITH UltimoEventoRappi AS (
+                            SELECT *,
+                                   ROW_NUMBER() OVER (PARTITION BY no_pedido ORDER BY create_date DESC) AS rn
+                            FROM HistoricoEstatusRappi
+                        )
+                        select 
+                        ph.no_pedido as NumeroOrden,
+                        ph.create_date as FechaCreacion,
+                        ph.last_update as FechaFinal,
+                        '1198' AS TiendaVende,
+                        ph.id_tienda_origen AS TiendaSurte,
+                        lm.description AS Carrier,
+                        'Entrega Express' AS Tipo_Servicio,
+                        ed.email as Correo,
+                        ed.address1 as Calle,
+                        ed.address2 as Colonia,
+                        ed.ciudad as Ciudad,
+                        ed.estado as Estado,
+                        ed.codigo_postal as CodigoPostal,
+                        ed.referencia as Referencia,
+                        ph.total_pedido as Total,
+                        ep.descripcion as Estatus,
+                        ph.iConvert_auto as DiaSiguiente
+                        from PedidoHeader ph
+                        LEFT JOIN EstatusPedido ep ON ep.id = ph.status_id
+                        LEFT JOIN (SELECT * FROM UltimoEventoRappi WHERE rn = 1) uer ON uer.no_pedido = ph.no_pedido
+                        LEFT JOIN EstatusPedidoRappi epr ON epr.id = uer.estatus_rappi
+                        LEFT JOIN ExternalDestination ed ON ed.no_pedido = ph.no_pedido
+                        LEFT JOIN LastMiller lm ON lm.id = 1
+                        where ph.status_id = 2
+                    ";
                     var ordenesIpick = await db.Database.SqlQuery<VMSinGuia>(queryOrdenIpick).ToListAsync();
                     var ordenesPREIpick = await db.Database.SqlQuery<VMSinGuia2>(queryOrdenes).ToListAsync();
 
+                    List<VMSinGuia3> ordenesRappi;
                     // 6. Consultar órdenes en PedidoHeader
                     using (var db2 = new iRouteEntities())
                     {
                         var custOrderNos = ordenesPREIpick.Select(o => o.NumeroOrden).ToList();
                         // *********** AGREGAR QUE EL ESTATUSID SEA DISTINTO A 8 *****************
                         var ordenesExpress = db2.PedidoHeader
-                            .Where(ph => custOrderNos.Contains(ph.no_pedido))
+                            .Where(ph => custOrderNos.Contains(ph.no_pedido) && ph.status_id != 8)
                             .Select(ph => ph.no_pedido)
                             .Distinct()
                             .ToList();
@@ -4783,31 +4817,36 @@ namespace TorreControl.Controllers
                         {
                             orden.MetodoEnvio = ordenesExpress.Contains(orden.NumeroOrden) ? "Entrega Express" : "Entrega Estandar";
                         }
+
+                        ordenesRappi = await db2.Database.SqlQuery<VMSinGuia3>(queryExpress).ToListAsync();
                     }
 
-                    // Verificar que ordenes en tablas PRE no esten en EOM como estatus Cancelados
                     using (var db3 = new EOMNotifyEntities())
                     {
-                        // Obtener las órdenes con estatus 'Order Cancelled' y la fecha más reciente por número de orden
+                        // Verificar que ordenes en tablas PRE no esten en EOM como estatus Cancelados
+                        // 1. Extraer los números de orden de PRE
+                        var numerosOrdenPRE = ordenesPREIpick.Select(o => o.NumeroOrden).ToList();
+
+                        // 2. Obtener solo las órdenes canceladas en EOM que coinciden con los números de orden en PRE
                         var ordenesCanceladasEOM = db3.EOMNotification_Header
-                            .Where(e => e.OrderStatus == "Order Cancelled")
+                            .Where(e => e.OrderStatus == "Order Cancelled" && numerosOrdenPRE.Contains(e.orden_number))
                             .GroupBy(e => e.orden_number)
                             .Select(g => g.OrderByDescending(e => e.fecha_creacion).FirstOrDefault())
                             .ToList();
 
                         var ordenesCanceladasSet = new HashSet<string>(ordenesCanceladasEOM.Select(e => e.orden_number));
 
-                        // Filtrar las órdenes PRE que aparecen en EOM como canceladas
+                        // 3. Filtrar las órdenes PRE que NO están canceladas en EOM
                         ordenesPREIpick = ordenesPREIpick
                             .Where(o => !ordenesCanceladasSet.Contains(o.NumeroOrden))
                             .ToList();
                     }
 
                     // 8. Calcular totales por método
-                    var totalOrdenes = ordenesPREIpick.Count() + ordenesIpick.Count();
+                    var totalOrdenes = ordenesPREIpick.Count() + ordenesIpick.Count() + ordenesRappi.Count();
                     var totalOrdenesIpick = ordenesIpick.Count();
-                    var totalEnvioExpress = ordenesPREIpick.Count(o => o.MetodoEnvio == "Entrega Express");
-                    var totalEnvioEstandar = ordenesPREIpick.Count(o => o.MetodoEnvio == "Entrega Estandar");
+                    var totalEnvioExpress = ordenesRappi.Count();
+                    var totalEnvioEstandar = ordenesPREIpick.Count();
 
                     // 9. Retornar resultado con totales
                     return Json(new
@@ -4818,7 +4857,8 @@ namespace TorreControl.Controllers
                         ordenesIpick,
                         totalOrdenes,
                         totalEnvioExpress,
-                        totalEnvioEstandar
+                        totalEnvioEstandar,
+                        ordenesRappi
                     }, JsonRequestBehavior.AllowGet);
                 }
             }
@@ -4887,7 +4927,7 @@ namespace TorreControl.Controllers
 
 
         [HttpPost]
-        public JsonResult ActualizarDireccionOrden(int idSupplyOrder, string calle, string numero, string colonia, string ciudad, string estado, string codigoPostal, bool esPre)
+        public JsonResult ActualizarDireccionOrden(int idSupplyOrder, string calle, string numero, string colonia, string ciudad, string estado, string codigoPostal, string referencia, bool esPre)
         {
             try
             {
@@ -4907,6 +4947,7 @@ namespace TorreControl.Controllers
                         destino.City = ciudad;
                         destino.State = estado;
                         destino.PostalCode = codigoPostal;
+                        destino.AddressReference = referencia;
 
                         // Cargar la orden y sus detalles relacionados
                         var orden = db.PRESupplyOrder
@@ -5050,6 +5091,7 @@ namespace TorreControl.Controllers
                         destino.City = ciudad;
                         destino.State = estado;
                         destino.PostalCode = codigoPostal;
+                        destino.AddressReference = referencia;
 
                         db.SaveChanges();
                         return Json(new { success = true, message = "Dirección actualizada correctamente." });
