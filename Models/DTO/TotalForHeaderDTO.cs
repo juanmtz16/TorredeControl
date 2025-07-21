@@ -5,7 +5,7 @@ using System.Web;
 
 namespace TorreControl.Models.DTO
 {
-    public class responseTotalForHeaderDTO
+    public class TotalForHeaderDTO
     {
         public string totalOrders {  get; set; }
         public string totalCompleteOrders { get; set; }

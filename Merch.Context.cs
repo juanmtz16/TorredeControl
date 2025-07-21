@@ -26,5 +26,6 @@ namespace TorreControl
         }
     
         public virtual DbSet<ATARI_LOCATION_REGION_ZONE_V> ATARI_LOCATION_REGION_ZONE_V { get; set; }
+        public virtual DbSet<location> location { get; set; }
     }
 }

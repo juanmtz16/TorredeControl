@@ -5,6 +5,16 @@
     <!-- SSDL content -->
     <edmx:StorageModels>
     <Schema Namespace="iRouteModel.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+        <EntityType Name="Carrier_By_Store">
+          <Key>
+            <PropertyRef Name="storeId" />
+            <PropertyRef Name="carrierId" />
+          </Key>
+          <Property Name="storeId" Type="nvarchar" MaxLength="20" Nullable="false" />
+          <Property Name="carrierId" Type="int" Nullable="false" />
+          <Property Name="priority" Type="int" Nullable="false" />
+          <Property Name="active" Type="int" Nullable="false" />
+        </EntityType>
         <EntityType Name="Carrier_Pickup_SLA_Limit">
           <Key>
             <PropertyRef Name="id" />
@@ -437,6 +447,7 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
           <Parameter Name="status" Type="int" Mode="In" />
         </Function>
         <EntityContainer Name="iRouteModelStoreContainer">
+          <EntitySet Name="Carrier_By_Store" EntityType="Self.Carrier_By_Store" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Carrier_Pickup_SLA_Limit" EntityType="Self.Carrier_Pickup_SLA_Limit" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Categoria" EntityType="Self.Categoria" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="ConfigRappi" EntityType="Self.ConfigRappi" Schema="dbo" store:Type="Tables" />
@@ -898,6 +909,7 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
           </FunctionImport>
           <EntitySet Name="SLA_Status" EntityType="iRouteModel.SLA_Status" />
           <EntitySet Name="Carrier_Pickup_SLA_Limit" EntityType="iRouteModel.Carrier_Pickup_SLA_Limit" />
+          <EntitySet Name="Carrier_By_Store" EntityType="iRouteModel.Carrier_By_Store" />
         </EntityContainer>
         <ComplexType Name="GetStoreDistanceList_Result">
           <Property Type="String" Name="description" Nullable="true" MaxLength="255" />
@@ -1033,6 +1045,16 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
           <Property Name="descriptionValueSLA" Type="String" Nullable="false" MaxLength="25" FixedLength="false" Unicode="false" />
           <Property Name="active" Type="Int32" Nullable="false" />
           <Property Name="serviceId" Type="Int32" Nullable="false" />
+        </EntityType>
+        <EntityType Name="Carrier_By_Store">
+          <Key>
+            <PropertyRef Name="storeId" />
+            <PropertyRef Name="carrierId" />
+          </Key>
+          <Property Name="storeId" Type="String" Nullable="false" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="carrierId" Type="Int32" Nullable="false" />
+          <Property Name="priority" Type="Int32" Nullable="false" />
+          <Property Name="active" Type="Int32" Nullable="false" />
         </EntityType>
       </Schema>
     </edmx:ConceptualModels>
@@ -1549,6 +1571,16 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
                 <ScalarProperty Name="valuePickup" ColumnName="valuePickup" />
                 <ScalarProperty Name="carrierId" ColumnName="carrierId" />
                 <ScalarProperty Name="id" ColumnName="id" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Carrier_By_Store">
+            <EntityTypeMapping TypeName="iRouteModel.Carrier_By_Store">
+              <MappingFragment StoreEntitySet="Carrier_By_Store">
+                <ScalarProperty Name="active" ColumnName="active" />
+                <ScalarProperty Name="priority" ColumnName="priority" />
+                <ScalarProperty Name="carrierId" ColumnName="carrierId" />
+                <ScalarProperty Name="storeId" ColumnName="storeId" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>

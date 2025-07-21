@@ -22,7 +22,9 @@ namespace TorreControl
             container.RegisterType<EOMNotifyEntities>();
             container.RegisterType<CRMEntities>();
             container.RegisterType<iPickEntities>();
+            container.RegisterType<iRouteEntities>();
             container.RegisterType<VentasService>();
+            container.RegisterType<ConfigurationService>();
 
             DependencyResolver.SetResolver(new UnityDependencyResolver(container));
 
