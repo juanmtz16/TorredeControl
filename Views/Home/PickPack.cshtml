@@ -42,6 +42,19 @@
             </div>
         </div>
         <div class="dropdown">
+            <button class="calendario" style="background-color: white;" onclick="toggleDropdown('myDropdown4', 'arrow4')"> Método de compra: <i id="arrow4" class="arrow fas fa-chevron-down"></i></button>
+            <div id="myDropdown4" class="dropdown-content">
+                <label><input type="checkbox" id="selectAll4" onclick="selectAllOptions('myDropdown4')"> Seleccionar Todo</label>
+                @foreach (var metodoCompra in ViewBag.MetodosCompra as List<TorreControl.Models.VMMetodoCompra>)
+                {
+                    <label>
+                        <input type="checkbox" class="option" id="option_@metodoCompra.metodoCompra" value="@metodoCompra.metodoCompra">
+                        @metodoCompra.metodoCompra
+                    </label>
+                }
+            </div>
+        </div>
+        <div class="dropdown">
             <button class="calendario" style="background-color: white;" onclick="toggleDropdown('myDropdown2', 'arrow2')">Carrier: <i id="arrow2" class="arrow fas fa-chevron-down"></i></button>
             <div id="myDropdown2" class="dropdown-content">
                 <label><input type="checkbox" id="selectAll2" onclick="selectAllOptions('myDropdown2')"> Seleccionar Todo</label>
@@ -70,9 +83,8 @@
             <div class="stats-section">
                 <div class="card-metric gray"><span class="title">📦 Total órdenes</span><span class="value" id="totalOrdenes">--</span></div>
                 <div class="card-metric orange"><span class="title">🛠️ En surtido</span><span class="value" id="enSurtido">--</span></div>
-                <div class="card-metric blue"><span class="title">🚚 En tránsito</span><span class="value" id="enTransito">--</span></div>
-                <div class="card-metric green"><span class="title">✅ Entregadas</span><span class="value" id="entregadas">--</span></div>
-                <div class="card-metric red"><span class="title">❌ Canceladas</span><span class="value" id="canceladas">--</span></div>
+                <div class="card-metric blue"><span class="title">🧭 Guia generada</span><span class="value" id="conguia">--</span></div>
+                <div class="card-metric red"><span class="title">🚚 Recolectadas</span><span class="value" id="enTransito">--</span></div>
             </div>
             <div class="stats-section">
                 <div class="card-metric otro"><span class="title">⏱️ Promedio Pick & Pack</span><span class="value" id="promedio">--</span></div>
@@ -95,7 +107,6 @@
     </div>
 
     <div class="graficas-container" style="margin:0 0px 0 0px;">
-        <h3 style="text-align:center;">📊 Visualización de datos</h3>
         <div style="display: flex; gap: 30px; flex-wrap: wrap;">
             <div style="flex: 1; min-width: 300px; height: 300px;">
                 <canvas id="graficoDistribucionTiempos" width="400" height="250"></canvas>
@@ -199,7 +210,16 @@
 
     // Función para casillas de seleccionar todo
     function selectAllOptions(dropdownId) {
-        const selectAllId = dropdownId === 'myDropdown' ? 'selectAll' : 'selectAll2';
+        let selectAllId;
+
+        if (dropdownId === 'myDropdown') {
+            selectAllId = 'selectAll';
+        } else if (dropdownId === 'myDropdown2') {
+            selectAllId = 'selectAll2';
+        } else if (dropdownId === 'myDropdown4') {
+            selectAllId = 'selectAll4';
+        }
+
         const isSelected = document.getElementById(selectAllId).checked;
 
         const checkboxes = document.querySelectorAll(`#${dropdownId} .option`);
@@ -279,6 +299,11 @@
             carriers.push($(this).val());
         });
 
+        var metodosCompra = [];
+        $('#myDropdown4 input[type = checkbox].option:checked').each(function () {
+            metodosCompra.push($(this).val());
+        });
+
 
         if (new Date(fechaIni) > new Date(fechaFin)) {
             alert("La fecha de inicio no puede ser posterior a la fecha final.");
@@ -304,7 +329,8 @@
                 fechaIni: fechaIni,
                 fechaFin: fechaFin,
                 tiendas: tiendas,
-                carriers: carriers
+                carriers: carriers,
+                metodosCompra: metodosCompra,
             },
             traditional: true,
             beforeSend: function () {
@@ -314,12 +340,12 @@
 
                 if (result && result.data && result.data.length > 0) {
                     $("#overlay").hide();  // Ocultar el loader
-
+                    console.log("Respuesta OrdenesIpick", result);
                     document.getElementById('totalOrdenes').textContent = result.total;
-                    document.getElementById('entregadas').textContent = result.totCom;
-                    document.getElementById('enTransito').textContent = result.enTransito;
+                    /*document.getElementById('entregadas').textContent = result.totCom;*/
+                    document.getElementById('conguia').textContent = result.conguia;
                     document.getElementById('enSurtido').textContent = result.enSurtido;
-                    document.getElementById('canceladas').textContent = result.cancel;
+                    document.getElementById('enTransito').textContent = result.enTransito;
                     document.getElementById('desviacion').textContent = result.desviacion;
                     document.getElementById('promedio').textContent = result.promedio + " min";
                     document.getElementById('minimo').textContent = result.minimo + " min";
@@ -334,7 +360,6 @@
 
                     var html = '<table>';
                     html += '<thead><tr>';
-                    html += '<th>ExternalOrderId</th>';
                     html += '<th>Orden</th>';
 /*                    html += '<th>Fecha Creacion</th>';*/
                     html += '<th>Fecha Inicio</th>';
@@ -362,7 +387,6 @@
                         var limiteHoras = 2;
 
                         html += `<tr>`;
-                        html += '<td>' + item.ExternalOrderId + '</td>';
                         html += `<td class="link"><a onclick="btnDetalleRecuperadasDetail('${item.NumeroOrden}')">${item.NumeroOrden}</a></td>`;
                         /*html += '<td>' + parseDotNetDate(item.FechaCreacion) + '</td>';*/
                         html += '<td>' + parseDotNetDate(item.FechaInicio) + '</td>';
@@ -759,6 +783,10 @@
     document.getElementById("selectAll2").checked = true;
     document.querySelectorAll('#myDropdown2 .option').forEach(cb => cb.checked = true);
 
+    // Seleccionar todos los metodos de compra
+    document.getElementById("selectAll4").checked = true;
+    document.querySelectorAll('#myDropdown4 .option').forEach(cb => cb.checked = true);
+
     // Ejecutar búsqueda inicial automáticamente
     CambioIndicadores(false);
 </script>
@@ -840,7 +868,7 @@
     /***************NAV******************/
     /* ESTILO PARA LOS DROPDOWN */
     .dropdown {
-        width: 150px;
+        width: 15%;
         margin: 0px 0px 0px 0px;
     }
 

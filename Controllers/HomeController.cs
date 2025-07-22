@@ -5214,10 +5214,16 @@ namespace TorreControl.Controllers
                     carriers = dbc.CarrierSLA.Where(c => c.service_id == 1).ToList();
                 }
 
+                var metodosCompra = new List<VMMetodoCompra>
+                {
+                    new VMMetodoCompra { metodoCompra = "En tienda"},
+                    new VMMetodoCompra { metodoCompra = "En linea"}
+                };
+
                 ViewBag.FechaHoy = fechaFin?.ToString("yyyy-MM-dd");
                 ViewBag.Tiendas = tiendas;
                 ViewBag.Carriers = carriers;
-
+                ViewBag.MetodosCompra = metodosCompra;
             }
             catch (Exception ex)
             {
