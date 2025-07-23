@@ -2,6 +2,56 @@
 @{
     ViewBag.Title = "Carriers";
 }
+<div>
+    <div class="padding-2">
+        <h2 class="title-font">Configuración de puntos de recolección</h2>
+        <div>
+            <div>
+                <button id="actionModal" type="button" class="btn btn-primary" data-toggle="modal" data-target="#AddStore">
+                    Agregar 
+                </button>
+            </div>
+            <table id="table" class="table table-responsive">
+                <thead class="p-datatable-thead" role="rowgroup">
+                    <tr role="row">
+                        <th>Id</th>
+                        <th>Tienda</th>
+                        <th>Dirección</th>
+                        <th>Email</th>
+                        <th>Código Postal</th>
+                        <th>Coordenadas</th>
+                        <th>Map</th>
+                        <th>Estatus Omni</th>
+                    </tr>
+                </thead>
+                <tbody>
+                </tbody>
+            </table>
 
-<h2>Carriers</h2>
+            <!-- Modal -->
+            <div id="AddStore" class="modal fade" tabindex="-1" role="dialog">
+                <div class="modal-dialog" role="document">
+                    <div class="modal-content" style="width:100%;">
+                        <div class="modal-header m-header">
+                            <p class="modal-title">Confirmación</p>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            <div id="confirmationMessage"></div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+                            <button type="button" class="btn btn-danger" id="confirmButton">Guardar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 
+@section Scripts {
+    <script src="~/Scripts/Configuration/Carriers.js"></script>
+}

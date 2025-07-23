@@ -5,6 +5,37 @@
     <!-- SSDL content -->
     <edmx:StorageModels>
     <Schema Namespace="me_xpr_01Model.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+        <EntityType Name="address">
+          <Key>
+            <PropertyRef Name="address_id" />
+          </Key>
+          <Property Name="address_id" Type="decimal" Precision="14" Scale="0" Nullable="false" />
+          <Property Name="parent_id" Type="decimal" Precision="14" Scale="0" Nullable="false" />
+          <Property Name="parent_type" Type="smallint" Nullable="false" />
+          <Property Name="address_type_id" Type="smallint" Nullable="false" />
+          <Property Name="address_name" Type="nvarchar" MaxLength="60" Nullable="false" />
+          <Property Name="address_line1" Type="nvarchar" MaxLength="50" Nullable="false" />
+          <Property Name="address_line2" Type="nvarchar" MaxLength="50" />
+          <Property Name="address_city" Type="nvarchar" MaxLength="20" />
+          <Property Name="address_state" Type="nvarchar" MaxLength="20" />
+          <Property Name="address_zip_code" Type="nvarchar" MaxLength="15" />
+          <Property Name="country_id" Type="decimal" Precision="12" Scale="0" Nullable="false" />
+          <Property Name="address_email" Type="nvarchar" MaxLength="60" />
+          <Property Name="document_id" Type="decimal" Precision="12" Scale="0" />
+        </EntityType>
+        <EntityType Name="contact">
+          <Key>
+            <PropertyRef Name="contact_id" />
+          </Key>
+          <Property Name="contact_id" Type="decimal" Precision="14" Scale="0" Nullable="false" />
+          <Property Name="parent_id" Type="decimal" Precision="12" Scale="0" Nullable="false" />
+          <Property Name="parent_type" Type="smallint" Nullable="false" />
+          <Property Name="contact_type" Type="smallint" Nullable="false" />
+          <Property Name="contact_description1" Type="nvarchar" MaxLength="30" Nullable="false" />
+          <Property Name="contact_description2" Type="nvarchar" MaxLength="30" />
+          <Property Name="contact_number" Type="nvarchar" MaxLength="50" Nullable="false" />
+          <Property Name="main_flag" Type="bit" Nullable="false" />
+        </EntityType>
         <EntityType Name="location">
           <Key>
             <PropertyRef Name="location_id" />
@@ -94,6 +125,8 @@ advertencia 6002: La tabla o vista 'me_xpr_01.dbo.ATARI_LOCATION_REGION_ZONE_V' 
           <Property Name="Zona" Type="nvarchar" MaxLength="40" Nullable="false" />
         </EntityType>
         <EntityContainer Name="me_xpr_01ModelStoreContainer">
+          <EntitySet Name="address" EntityType="Self.address" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="contact" EntityType="Self.contact" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="location" EntityType="Self.location" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="ATARI_LOCATION_REGION_ZONE_V" EntityType="Self.ATARI_LOCATION_REGION_ZONE_V" store:Type="Views" store:Schema="dbo">
             <DefiningQuery>SELECT 
@@ -132,6 +165,8 @@ advertencia 6002: La tabla o vista 'me_xpr_01.dbo.ATARI_LOCATION_REGION_ZONE_V' 
         <EntityContainer Name="me_xpr_01Entities" annotation:LazyLoadingEnabled="true">
           <EntitySet Name="ATARI_LOCATION_REGION_ZONE_V" EntityType="Self.ATARI_LOCATION_REGION_ZONE_V" />
           <EntitySet Name="location" EntityType="me_xpr_01Model.location" />
+          <EntitySet Name="address" EntityType="me_xpr_01Model.address" />
+          <EntitySet Name="contact" EntityType="me_xpr_01Model.contact" />
         </EntityContainer>
         <EntityType Name="location">
           <Key>
@@ -200,6 +235,37 @@ advertencia 6002: La tabla o vista 'me_xpr_01.dbo.ATARI_LOCATION_REGION_ZONE_V' 
           <Property Name="channel_id" Type="Int16" />
           <Property Name="location_format_id" Type="Int16" />
           <Property Name="ticket_printer_type" Type="Int16" Nullable="false" />
+        </EntityType>
+        <EntityType Name="address">
+          <Key>
+            <PropertyRef Name="address_id" />
+          </Key>
+          <Property Name="address_id" Type="Decimal" Nullable="false" Precision="14" Scale="0" />
+          <Property Name="parent_id" Type="Decimal" Nullable="false" Precision="14" Scale="0" />
+          <Property Name="parent_type" Type="Int16" Nullable="false" />
+          <Property Name="address_type_id" Type="Int16" Nullable="false" />
+          <Property Name="address_name" Type="String" Nullable="false" MaxLength="60" FixedLength="false" Unicode="true" />
+          <Property Name="address_line1" Type="String" Nullable="false" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="address_line2" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="address_city" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="address_state" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="address_zip_code" Type="String" MaxLength="15" FixedLength="false" Unicode="true" />
+          <Property Name="country_id" Type="Decimal" Nullable="false" Precision="12" Scale="0" />
+          <Property Name="address_email" Type="String" MaxLength="60" FixedLength="false" Unicode="true" />
+          <Property Name="document_id" Type="Decimal" Precision="12" Scale="0" />
+        </EntityType>
+        <EntityType Name="contact">
+          <Key>
+            <PropertyRef Name="contact_id" />
+          </Key>
+          <Property Name="contact_id" Type="Decimal" Nullable="false" Precision="14" Scale="0" />
+          <Property Name="parent_id" Type="Decimal" Nullable="false" Precision="12" Scale="0" />
+          <Property Name="parent_type" Type="Int16" Nullable="false" />
+          <Property Name="contact_type" Type="Int16" Nullable="false" />
+          <Property Name="contact_description1" Type="String" Nullable="false" MaxLength="30" FixedLength="false" Unicode="true" />
+          <Property Name="contact_description2" Type="String" MaxLength="30" FixedLength="false" Unicode="true" />
+          <Property Name="contact_number" Type="String" Nullable="false" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="main_flag" Type="Boolean" Nullable="false" />
         </EntityType>
       </Schema>
     </edmx:ConceptualModels>
@@ -286,6 +352,39 @@ advertencia 6002: La tabla o vista 'me_xpr_01.dbo.ATARI_LOCATION_REGION_ZONE_V' 
                 <ScalarProperty Name="location_code" ColumnName="location_code" />
                 <ScalarProperty Name="location_type" ColumnName="location_type" />
                 <ScalarProperty Name="location_id" ColumnName="location_id" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="address">
+            <EntityTypeMapping TypeName="me_xpr_01Model.address">
+              <MappingFragment StoreEntitySet="address">
+                <ScalarProperty Name="document_id" ColumnName="document_id" />
+                <ScalarProperty Name="address_email" ColumnName="address_email" />
+                <ScalarProperty Name="country_id" ColumnName="country_id" />
+                <ScalarProperty Name="address_zip_code" ColumnName="address_zip_code" />
+                <ScalarProperty Name="address_state" ColumnName="address_state" />
+                <ScalarProperty Name="address_city" ColumnName="address_city" />
+                <ScalarProperty Name="address_line2" ColumnName="address_line2" />
+                <ScalarProperty Name="address_line1" ColumnName="address_line1" />
+                <ScalarProperty Name="address_name" ColumnName="address_name" />
+                <ScalarProperty Name="address_type_id" ColumnName="address_type_id" />
+                <ScalarProperty Name="parent_type" ColumnName="parent_type" />
+                <ScalarProperty Name="parent_id" ColumnName="parent_id" />
+                <ScalarProperty Name="address_id" ColumnName="address_id" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="contact">
+            <EntityTypeMapping TypeName="me_xpr_01Model.contact">
+              <MappingFragment StoreEntitySet="contact">
+                <ScalarProperty Name="main_flag" ColumnName="main_flag" />
+                <ScalarProperty Name="contact_number" ColumnName="contact_number" />
+                <ScalarProperty Name="contact_description2" ColumnName="contact_description2" />
+                <ScalarProperty Name="contact_description1" ColumnName="contact_description1" />
+                <ScalarProperty Name="contact_type" ColumnName="contact_type" />
+                <ScalarProperty Name="parent_type" ColumnName="parent_type" />
+                <ScalarProperty Name="parent_id" ColumnName="parent_id" />
+                <ScalarProperty Name="contact_id" ColumnName="contact_id" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>

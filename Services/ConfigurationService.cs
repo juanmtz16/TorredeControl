@@ -5,6 +5,7 @@ using System.Data.Entity;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Web;
+using System.Web.UI.WebControls;
 using TorreControl.Models.DTO;
 
 namespace TorreControl.Services
@@ -30,7 +31,35 @@ namespace TorreControl.Services
 
                 // 2. Obtener todas las locations activas y que permiten recolección
                 var locations = await _context_me.location
-                    .Where(l => l.active_flag == true && l.allow_customer_shipment_flag == true)
+                    .Join(
+                        _context_me.address,
+                        l => l.location_id,
+                        a => a.parent_id,
+                        (l, a) => new { l, a }
+                    )
+                    .Join(
+                        _context_me.contact,
+                        x => x.l.location_id,
+                        c => c.parent_id,
+                        (x, c) => new { x.l, x.a, c }
+                    )
+                    .Where(x => x.l.active_flag == true
+                        && x.l.allow_customer_shipment_flag == true
+                        && x.a.address_type_id == 1
+                        && x.a.parent_type == 2)
+                    .Select(x => new
+                    {
+                        x.l.location_id,
+                        x.l.location_code,
+                        x.l.location_name,
+                        x.l.allow_customer_shipment_flag,
+                        email = x.a.address_email,
+                        phone_number = x.c.contact_number,
+                        address = String.Concat(x.a.address_line1, ", ", x.a.address_line2, ", ", x.a.address_city),
+                        zip_code = x.a.address_zip_code,
+                        x.l.latitude,
+                        x.l.longitude,
+                    })
                     .ToListAsync();
 
                 // 3. Unir en memoria usando LINQ
@@ -43,6 +72,12 @@ namespace TorreControl.Services
                         {
                             location_code = loc.location_code,
                             location_name = loc.location_name,
+                            address = loc.address,
+                            email = loc.email,
+                            phone_number = loc.phone_number,
+                            zip_code = loc.zip_code,
+                            latitude = loc.latitude,
+                            longitude = loc.longitude,
                             allow_customer_shipment_flag = loc.allow_customer_shipment_flag,
                             carriers = carrierGroup.Select(c => new ConfCarrierByStoreDTO
                             {
@@ -138,15 +173,49 @@ namespace TorreControl.Services
                     .FirstOrDefaultAsync(e => e.storeId == data.storeId && e.carrierId == data.carrierId);
 
                 if (entity == null)
+                {
+                    var maxPriority = await _context_iRoute.Carrier_By_Store
+                        .Where(e => e.storeId == data.storeId)
+                        .MaxAsync(e => (int?)e.priority) ?? 0;
+
+                    var newPriority = maxPriority + 1;
+                    // Si no existe, crear nuevo registro
+                    var newEntity = new Carrier_By_Store
+                    {
+                        storeId = data.storeId,
+                        carrierId = data.carrierId,
+                        priority = newPriority, // Usar priority del DTO o 1 por defecto
+                        active = 1
+                    };
+
+                    _context_iRoute.Carrier_By_Store.Add(newEntity);
+                    await _context_iRoute.SaveChangesAsync();
+
                     return new ConfResponseCreateCarrierByStore()
-                    { error = true, message = "El registro no existe en la base de datos." };
+                    { error = false, message = "Registro creado correctamente." };
+                }
+                else
+                {
+                    // Si existe, eliminarlo
+                    _context_iRoute.Carrier_By_Store.Remove(entity);
 
-                entity.active = entity.active == 1 ? 0 : 1;
-                var activeDeactive = entity.active == 1 ? 0 : 1;
-                await _context_iRoute.SaveChangesAsync();
+                    // Obtener todos los registros restantes del mismo storeId ordenados por prioridad
+                    var remainingRecords = await _context_iRoute.Carrier_By_Store
+                        .Where(e => e.storeId == data.storeId && e.carrierId != data.carrierId)
+                        .OrderBy(e => e.priority)
+                        .ToListAsync();
 
-                return new ConfResponseCreateCarrierByStore()
-                { error = false, message = $"Registro {(activeDeactive == 1 ? "desactivado" : "activado")} correctamente." };
+                    // Reorganizar las prioridades desde 1 hacia arriba
+                    for (int i = 0; i < remainingRecords.Count; i++)
+                    {
+                        remainingRecords[i].priority = i + 1;
+                    }
+
+                    await _context_iRoute.SaveChangesAsync();
+
+                    return new ConfResponseCreateCarrierByStore()
+                    { error = false, message = "Registro eliminado correctamente." };
+                }
             }
             catch (Exception ex)
             {

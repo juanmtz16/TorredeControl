@@ -44,6 +44,7 @@
     <link href="@Url.Content("~/Content/kendo/2016.1.112/all.css")" rel="stylesheet" />
     <link href="@Url.Content("~/Content/sidebar3.css")" rel="stylesheet" />
     <link href="@Url.Content("~/Content/buttons_dataTable.css")" rel="stylesheet" type="text/css" />
+    <link href="@Url.Content("~/Content/2nd_datatable_style.css")" rel="stylesheet" type="text/css" />
 
     <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
     <link href="@Url.Content("~/Content/boxicons/fonts/basic/boxicons.css")" rel='stylesheet'>
@@ -127,6 +128,12 @@
 }
 
 <body>
+
+    <!-- Loader (spinner) que se muestra hasta que la pagina cargue -->
+    <div id="overlay" class="overlay">
+        <i class="fas fa-spinner fa-spin" style="margin:4px;"></i> Cargando...
+    </div>
+
     <div class="navbar navbar-default navbar-fixed-top" id="nav-top">
         <div style="padding-left:160px !important;" id="HeadContentToHide">
             <div class="navbar-header">

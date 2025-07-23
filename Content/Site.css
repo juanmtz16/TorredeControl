@@ -43,3 +43,126 @@ textarea {
         color: #FFF;
         text-decoration: none;
     }
+
+.overlay {
+    background-color: rgba(0, 0, 0, 0.8);
+    color: white;
+    padding: 20px;
+    position: fixed;
+    border-radius: 80px;
+    top: 50%;
+    left: 55%;
+    transform: translate(-50%, -50%);
+    font-size: 20px;
+    z-index: 9999;
+    display: none; /* Inicialmente oculto */
+}
+
+.title-font {
+    font-weight: 800;
+    margin-top: 0;
+}
+
+.text-center {
+    text-align: center !important;
+}
+
+.padding-2 {
+    padding: 2rem;
+}
+
+.ph-2 {
+    padding-left: 2rem;
+    padding-right: 2rem;
+}
+
+.m-header {
+    display: flex;
+    justify-content: space-between;
+    padding: 14px 20px;
+}
+
+.btn-danger {
+    background-color: #ea1d2d;
+}
+
+    .btn-danger:hover {
+        background-color: #c11825;
+    }
+
+.modal-body {
+    position: initial;
+}
+
+/* Estilos para el modal y transiciones */
+.modal-dialog {
+    max-width: 800px;
+}
+
+.modal-body {
+    padding: 20px;
+}
+
+/* Transiciones para el modal */
+.modal.fade {
+    opacity: 0;
+    transition: opacity 0.3s ease-out;
+    transform: translateY(-50px);
+}
+
+    .modal.fade.in {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    /* Transición del modal-dialog para el efecto de deslizamiento */
+    .modal.fade .modal-dialog {
+        transform: translateY(-50px);
+        transition: transform 0.3s ease-out;
+    }
+
+    .modal.fade.in .modal-dialog {
+        transform: translateY(0);
+    }
+
+/* Transiciones para el backdrop */
+.modal-backdrop {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1040;
+    background-color: #000;
+}
+
+    .modal-backdrop.fade {
+        opacity: 0;
+        transition: opacity 0.3s ease-out;
+    }
+
+        .modal-backdrop.fade.in {
+            opacity: 0.5;
+        }
+
+/* Asegurar que el modal esté por encima del backdrop */
+.modal {
+    z-index: 1050;
+    backdrop-filter: blur(8px)
+}
+
+/* Prevenir scroll del body cuando el modal está abierto */
+body.modal-open {
+    overflow: hidden;
+}
+
+/* Mejorar la apariencia del modal */
+.modal-content {
+    border-radius: 12px;
+    box-shadow: initial;
+}
+
+.modal-header.bg-primary {
+    border-top-left-radius: 6px;
+    border-top-right-radius: 6px;
+}

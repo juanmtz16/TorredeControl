@@ -272,6 +272,9 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="address.cs">
+      <DependentUpon>Merch.tt</DependentUpon>
+    </Compile>
     <Compile Include="App_Start\BundleConfig.cs" />
     <Compile Include="App_Start\FilterConfig.cs" />
     <Compile Include="App_Start\RouteConfig.cs" />
@@ -308,6 +311,9 @@
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
       <DependentUpon>Reference.svcmap</DependentUpon>
+    </Compile>
+    <Compile Include="contact.cs">
+      <DependentUpon>Merch.tt</DependentUpon>
     </Compile>
     <Compile Include="Controllers\ConfigurationController.cs" />
     <Compile Include="Controllers\EnvioEstandarController.cs" />
@@ -4977,6 +4983,7 @@
       <LastGenOutput>Settings.Designer.cs</LastGenOutput>
     </None>
     <None Include="Scripts\jquery-3.4.1.intellisense.js" />
+    <Content Include="Scripts\Configuration\Carriers.js" />
     <Content Include="Scripts\flujoOTD.js" />
     <Content Include="Scripts\script_sidebar3.js" />
     <Content Include="Scripts\chart.js" />
@@ -4991,6 +4998,7 @@
     <Content Include="Scripts\jquery.validate.unobtrusive.js" />
     <Content Include="Scripts\jquery.validate.unobtrusive.min.js" />
     <Content Include="Scripts\modernizr-2.8.3.js" />
+    <Content Include="Scripts\Ventas\index.js" />
     <Content Include="Web.config" />
     <Content Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
