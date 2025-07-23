@@ -11,7 +11,7 @@ namespace TorreControl.Models.EOM
         public string Description { get; set; }
         public Source InventorySource { get; set; }
         public Destination Destination { get; set; }
-        public SuppliedSheet SuppliedSheet { get; set; }
+        public SuppliedSheets SuppliedSheet { get; set; }
         public List<Order> Orders { get; set; }
         public ShipCarrier Carrier { get; set; }
         public DateTime EndSuppliedDate { get; set; }
@@ -36,7 +36,7 @@ namespace TorreControl.Models.EOM
         public string Name { get; set; }
     }
 
-    public class SuppliedSheet
+    public class SuppliedSheets
     {
         public string Barcode { get; set; }
         public DateTime OrderDate { get; set; }

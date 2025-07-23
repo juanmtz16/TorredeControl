@@ -200,7 +200,7 @@ namespace TorreControl.Services.EOM
                         Id = "1178", /* ¿Que tienda iria por default? */
                         Name = "ECOMMERCE"
                     },
-                    SuppliedSheet = new SuppliedSheet()
+                    SuppliedSheet = new SuppliedSheets()
                     {
                         Barcode = string.Empty,
                         OrderDate = DateTime.Parse(orden_eom.order.OrderDate),

@@ -41,6 +41,8 @@
                 return "fa-exclamation-circle";
             case "En espera de Dia Siguiente - Express":
                 return "fa-hourglass-half";
+            case "Orden Recuperada":
+                return "fa-redo";
             default:
                 return "fa-question";  //Un icono por defecto
         }
@@ -78,6 +80,8 @@
                 return "estado-cancelado";
             case "Entrega no concluida":
                 return "estado-canceled";
+            case "Orden Recuperada":
+                return "estado-recuperado";
             default:
                 return "estado-desconocido";  // Clase por defecto
         }
@@ -259,6 +263,10 @@
 
         .estado-canceled {
             background-color: #FF6600;
+        }
+
+        .estado-recuperado {
+            background-color: #00b09b;
         }
 
         .estado-desconocido {
