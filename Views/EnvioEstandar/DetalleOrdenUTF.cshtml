@@ -4,7 +4,7 @@
     int counter = 1; // Inicializamos el contador en 1
 }
 <div class="btn-container">
-    <button id="confirmBtn" class="btn-utf icon-center" type="button" onclick="reasignarTiendaUTF('@Model.Email','@Model.No_pedido')">
+    <button id="btn_reasignar" class="btn-utf icon-center" type="button" onclick="reasignarTiendaUTF('@Model.Email','@Model.No_pedido')">
         @*onclick="reasignarTiendaUTF('@Model.cliente_correo','@Model.orden')"*@
         @*onclick="openModal('modalUTF')*@
         <i class='bx  bx-store-alt'></i> Reasignar tienda
@@ -153,14 +153,15 @@
         }
     </style>
     <script>
-
-            function reasignarTiendaUTF( correo, no_pedido) {
-        const data = {
-            correo: correo,
-            no_pedido: no_pedido
-        };
-        const confirmBtn = document.getElementById('confirmBtn');
-        confirmBtn.disabled = true;
+        function reasignarTiendaUTF( correo, no_pedido) {
+            const data = {
+                correo: correo,
+                no_pedido: no_pedido
+            };
+            const confirmBtn = document.getElementById('btn_reasignar');
+            confirmBtn.disabled = true;
+            confirmBtn.style.opacity = '0.5';
+            confirmBtn.style.cursor = 'not-allowed';
 
         $.ajax({
             type: "POST",
@@ -169,17 +170,23 @@
             success: function (response) {
                 if (response.success) {
                     alert(response.Message);  // Muestra la respuesta del servidor
-                    confirmBtn.disabled = false;
+                    window.location.href = '/EnvioEstandar/ConsultaOrdenes';
 
                 } else {
-                    alert(response.Message);
+                    alert(response.Message); 
                     confirmBtn.disabled = false;
+                    confirmBtn.style.opacity = '1';
+                    confirmBtn.style.cursor = 'pointer';
+                    confirmBtn.classList.remove('disabled');
                 }
             },
             error: function (response) {
                 console.log("Respuesta del servidor:", response.Message);
                 // Restore button
                 confirmBtn.disabled = false;
+                confirmBtn.style.opacity = '1';
+                confirmBtn.style.cursor = 'pointer';
+                confirmBtn.classList.remove('disabled');
                 console.error(error);
             }
         });

@@ -12,11 +12,15 @@ using TorreControl.Models.EOM;
 using TorreControl.Models;
 using DocumentFormat.OpenXml.Drawing.Charts;
 using DocumentFormat.OpenXml.Spreadsheet;
+using System.Data.SqlClient;
 
 namespace TorreControl.Services.EOM
 {
     public class EOMOrders
     {
+        public SqlConnection conn = null;
+        private readonly iRouteEntities _contextiRoute;
+
         private string url_orders_status;
         private string api_eom_orders_shipping;
         private HttpClient _client;
@@ -117,13 +121,14 @@ namespace TorreControl.Services.EOM
                 var response = _client.PostAsync(api_eom_orders_shipping, contenidoRequest).GetAwaiter().GetResult();
                 var bodyResponse = response.Content.ReadAsStringAsync().Result;
 
-                modelResponse.success = true;
-                modelResponse.Message = "La orden se actualizó correctamente, por favor espera unos minutos para validar la reasignacion de la orden";
-
                 if (response.StatusCode != System.Net.HttpStatusCode.OK)
                 {
                     modelResponse.success = false;
                     modelResponse.Message = bodyResponse;
+                }
+                else {
+                    modelResponse.success = true;
+                    modelResponse.Message = "La orden se actualizó correctamente, por favor espera unos minutos antes de validar la reasignacion de tienda";
                 }
 
                 return modelResponse;
@@ -144,7 +149,16 @@ namespace TorreControl.Services.EOM
                 var outOrder = new List<Models.EOM.Order>();
                 DateTime _EndSuppliedDate = DateTime.Now;
                 var to_send = 0;
+                int codigo_tienda_ruteo;
+                string descp_tienda_ruteo;
 
+                using (var db = new iRouteEntities())
+                {
+                    codigo_tienda_ruteo = Int32.Parse(db.ConfigRappi.Where(w => w.Campo == "tienda_default_ruteo").Select(s => s.Value).FirstOrDefault());
+
+                    descp_tienda_ruteo = db.Tienda.Where(w => w.store_code == codigo_tienda_ruteo).Select(s => s.description).FirstOrDefault();
+                }
+                  
                 var outProducts = new List<OrderProduct>();
 
                 foreach (var product in orden_eom.order.orderItems.item)
@@ -152,7 +166,7 @@ namespace TorreControl.Services.EOM
                     outProducts.Add(new OrderProduct()
                     {
                         Sku = product.ItemProduct.ProductPartNo,
-                        Price = String.IsNullOrEmpty(product.ItemPrice) ? Decimal.Parse(product.ItemPrice) : 0.00M,
+                        Price = String.IsNullOrEmpty(product.ItemPrice) ? 0.00M: Decimal.Parse(product.ItemPrice),
                         ToSend = to_send,
                         ToCancel = Int32.Parse(product.ItemQuantity),
                         ExternalItemId = product.ItemID,
@@ -189,16 +203,16 @@ namespace TorreControl.Services.EOM
 
                 var outData = new OutFileModel()
                 {
-                    Description ="PEDIDO "+ orden_eom.order.OrderCustomer.CustomerEmail,
+                    Description = "PEDIDO " + orden_eom.order.OrderCustomer.CustomerEmail,
                     Destination = new Destination()
                     {
-                        Id = 2, 
+                        Id = 2,
                         Name = "Cliente final"
                     },
                     InventorySource = new Source()
                     {
-                        Id = "1178", /* ¿Que tienda iria por default? */
-                        Name = "ECOMMERCE"
+                        Id = codigo_tienda_ruteo.ToString(),
+                        Name = descp_tienda_ruteo
                     },
                     SuppliedSheet = new SuppliedSheet()
                     {

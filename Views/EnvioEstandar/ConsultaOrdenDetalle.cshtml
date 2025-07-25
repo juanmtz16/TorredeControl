@@ -217,6 +217,7 @@
 
 
 @* Modal REASIGNACION DE TIENDA *@
+
 <div id="windowForAssign3">
 </div>
 
@@ -242,12 +243,12 @@
             <button class="btn btn-danger icon-center" type="button" style="display: none;">
                 <i class='bx  bx-x'></i> Cancelar
             </button>
-            @*@if (Model.metodo_entrega == null && Model.estatus_id == "40")
+            @if (Model.metodo_entrega == null && Model.estatus_id == "40")
             {
-                <button class="btn btn-warning icon-center" type="button"  onclick="btnDetalleUTF('@Model.orden')" >
+                <button class="btn btn-warning icon-center" type="button" onclick="btnDetalleUTF('@Model.orden','@Model.cliente_correo')">
                     <i class='bx  bx-store-alt'></i> Reasignar tienda UTF
                 </button>
-            }*@
+            }
             @if (Model.metodo_entrega == "shipping" && !new string[] { "Surtida", "Pendiente", "Cancelada", "Devolucion" }.Contains(Model.estatus))
             {
                 <button class="btn btn-warning icon-center" type="button" onclick="openModal('modalRCarrier')">
@@ -1750,7 +1751,7 @@
         const btn_auto = document.querySelectorAll('.btn-generar-guia');
 
         if (btn_auto.length > 0) {
-            btn_auto[0].disabled = true;           // First element
+            btn_auto[0].disabled = true;
             btn_auto[0].style.opacity = '0.5';
             btn_auto[0].style.cursor = 'not-allowed';
         }
@@ -1760,7 +1761,6 @@
             button.style.opacity = '0.5'; // Optional: visual feedback
             button.style.cursor = 'not-allowed'; // Optional: cursor change
         });
-
 
         showProcessingMessage();
     }
@@ -1938,13 +1938,15 @@
             case "modalRCarrier":
                 cargarInfoRCarrier('@(Model.numero_guia ?? "")', '@(Model.requestId ?? 0)')
                 break;
+            case "modalAssignarTienda":
+
 
             default:
                 modal.style.display = "flex";
         }
     }
 
-    function btnDetalleUTF(orden) {
+    function btnDetalleUTF(orden,email) {
     $("#windowForAssign3").empty();
     //var vlorden = Orden;
 
@@ -1953,7 +1955,7 @@
             cache: false,
             type: 'GET',
             dataType: 'html',
-            data: { No_pedido: orden },
+            data: { No_pedido: orden, email: email },
             contentType: "application/x-www-form-urlencoded",
             success: function (response) {
                 $("#windowForAssign3").html(response);
@@ -2022,15 +2024,15 @@
 
         return $@"
 <div class='badge-forma'
-     style='background-color: {backgroundColor};
-            border: solid {borderColor} 1px;
-            padding: 4px 10px;
-            border-radius: 13px;
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;'>
-    <i class='bx {iconClass}' style='color: {color};'></i>
-    <span style='color: {color}'>{text}</span>
+style='background-color: {backgroundColor};
+    border: solid {borderColor} 1px;
+    padding: 4px 10px;
+    border-radius: 13px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;'>
+<i class='bx {iconClass}' style='color: {color};'></i>
+<span style='color: {color}'>{text}</span>
 </div>";
     }
 }

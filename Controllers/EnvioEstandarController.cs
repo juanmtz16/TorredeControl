@@ -44,6 +44,9 @@ using Newtonsoft.Json.Linq;
 using Renci.SshNet.Common;
 using TorreControl.Services.EOM;
 using System.Diagnostics;
+using TorreControl.Models.EOM;
+using Irony.Parsing;
+using TorreControl.Models.Carrier;
 
 namespace TorreControl.Controllers
 {
@@ -1626,27 +1629,6 @@ namespace TorreControl.Controllers
             }
         }
 
-        //public JsonResult ReassignStoreUTF(ViewModelOrdenes orden_tc)
-        //{
-        //    Task<VMAlert> avm = new Task<VMAlert>;
-        //    var orden = ObtenerOrdenUTF(orden_tc.orden);
-
-        //    // Validar que la orden que este en estatus UTF
-        //    var valid = orden.order.orderItems.item.All(z => z.ItemStatusId == "40");
-
-        //    // Actualizar estatus de la orden a : Reroute/ No Stock para mandar a nueva tienda
-        //    if (valid) {
-        //        var eom = new EOMOrders();
-        //        var outdata = eom.GetOutModelOrders(orden_tc, orden);
-
-        //        Task<VMAlert> avm = eom.SendUpdateOrdersEOM(outdata);
-
-
-        //    }
-
-        //    return Json(avm);
-        //}
-
         public async Task<JsonResult> ReassignStoreUTF(string correo, string no_pedido)
         {
             try
@@ -1667,13 +1649,15 @@ namespace TorreControl.Controllers
                     orden.order.OrderCustomer.CustomerEmail = correo;
                     var outdata = eom.GetOutModelOrders(orden);
 
-
                     avm = await eom.SendUpdateOrdersEOM(outdata);
 
-                    if (avm.success) {
-                        //Actualizar informacion de productos en modal UTF
-                        DetalleOrdenUTF(no_pedido);
+                    if (avm.success == true) {
+
+                        /* Modifica registros UTF a No Stock, esto causará que la orden ya no aparezca en el visor con estatus UTF, 
+                          en caso que la orden vuelva a UTF esta actualización permite que el proceso de Fuse vuelva a registrar UTFs */
+                        var reg = UpdateToNoStockEOM(no_pedido);
                     }
+
                 }
                 else
                 {
@@ -1700,6 +1684,29 @@ namespace TorreControl.Controllers
             }
         }
 
+
+        public async Task<int> UpdateToNoStockEOM(string orderNumber)
+        {
+            using (var db = new EOMNotifyEntities())
+            {
+                var sql = @"UPDATE EOMNotification_Detail 
+                   SET item_status_id = @newStatusId, 
+                       item_status_description = @newStatusDesc,
+                       fecha_modificacion = @fechaMod
+                   WHERE item_status_id = @oldStatusId 
+                   AND order_number = @orderNumber";
+
+                var rowsAffected = await db.Database.ExecuteSqlCommandAsync(sql,
+                    new SqlParameter("@newStatusId", "39"),
+                    new SqlParameter("@newStatusDesc", "No Stock/Reroute"),
+                    new SqlParameter("@fechaMod", DateTime.Now),
+                    new SqlParameter("@oldStatusId", "40"),
+                    new SqlParameter("@orderNumber", orderNumber)
+                );
+
+                return rowsAffected;
+            }
+        }
         private async Task<OrderServ.Orders> ObtenerOrdenAsync(string ordenId)
         {
             return await Task.Run(() => ObtenerOrdenUTF(ordenId));
@@ -2461,65 +2468,54 @@ namespace TorreControl.Controllers
         }
 
 
-        public ActionResult DetalleOrdenUTF(string No_pedido)
+        public ActionResult DetalleOrdenUTF(string No_pedido,string email, OrderServ.Orders orden_eom)
         {
             VMOrdRec detalle = new VMOrdRec();
             detalle.Productos = new List<VMdetprod>();  // Inicializamos la lista de productos
-
-            using (var db = new EOMNotifyEntities())
-            //using (var dbProducto = new iRouteEntities())
+            try
             {
-                EOMNotification_Header pedido = new EOMNotification_Header();
-                //EOMNotification_Detail productos = new EOMNotification_Detail();
-
-
-                pedido = db.EOMNotification_Header
-                    .Where(W => W.orden_number == No_pedido)
-                    .OrderByDescending(w => w.order_date) // ordenar por fecha descendente
-                    .FirstOrDefault(); // tomar el más reciente
-
-                if (pedido != null)
+                if (orden_eom.order == null)
                 {
-                    detalle.No_pedido = No_pedido;
-                    detalle.OrderStatus = pedido.OrderStatus;
-                    detalle.Order_date = pedido.order_date;
-                    detalle.Order_type = pedido.order_type;
-                    detalle.Email = pedido.customer_email;
-                    detalle.Nombres = pedido.customer_firstname;
-                    detalle.Apellidos = pedido.customer_lastname;
-                    detalle.Total = Convert.ToDecimal(pedido.order_total);
+                    orden_eom = ObtenerOrdenUTF(No_pedido);
+                }
 
-                    using (var dbProductos = new iRouteEntities())
+                if (orden_eom.order != null) {
+                    detalle.No_pedido = orden_eom.order.OrderExternalOrderID;
+                    detalle.OrderStatus = orden_eom.order.OrderStatus;
+                    detalle.Order_date = Convert.ToDateTime(orden_eom.order.OrderDate);
+                    detalle.Order_type = orden_eom.order.OrderType;
+                    detalle.Email = orden_eom.order.OrderCustomer == null ? email : orden_eom.order.OrderCustomer.CustomerEmail;
+                    detalle.Nombres = orden_eom.order.FirstName;
+                    detalle.Apellidos = orden_eom.order.LastName;
+                    detalle.Total = Convert.ToDecimal(orden_eom.order.OrderAmountTotal);
+
+                    if (orden_eom.order.orderItems != null)
                     {
-                        // Obtener la lista de productos
-                        var productos = db.EOMNotification_Detail
-                            .Where(W => W.order_number == No_pedido)
-                            .GroupBy(p => p.sku)  // Agrupar por SKU
-                            .Select(g => g.OrderByDescending(p => p.fecha_creacion).FirstOrDefault()) // Tomar el más reciente por fecha_creacion
-                            .ToList();
-
                         // Agregar cada producto a la lista
-                        foreach (var producto in productos)
+                        foreach (var producto in orden_eom.order.orderItems.item)
                         {
                             VMdetprod Productos = new VMdetprod();
 
-                            Productos.SKU = producto.sku;
-                            Productos.Descripcion = dbProductos.Producto.Where(w => w.sku == producto.sku).Select(s => s.description).FirstOrDefault();
-                            Productos.Estatus = producto.item_status_description;
-                            Productos.Cantidad = producto.quantity;
-                            Productos.Precio = Convert.ToDecimal(producto.item_price);
-                            Productos.TotalProducto = Convert.ToDecimal(producto.item_total);
+                            Productos.SKU = producto.ItemProduct.ProductPartNo;
+                            Productos.Descripcion = producto.ItemProduct.ProductCode;
+                            Productos.Estatus = producto.ItemStatus;
+                            Productos.Cantidad = Int32.Parse(producto.ItemQuantity);
+                            Productos.Precio = String.IsNullOrEmpty(producto.ItemPrice) ? 0.00M : Decimal.Parse(producto.ItemPrice);
+                            Productos.TotalProducto = String.IsNullOrEmpty(producto.ItemTotal) ? 0.00M : Decimal.Parse(producto.ItemTotal);
 
                             detalle.Productos.Add(Productos);
                         }
                     }
-
                 }
-                else
-                {
+                else {
                     detalle.No_pedido = "Pedido no encontrado"; // Si no se encuentra, muestra un mensaje alternativo
                 }
             }
+            catch (Exception ex)
+            {
+
+            }
+           
 
             return View(detalle);
         }
