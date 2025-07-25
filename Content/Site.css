@@ -6,7 +6,7 @@
 /* Set padding to keep content from hitting the edges */
 .body-content {
     padding-left: 115px;
-  /*  padding-right: 1px;*/
+    /*  padding-right: 1px;*/
 }
 
 /* Override the default bootstrap behavior where horizontal description lists 
@@ -24,8 +24,8 @@ textarea {
 }*/
 .styleTitleForm {
     color: #a12222;
-    text-align:center;
-    font-weight:800;
+    text-align: center;
+    font-weight: 800;
 }
 
 
@@ -159,10 +159,140 @@ body.modal-open {
 /* Mejorar la apariencia del modal */
 .modal-content {
     border-radius: 12px;
+    border: 1px solid rgba(130, 130, 130, 0.1);
     box-shadow: initial;
 }
 
 .modal-header.bg-primary {
     border-top-left-radius: 6px;
     border-top-right-radius: 6px;
+}
+
+.d_flex {
+    display: flex;
+}
+
+.flex-column {
+    flex-direction: column;
+}
+
+.align-items-center {
+    align-items: center
+}
+
+.justify-content-space-between {
+    justify-content: space-between;
+}
+
+.pd-horizontal-2 {
+    padding: 2px 18px;
+}
+
+.border-color-right {
+    border-right: 1px solid #dbdbdb;
+}
+
+.text-white {
+    color: #fff
+}
+
+.font-bold {
+    font-weight: bold;
+}
+
+.gap-02 {
+    gap: 0.2rem;
+}
+
+.gap-1 {
+    gap: 1rem;
+}
+
+.gap-2 {
+    gap: 2rem;
+}
+
+.pd-top {
+    padding-top: 3rem;
+}
+
+.pl-0 {
+    padding-left: 0px;
+}
+
+.width-100 {
+    width: 100%;
+}
+
+.card-item-li {
+    border: 1px solid #e7e7e7;
+    border-radius: 8px;
+    padding: 1rem 1.5rem;
+    margin: 0.5rem 0rem;
+}
+
+.cursor-grab {
+    cursor: pointer;
+}
+
+.button-item {
+    border: 1px solid #e7e7e7;
+    border-radius: 8px;
+    padding: 10px 10px;
+    margin: 0.5rem 0rem;
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.font-size-big-icon {
+    font-size: 3rem;
+}
+
+.font-size-20 {
+    font-size: 20px;
+}
+
+.color-secondary {
+    color: #858585;
+}
+
+.icon-body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    border-radius: 12px;
+    font-size: 40px;
+}
+
+.icon-red {
+    background-color: #ff0000;
+}
+
+.icon-dark {
+    background-color: #000;
+}
+
+.btn-red {
+    background-color: #ff0000;
+}
+
+    .btn-red:hover {
+        background-color: #d30202;
+    }
+
+.btn-blue-sky {
+    background-color: #1689ff;
+}
+
+    .btn-blue-sky:hover {
+        background-color: #1274d9;
+    }
+
+.card-intern {
+    border: 1px solid rgba(130, 130, 130, 0.2);
+    border-radius: 12px;
+    padding: 1.5rem 0px;
 }

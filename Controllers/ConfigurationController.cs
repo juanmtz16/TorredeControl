@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Newtonsoft.Json;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -34,7 +35,7 @@ namespace TorreControl.Controllers
         {
             try
             {
-                List<LocationWithCarriersDTO> responseCarrierByStore = await _configurationService.GetDataCarrierByStore();
+                ConfListStoreWithCarriersAndListCarriers responseCarrierByStore = await _configurationService.GetDataCarrierByStore();
 
                 return Json(responseCarrierByStore, JsonRequestBehavior.AllowGet);
             }
@@ -64,18 +65,45 @@ namespace TorreControl.Controllers
         }
 
         [HttpPost]
-        public async Task<JsonResult> CreateShippingStore(List<ConfCarrierByStoreDTO> data)
+        public async Task<JsonResult> SaveChangesShippingStore()
         {
             try
             {
-                var response = await _configurationService.CreateShippingStore(data);
+                // Leer el contenido raw del request para debugging
+                string rawContent = "";
+                using (var reader = new System.IO.StreamReader(Request.InputStream))
+                {
+                    Request.InputStream.Position = 0;
+                    rawContent = reader.ReadToEnd();
+                }
+                System.Diagnostics.Debug.WriteLine($"Raw JSON received: {rawContent}");
 
-                return Json(new { error = response.error, message = response.message }, JsonRequestBehavior.AllowGet); ;
+                // Deserializar manualmente
+                var data = Newtonsoft.Json.JsonConvert.DeserializeObject<SaveListConfCarrierByStoreDTO>(rawContent);
+
+                System.Diagnostics.Debug.WriteLine($"Deserialized storeId: {data?.storeId}");
+                System.Diagnostics.Debug.WriteLine($"Deserialized data count: {data?.data?.Count ?? 0}");
+
+                if (data?.data != null)
+                {
+                    foreach (var item in data.data)
+                    {
+                        System.Diagnostics.Debug.WriteLine($"Item: storeId={item.storeId}, carrierId={item.carrierId}, priority={item.priority}");
+                    }
+                }
+
+                if (data == null)
+                {
+                    return Json(new { error = true, message = "No se pudieron deserializar los datos" }, JsonRequestBehavior.AllowGet);
+                }
+
+                var response = await _configurationService.SaveChangesShippingStore(data);
+                return Json(new { error = response.error, message = response.message }, JsonRequestBehavior.AllowGet);
             }
             catch (Exception ex)
             {
-                Console.WriteLine("Error createShippingStore: " + ex);
-                return Json(new { error = true, message = "Error en createShippingStore " + ex.ToString() }, JsonRequestBehavior.AllowGet);
+                System.Diagnostics.Debug.WriteLine("Error completo: " + ex.ToString());
+                return Json(new { error = true, message = "Error: " + ex.Message }, JsonRequestBehavior.AllowGet);
             }
         }
 

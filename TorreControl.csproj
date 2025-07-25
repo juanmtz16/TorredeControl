@@ -513,9 +513,12 @@
     </Compile>
     <Compile Include="Models\ClickAndCollectOrderResult.cs" />
     <Compile Include="Models\DTO\ConfCarrierByStoreDTO.cs" />
+    <Compile Include="Models\DTO\ConfCarrierDTO.cs" />
+    <Compile Include="Models\DTO\ConfListStoreWithCarriersAndListCarriers.cs" />
     <Compile Include="Models\DTO\ConfLocationDTO.cs" />
     <Compile Include="Models\DTO\ConfResponseCreateCarrierByStore.cs" />
     <Compile Include="Models\DTO\LocationWithCarriersDTO.cs" />
+    <Compile Include="Models\DTO\SaveListConfCarrierByStoreDTO.cs" />
     <Compile Include="Models\DTO\TotalForHeaderDTO.cs" />
     <Compile Include="Models\EmailModel.cs" />
     <Compile Include="Models\EOM\OutFileModel.cs" />
