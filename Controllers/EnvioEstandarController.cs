@@ -2517,7 +2517,7 @@ namespace TorreControl.Controllers
             }
            
 
-            return View(detalle);
+            return PartialView(detalle);
         }
 
 
