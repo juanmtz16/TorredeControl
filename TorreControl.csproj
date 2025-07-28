@@ -698,6 +698,9 @@
     <Compile Include="Subcategoria.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
     </Compile>
+    <Compile Include="SuppliedSheet.cs">
+      <DependentUpon>iPick.tt</DependentUpon>
+    </Compile>
     <Compile Include="SupplyOrder.cs">
       <DependentUpon>iPick.tt</DependentUpon>
     </Compile>

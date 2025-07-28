@@ -22,6 +22,7 @@ namespace TorreControl
             this.ShipmentTracking = new HashSet<ShipmentTracking>();
             this.TrackShipmentCarrier = new HashSet<TrackShipmentCarrier>();
             this.TrackShipmentDHL = new HashSet<TrackShipmentDHL>();
+            this.SuppliedSheet = new HashSet<SuppliedSheet>();
         }
     
         public int Id { get; set; }
@@ -53,5 +54,7 @@ namespace TorreControl
         public virtual InventorySource InventorySource3 { get; set; }
         public virtual InventorySource InventorySource4 { get; set; }
         public virtual InventorySource InventorySource5 { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<SuppliedSheet> SuppliedSheet { get; set; }
     }
 }

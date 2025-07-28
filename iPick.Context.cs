@@ -55,8 +55,8 @@ namespace TorreControl
         public virtual DbSet<GroupingReference> GroupingReference { get; set; }
         public virtual DbSet<OrderTypeCatalog> OrderTypeCatalog { get; set; }
         public virtual DbSet<InventorySource> InventorySource { get; set; }
-    
         public virtual DbSet<LogEvent> LogEvent { get; set; }
+        public virtual DbSet<SuppliedSheet> SuppliedSheet { get; set; }
     
         public virtual ObjectResult<getEOMSupplyHistory_Result> getEOMSupplyHistory(string eom_order)
         {
@@ -79,7 +79,7 @@ namespace TorreControl
     
             return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<SpInventarioPedidoEstandar_Result1>("SpInventarioPedidoEstandar", no_pedidoParameter, id_tienda_surtidoParameter);
         }
-
+    
         public virtual ObjectResult<getOrdersDetail_Result1> getOrdersDetail(string fecha_inicial, string fecha_final, string no_pedido, Nullable<int> status)
         {
             var fecha_inicialParameter = fecha_inicial != null ?

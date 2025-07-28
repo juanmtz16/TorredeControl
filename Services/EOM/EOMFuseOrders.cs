@@ -214,7 +214,7 @@ namespace TorreControl.Services.EOM
                         Id = codigo_tienda_ruteo.ToString(),
                         Name = descp_tienda_ruteo
                     },
-                    SuppliedSheet = new SuppliedSheet()
+                    SuppliedSheet = new SuppliedSheets()
                     {
                         Barcode = string.Empty,
                         OrderDate = DateTime.Parse(orden_eom.order.OrderDate),
