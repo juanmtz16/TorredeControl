@@ -91,6 +91,7 @@
                     <div class="card-metric orange"><span class="title">⏳ En espera</span><span class="value" id="enSurtido">--</span></div>
                     <div class="card-metric blue"><span class="title">🧭 Guia generada</span><span class="value" id="conguia">--</span></div>
                     <div class="card-metric red"><span class="title">🚚 Recolectadas</span><span class="value" id="enTransito">--</span></div>
+                    <div class="card-metric green"><span class="title">✅ Entregadas</span><span class="value" id="entregadas">--</span></div>
                 </div>
                 <div class="stats-section">
                     <div class="card-metric otro"><span class="title">⏱️ Promedio Pick & Pack</span><span class="value" id="promedio">--</span></div>
@@ -256,26 +257,33 @@
 
     function getHoursDifference(fechaCreacionStr, fechaRecoleccionStr) {
         if (!fechaCreacionStr || !fechaRecoleccionStr) {
-            return 'Sin fechas'; // Si alguna no existe, devolvemos 0
+            return 'Sin fechas'; // Si alguna no existe, devolvemos mensaje
         }
 
         var timestampCreacion = parseInt(fechaCreacionStr.replace(/\/Date\((\d+)\)\//, '$1'));
         var timestampRecoleccion = parseInt(fechaRecoleccionStr.replace(/\/Date\((\d+)\)\//, '$1'));
 
         if (isNaN(timestampCreacion) || isNaN(timestampRecoleccion)) {
-            return 'Sin fechas'; // Si algún timestamp no es válido, también devolvemos 0
+            return 'Sin fechas'; // Si algún timestamp no es válido
         }
 
+        // Si las fechas son iguales, usamos el tiempo actual como referencia
         if (timestampCreacion === timestampRecoleccion) {
-            var now = new Date().getTime(); // Fecha y hora actual en milisegundos
+            var now = new Date().getTime();
             var diferenciaMs = now - timestampCreacion;
         } else {
+            if (timestampRecoleccion < timestampCreacion) {
+                // Sumar 1 hora en milisegundos
+                timestampRecoleccion += 60 * 60 * 1000;
+            }
+
             var diferenciaMs = timestampRecoleccion - timestampCreacion;
         }
 
         var diferenciaHoras = diferenciaMs / (1000 * 60 * 60);
-        return diferenciaHoras.toFixed(2); // Para que salgan con decimales bonitos
+        return diferenciaHoras.toFixed(2);
     }
+
 
     let chartDistribucion = null;
     let chartEstatus = null;
@@ -334,12 +342,12 @@
                 $("#overlay").show();  // Mostrar el loader
             },
             success: function (result) {
-
+                console.log("Respuesta OrdenesIpick", result);
                 if (result && result.data && result.data.length > 0) {
                     $("#overlay").hide();  // Ocultar el loader
                     console.log("Respuesta OrdenesIpick", result);
                     document.getElementById('totalOrdenes').textContent = result.total;
-                    /*document.getElementById('entregadas').textContent = result.totCom;*/
+                    document.getElementById('entregadas').textContent = result.totCom;
                     document.getElementById('conguia').textContent = result.conguia;
                     document.getElementById('enSurtido').textContent = result.enSurtido;
                     document.getElementById('enTransito').textContent = result.enTransito;
@@ -382,15 +390,14 @@
                     result.data.forEach(function (item) {
                         var horas = getHoursDifference(item.FechaInicio, item.FechaFinal);
                         var limiteHoras = 2;
-
-                        html += `<tr>`;
+                        let colorClass = horas > limiteHoras ? 'rojo-tiempo' : '';
+                        let tiempoFormateado = formatearHorasDecimal(horas);
+                        html += `<tr class="${colorClass}">`;
                         html += `<td class="link"><a onclick="btnDetalleRecuperadasDetail('${item.NumeroOrden}')">${item.NumeroOrden}</a></td>`;
                         /*html += '<td>' + parseDotNetDate(item.FechaCreacion) + '</td>';*/
                         html += '<td>' + parseDotNetDate(item.FechaInicio) + '</td>';
                         html += '<td>' + parseDotNetDate(item.FechaFinal) + '</td>';
-                        let colorClass = horas > limiteHoras ? 'rojo-tiempo' : '';
-                        let tiempoFormateado = formatearHorasDecimal(horas);
-                        html += `<td class="${colorClass}">${tiempoFormateado}</td>`;
+                        html += `<td>${tiempoFormateado}</td>`;
                         //html += '<td>' + item.EstatusSupplyOrder + '</td>';
                         //html += '<td>' + item.TiendaVende + '</td>';
                         //html += '<td>' + item.TiendaSurte + '</td>';
@@ -485,18 +492,18 @@
                             datasets: [{
                                 data: Object.values(estatusOrdenes),
                                 backgroundColor: [
-                                    'rgba(179, 136, 255, 1)',  // pastel morado sólido
-                                    'rgba(255, 179, 128, 1)',  // pastel durazno sólido
-                                    'rgba(255, 153, 204, 1)',  // pastel rosa sólido
-                                    'rgba(128, 216, 255, 1)',  // pastel celeste sólido
-                                    'rgba(255, 128, 178, 1)'   // pastel coral sólido
+                                    'rgba(255, 153, 204, 1)',  // pastel rosa 
+                                    'rgba(178, 255, 219, 1)',  // pastel menta  
+                                    'rgba(179, 136, 255, 1)',  // pastel morado 
+                                    'rgba(173, 216, 230, 1)',  // azul empolvado 
+                                    'rgba(255, 255, 179, 1)'  // pastel limón  
                                 ],
                                 borderColor: [
-                                    'rgba(179, 136, 255, 1)',  // morado sólido
-                                    'rgba(255, 179, 128, 1)',  // durazno sólido
-                                    'rgba(255, 153, 204, 1)',  // rosa sólido
-                                    'rgba(128, 216, 255, 1)',  // celeste sólido
-                                    'rgba(255, 128, 178, 1)'   // coral sólido
+                                    'rgba(204, 102, 153, 1)',  
+                                    'rgba(102, 204, 170, 1)',  
+                                    'rgba(128,  90, 220, 1)',  
+                                    'rgba(100, 160, 190, 1)', 
+                                    'rgba(204, 204, 102, 1)'  
                                 ],
                                 borderWidth: 2
 
@@ -991,7 +998,8 @@
     }
 
     nav {
-        background-color: #2c3e50;
+        /*background-color: #2c3e50;*/
+        background-color: #b81c34;
         padding: 10px 20px;
         display: flex;
         align-items: center;
