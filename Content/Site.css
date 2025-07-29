@@ -261,6 +261,12 @@ body.modal-open {
     color: #166534;
 }
 
+.b-warning {
+    background-color: #fff5e2;
+    border: solid #e9ca92 1px;
+    color: #bb7b06;
+}
+
 .b-danger {
     background-color: #ffe2e2;
     border: solid #fbb8b8 1px;

@@ -113,7 +113,7 @@ function buildTableRows(data) {
                 <div class="d_flex">
                     ${reg.carriers.length > 0
                 ? `<div class="badge-card b-success"><i class='bx bx-truck'></i> Asignados</div>`
-                : `<div class="badge-card b-danger"><i class='bx bx-truck'></i> N/A</div>`}
+            : `<div class="badge-card b-warning"><i class='bx bx-truck'></i> Pendiente de asignar</div>`}
                 </div>
                 </td>
             </tr>
