@@ -23,7 +23,16 @@ function initializeDataTable() {
                 className: "text-center"
             },
             {
-                targets: 6,
+                targets: 4,
+                width: "225px"
+            },
+            {
+                targets: 5,
+                width: "150px",
+                className: "text-center"
+            },
+            {
+                targets: 7,
                 width: "150px",
                 className: "text-center"
             }
@@ -56,7 +65,7 @@ function buildTableRows(data) {
         rows += `
             <tr tabindex="-1" role="row" data-index="${index}" style="cursor: pointer;">
                 <!-- Columna Id -->
-                <td style="width: 120px;" role="cell">
+                <td style="max-width: 120px;" role="cell">
                     ${reg.location_code}
                 </td>
 
@@ -80,12 +89,12 @@ function buildTableRows(data) {
                 </td>
 
                 <!-- Columna Email -->
-                <td>
+                <td style="width: 225px; word-wrap: break-word;">
                     ${reg.email}
                 </td>
 
                 <!-- Columna Código Postal -->
-                <td>
+                <td style="width: 150px;">
                     ${reg.zip_code}
                 </td>
 
@@ -96,12 +105,16 @@ function buildTableRows(data) {
 
                 <!-- Columna Map -->
                 <td style="width: 150px;" role="cell">
-                    Icono de mapa
+                    <button type="button" class="btn btn-map" name="ViewMap"><i class='bx bxs-location text-white' style='font-size: 22px;'></i></button>
                 </td>
 
                 <!-- Columna Estatus -->
                 <td>
-                    ${reg.allow_customer_shipment_flag}
+                <div class="d_flex">
+                    ${reg.carriers.length > 0
+                ? `<div class="badge-card b-success"><i class='bx bx-truck'></i> Asignados</div>`
+                : `<div class="badge-card b-danger"><i class='bx bx-truck'></i> N/A</div>`}
+                </div>
                 </td>
             </tr>
         `;
@@ -114,7 +127,27 @@ function buildTableRows(data) {
 function addRowClickEvents() {
     $('#table tbody').off('click', 'tr').on('click', 'tr', function (e) {
         // Prevenir que se active si se hace click en un botón o enlace dentro de la fila
-        if ($(e.target).is('button, a, input')) {
+        if ($(e.target).is('button, a, input, i')) {
+            // Identificar si es el botón ViewMap específicamente
+            let clickedButton = null;
+
+            // Si se hizo clic en el ícono dentro del botón
+            if ($(e.target).is('i') && $(e.target).closest('button').attr('name') === 'ViewMap') {
+                clickedButton = $(e.target).closest('button');
+            }
+            // Si se hizo clic directamente en el botón
+            else if ($(e.target).is('button') && $(e.target).attr('name') === 'ViewMap') {
+                clickedButton = $(e.target);
+            }
+
+            // Si es el botón ViewMap, ejecutar la acción correspondiente
+            if (clickedButton) {
+                const index = $(this).data('index');
+                if (index !== undefined && DataTableGeneral[index]) {
+                    showMapModal(DataTableGeneral[index]);
+                }
+            }
+
             return;
         }
 
@@ -455,6 +488,105 @@ $("#confirmButton").on("click", function () {
     }
     saveDataCarriers(dataToSend);
 });
+
+function showMapModal(data) {
+
+    // Crear el contenido del modal con información de la tienda
+    const mapContent = `
+        <div class="d_flex flex-column">
+            <div class="card-intern mb-3">
+                <div class="d_flex col-lg-12 col-md-12">
+                    <div class="icon-body icon-dark">
+                        <i class='bx bx-map text-white'></i>
+                    </div>
+                    <div class="d_flex flex-column pd-horizontal-2 gap-02">
+                        <strong>${data.location_name}</strong>
+                        <div>${data.address}</div>
+                        <div class="text-muted">Coordenadas: ${data.latitude}, ${data.longitude}</div>
+                    </div>
+                </div>
+            </div>
+            <!-- Contenedor del mapa -->
+            <div id="map-container" style="height: 400px; width: 100%; border: 1px solid #ddd; border-radius: 10px;">
+                <div id="google-map" style="height: 100%; width: 100%;"></div>
+            </div>
+        </div>
+    `;
+
+    // Actualizar el contenido del modal
+    $('#bodyMapModal').html(mapContent);
+
+    const latitude = parseFloat(data.latitude);
+    const longitude = parseFloat(data.longitude);
+
+    // Validar que las coordenadas sean válidas
+    if (isNaN(latitude) || isNaN(longitude)) {
+        alert('Las coordenadas no son válidas para esta ubicación.');
+        return;
+    }
+
+    // Verificar si Google Maps está disponible
+    if (typeof google === 'undefined' || typeof google.maps === 'undefined') {
+        alert('Google Maps no está disponible. Por favor, recarga la página e intenta nuevamente.');
+        return;
+    }
+
+    const location = { lat: latitude, lng: longitude };
+
+    // Mostrar el modal primero
+    showCustomModal('StoreLocation');
+
+    try {
+        // Crear el mapa
+        const map = new google.maps.Map(document.getElementById("google-map"), {
+            zoom: 15,
+            center: location,
+            disableDefaultUI: false,
+            mapTypeControl: true,
+            streetViewControl: true,
+            fullscreenControl: true
+        });
+
+        // Agregar marcador en la ubicación
+        const marker = new google.maps.Marker({
+            position: location,
+            map: map,
+            title: data.location_name || 'Ubicación de la tienda',
+            animation: google.maps.Animation.DROP
+        });
+
+        // Agregar ventana de información al marcador
+        const infoWindow = new google.maps.InfoWindow({
+            content: `
+                    <div style="max-width: 250px;">
+                        <h4 style="margin: 0 0 10px 0; color: #333;">${data.location_name || 'Tienda'}</h4>
+                        <p style="margin: 0 0 5px 0;"><strong>Dirección:</strong> ${data.address || 'No disponible'}</p>
+                        <p style="margin: 0 0 5px 0;"><strong>Teléfono:</strong> ${data.phone_number || 'No disponible'}</p>
+                        <p style="margin: 0;"><strong>Coordenadas:</strong> ${latitude.toFixed(6)}, ${longitude.toFixed(6)}</p>
+                    </div>
+                `
+        });
+
+        // Mostrar la ventana de información al hacer clic en el marcador
+        marker.addListener('click', function () {
+            infoWindow.open(map, marker);
+        });
+
+        // Opcional: Abrir la ventana de información automáticamente
+        infoWindow.open(map, marker);
+
+        // Forzar redimensionamiento del mapa
+        setTimeout(function () {
+            google.maps.event.trigger(map, 'resize');
+            map.setCenter(location);
+        }, 100);
+
+    } catch (error) {
+        console.error('Error al crear el mapa:', error);
+        $('#bodyMapModal').html('<div class="alert alert-danger">Error al cargar el mapa. Por favor, intenta nuevamente.</div>');
+    }
+
+}
 
 $(document).ready(function () {
     initializeDataTable();

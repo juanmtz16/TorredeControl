@@ -82,12 +82,35 @@ textarea {
     padding: 14px 20px;
 }
 
+.content-center {
+    display: flex;
+    justify-content: center;
+}
+
+.btn {
+    border-radius: 8px;
+}
+
 .btn-danger {
     background-color: #ea1d2d;
 }
 
     .btn-danger:hover {
         background-color: #c11825;
+    }
+
+.btn-map {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px;
+    border-radius: 12px;
+    background-color: #4ee744;
+    border: none;
+}
+
+    .btn-map:hover {
+        background-color: #3fbf36;
     }
 
 .modal-body {
@@ -218,6 +241,30 @@ body.modal-open {
 
 .pl-0 {
     padding-left: 0px;
+}
+
+.mb-3 {
+    margin-bottom: 3rem;
+}
+
+.badge-card {
+    padding: 4px 10px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.b-success {
+    background-color: #dcfce7;
+    border: solid #9fefbd 1px;
+    color: #166534;
+}
+
+.b-danger {
+    background-color: #ffe2e2;
+    border: solid #fbb8b8 1px;
+    color: #740b0b;
 }
 
 .width-100 {

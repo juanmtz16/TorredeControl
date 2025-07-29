@@ -20,7 +20,7 @@
                         <th>Código Postal</th>
                         <th>Coordenadas</th>
                         <th>Map</th>
-                        <th>Estatus Omni</th>
+                        <th>Estatus</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -59,13 +59,9 @@
                             </button>
                         </div>
                         <div class="modal-body">
-                            <div id="bodyContentModal">
+                            <div id="bodyMapModal">
                             </div>
                         </div>
-                        @*<div class="modal-footer">
-                            <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
-                            <button type="button" class="btn btn-danger" id="confirmButton">Guardar</button>
-                        </div>*@
                     </div>
                 </div>
             </div>
@@ -75,4 +71,20 @@
 
 @section Scripts {
     <script src="~/Scripts/Configuration/Carriers.js"></script>
+    <script>
+        // Función para inicializar Google Maps cuando esté disponible
+        function initGoogleMaps() {
+            // Esta función se ejecutará cuando Google Maps esté listo
+            window.googleMapsReady = true;
+        }
+
+        // Cargar Google Maps de forma asíncrona
+        (function () {
+            var script = document.createElement('script');
+            script.src = 'https://maps.googleapis.com/maps/api/js?key=AIzaSyCQE_QbZPNy6XBQOQZmUzTJvG3sJy7UaPc&v=weekly&loading=async&callback=initGoogleMaps';
+            script.async = true;
+            script.defer = true;
+            document.head.appendChild(script);
+        })();
+    </script>
 }
