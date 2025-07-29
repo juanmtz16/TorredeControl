@@ -42,6 +42,19 @@
             </div>
         </div>
         <div class="dropdown">
+            <button class="calendario" style="background-color: white;" onclick="toggleDropdown('myDropdown4', 'arrow4')"> Método de compra: <i id="arrow4" class="arrow fas fa-chevron-down"></i></button>
+            <div id="myDropdown4" class="dropdown-content">
+                <label><input type="checkbox" id="selectAll4" onclick="selectAllOptions('myDropdown4')"> Seleccionar Todo</label>
+                @foreach (var metodoCompra in ViewBag.MetodosCompra as List<TorreControl.Models.VMMetodoCompra>)
+                {
+                    <label>
+                        <input type="checkbox" class="option" id="option_@metodoCompra.metodoCompra" value="@metodoCompra.metodoCompra">
+                        @metodoCompra.metodoCompra
+                    </label>
+                }
+            </div>
+        </div>
+        <div class="dropdown">
             <button class="calendario" style="background-color: white;" onclick="toggleDropdown('myDropdown2', 'arrow2')">Carrier: <i id="arrow2" class="arrow fas fa-chevron-down"></i></button>
             <div id="myDropdown2" class="dropdown-content">
                 <label><input type="checkbox" id="selectAll2" onclick="selectAllOptions('myDropdown2')"> Seleccionar Todo</label>
@@ -64,73 +77,68 @@
         </div>
 
     </nav>
-<div id="Pantalla" style="margin-left: 30px;">
-    <div class="container">
-        <div class="dashboard-indicadores">
-            <div class="stats-section">
-                <div class="card-metric gray"><span class="title">📦 Total órdenes</span><span class="value" id="totalOrdenes">--</span></div>
-                <div class="card-metric orange"><span class="title">🛠️ En surtido</span><span class="value" id="enSurtido">--</span></div>
-                <div class="card-metric blue"><span class="title">🚚 En tránsito</span><span class="value" id="enTransito">--</span></div>
-                <div class="card-metric green"><span class="title">✅ Entregadas</span><span class="value" id="entregadas">--</span></div>
-                <div class="card-metric red"><span class="title">❌ Canceladas</span><span class="value" id="canceladas">--</span></div>
-            </div>
-            <div class="stats-section">
-                <div class="card-metric otro"><span class="title">⏱️ Promedio Pick & Pack</span><span class="value" id="promedio">--</span></div>
-                <div class="card-metric otro"><span class="title"><i class="fas fa-chart-line"></i> Desviacion</span><span class="value" id="desviacion">--</span></div>
-                <div class="card-metric otro"><span class="title"><i class="fas fa-arrow-down" style="color:green;"></i>  Mínimo</span><span class="value" id="minimo">--</span></div>
-                <div class="card-metric otro"><span class="title"><i class="fas fa-arrow-up" style="color:red;"></i> Máximo</span><span class="value" id="maximo">--</span></div>
-                <div class="card-metric otro"><span class="title">⚠️ Porcentaje SLA</span><span class="value" id="sla30">--</span></div>
-            </div>
-            <div class="alert-umbral" id="alertaUmbral" style="display:none;">
-                ⚠️ El tiempo promedio de Pick & Pack supera los 120 minutos. Revisa los procesos.
-            </div>
-        </div>
-        <!-- Loader (spinner) -->
+    <div id="Pantalla">
         <div id="overlay" class="overlay">
-            <i class="fas fa-spinner fa-spin" style="margin:4px;"></i> Cargando...
+            <i class="fas fa-spinner fa-spin" style="margin:4px;"></i>Cargando...
         </div>
-    </div>
+        <div id="windowForAssign3">
+        </div>
 
-    <div id="windowForAssign3">
-    </div>
-
-    <div class="graficas-container" style="margin:0 0px 0 0px;">
-        <h3 style="text-align:center;">📊 Visualización de datos</h3>
-        <div style="display: flex; gap: 30px; flex-wrap: wrap;">
-            <div style="flex: 1; min-width: 300px; height: 300px;">
-                <canvas id="graficoDistribucionTiempos" width="400" height="250"></canvas>
+        <div class="graficas-container" style="margin:0 0px 0 0px;">
+            <div class="dashboard-indicadores">
+                <div class="stats-section">
+                    <div class="card-metric gray"><span class="title">📦 Total órdenes</span><span class="value" id="totalOrdenes">--</span></div>
+                    <div class="card-metric orange"><span class="title">⏳ En espera</span><span class="value" id="enSurtido">--</span></div>
+                    <div class="card-metric blue"><span class="title">🧭 Guia generada</span><span class="value" id="conguia">--</span></div>
+                    <div class="card-metric red"><span class="title">🚚 Recolectadas</span><span class="value" id="enTransito">--</span></div>
+                </div>
+                <div class="stats-section">
+                    <div class="card-metric otro"><span class="title">⏱️ Promedio Pick & Pack</span><span class="value" id="promedio">--</span></div>
+                    <div class="card-metric otro"><span class="title"><i class="fas fa-chart-line"></i> Desviacion</span><span class="value" id="desviacion">--</span></div>
+                    <div class="card-metric otro"><span class="title"><i class="fas fa-arrow-down" style="color:green;"></i>  Mínimo</span><span class="value" id="minimo">--</span></div>
+                    <div class="card-metric otro"><span class="title"><i class="fas fa-arrow-up" style="color:red;"></i> Máximo</span><span class="value" id="maximo">--</span></div>
+                    <div class="card-metric otro"><span class="title">⚠️ Porcentaje SLA</span><span class="value" id="sla30">--</span></div>
+                </div>
+                <div class="alert-umbral" id="alertaUmbral" style="display:none;">
+                    ⚠️ El tiempo promedio de Pick & Pack supera los 120 minutos. Revisa los procesos.
+                </div>
             </div>
-            <div style="flex: 1; min-width: 300px; height: 300px;">
-                <canvas id="graficoEstatus" width="400" height="250"></canvas>
+            <div style="display: flex; gap: 30px; flex-wrap: wrap;">
+                <div style="flex: 1; background-color: white; min-width: 300px; height: 300px; box-shadow: 0 4px 15px rgba(0,0,0,0.50); border-radius: 30px;">
+                    <canvas id="graficoDistribucionTiempos" width="400" height="250"></canvas>
+                </div>
+                <div style="flex: 1; background-color: white; min-width: 300px; height: 300px; box-shadow: 0 4px 15px rgba(0,0,0,0.50); border-radius: 30px;">
+                    <canvas id="graficoEstatus" width="400" height="250"></canvas>
+                </div>
+            </div>
+            <div style="display: flex; gap: 30px; flex-wrap: wrap; margin-top: 30px;">
+                <div style="flex: 1; background-color: white; min-width: 300px; height: 300px; box-shadow: 0 4px 15px rgba(0,0,0,0.50); border-radius: 30px;">
+                    <canvas id="graficoTopTiendas" width="300" height="250"></canvas>
+                </div>
+                <div style="flex: 1; background-color: white; min-width: 300px; height: 300px; box-shadow: 0 4px 15px rgba(0,0,0,0.50); border-radius: 30px;">
+                    <canvas id="graficoTotalesVenta" width="300" height="250"></canvas>
+                </div>
             </div>
         </div>
-        <div style="display: flex; gap: 30px; flex-wrap: wrap; margin-top: 30px;">
-            <div style="flex: 1; min-width: 300px; height: 300px;">
-                <canvas id="graficoTopLentas" width="300" height="250"></canvas>
-            </div>
-            <div style="flex: 1; min-width: 300px; height: 300px;">
-                <canvas id="graficoTotalesVenta" width="300" height="250"></canvas>
-            </div>
-        </div>
-    </div>
 
-    <div style="display: flex; justify-content: flex-end; align-items: center; margin: 40px 20px 10px 0;">
-        <input type="text" id="buscador" class="form-control" placeholder="Buscar en resultados..." style="max-width: 300px; display: inline-block;" onkeyup="filtrarTabla()" />
-        <div id="exportDropdownContainer" style="position: relative; margin-left: 15px">
-            <button id="btnExportarDropdown" class="btn-exportar" onclick="toggleExportDropdown()"><i class="fas fa-download"></i></button>
-            <div id="exportDropdownMenu" class="dropdown-menu-exportar" style="display: none;">
-                <div onclick="exportarTabla('csv')">Exportar como CSV</div>
-                <div onclick="exportarTabla('xlsx')">Exportar como Excel</div>
+        <div style="display: flex; justify-content: flex-end; align-items: center; margin: 20px 20px 10px 20px;">
+            <input type="text" id="buscador" class="form-control" placeholder="Buscar en resultados..." 
+                   style="max-width: 300px; display: inline-block; box-shadow: 0 4px 15px rgba(0,0,0,0.50); border-radius: 10px;" onkeyup="filtrarTabla()" />
+            <div id="exportDropdownContainer" style="position: relative; margin-left: 15px">
+                <button id="btnExportarDropdown" class="btn-exportar" onclick="toggleExportDropdown()"><i class="fas fa-download"></i></button>
+                <div id="exportDropdownMenu" class="dropdown-menu-exportar" style="display: none;">
+                    <div onclick="exportarTabla('csv')">Exportar como CSV</div>
+                    <div onclick="exportarTabla('xlsx')">Exportar como Excel</div>
+                </div>
             </div>
         </div>
+
+        <div id="resultadoDashboard" style="margin: 0 20px 40px 20px; padding: 0; box-shadow: 0 4px 15px rgba(0,0,0,0.50); border-radius: 10px;">
+        </div>
+
+
+        <div id="tooltip" class="tooltip-custom"></div>
     </div>
-
-    <div id="resultadoDashboard" style="margin: 0 20px 40px 0; padding: 0;">
-    </div>
-
-
-    <div id="tooltip" class="tooltip-custom"></div>
-</div>
 </body>
 
 <script>
@@ -199,7 +207,16 @@
 
     // Función para casillas de seleccionar todo
     function selectAllOptions(dropdownId) {
-        const selectAllId = dropdownId === 'myDropdown' ? 'selectAll' : 'selectAll2';
+        let selectAllId;
+
+        if (dropdownId === 'myDropdown') {
+            selectAllId = 'selectAll';
+        } else if (dropdownId === 'myDropdown2') {
+            selectAllId = 'selectAll2';
+        } else if (dropdownId === 'myDropdown4') {
+            selectAllId = 'selectAll4';
+        }
+
         const isSelected = document.getElementById(selectAllId).checked;
 
         const checkboxes = document.querySelectorAll(`#${dropdownId} .option`);
@@ -263,7 +280,7 @@
     let chartDistribucion = null;
     let chartEstatus = null;
     let chartTotalesVenta = null; 
-    let chartTopLentas = null;
+    let chartTopTiendas = null;
 
     function CambioIndicadores() {
         var fechaIni = document.getElementById("FechaIni").value;
@@ -277,6 +294,11 @@
         var carriers = [];
         $('#myDropdown2 input[type=checkbox].option:checked').each(function () {
             carriers.push($(this).val());
+        });
+
+        var metodosCompra = [];
+        $('#myDropdown4 input[type = checkbox].option:checked').each(function () {
+            metodosCompra.push($(this).val());
         });
 
 
@@ -304,7 +326,8 @@
                 fechaIni: fechaIni,
                 fechaFin: fechaFin,
                 tiendas: tiendas,
-                carriers: carriers
+                carriers: carriers,
+                metodosCompra: metodosCompra,
             },
             traditional: true,
             beforeSend: function () {
@@ -314,13 +337,13 @@
 
                 if (result && result.data && result.data.length > 0) {
                     $("#overlay").hide();  // Ocultar el loader
-
+                    console.log("Respuesta OrdenesIpick", result);
                     document.getElementById('totalOrdenes').textContent = result.total;
-                    document.getElementById('entregadas').textContent = result.totCom;
-                    document.getElementById('enTransito').textContent = result.enTransito;
+                    /*document.getElementById('entregadas').textContent = result.totCom;*/
+                    document.getElementById('conguia').textContent = result.conguia;
                     document.getElementById('enSurtido').textContent = result.enSurtido;
-                    document.getElementById('canceladas').textContent = result.cancel;
-                    document.getElementById('desviacion').textContent = result.desviacion;
+                    document.getElementById('enTransito').textContent = result.enTransito;
+                    document.getElementById('desviacion').textContent = result.desviacion + " min";
                     document.getElementById('promedio').textContent = result.promedio + " min";
                     document.getElementById('minimo').textContent = result.minimo + " min";
                     document.getElementById('maximo').textContent = result.maximo + " min";
@@ -334,7 +357,6 @@
 
                     var html = '<table>';
                     html += '<thead><tr>';
-                    html += '<th>ExternalOrderId</th>';
                     html += '<th>Orden</th>';
 /*                    html += '<th>Fecha Creacion</th>';*/
                     html += '<th>Fecha Inicio</th>';
@@ -362,7 +384,6 @@
                         var limiteHoras = 2;
 
                         html += `<tr>`;
-                        html += '<td>' + item.ExternalOrderId + '</td>';
                         html += `<td class="link"><a onclick="btnDetalleRecuperadasDetail('${item.NumeroOrden}')">${item.NumeroOrden}</a></td>`;
                         /*html += '<td>' + parseDotNetDate(item.FechaCreacion) + '</td>';*/
                         html += '<td>' + parseDotNetDate(item.FechaInicio) + '</td>';
@@ -413,9 +434,10 @@
                         data: {
                             labels: labelsTiempo,
                             datasets: [{
-                                label: 'Órdenes por duracion',
                                 data: valoresTiempo,
-                                backgroundColor: 'rgba(255, 99, 71, 0.6)'
+                                backgroundColor: 'rgba(0, 191, 255, 0.4)',
+                                borderColor: 'rgba(0, 191, 255, 1)',
+                                borderWidth: 2
                             }]
                         },
                         options: {
@@ -424,7 +446,22 @@
                             plugins: {
                                 title: {
                                     display: true,
-                                    text: 'Distribución de tiempos Pick & Pack'
+                                    text: 'Distribución de tiempos Pick & Pack',
+                                    position: 'bottom',
+                                    align: 'center', 
+                                    color: '#333',
+                                    font: {
+                                        size: 16,
+                                        weight: 'bold',
+                                        family: 'Arial'
+                                    },
+                                    padding: {
+                                        top: 10,
+                                        bottom: 10
+                                    }
+                                },
+                                legend: {
+                                    display: false  // Oculta la leyenda completamente
                                 }
                             }
                         }
@@ -442,12 +479,27 @@
                         chartEstatus.destroy();
                     }
                     chartEstatus = new Chart(document.getElementById('graficoEstatus'), {
-                        type: 'pie',
+                        type: 'doughnut',
                         data: {
                             labels: Object.keys(estatusOrdenes),
                             datasets: [{
                                 data: Object.values(estatusOrdenes),
-                                backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56', '#7FDBFF', '#2ECC40']
+                                backgroundColor: [
+                                    'rgba(179, 136, 255, 1)',  // pastel morado sólido
+                                    'rgba(255, 179, 128, 1)',  // pastel durazno sólido
+                                    'rgba(255, 153, 204, 1)',  // pastel rosa sólido
+                                    'rgba(128, 216, 255, 1)',  // pastel celeste sólido
+                                    'rgba(255, 128, 178, 1)'   // pastel coral sólido
+                                ],
+                                borderColor: [
+                                    'rgba(179, 136, 255, 1)',  // morado sólido
+                                    'rgba(255, 179, 128, 1)',  // durazno sólido
+                                    'rgba(255, 153, 204, 1)',  // rosa sólido
+                                    'rgba(128, 216, 255, 1)',  // celeste sólido
+                                    'rgba(255, 128, 178, 1)'   // coral sólido
+                                ],
+                                borderWidth: 2
+
                             }]
                         },
                         options: {
@@ -456,13 +508,25 @@
                             plugins: {
                                 title: {
                                     display: true,
-                                    text: 'Estatus de ordenes'
+                                    text: 'Estatus de ordenes',
+                                    position: 'bottom',
+                                    align: 'center',
+                                    color: '#333',
+                                    font: {
+                                        size: 16,
+                                        weight: 'bold',
+                                        family: 'Arial'
+                                    },
+                                    padding: {
+                                        top: 10,
+                                        bottom: 10
+                                    }
                                 }
                             }
                         }
                     });
 
-                    // TOTALES ECONÓMICOS (Gráfico de Columnas Apiladas)
+                    // TOTALES ECONÓMICOS (Gráfico de Líneas)
                     let totalSubtotal = result.data.reduce((acc, x) => acc + (x.Subtotal || 0), 0);
                     let totalEnvio = result.data.reduce((acc, x) => acc + (x.Envio || 0), 0);
                     let totalIVA = result.data.reduce((acc, x) => acc + (x.IVA || 0), 0);
@@ -474,36 +538,21 @@
                     }
 
                     chartTotalesVenta = new Chart(document.getElementById('graficoTotalesVenta'), {
-                        type: 'bar',  // Tipo de gráfico de barras
+                        type: 'line',  // Tipo de gráfico de líneas
                         data: {
-                            labels: ['Totales'],  // Única etiqueta para las barras
-                            datasets: [
-                                {
-                                    label: 'Subtotal',
-                                    data: [totalSubtotal],
-                                    backgroundColor: 'rgba(75, 192, 192, 0.6)',
-                                },
-                                {
-                                    label: 'Envío',
-                                    data: [totalEnvio],
-                                    backgroundColor: 'rgba(255, 99, 132, 0.6)',
-                                },
-                                {
-                                    label: 'IVA',
-                                    data: [totalIVA],
-                                    backgroundColor: 'rgba(153, 102, 255, 0.6)',
-                                },
-                                {
-                                    label: 'Descuento',
-                                    data: [totalDescuento],
-                                    backgroundColor: 'rgba(255, 159, 64, 0.6)',
-                                },
-                                {
-                                    label: 'Total',
-                                    data: [totalTotal],
-                                    backgroundColor: 'rgba(54, 162, 235, 0.6)',
-                                }
-                            ]
+                            labels: ['Subtotal', 'Envío', 'IVA', 'Descuento', 'Total'],
+                            datasets: [{
+                                label: 'Montos Económicos',
+                                data: [totalSubtotal, totalEnvio, totalIVA, totalDescuento, totalTotal],
+                                backgroundColor: 'rgba(255, 99, 132, 0.4)',    // rojo con opacidad
+                                borderColor: 'rgba(255, 99, 132, 1)',          // rojo sólido
+                                borderWidth: 2,
+                                fill: true,
+                                tension: 0.4,  // suaviza las curvas
+                                pointBackgroundColor: 'rgba(255, 255, 255, 1)',
+                                pointBorderColor: 'rgba(255, 99, 132, 1)',     // borde de puntos rojo
+                                pointRadius: 5
+                            }]
                         },
                         options: {
                             responsive: true,
@@ -511,8 +560,23 @@
                             plugins: {
                                 title: {
                                     display: true,
-                                    text: 'Resumen de Montos Económicos'
+                                    text: 'Resumen de Montos Económicos',
+                                    position: 'bottom',
+                                    align: 'center',
+                                    color: '#333',
+                                    font: {
+                                        size: 16,
+                                        weight: 'bold',
+                                        family: 'Arial'
+                                    },
+                                    padding: {
+                                        top: 10,
+                                        bottom: 10
+                                    }
                                 },
+                                legend: {
+                                    display: false  // Solo hay un dataset, así que se puede ocultar
+                                }
                             },
                             scales: {
                                 y: {
@@ -526,26 +590,26 @@
                         }
                     });
 
-                    // TOP 5 ÓRDENES MÁS LENTAS (Gráfico de Área Apilada)
-                    var topLentas = result.topLentas; // Esta variable viene del resultado del servidor
-                    var topLentasOrdenes = topLentas.map(item => item.NumeroOrden);
-                    var topLentasTiempos = topLentas.map(item => item.TiempoMinutos);
 
-                    if (chartTopLentas) {
-                        chartTopLentas.destroy();
+                    // TOP 5 TIENDAS MÁS LENTAS (Gráfico de Barras)
+                    var topTiendas = result.topTiendasLentas;
+                    var topTiendasNombres = topTiendas.map(item => item.Tienda);
+                    var topTiendasPromedios = topTiendas.map(item => item.TiempoPromedio);
+
+                    if (chartTopTiendas) {
+                        chartTopTiendas.destroy();
                     }
 
-                    chartTopLentas = new Chart(document.getElementById('graficoTopLentas'), {
-                        type: 'line',  // Usando un gráfico de líneas, pero con un área apilada
+                    chartTopTiendas = new Chart(document.getElementById('graficoTopTiendas'), {
+                        type: 'bar',
                         data: {
-                            labels: topLentasOrdenes,  // Números de orden
+                            labels: topTiendasNombres,
                             datasets: [{
-                                label: 'Ordenes con mayor tiempo',
-                                data: topLentasTiempos, // Tiempos en minutos
-                                backgroundColor: 'rgba(255, 99, 132, 0.2)',  // Fondo del área
-                                borderColor: 'rgba(255, 99, 132, 1)',  // Color de la línea
-                                borderWidth: 2,  // Ancho de la línea
-                                fill: true  // Habilitar el área rellena
+                                label: 'Tiempo promedio por tienda',
+                                data: topTiendasPromedios,
+                                backgroundColor: 'rgba(75, 192, 75, 0.4)',
+                                borderColor: 'rgba(75, 192, 75, 1)',
+                                borderWidth: 2
                             }]
                         },
                         options: {
@@ -554,10 +618,30 @@
                             plugins: {
                                 title: {
                                     display: true,
-                                    text: 'Ordenes mas lentas'
+                                    text: 'Top 5 tiendas más lentas (promedio en minutos)',
+                                    position: 'bottom',
+                                    align: 'center',
+                                    color: '#333',
+                                    font: {
+                                        size: 16,
+                                        weight: 'bold',
+                                        family: 'Arial'
+                                    },
+                                    padding: {
+                                        top: 10,
+                                        bottom: 10
+                                    }
                                 },
                                 legend: {
-                                    display: false  // No mostrar leyenda
+                                    display: false
+                                },
+                                tooltip: {
+                                    callbacks: {
+                                        label: function (context) {
+                                            const ordenes = topTiendas[context.dataIndex].Ordenes;
+                                            return `Promedio: ${context.raw} min | Órdenes: ${ordenes}`;
+                                        }
+                                    }
                                 }
                             },
                             scales: {
@@ -565,12 +649,13 @@
                                     beginAtZero: true,
                                     title: {
                                         display: true,
-                                        text: 'Tiempo en Minutos'
+                                        text: 'Minutos promedio'
                                     }
                                 }
                             }
                         }
                     });
+
                 } else {
                     $("#overlay").hide();  // Ocultar el loader
                 }
@@ -759,12 +844,18 @@
     document.getElementById("selectAll2").checked = true;
     document.querySelectorAll('#myDropdown2 .option').forEach(cb => cb.checked = true);
 
+    // Seleccionar todos los metodos de compra
+    document.getElementById("selectAll4").checked = true;
+    document.querySelectorAll('#myDropdown4 .option').forEach(cb => cb.checked = true);
+
     // Ejecutar búsqueda inicial automáticamente
     CambioIndicadores(false);
 </script>
 
 <style>
-
+    .link {
+        cursor: pointer;
+    }
     .encabezado {
         position: fixed;
         background-color: transparent;
@@ -840,7 +931,7 @@
     /***************NAV******************/
     /* ESTILO PARA LOS DROPDOWN */
     .dropdown {
-        width: 150px;
+        width: 15%;
         margin: 0px 0px 0px 0px;
     }
 
@@ -1099,10 +1190,10 @@
     .card-metric {
         flex: 0 0 calc((100% - 4 * 15px) / 5);
         max-width: calc((100% - 4 * 15px) / 5);
-        background: #fff;
+        background: white;
         padding: 5px 0 5px 0;
         border-radius: 12px;
-        box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+        box-shadow: 0 4px 15px rgba(0,0,0,0.50);
         text-align: center;
         transition: transform 0.2s;
     }
@@ -1114,6 +1205,7 @@
         .card-metric .title {
             display: block;
             font-weight: 250;
+            font-size: 18px;
             color: #666;
             margin-bottom: 8px;
         }
@@ -1156,10 +1248,10 @@
     }
     /* GRAFICAS */
     .graficas-container {
-        width: 98%;
-        background-color: white;
-        padding:20px;
-        border-radius: 30px;
+        width: 100%;
+        /*background-color: white;*/
+        padding: 20px;
+        border-radius: 0px;
     }
 
     canvas {

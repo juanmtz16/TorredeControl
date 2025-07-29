@@ -44,6 +44,11 @@ using Newtonsoft.Json.Linq;
 using Renci.SshNet.Common;
 using TorreControl.Services.EOM;
 using System.Diagnostics;
+using System.Text.RegularExpressions;
+using DocumentFormat.OpenXml.Office2016.Drawing.ChartDrawing;
+using TorreControl.Models.EOM;
+using Irony.Parsing;
+using TorreControl.Models.Carrier;
 
 namespace TorreControl.Controllers
 {
@@ -258,6 +263,135 @@ namespace TorreControl.Controllers
                     //throw;
                 }
 
+            }
+
+            // Validar si la orden se encuentra en ipick (RECUPERADAS) ********* Verificar si el pedido comienza con "9" **********
+            if (!string.IsNullOrEmpty(pedido) && pedido.StartsWith("9"))
+            {
+                using (var dbipick = new iPickEntities())
+                using (var dbEOM = new EOMNotifyEntities())
+                {
+
+                    // ********************* Obtener datos de Ipick ***********************
+                    var pedidodet = await dbipick.SupplyOrder
+                        .Where(w => w.ExternalOrderId.Contains(pedido))
+                        .FirstOrDefaultAsync();
+
+                    if (pedidodet == null)
+                    {
+                        detalle.No_pedido = "Pedido no encontrado";
+                        return View();
+                    }
+
+                    var pedidoreq = await dbipick.Request
+                        .Where(w => w.Id == pedidodet.RequestId)
+                        .FirstOrDefaultAsync();
+
+                    // Extraer correo del campo Description
+                    string correo = null;
+                    if (!string.IsNullOrEmpty(pedidoreq?.Description))
+                    {
+                        var match = Regex.Match(pedidoreq.Description, @"[\w\.-]+@[\w\.-]+\.\w+");
+                        if (match.Success)
+                        {
+                            correo = match.Value;
+                        }
+                    }
+
+                    var externalData = await dbipick.ExternalDestination
+                        .Where(e => e.ExternalId == correo)
+                        .FirstOrDefaultAsync();
+
+                    var totales = await dbipick.SuppliedSheet
+                        .Where(e => e.RequestId == pedidodet.RequestId)
+                        .FirstOrDefaultAsync();
+
+                    // *********************** Obtener datos de EOM ************************
+                    var pedidodetEOM = await dbEOM.EOMNotification_Header
+                        .Where(w => w.orden_number == pedido)
+                        .OrderByDescending(w => w.fecha_creacion)
+                        .FirstOrDefaultAsync();
+
+                    if (pedidodetEOM == null)
+                    {
+                        detalle.No_pedido = "Pedido no encontrado";
+                        return View();
+                    }
+
+                    // PRODUCTOS
+                    var detalles = await dbEOM.EOMNotification_Detail
+                        .Where(d => d.order_number == pedido)
+                        .OrderByDescending(w => w.fecha_creacion)
+                        .ToListAsync();
+
+                    // Agrupar por SKU para evitar repetidos
+                    var articulosUnicos = detalles
+                        .GroupBy(d => d.sku)
+                        .Select(g => g.First()) // Solo tomar uno por SKU
+                        .ToList();
+
+                    orderData.OrderDetails = new OrderDetails
+                    {
+                        OrderExternalOrderID = pedido,
+                        OrderDate = (DateTime)pedidodetEOM.order_date,
+                        OrderType = pedidodetEOM.order_type,
+                        OrderSalesPerson = pedidodetEOM.affiliate_externalid == "1198" ? "Compra en Línea" : "Compra en Tienda",
+                        OrderStatus = pedidodetEOM.OrderStatus
+                    };
+
+                    orderData.OrderShipping = new OrderShipping
+                    {
+                        OrderContact = pedidodetEOM.customer_firstname + " " + pedidodetEOM.customer_lastname,
+                        OrderShippingAddress1 = externalData.Street + " " + externalData.Number,
+                        OrderShippingAddress2 = externalData.Suburb,
+                        OrderShippingCity = externalData.City,
+                        OrderShippingStateProvince = externalData.State,
+                        OrderShippingZip = externalData.PostalCode,
+                        OrderShippingPhone = externalData.Phone
+                    };
+
+                    orderData.OrderCustomer = new OrderCustomer2
+                    {
+                        CustomerFirstName = pedidodetEOM.customer_firstname,
+                        CustomerLastName = pedidodetEOM.customer_lastname,
+                        CustomerEmail = pedidodetEOM.customer_email
+                    };
+
+                    orderData.OrderSupplierEvents = new List<OrderSupplierEvent>
+                        {
+                            new OrderSupplierEvent()
+                            {
+                                EventDesc1 = "Orden Creada",
+                                EventDate = pedidodet.CreatedDate?.ToString("yyyy-MM-ddTHH:mm:ss") ?? DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss")
+                            },
+                            new OrderSupplierEvent
+                            {
+                                EventDesc1 = "Orden Recuperada",
+                                EventDate = pedidodetEOM.fecha_creacion?.ToString("yyyy-MM-ddTHH:mm:ss") ?? DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss")
+                            }
+                        };
+
+                    orderData.OrderItems = articulosUnicos.Select(d => new OrderItem
+                    {
+                        ProductPartNo = d.sku_id,
+                        ProductCode = d.sku,
+                        ItemQuantity = d.quantity,
+                        ItemPrice = (decimal)d.item_price,
+                        ItemTotal = (decimal)d.item_total,
+                        ItemStatus = d.item_status_description
+                    }).ToList();
+
+                    orderData.OrderTotals = new OrderTotals
+                    {
+                        OrderAmountSubTotal = (decimal)totales.Subtotal,
+                        OrderAmountTax = (decimal)totales.IVA,
+                        OrderAmountShipping = (decimal)totales.ShippingCosts,
+                        OrderDiscountDetailsTotal = (decimal)totales.Discount,
+                        OrderAmountTotal = (decimal)totales.Total,
+                    };
+
+                    return View(orderData);
+                }
             }
 
             using (var db = new EOMNotifyEntities())
@@ -1626,27 +1760,6 @@ namespace TorreControl.Controllers
             }
         }
 
-        //public JsonResult ReassignStoreUTF(ViewModelOrdenes orden_tc)
-        //{
-        //    Task<VMAlert> avm = new Task<VMAlert>;
-        //    var orden = ObtenerOrdenUTF(orden_tc.orden);
-
-        //    // Validar que la orden que este en estatus UTF
-        //    var valid = orden.order.orderItems.item.All(z => z.ItemStatusId == "40");
-
-        //    // Actualizar estatus de la orden a : Reroute/ No Stock para mandar a nueva tienda
-        //    if (valid) {
-        //        var eom = new EOMOrders();
-        //        var outdata = eom.GetOutModelOrders(orden_tc, orden);
-
-        //        Task<VMAlert> avm = eom.SendUpdateOrdersEOM(outdata);
-
-
-        //    }
-
-        //    return Json(avm);
-        //}
-
         public async Task<JsonResult> ReassignStoreUTF(string correo, string no_pedido)
         {
             try
@@ -1667,13 +1780,15 @@ namespace TorreControl.Controllers
                     orden.order.OrderCustomer.CustomerEmail = correo;
                     var outdata = eom.GetOutModelOrders(orden);
 
-
                     avm = await eom.SendUpdateOrdersEOM(outdata);
 
-                    if (avm.success) {
-                        //Actualizar informacion de productos en modal UTF
-                        DetalleOrdenUTF(no_pedido);
+                    if (avm.success == true) {
+
+                        /* Modifica registros UTF a No Stock, esto causará que la orden ya no aparezca en el visor con estatus UTF, 
+                          en caso que la orden vuelva a UTF esta actualización permite que el proceso de Fuse vuelva a registrar UTFs */
+                        var reg = UpdateToNoStockEOM(no_pedido);
                     }
+
                 }
                 else
                 {
@@ -1700,6 +1815,29 @@ namespace TorreControl.Controllers
             }
         }
 
+
+        public async Task<int> UpdateToNoStockEOM(string orderNumber)
+        {
+            using (var db = new EOMNotifyEntities())
+            {
+                var sql = @"UPDATE EOMNotification_Detail 
+                   SET item_status_id = @newStatusId, 
+                       item_status_description = @newStatusDesc,
+                       fecha_modificacion = @fechaMod
+                   WHERE item_status_id = @oldStatusId 
+                   AND order_number = @orderNumber";
+
+                var rowsAffected = await db.Database.ExecuteSqlCommandAsync(sql,
+                    new SqlParameter("@newStatusId", "39"),
+                    new SqlParameter("@newStatusDesc", "No Stock/Reroute"),
+                    new SqlParameter("@fechaMod", DateTime.Now),
+                    new SqlParameter("@oldStatusId", "40"),
+                    new SqlParameter("@orderNumber", orderNumber)
+                );
+
+                return rowsAffected;
+            }
+        }
         private async Task<OrderServ.Orders> ObtenerOrdenAsync(string ordenId)
         {
             return await Task.Run(() => ObtenerOrdenUTF(ordenId));
@@ -2461,67 +2599,56 @@ namespace TorreControl.Controllers
         }
 
 
-        public ActionResult DetalleOrdenUTF(string No_pedido)
+        public ActionResult DetalleOrdenUTF(string No_pedido,string email, OrderServ.Orders orden_eom)
         {
             VMOrdRec detalle = new VMOrdRec();
             detalle.Productos = new List<VMdetprod>();  // Inicializamos la lista de productos
-
-            using (var db = new EOMNotifyEntities())
-            //using (var dbProducto = new iRouteEntities())
+            try
             {
-                EOMNotification_Header pedido = new EOMNotification_Header();
-                //EOMNotification_Detail productos = new EOMNotification_Detail();
-
-
-                pedido = db.EOMNotification_Header
-                    .Where(W => W.orden_number == No_pedido)
-                    .OrderByDescending(w => w.order_date) // ordenar por fecha descendente
-                    .FirstOrDefault(); // tomar el más reciente
-
-                if (pedido != null)
+                if (orden_eom.order == null)
                 {
-                    detalle.No_pedido = No_pedido;
-                    detalle.OrderStatus = pedido.OrderStatus;
-                    detalle.Order_date = pedido.order_date;
-                    detalle.Order_type = pedido.order_type;
-                    detalle.Email = pedido.customer_email;
-                    detalle.Nombres = pedido.customer_firstname;
-                    detalle.Apellidos = pedido.customer_lastname;
-                    detalle.Total = Convert.ToDecimal(pedido.order_total);
+                    orden_eom = ObtenerOrdenUTF(No_pedido);
+                }
 
-                    using (var dbProductos = new iRouteEntities())
+                if (orden_eom.order != null) {
+                    detalle.No_pedido = orden_eom.order.OrderExternalOrderID;
+                    detalle.OrderStatus = orden_eom.order.OrderStatus;
+                    detalle.Order_date = Convert.ToDateTime(orden_eom.order.OrderDate);
+                    detalle.Order_type = orden_eom.order.OrderType;
+                    detalle.Email = orden_eom.order.OrderCustomer == null ? email : orden_eom.order.OrderCustomer.CustomerEmail;
+                    detalle.Nombres = orden_eom.order.FirstName;
+                    detalle.Apellidos = orden_eom.order.LastName;
+                    detalle.Total = Convert.ToDecimal(orden_eom.order.OrderAmountTotal);
+
+                    if (orden_eom.order.orderItems != null)
                     {
-                        // Obtener la lista de productos
-                        var productos = db.EOMNotification_Detail
-                            .Where(W => W.order_number == No_pedido)
-                            .GroupBy(p => p.sku)  // Agrupar por SKU
-                            .Select(g => g.OrderByDescending(p => p.fecha_creacion).FirstOrDefault()) // Tomar el más reciente por fecha_creacion
-                            .ToList();
-
                         // Agregar cada producto a la lista
-                        foreach (var producto in productos)
+                        foreach (var producto in orden_eom.order.orderItems.item)
                         {
                             VMdetprod Productos = new VMdetprod();
 
-                            Productos.SKU = producto.sku;
-                            Productos.Descripcion = dbProductos.Producto.Where(w => w.sku == producto.sku).Select(s => s.description).FirstOrDefault();
-                            Productos.Estatus = producto.item_status_description;
-                            Productos.Cantidad = producto.quantity;
-                            Productos.Precio = Convert.ToDecimal(producto.item_price);
-                            Productos.TotalProducto = Convert.ToDecimal(producto.item_total);
+                            Productos.SKU = producto.ItemProduct.ProductPartNo;
+                            Productos.Descripcion = producto.ItemProduct.ProductCode;
+                            Productos.Estatus = producto.ItemStatus;
+                            Productos.Cantidad = Int32.Parse(producto.ItemQuantity);
+                            Productos.Precio = String.IsNullOrEmpty(producto.ItemPrice) ? 0.00M : Decimal.Parse(producto.ItemPrice);
+                            Productos.TotalProducto = String.IsNullOrEmpty(producto.ItemTotal) ? 0.00M : Decimal.Parse(producto.ItemTotal);
 
                             detalle.Productos.Add(Productos);
                         }
                     }
-
                 }
-                else
-                {
+                else {
                     detalle.No_pedido = "Pedido no encontrado"; // Si no se encuentra, muestra un mensaje alternativo
                 }
             }
+            catch (Exception ex)
+            {
 
-            return View(detalle);
+            }
+           
+
+            return PartialView(detalle);
         }
 
 

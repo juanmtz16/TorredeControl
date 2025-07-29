@@ -93,6 +93,8 @@ namespace TorreControl.Services
         public string orderShippingLongitude { get; set; }
         [XmlElement(ElementName = "OrderType")]
         public string OrderType { get; set; }
+        [XmlElement(ElementName = "OrderStatus")]
+        public string OrderStatus { get; set; }
     }
     [XmlRoot(ElementName = "OrderCustomer")]
     public class OrderCustomer
@@ -160,6 +162,8 @@ namespace TorreControl.Services
     {
         [XmlElement(ElementName = "ProductPartNo")]
         public string ProductPartNo { get; set; }
+        [XmlElement(ElementName = "ProductCode")]
+        public string ProductCode { get; set; }
     }
     [XmlRoot(ElementName = "ItemOptions")]
     public class ItemOptions
@@ -222,7 +226,8 @@ namespace TorreControl.Services
         public string ItemDiscountDetailsTotal { get; set; }
         [XmlElement(ElementName = "ItemDiscountDetails")]
         public ItemDiscountDetails ItemDiscountDetails { get; set; }
-
+        [XmlElement(ElementName = "ItemStatus")]
+        public string ItemStatus { get; set; }
     }
 
     [XmlRoot(ElementName = "ItemDiscountDetails")]

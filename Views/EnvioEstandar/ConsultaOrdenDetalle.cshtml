@@ -217,6 +217,53 @@
 
 
 @* Modal REASIGNACION DE TIENDA *@
+<div id="modal_RTienda" class="modal fade" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content" style="width:100%;">
+            <div class="modal-header m-header">
+                <p class="modal-title">Reasignar Tienda</p>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div id="processing-message_RTienda" style="display: none;margin:5px;">
+                <div class="alert alert-info">
+                    <i class="fa fa-spinner fa-spin"></i> Procesando solicitud, espera porfavor
+                </div>
+            </div>
+            <div class="modal-body" style="position:relative" id="modalcontent_RTienda">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-danger" id="confirm_utf_btn" onclick="reasignarTiendaUTF('@Model.cliente_correo','@Model.orden')">Reasignar Tienda</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@*Modal Prueba*@
+<!-- Modal -->
+<div id="AddStore" class="modal fade" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content" style="width:100%;">
+            <div class="modal-header m-header">
+                <p class="modal-title">Confirmación</p>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body" style="position:relative">
+                <div id="confirmationMessage">
+                </div>
+                
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-danger" id="confirmButton">Guardar</button>
+            </div>
+        </div>
+    </div>
+</div>
 <div id="windowForAssign3">
 </div>
 
@@ -242,19 +289,19 @@
             <button class="btn btn-danger icon-center" type="button" style="display: none;">
                 <i class='bx  bx-x'></i> Cancelar
             </button>
-            @*@if (Model.metodo_entrega == null && Model.estatus_id == "40")
+            @if (Model.metodo_entrega == null && Model.estatus_id == "40")
             {
-                <button class="btn btn-warning icon-center" type="button"  onclick="btnDetalleUTF('@Model.orden')" >
+                <button class="btn btn-warning icon-center" type="button" onclick="btnDetalleUTF('@Model.orden','@Model.cliente_correo')">
                     <i class='bx  bx-store-alt'></i> Reasignar tienda UTF
                 </button>
-            }*@
+            }
             @if (Model.metodo_entrega == "shipping" && !new string[] { "Surtida", "Pendiente", "Cancelada", "Devolucion" }.Contains(Model.estatus))
             {
                 <button class="btn btn-warning icon-center" type="button" onclick="openModal('modalRCarrier')">
                     <i class='bx  bx-truck'></i> Reasignar carrier
                 </button>
             }
-            <button class="btn btn-info icon-center" type="button" style="display: none;">
+            <button class="btn btn-info icon-center" type="button" onclick="showCustomModal('AddStore')"  style="display: none;">
                 <i class='bx  bx-list-square'></i> Inventario
             </button>
             <button class="btn btn-default icon-center" type="button" onclick="backToPage()">
@@ -858,22 +905,22 @@
     }
 
     /*    @@media screen and (max-width:360px) {
-        .div1 {
-            grid-area: 1 / 1 / 2 / 6;
-        }
+            .div1 {
+                grid-area: 1 / 1 / 2 / 6;
+            }
 
-        .div2 {
-            grid-area: 3 / 1 / 3 / 6;
-        }
+            .div2 {
+                grid-area: 3 / 1 / 3 / 6;
+            }
 
-        .div3 {
-            grid-area: 5 / 1 / 4 / 6;
-        }
+            .div3 {
+                grid-area: 5 / 1 / 4 / 6;
+            }
 
-        .div4 {
-            grid-area: 5 / 1 / 5 / 6;
-        }
-    }*/
+            .div4 {
+                grid-area: 5 / 1 / 5 / 6;
+            }
+        }*/
 
 
     /* Create two equal columns that floats next to each other */
@@ -1462,82 +1509,82 @@
 
     /*************** MODAL DE EDITAR **************************/
     /*    .modal-overlay {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background: rgba(0, 0, 0, 0.5);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        z-index: 99999;
-    }
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 99999;
+        }
 
-    .modal-contenido {
-        position: relative;
-        background: white;
-        padding: 30px;
-        border-radius: 16px;
-        width: 700px;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-        animation: fadeIn 0.3s ease-in-out;
-    }
+        .modal-contenido {
+            position: relative;
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            width: 700px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            animation: fadeIn 0.3s ease-in-out;
+        }
 
-    .cerrar-modal {
-        position: absolute;
-        top: 16px;
-        right: 20px;
-        font-size: 30px;
-        cursor: pointer;
-        color: #ff0303;
-    }
+        .cerrar-modal {
+            position: absolute;
+            top: 16px;
+            right: 20px;
+            font-size: 30px;
+            cursor: pointer;
+            color: #ff0303;
+        }
 
-    .modal-contenido h2 {
-        margin-top: 0;
-        margin-bottom: 10px;
-    }
+        .modal-contenido h2 {
+            margin-top: 0;
+            margin-bottom: 10px;
+        }
 
-    .modal-contenido input {
-        width: 100%;
-        padding: 10px;
-        margin: 3px 0;
-        border: 1px solid #ddd;
-        border-radius: 8px;
-        box-sizing: border-box;
-    }
+        .modal-contenido input {
+            width: 100%;
+            padding: 10px;
+            margin: 3px 0;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box;
+        }
 
-    .modal-contenido button {
-        background-color: #2c3e50;
-        color: white;
-        border: none;
-        padding: 10px 16px;
-        border-radius: 8px;
-        cursor: pointer;
-        font-weight: bold;
-        margin-top: 10px;
-        width: 100%;
-        transition: background-color 0.3s ease;
-    }
+        .modal-contenido button {
+            background-color: #2c3e50;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 10px;
+            width: 100%;
+            transition: background-color 0.3s ease;
+        }
 
-    .modal-contenido button:hover {
-        background-color: #1a252f;
-    }
+        .modal-contenido button:hover {
+            background-color: #1a252f;
+        }
 
-    .btn-editar {
-        background-color: #3498db;
-        color: white;
-        border: none;
-        padding: 6px 12px;
-        border-radius: 8px;
-        font-size: 14px;
-        cursor: pointer;
-        transition: background 0.3s ease;
-    }
+        .btn-editar {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
 
-    .btn-editar:hover {
-        background-color: #2980b9;
-    }*/
+        .btn-editar:hover {
+            background-color: #2980b9;
+        }*/
 </style>
 
 <script>
@@ -1750,7 +1797,7 @@
         const btn_auto = document.querySelectorAll('.btn-generar-guia');
 
         if (btn_auto.length > 0) {
-            btn_auto[0].disabled = true;           // First element
+            btn_auto[0].disabled = true;
             btn_auto[0].style.opacity = '0.5';
             btn_auto[0].style.cursor = 'not-allowed';
         }
@@ -1761,8 +1808,7 @@
             button.style.cursor = 'not-allowed'; // Optional: cursor change
         });
 
-
-        showProcessingMessage();
+        showProcessingMessage('processing-message');
     }
 
     function enableAllCarrierButtons() {
@@ -1782,15 +1828,20 @@
             button.style.cursor = 'pointer';
             button.classList.remove('disabled');
         });
-        hideProcessingMessage();
+        hideProcessingMessage('processing-message');
     }
 
-    function showProcessingMessage() {
-        document.getElementById('processing-message').style.display = 'block';
+    function showProcessingMessage(message_id) {
+        const element = document.getElementById(message_id);
+        if (element) {
+            element.style.display = 'block';
+        } else {
+            console.warn(`Element with ID '${message_id}' not found`);
+        }
     }
 
-    function hideProcessingMessage() {
-        document.getElementById('processing-message').style.display = 'none';
+    function hideProcessingMessage(message_id) {
+        document.getElementById(message_id).style.display = 'none';
     }
 
     function generarGuiaAuto(RequesId) {
@@ -1867,53 +1918,18 @@
             data: data,
             success: function (response) {
                 if (response.success) {
-                    alert(response.Message);  // Muestra la respuesta del servidor
-                    //Swal.fire({
-                    //    icon: 'success',
-                    //    title: '¡Actualizado!',
-                    //    text: 'Se generó una nueva guia correctamente.',
-                    //    toast: true,
-                    //    position: 'top-end',
-                    //    showConfirmButton: false,
-                    //    timer: 2500,
-                    //    timerProgressBar: true
-                    //});
-
+                    alert(response.Message);
                     // Habilitar botones
                     enableAllCarrierButtons();
                     //Actualizar los datos
                     cargarInfoRCarrier('@(Model.numero_guia ?? "")', '@(Model.requestId ?? 0)')
-                    //cerrarModalRCarrier();
-                    //location.reload();
+
                 } else {
                     alert(response.Message);
-                    //Swal.fire({
-                    //    icon: 'error',
-                    //    title: 'Error',
-                    //    text: response.message,
-                    //    toast: true,
-                    //    position: 'top-end',
-                    //    showConfirmButton: false,
-                    //    timer: 3000,
-                    //    timerProgressBar: true
-                    //});
                     enableAllCarrierButtons();
-                    // Actualizar datos
-                   // cerrarModalRCarrier();
-                   // location.reload();
                 }
             },
             error: function (response) {
-                //Swal.fire({
-                //    icon: 'error',
-                //    title: 'Oops...',
-                //    text: 'Ocurrió un error al guardar los cambios.',
-                //    toast: true,
-                //    position: 'top-end',
-                //    showConfirmButton: false,
-                //    timer: 3000,
-                //    timerProgressBar: true
-                //});
                 console.log("Respuesta del servidor:", response.Message);
                 // Restore button
                 enableAllCarrierButtons();
@@ -1938,46 +1954,83 @@
             case "modalRCarrier":
                 cargarInfoRCarrier('@(Model.numero_guia ?? "")', '@(Model.requestId ?? 0)')
                 break;
+            case "modalAssignarTienda":
+
 
             default:
                 modal.style.display = "flex";
         }
     }
+</script>
 
-    function btnDetalleUTF(orden) {
-    $("#windowForAssign3").empty();
-    //var vlorden = Orden;
 
+
+<script>
+    // Funciones reasignacion de tienda
+    function btnDetalleUTF(orden, email) {
         $.ajax({
             url: '@Url.Action("DetalleOrdenUTF", "EnvioEstandar")',
             cache: false,
             type: 'GET',
             dataType: 'html',
-            data: { No_pedido: orden },
+            data: { No_pedido: orden, email: email },
             contentType: "application/x-www-form-urlencoded",
             success: function (response) {
-                $("#windowForAssign3").html(response);
+                $("#modalcontent_RTienda").html(response);
             }
         });
 
-    createAndShowPopup3();
+        showCustomModal("modal_RTienda");
     }
 
-    function createAndShowPopup3() {
-        $("#windowForAssign3").kendoWindow({
-            width: "76%",
-            height: "50%",
-            modal: true,
-            iframe: true,
-            resizable: true,
-            title: vltitle,
-            visible: false
+    function reasignarTiendaUTF( correo, no_pedido) {
+        const data = {
+            correo: correo,
+            no_pedido: no_pedido
+        };
+        const confirmBtn = document.getElementById('confirm_utf_btn');
+        confirmBtn.disabled = true;
+        confirmBtn.style.opacity = '0.5';
+        confirmBtn.style.cursor = 'not-allowed';
+       
+        //document.getElementById('processing-message_RTienda').style.display = 'block';
+        showProcessingMessage('processing-message_RTienda');
+        $.ajax({
+            type: "POST",
+            url: '@Url.Action("ReassignStoreUTF", "EnvioEstandar")',
+            data: data,
+            success: function (response) {
+                if (response.success) {
+                    alert(response.Message);  
+                    //hideProcessingMessage('processing-message_RTienda'); 
+                    window.location.href = '/EnvioEstandar/ConsultaOrdenes';
+
+                } else {
+                    alert(response.Message);
+                    confirmBtn.disabled = false;
+                    confirmBtn.style.opacity = '1';
+                    confirmBtn.style.cursor = 'pointer';
+                    confirmBtn.classList.remove('disabled');
+                    //document.getElementById('processing-message_RTienda').style.display = 'none';
+                    hideProessingMessage('processing-message_RTienda');
+
+                }
+            },
+            error: function (response) {
+                console.log("Respuesta del servidor:", response.Message);
+                // Restore button
+                confirmBtn.disabled = false;
+                confirmBtn.style.opacity = '1';
+                confirmBtn.style.cursor = 'pointer';
+                confirmBtn.classList.remove('disabled');
+                //document.getElementById('processing-message_RTienda').style.display = 'none';
+                hideProessingMessage('processing-message_RTienda');
+                console.error(error);
+            }
         });
-
-        var popup = $("#windowForAssign3").data('kendoWindow');
-        popup.open();
-        popup.center();
     }
+
+
 
 </script>
 
@@ -2022,15 +2075,15 @@
 
         return $@"
 <div class='badge-forma'
-     style='background-color: {backgroundColor};
-            border: solid {borderColor} 1px;
-            padding: 4px 10px;
-            border-radius: 13px;
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;'>
-    <i class='bx {iconClass}' style='color: {color};'></i>
-    <span style='color: {color}'>{text}</span>
+style='background-color: {backgroundColor};
+border: solid {borderColor} 1px;
+padding: 4px 10px;
+border-radius: 13px;
+display: inline-flex;
+align-items: center;
+gap: 5px;'>
+<i class='bx {iconClass}' style='color: {color};'></i>
+<span style='color: {color}'>{text}</span>
 </div>";
     }
 }

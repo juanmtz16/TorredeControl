@@ -17,8 +17,7 @@
     <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
     <MvcBuildViews>false</MvcBuildViews>
     <UseIISExpress>true</UseIISExpress>
-    <Use64BitIISExpress>
-    </Use64BitIISExpress>
+    <Use64BitIISExpress>false</Use64BitIISExpress>
     <IISExpressSSLPort>44396</IISExpressSSLPort>
     <IISExpressAnonymousAuthentication />
     <IISExpressWindowsAuthentication />
@@ -719,6 +718,9 @@
     </Compile>
     <Compile Include="Subcategoria.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
+    </Compile>
+    <Compile Include="SuppliedSheet.cs">
+      <DependentUpon>iPick.tt</DependentUpon>
     </Compile>
     <Compile Include="SupplyOrder.cs">
       <DependentUpon>iPick.tt</DependentUpon>

@@ -5214,10 +5214,16 @@ namespace TorreControl.Controllers
                     carriers = dbc.CarrierSLA.Where(c => c.service_id == 1).ToList();
                 }
 
+                var metodosCompra = new List<VMMetodoCompra>
+                {
+                    new VMMetodoCompra { metodoCompra = "En tienda"},
+                    new VMMetodoCompra { metodoCompra = "En linea"}
+                };
+
                 ViewBag.FechaHoy = fechaFin?.ToString("yyyy-MM-dd");
                 ViewBag.Tiendas = tiendas;
                 ViewBag.Carriers = carriers;
-
+                ViewBag.MetodosCompra = metodosCompra;
             }
             catch (Exception ex)
             {
@@ -5577,7 +5583,7 @@ namespace TorreControl.Controllers
                 var tiempos = result
                     .Where(x => x.FechaInicio.HasValue && x.FechaFinal.HasValue)
                     .Select(x => (x.FechaFinal.Value - x.FechaInicio.Value).TotalMinutes)
-                    .Where(t => t > 0) // Asegúrate de que el tiempo sea mayor a 0
+                    .Where(t => t > 0)
                     .ToList();
 
                 double promedio = tiempos.Any() ? tiempos.Average() : 0;
@@ -5605,17 +5611,19 @@ namespace TorreControl.Controllers
                     desviacion = Math.Sqrt(tiempos.Sum(t => Math.Pow(t - promedio, 2)) / tiempos.Count);
                 }
 
-                // Top 5 órdenes más lentas
-                var topLentas = result
+                // Top 5 tiendas más lentas por promedio de tiempo
+                var topTiendasLentas = result
                     .Where(x => x.FechaInicio.HasValue && x.FechaFinal.HasValue)
-                    .OrderByDescending(x => (x.FechaFinal.Value - x.FechaInicio.Value).TotalMinutes)
-                    .Where(x => (x.FechaFinal.Value - x.FechaInicio.Value).TotalMinutes > 0) // Solo tomar las que tienen tiempos mayores a 0
-                    .Take(5)
-                    .Select(x => new
+                    .GroupBy(x => x.TiendaVende)
+                    .Select(g => new
                     {
-                        x.NumeroOrden,
-                        TiempoMinutos = Math.Round((x.FechaFinal.Value - x.FechaInicio.Value).TotalMinutes, 1)
+                        Tienda = g.Key,
+                        TiempoPromedio = Math.Round(g.Average(x => (x.FechaFinal.Value - x.FechaInicio.Value).TotalMinutes), 1),
+                        Ordenes = g.Count()
                     })
+                    .Where(x => x.TiempoPromedio > 0)
+                    .OrderByDescending(x => x.TiempoPromedio)
+                    .Take(5)
                     .ToList();
 
                 // ***************************************************** VARIABLES PARA ORDENES EN IROUTE ( RAPPI ) ***************************************
@@ -5668,7 +5676,7 @@ namespace TorreControl.Controllers
                         desviacion = Math.Round(desviacion, 2),
                         sla30 = Math.Round(porcentajeSLA, 1),
                         distribucion,
-                        topLentas,
+                        topTiendasLentas,
                         // MISMO DIA
                         rappiMismoDia,
                         rappiTotalmd,

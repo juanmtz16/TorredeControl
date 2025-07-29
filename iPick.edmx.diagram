@@ -73,6 +73,8 @@
         <AssociationConnector Association="GNCiPickModel.FK_PostalCode_InventorySource" />
         <AssociationConnector Association="GNCiPickModel.FK_PostalCodeAndStore_SourceId" />
         <EntityTypeShape EntityType="GNCiPickModel.LogEvent" Width="1.5" PointX="7.375" PointY="3.75" />
+        <EntityTypeShape EntityType="GNCiPickModel.SuppliedSheet" Width="1.5" PointX="3" PointY="23.625" />
+        <AssociationConnector Association="GNCiPickModel.FK__SuppliedS__Reque__4E53A1AA" />
       </Diagram>
     </edmx:Diagrams>
   </edmx:Designer>
