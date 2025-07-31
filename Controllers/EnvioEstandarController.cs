@@ -359,17 +359,28 @@ namespace TorreControl.Controllers
 
                     orderData.OrderSupplierEvents = new List<OrderSupplierEvent>
                         {
-                            new OrderSupplierEvent()
-                            {
-                                EventDesc1 = "Orden Creada",
-                                EventDate = pedidodet.CreatedDate?.ToString("yyyy-MM-ddTHH:mm:ss") ?? DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss")
-                            },
                             new OrderSupplierEvent
                             {
                                 EventDesc1 = "Orden Recuperada",
-                                EventDate = pedidodetEOM.fecha_creacion?.ToString("yyyy-MM-ddTHH:mm:ss") ?? DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss")
+                                EventDate = pedidodet.CreatedDate?.ToString("yyyy-MM-ddTHH:mm:ss") ?? DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss")
                             }
                         };
+                    // Obtener historial de eventos del SP getEOMSupplyHistory
+                    var lista_track = dbipick.getEOMSupplyHistory(pedido).ToList();
+
+                    if (lista_track != null && lista_track.Count > 0)
+                    {
+                        foreach (var item in lista_track)
+                        {
+                            orderData.OrderSupplierEvents.Add(new OrderSupplierEvent
+                            {
+                                EventDesc1 = item.EventDesc,
+                                EventDesc2 = item.EventDesc2,
+                                EventCode = item.CodeEvent,
+                                EventDate = item.fecha_reg?.ToString("yyyy-MM-ddTHH:mm:ss")
+                            });
+                        }
+                    };
 
                     orderData.OrderItems = articulosUnicos.Select(d => new OrderItem
                     {

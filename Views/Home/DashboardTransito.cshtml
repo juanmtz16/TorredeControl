@@ -56,78 +56,58 @@
             <button class="buscar" type="button" onclick="CambioIndicadores(false)">Buscar</button>
         </div>
     </nav>
-    <div id="Pantalla" style="margin-left: 30px;">
-        <div class="container">
-
-            <div class="content" id="Refresh">
-                <div class="row">
-                    <div class="pedidos">
-                        <div class="recolectados" id="recolectadosBox" onclick="filtrarDatosDashboard(false)">
-                            <div class="info">
-                                <h2 style="text-align: center;">Ordenes</h2>
-                                <div id="totalOrdenes"></div>
-                            </div>
-                        </div>
-                        <div class="pendientes" id="pendientesBox" onclick="filtrarDatosDashboard('Pendientes')">
-                            <div class="info">
-                                <h2 style="text-align: center;">Recolectados</h2>
-                                <div id="totalPendientes"></div>
-                            </div>
-                        </div>
-                        <div class="entregados" id="entregadosBox" onclick="filtrarDatosDashboard('Entregado a cliente')">
-                            <div class="info">
-                                <h2 style="text-align: center;">Entregados</h2>
-                                <div id="totalCompletadas"></div>
-                            </div>
-                        </div>
-                        @*<div class="entransito" id="entransitoBox" onclick="CambioIndicadores('En transito')">
-                                <div class="info">
-                                    <h2 style="text-align: center;">Retrasadas</h2>
-                                    <div id="totalEntransito"></div>
-                                </div>
-                            </div>*@
-                        <div class="retrasadas" id="retrasadasBox" onclick="filtrarDatosDashboard('Retrasadas')">
-                            <div class="info">
-                                <h2 style="text-align: center;">Retrasadas</h2>
-                                <div id="totalRetrasadas"></div>
-                            </div>
-                        </div>
-                        <div class="buscador" style="background-color: transparent; --box-shadow: none; text-align: center;">
-                            <div>
-                                <button class="btn" style="width: 45%; background-color: white; color: black;" onclick="mostrarSoloRetrasadas()">
-                                    Retrasadas
-                                </button>
-                                <button class="btn" style="width: 45%; background-color: white; color: black;" onclick="mostrarTodasLasOrdenes()">
-                                    Todas
-                                </button>
-                                <div style="display: flex; justify-content: flex-end; align-items: center; margin: 10px 0 0 0;">
-
-                                    <input type="text" id="buscador" class="form-control" placeholder="Buscar en resultados..." style="max-width: 300px; display: inline-block;" onkeyup="filtrarTabla()" />
-                                    <div id="exportDropdownContainer" style="position: relative;">
-                                        <button id="btnExportarDropdown" class="btn-exportar" onclick="toggleExportDropdown()"><i class="fas fa-download"></i></button>
-                                        <div id="exportDropdownMenu" class="dropdown-menu-exportar" style="display: none;">
-                                            <div onclick="exportarTabla('csv')">Exportar como CSV</div>
-                                            <div onclick="exportarTabla('xlsx')">Exportar como Excel</div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <br />
+    <div id="overlay" class="overlay">
+        <i class="fas fa-spinner fa-spin" style="margin:4px;"></i> Cargando...
+    </div>
+    <div id="Pantalla" class="Pantalla">
+        <div class="totales-container">
+            <div class="tarjeta-total" id="recolectadosBox" onclick="filtrarDatosDashboard(false)">
+                <div class="icono"><i class="fas fa-box-open"></i></div>
+                <div class="titulo">Ordenes</div>
+                <div id="totalOrdenes" class="valor">--</div>
             </div>
-            <!-- Loader (spinner) -->
-            <div id="overlay" class="overlay">
-                <i class="fas fa-spinner fa-spin" style="margin:4px;"></i> Cargando...
+            <div class="tarjeta-total" id="pendientesBox" onclick="filtrarDatosDashboard('Pendientes')">
+                <div class="icono"><i class="fas fa-truck"></i></div>
+                <div class="titulo">Recolectados</div>
+                <div id="totalPendientes" class="valor">--</div>
+            </div>
+            <div class="tarjeta-total" id="entregadosBox" onclick="filtrarDatosDashboard('Entregado a cliente')">
+                <div class="icono"><i class="fas fa-clipboard-check"></i></div>
+                <div class="titulo">Entregados</div>
+                <div id="totalCompletadas" class="valor">--</div>
+            </div>
+            <div class="tarjeta-total" id="retrasadasBox" onclick="filtrarDatosDashboard('Retrasadas')">
+                <div class="icono"><i class="fas fa-exclamation-triangle"></i></div>
+                <div class="titulo">Retrasadas</div>
+                <div id="totalRetrasadas" class="valor">--</div>
             </div>
         </div>
+        <!-- Loader (spinner) -->
+
 
         <div id="windowForAssign3">
 
         </div>
-
-        <div id="resultadoDashboard" style="margin: 0 20px 40px 0; padding: 0;">
+        <div style="display: flex; justify-content: flex-end; align-items: center; margin: 10px 20px 10px 10px;">
+            <input type="text" id="buscador" class="form-control" placeholder="Buscar en resultados..." style="max-width: 300px; display: inline-block; box-shadow: 0 4px 15px rgba(0,0,0,0.20);" onkeyup="filtrarTabla()" />
+            <div id="exportDropdownContainer" style="position: relative; display: inline-block;">
+                <button id="btnExportarDropdown" class="btn-buscador" onclick="toggleExportDropdown()"><i class="fas fa-download"></i></button>
+                <div id="exportDropdownMenu" class="dropdown-menu-exportar" style="display: none;">
+                    <div onclick="exportarTabla('csv')">Exportar como CSV</div>
+                    <div onclick="exportarTabla('xlsx')">Exportar como Excel</div>
+                </div>
+            </div>
+            <div id="filtroDropdownContainer" style="position: relative; display: inline-block;">
+                <button class="btn-buscador" onclick="toggleFiltroDropdown()">
+                    <i class="fas fa-sliders-h"></i>
+                </button>
+                <div id="filtroDropdownMenu" class="dropdown-menu-exportar" style="display: none; position: absolute; background-color: white; border: 1px solid #ccc; z-index: 1000;">
+                    <div onclick="mostrarTodasLasOrdenes()">Todas</div>
+                    <div onclick="mostrarSoloRetrasadas()">Retrasadas</div>
+                </div>
+            </div>
+        </div>
+        <div id="resultadoDashboard">
         </div>
 
 
@@ -324,6 +304,7 @@
                 console.log(result);
                 if (result && result.data && result.data.length > 0) {
                     datosDashboard = result.data;
+                    $("#Pantalla").fadeIn(2000); // 500 ms = medio segundo
                     $("#overlay").hide();  // Ocultar el loader
                     // Mostrar total de órdenes
                     $('#totalOrdenes').html('<h1 style="color: blue; text-align: center; font-size: 30px; margin: 0; padding: 0;">' + result.total + '</h1>');
@@ -513,6 +494,7 @@
                     $('#resultadoDashboard').html(html);
                 } else {
                     $("#overlay").hide();  // Ocultar el loader
+                    $("#Pantalla").fadeIn(2000); // 500 ms = medio segundo
                     $('#totalOrdenes').html(''); // Limpia el total si no hay datos
                     $('#totalCompletadas').html(''); // Limpia el total si no hay datos
                     $('#totalRetrasadas').html(''); // Limpia el total si no hay datos
@@ -523,6 +505,12 @@
             error: function (err) {
                 console.error(err);
                 $("#overlay").hide();  // Ocultar el loader
+                $("#Pantalla").fadeIn(2000); // 500 ms = medio segundo
+                $('#totalOrdenes').html(''); // Limpia el total si no hay datos
+                $('#totalCompletadas').html(''); // Limpia el total si no hay datos
+                $('#totalRetrasadas').html(''); // Limpia el total si no hay datos
+                $('#totalPendientes').html(''); // Limpia el total si no hay datos
+                $('#resultadoDashboard').html('<div class="alert alert-warning">Ocurrio un error al obtener los datos.</div>');
             }
         });
     }
@@ -859,7 +847,21 @@
 
         XLSX.writeFile(wb, "EnTransito.xlsx");
     }
+    // BOTÓN DE FILTRAR
+    function toggleFiltroDropdown() {
+        const menu = document.getElementById("filtroDropdownMenu");
+        menu.style.display = (menu.style.display === "block") ? "none" : "block";
+    }
 
+    // Cerrar dropdown si se hace clic fuera
+    document.addEventListener("click", function (event) {
+        const dropdown = document.getElementById("filtroDropdownMenu");
+        const filtroContainer = document.getElementById("filtroDropdownContainer");
+
+        if (!dropdown.contains(event.target) && !filtroContainer.contains(event.target)) {
+            dropdown.style.display = "none";
+        }
+    });
 
     // DATOS DE INICIO DE PAGINA
     const fechainicio = new Date();
@@ -938,36 +940,63 @@
         margin-top: 1.0rem;
     }
 
-    .content .pedidos {
-        display: grid;
-        grid-template-columns: repeat(5, 1fr);
-        gap: 1.0rem;
+    /* TARJETAS DE FILTROS  */
+    .Pantalla {
+        width: 100%;
+        box-sizing: border-box;
+        display: none;
+    }
+    /************** TARJETAS DE FILTROS ***************/
+    .totales-container {
+        display: flex;
+        justify-content: center;
+        align-content: center;
+        width: 100%;
+        padding: 10px 20px 10px 20px;
+        gap: 20px;
     }
 
-        .content .pedidos > div {
-            background-color: white;
-            padding: 0px 0px 10px 0px;
-            border-radius: var(--card-border-radius);
-            margin: 0px;
-            box-shadow: var(--box-shadow);
-            cursor: pointer;
-            transition: all 0.3s ease;
+    .tarjeta-total {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 8px 20px rgb(0 0 0 / 0.7);
+        width: 20%;
+        height: 20%;
+        display: flex;
+        /*flex-direction: center;*/
+        align-content: space-between;
+        padding: 10px 0 10px 0;
+        margin-bottom: 10px;
+        gap: 10px;
+        align-items: center;
+        justify-content: center;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        cursor: pointer;
+    }
+
+        .tarjeta-total:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 14px 28px rgb(0 0 0 / 0.15);
         }
 
-            .content .pedidos > div:hover {
-                box-shadow: none;
-            }
+    .icono {
+        font-size: 30px;
+        /*margin-bottom: 4px;*/
+    }
 
-            .content .pedidos > div .status {
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-            }
+    .titulo {
+        font-weight: 700;
+        font-size: 14px;
+        color: #e24a53;
+        /*margin-bottom: 4px;*/
+        text-align: center;
+    }
 
-        .content .pedidos h2 {
-            /*margin-left: 0.6rem;*/
-            font-size: 14px;
-        }
+    .valor {
+        font-size: 20px;
+        font-weight: 900;
+        color: #222;
+    }
 
     .contenedor-imagen {
         text-align: center; /* Centra el contenido del div */
@@ -978,10 +1007,6 @@
         height: auto; /* Mantiene la proporción de la imagen */
         margin: 20px; /* Agrega un margen a la imagen */
         border-radius: 10px; /* Agrega un borde redondeado a la imagen */
-    }
-
-    .content {
-        margin: 10px 0px 0px 0px;
     }
 
     /***************NAV******************/
@@ -1110,7 +1135,11 @@
             color: white;
             text-align: center;
         }
-
+    #resultadoDashboard {
+        display: flex;
+        justify-content: center;
+        padding: 0px 20px 0 20px;
+    }
     #resultadoDashboard table {
         border-collapse: collapse;
         width: 100%;
@@ -1121,8 +1150,6 @@
         border: none;
         border-radius: 8px;
         overflow: hidden;
-        margin: 0;
-
     }
 
     #resultadoDashboard thead {
@@ -1198,19 +1225,21 @@
     }
 
     /* BOTON EXPORTAR*/
-    .btn-exportar {
-        background-color: #6c7679;
-        color: white;
+    .btn-buscador {
+        background-color: #f0f4f8;
+        color: black;
         padding: 8px 16px;
         border: none;
         cursor: pointer;
         border-radius: 4px;
         font-weight: bold;
-        margin-right: 10px;
+        margin: 0 0 0 10px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.20);
     }
 
-        .btn-exportar:hover {
-            background-color: #05788c;
+        .btn-buscador:hover {
+            background-color: #b81c34;
+            color: white;
         }
 
     .dropdown-menu-exportar {
