@@ -416,7 +416,7 @@ function getDataTable() {
         },
         success: function (response) {
             $("#overlay").hide();
-            if (response.data.length > 0) {
+            if (response?.data?.length > 0) {
                 DataTableGeneral = response.data;
                 DataListGeneralCarrier = response.dataCarriers;
 
