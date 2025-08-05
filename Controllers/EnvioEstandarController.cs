@@ -270,6 +270,7 @@ namespace TorreControl.Controllers
             {
                 using (var dbipick = new iPickEntities())
                 using (var dbEOM = new EOMNotifyEntities())
+                using (var dbiroute = new iRouteEntities())
                 {
 
                     // ********************* Obtener datos de Ipick ***********************
@@ -330,6 +331,16 @@ namespace TorreControl.Controllers
                         .Select(g => g.First()) // Solo tomar uno por SKU
                         .ToList();
 
+                    // *********************** Obtener datos de Iroute ************************
+                    // Obtener todos los SKUs únicos
+                    var skus = articulosUnicos.Select(a => a.sku).ToList();
+
+                    // Obtener productos desde Iroute.Producto
+                    var productos = await dbiroute.Producto
+                        .Where(p => skus.Contains(p.sku))
+                        .ToDictionaryAsync(p => p.sku, p => p.description);
+
+
                     orderData.OrderDetails = new OrderDetails
                     {
                         OrderExternalOrderID = pedido,
@@ -384,8 +395,10 @@ namespace TorreControl.Controllers
 
                     orderData.OrderItems = articulosUnicos.Select(d => new OrderItem
                     {
-                        ProductPartNo = d.sku_id,
-                        ProductCode = d.sku,
+                        ProductPartNo = d.sku,
+                        ProductCode = productos.ContainsKey(d.sku)
+                        ? $"{productos[d.sku]}"
+                        : d.sku, // Si no se encuentra, muestra solo el SKU
                         ItemQuantity = d.quantity,
                         ItemPrice = (decimal)d.item_price,
                         ItemTotal = (decimal)d.item_total,

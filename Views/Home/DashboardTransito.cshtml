@@ -88,24 +88,29 @@
         <div id="windowForAssign3">
 
         </div>
-        <div style="display: flex; justify-content: flex-end; align-items: center; margin: 10px 20px 10px 10px;">
-            <input type="text" id="buscador" class="form-control" placeholder="Buscar en resultados..." style="max-width: 300px; display: inline-block; box-shadow: 0 4px 15px rgba(0,0,0,0.20);" onkeyup="filtrarTabla()" />
-            <div id="exportDropdownContainer" style="position: relative; display: inline-block;">
-                <button id="btnExportarDropdown" class="btn-buscador" onclick="toggleExportDropdown()"><i class="fas fa-download"></i></button>
-                <div id="exportDropdownMenu" class="dropdown-menu-exportar" style="display: none;">
-                    <div onclick="exportarTabla('csv')">Exportar como CSV</div>
-                    <div onclick="exportarTabla('xlsx')">Exportar como Excel</div>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin: 0px 20px 10px 20px;">
+            <div style="width: 100%;">
+                <input type="text" id="buscador" class="form-control" placeholder="Escribe un número de orden, fecha o palabra clave..." style="max-width: 100%; display: inline-block; box-shadow: 0 4px 15px rgba(0,0,0,0.20);" onkeyup="filtrarTabla()" />
+            </div>
+            <div style="display: flex; width: auto; justify-content: flex-end; align-content: flex-end; align-items: flex-end; ">
+                <div id="exportDropdownContainer" style="position: relative; display: inline-block;">
+                    <button id="btnExportarDropdown" class="btn-buscador" onclick="toggleExportDropdown()"><i class="fas fa-download"></i></button>
+                    <div id="exportDropdownMenu" class="dropdown-menu-exportar" style="display: none;">
+                        <div onclick="exportarTabla('csv')">Exportar como CSV</div>
+                        <div onclick="exportarTabla('xlsx')">Exportar como Excel</div>
+                    </div>
+                </div>
+                <div id="filtroDropdownContainer" style="position: relative; display: inline-block;">
+                    <button class="btn-buscador" onclick="toggleFiltroDropdown()">
+                        <i class="fas fa-sliders-h"></i>
+                    </button>
+                    <div id="filtroDropdownMenu" class="dropdown-menu-exportar" style="display: none; position: absolute; background-color: white; border: 1px solid #ccc; z-index: 1000;">
+                        <div onclick="mostrarTodasLasOrdenes()">Todas</div>
+                        <div onclick="mostrarSoloRetrasadas()">Retrasadas</div>
+                    </div>
                 </div>
             </div>
-            <div id="filtroDropdownContainer" style="position: relative; display: inline-block;">
-                <button class="btn-buscador" onclick="toggleFiltroDropdown()">
-                    <i class="fas fa-sliders-h"></i>
-                </button>
-                <div id="filtroDropdownMenu" class="dropdown-menu-exportar" style="display: none; position: absolute; background-color: white; border: 1px solid #ccc; z-index: 1000;">
-                    <div onclick="mostrarTodasLasOrdenes()">Todas</div>
-                    <div onclick="mostrarSoloRetrasadas()">Retrasadas</div>
-                </div>
-            </div>
+            
         </div>
         <div id="resultadoDashboard">
         </div>
@@ -1104,7 +1109,7 @@
 
     .form-control {
         padding: 8px;
-        width: 300px;
+        width: 100%;
         border-radius: 4px;
         border: none;
         outline: none;
