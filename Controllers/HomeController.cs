@@ -3526,66 +3526,67 @@ namespace TorreControl.Controllers
 
         public ActionResult DetalleRecuperadasOrden(string No_pedido)
         {
-            VMOrdRec detalle = new VMOrdRec();
-            detalle.Productos = new List<VMdetprod>();  // Inicializamos la lista de productos
+            var detalle = new VMOrdRec { Productos = new List<VMdetprod>() };
 
             using (var db = new EOMNotifyEntities())
-            //using (var dbProducto = new iRouteEntities())
             {
-                EOMNotification_Header pedido = new EOMNotification_Header();
-                //EOMNotification_Detail productos = new EOMNotification_Detail();
+                // Obtener el pedido más reciente
+                var pedido = db.EOMNotification_Header
+                    .Where(w => w.orden_number == No_pedido)
+                    .OrderByDescending(w => w.order_date)
+                    .FirstOrDefault();
 
-
-                pedido = db.EOMNotification_Header
-                    .Where(W => W.orden_number == No_pedido)
-                    .OrderByDescending(w => w.order_date) // ordenar por fecha descendente
-                    .FirstOrDefault(); // tomar el más reciente
-
-                if (pedido != null)
+                if (pedido == null)
                 {
-                    detalle.No_pedido = No_pedido;
-                    detalle.OrderStatus = pedido.OrderStatus;
-                    detalle.Order_date = pedido.order_date;
-                    detalle.Order_type = pedido.order_type;
-                    detalle.Email = pedido.customer_email;
-                    detalle.Nombres = pedido.customer_firstname;
-                    detalle.Apellidos = pedido.customer_lastname;
-                    detalle.Total = Convert.ToDecimal(pedido.order_total);
-
-                    using (var dbProductos = new iRouteEntities())
-                    {
-                        // Obtener la lista de productos
-                        var productos = db.EOMNotification_Detail
-                            .Where(W => W.order_number == No_pedido)
-                            .GroupBy(p => p.sku)  // Agrupar por SKU
-                            .Select(g => g.OrderByDescending(p => p.fecha_creacion).FirstOrDefault()) // Tomar el más reciente por fecha_creacion
-                            .ToList();
-
-                        // Agregar cada producto a la lista
-                        foreach (var producto in productos)
-                        {
-                            VMdetprod Productos = new VMdetprod();
-
-                            Productos.SKU = producto.sku;
-                            Productos.Descripcion = dbProductos.Producto.Where(w => w.sku == producto.sku).Select(s => s.description).FirstOrDefault();
-                            Productos.Estatus = producto.item_status_description;
-                            Productos.Cantidad = producto.quantity;
-                            Productos.Precio = Convert.ToDecimal(producto.item_price);
-                            Productos.TotalProducto = Convert.ToDecimal(producto.item_total);
-
-                            detalle.Productos.Add(Productos);
-                        }
-                    }
-
+                    detalle.No_pedido = "Pedido no encontrado";
+                    return View(detalle);
                 }
-                else
+
+                detalle.No_pedido = No_pedido;
+                detalle.OrderStatus = pedido.OrderStatus;
+                detalle.Order_date = pedido.order_date;
+                detalle.Order_type = pedido.order_type;
+                detalle.Email = pedido.customer_email;
+                detalle.Nombres = pedido.customer_firstname;
+                detalle.Apellidos = pedido.customer_lastname;
+                detalle.Total = Convert.ToDecimal(pedido.order_total);
+
+                // Obtener productos únicos por SKU y más recientes por fecha
+                var productos = db.EOMNotification_Detail
+                    .Where(w => w.order_number == No_pedido)
+                    .GroupBy(p => p.sku)
+                    .Select(g => g.OrderByDescending(p => p.fecha_creacion).FirstOrDefault())
+                    .ToList();
+
+                // Obtener todos los SKUs para evitar N+1
+                var skus = productos.Select(p => p.sku).ToList();
+
+                using (var dbProductos = new iRouteEntities())
                 {
-                    detalle.No_pedido = "Pedido no encontrado"; // Si no se encuentra, muestra un mensaje alternativo
+                    var descripciones = dbProductos.Producto
+                        .Where(p => skus.Contains(p.sku))
+                        .ToDictionary(p => p.sku, p => p.description);
+
+                    foreach (var producto in productos)
+                    {
+                        var prodVM = new VMdetprod
+                        {
+                            SKU = producto.sku,
+                            Descripcion = descripciones.TryGetValue(producto.sku, out var desc) ? desc : "Sin descripción",
+                            Estatus = producto.item_status_description,
+                            Cantidad = producto.quantity,
+                            Precio = Convert.ToDecimal(producto.item_price),
+                            TotalProducto = Convert.ToDecimal(producto.item_total)
+                        };
+
+                        detalle.Productos.Add(prodVM);
+                    }
                 }
             }
 
             return View(detalle);
         }
+
 
         public ActionResult DetalleCanceladasOrden(string No_pedido)
         {
@@ -5283,8 +5284,8 @@ namespace TorreControl.Controllers
                         so.StartDateSupply as FechaInicio,
                         so.EndDateSupplied as FechaFinal,
                         sosc.ShortName as EstatusSupplyOrder,
-                        req.SourceId as TiendaVende,
-                        req.OrderSourceId as TiendaSurte,
+                        req.SourceId as TiendaSurte,
+                        req.OrderSourceId as TiendaVende,
                         reqec.ShortName as EstatusSurtido,
                         (
                             SELECT TOP 1 g.estatus_gnc
@@ -5582,7 +5583,18 @@ namespace TorreControl.Controllers
 
                 var tiempos = result
                     .Where(x => x.FechaInicio.HasValue && x.FechaFinal.HasValue)
-                    .Select(x => (x.FechaFinal.Value - x.FechaInicio.Value).TotalMinutes)
+                    .Select(x =>
+                    {
+                        var inicio = x.FechaInicio.Value;
+                        var final = x.FechaFinal.Value;
+
+                        if (final < inicio)
+                        {
+                            final = final.AddHours(1); // Sumar 1 hora si la fecha final es menor
+                        }
+
+                        return (final - inicio).TotalMinutes;
+                    })
                     .Where(t => t > 0)
                     .ToList();
 
@@ -5614,7 +5626,7 @@ namespace TorreControl.Controllers
                 // Top 5 tiendas más lentas por promedio de tiempo
                 var topTiendasLentas = result
                     .Where(x => x.FechaInicio.HasValue && x.FechaFinal.HasValue)
-                    .GroupBy(x => x.TiendaVende)
+                    .GroupBy(x => x.TiendaSurte)
                     .Select(g => new
                     {
                         Tienda = g.Key,

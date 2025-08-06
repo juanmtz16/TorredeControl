@@ -270,6 +270,7 @@ namespace TorreControl.Controllers
             {
                 using (var dbipick = new iPickEntities())
                 using (var dbEOM = new EOMNotifyEntities())
+                using (var dbiroute = new iRouteEntities())
                 {
 
                     // ********************* Obtener datos de Ipick ***********************
@@ -330,6 +331,16 @@ namespace TorreControl.Controllers
                         .Select(g => g.First()) // Solo tomar uno por SKU
                         .ToList();
 
+                    // *********************** Obtener datos de Iroute ************************
+                    // Obtener todos los SKUs únicos
+                    var skus = articulosUnicos.Select(a => a.sku).ToList();
+
+                    // Obtener productos desde Iroute.Producto
+                    var productos = await dbiroute.Producto
+                        .Where(p => skus.Contains(p.sku))
+                        .ToDictionaryAsync(p => p.sku, p => p.description);
+
+
                     orderData.OrderDetails = new OrderDetails
                     {
                         OrderExternalOrderID = pedido,
@@ -359,22 +370,35 @@ namespace TorreControl.Controllers
 
                     orderData.OrderSupplierEvents = new List<OrderSupplierEvent>
                         {
-                            new OrderSupplierEvent()
-                            {
-                                EventDesc1 = "Orden Creada",
-                                EventDate = pedidodet.CreatedDate?.ToString("yyyy-MM-ddTHH:mm:ss") ?? DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss")
-                            },
                             new OrderSupplierEvent
                             {
                                 EventDesc1 = "Orden Recuperada",
-                                EventDate = pedidodetEOM.fecha_creacion?.ToString("yyyy-MM-ddTHH:mm:ss") ?? DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss")
+                                EventDate = pedidodet.CreatedDate?.ToString("yyyy-MM-ddTHH:mm:ss") ?? DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss")
                             }
                         };
+                    // Obtener historial de eventos del SP getEOMSupplyHistory
+                    var lista_track = dbipick.getEOMSupplyHistory(pedido).ToList();
+
+                    if (lista_track != null && lista_track.Count > 0)
+                    {
+                        foreach (var item in lista_track)
+                        {
+                            orderData.OrderSupplierEvents.Add(new OrderSupplierEvent
+                            {
+                                EventDesc1 = item.EventDesc,
+                                EventDesc2 = item.EventDesc2,
+                                EventCode = item.CodeEvent,
+                                EventDate = item.fecha_reg?.ToString("yyyy-MM-ddTHH:mm:ss")
+                            });
+                        }
+                    };
 
                     orderData.OrderItems = articulosUnicos.Select(d => new OrderItem
                     {
-                        ProductPartNo = d.sku_id,
-                        ProductCode = d.sku,
+                        ProductPartNo = d.sku,
+                        ProductCode = productos.ContainsKey(d.sku)
+                        ? $"{productos[d.sku]}"
+                        : d.sku, // Si no se encuentra, muestra solo el SKU
                         ItemQuantity = d.quantity,
                         ItemPrice = (decimal)d.item_price,
                         ItemTotal = (decimal)d.item_total,

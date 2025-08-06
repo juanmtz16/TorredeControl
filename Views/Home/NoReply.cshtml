@@ -1,4 +1,7 @@
-﻿<!DOCTYPE html>
+﻿@{
+    ViewBag.Title = "No asignadas";
+}
+<!DOCTYPE html>
 <html>
 <head>
     <meta charset="utf-8" />
@@ -840,7 +843,8 @@
     /***************NAV******************/
 
     nav {
-        background-color: #2c3e50;
+        /*background-color: #2c3e50;*/
+        background-color: #b81c34;
         padding: 10px 20px;
         display: flex;
         align-items: center;
@@ -849,11 +853,11 @@
         max-width: 100%;
     }
 
-    nav h1 {
-        margin:0;
-        margin-right: 20px;
-        font-size: 24px;
-    }
+        nav h1 {
+            margin: 0;
+            margin-right: 20px;
+            font-size: 24px;
+        }
 
     .columna-derecha {
         display: flex;
@@ -873,13 +877,15 @@
     .tarjeta-total {
         background: white;
         border-radius: 12px;
-        box-shadow: 0 8px 20px rgb(0 0 0 / 0.08);
+        box-shadow: 0 8px 20px rgb(0 0 0 / 0.7);
         width: 20%;
         height: 20%;
         display: flex;
-        flex-direction: column;
+        /*flex-direction: center;*/
         align-content: space-between;
-        /*gap: 5px;*/
+        padding: 10px 0 10px 0;
+        margin-bottom: 10px;
+        gap: 10px;
         align-items: center;
         justify-content: center;
         transition: transform 0.3s ease, box-shadow 0.3s ease;
@@ -893,14 +899,14 @@
 
     .icono {
         font-size: 30px;
-        margin-bottom: 4px;
+        /*margin-bottom: 4px;*/
     }
 
     .titulo {
         font-weight: 700;
         font-size: 14px;
-        color: #4a90e2;
-        margin-bottom: 4px;
+        color: #e24a53;
+        /*margin-bottom: 4px;*/
         text-align: center;
     }
 
@@ -958,7 +964,8 @@
 
     /* Encabezados */
     #resultadoDashboard thead tr th {
-        background-color: #2c3e50;
+        /*background-color: #9b1111;*/
+        background-color: #981a1a;
         color: white;
         padding: 10px 12px;
         font-weight: 600;
@@ -1045,7 +1052,7 @@
             .dropdown-menu-exportar div:last-child {
                 border-bottom: none;
             }
-      /*************** MODAL DE EDITAR **************************/
+    /*************** MODAL DE EDITAR **************************/
     .modal-overlay {
         position: fixed;
         top: 0;
@@ -1098,9 +1105,9 @@
         transition: background-color 0.3s ease;
     }
 
-    .modal-contenido button:hover {
-        background-color: #1a252f;
-    }
+        .modal-contenido button:hover {
+            background-color: #1a252f;
+        }
 
     .btn-editar {
         background-color: #3498db;
@@ -1113,9 +1120,9 @@
         transition: background 0.3s ease;
     }
 
-    .btn-editar:hover {
-        background-color: #2980b9;
-    }
+        .btn-editar:hover {
+            background-color: #2980b9;
+        }
 
     .swal-por-encima {
         z-index: 99999 !important;
@@ -1129,20 +1136,20 @@
         flex-wrap: wrap;
     }
 
-    .form-row label {
-        width: 120px;
-        font-weight: bold;
-    }
+        .form-row label {
+            width: 120px;
+            font-weight: bold;
+        }
 
-    .form-row input,
-    .form-row textarea {
-        flex: 1;
-        padding: 10px;
-        border: 1px solid #ddd;
-        border-radius: 8px;
-        font-size: 14px;
-        box-sizing: border-box;
-    }
+        .form-row input,
+        .form-row textarea {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
 
     /* ✅ MEDIA QUERY SOLO PARA AJUSTES EN PANTALLAS PEQUEÑAS */
     @@media (max-width: 480px) {
@@ -1152,14 +1159,14 @@
             max-height: 95vh;
         }
 
-        .modal-contenido h2 {
-            font-size: 18px;
-        }
+            .modal-contenido h2 {
+                font-size: 18px;
+            }
 
-        .modal-contenido button {
-            padding: 10px;
-            font-size: 16px;
-        }
+            .modal-contenido button {
+                padding: 10px;
+                font-size: 16px;
+            }
 
         .cerrar-modal {
             font-size: 24px;
@@ -1167,5 +1174,4 @@
             right: 16px;
         }
     }
-
 </style>
