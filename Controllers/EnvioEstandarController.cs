@@ -2519,7 +2519,6 @@ namespace TorreControl.Controllers
         private List<ViewModelOrdenes> ObtenerPedidosUTF(DateTime fechaIni, DateTime fechaFin, string orden, string estatus)
         {
             var dbIroute = new iRouteEntities();
-
             var pedidos = new List<ViewModelOrdenes>();
             List<ViewModelOrdenes> lista_pickup = new List<ViewModelOrdenes>();
 
@@ -2528,94 +2527,122 @@ namespace TorreControl.Controllers
 
             using (var db = new EOMNotifyEntities())
             {
-                var db2 = _contextCRM;
-                var resultadosBase = (
-                    from t1 in (
-                        // Primero obtenemos el último registro de cada orden
-                        from header in db.EOMNotification_Header
-                        where header.order_date.HasValue &&
-                              header.order_date >= fechaIniDate &&
-                              header.order_date <= fechaFinDate
-                        group header by header.orden_number into g
-                        select g.OrderByDescending(h => h.fecha_creacion ?? h.order_date ?? DateTime.MinValue)
-                               .FirstOrDefault()
-                    )
-
-                    where t1.OrderStatus == "Ordered"
-
-                    where db.EOMNotification_Detail.Any(d =>
-                        d.order_number == t1.orden_number &&
-                        d.item_status_id == "40" &&
-                        d.fecha_creacion.HasValue &&
-                        d.fecha_creacion >= fechaIniDate &&
-                        d.fecha_creacion <= fechaFinDate &&
-                        (string.IsNullOrEmpty(orden) || d.order_number == orden))
-                    let t2 = db.EOMNotification_Detail
-                        .Where(d => d.order_number == t1.orden_number &&
-                                    d.item_status_id == "40" &&
-                                    d.fecha_creacion.HasValue &&
-                                    d.fecha_creacion >= fechaIniDate &&
-                                    d.fecha_creacion <= fechaFinDate)
-                        .OrderByDescending(d => d.fecha_creacion)
-                        .FirstOrDefault()
-                    let totalPiezas = db.EOMNotification_Detail
-                        .Where(o => t1.orden_number == o.order_number)
-                        .GroupBy(o => o.sku)
-                        .Sum(g => g.Sum(x => x.quantity))
-                    select new
-                    {
-                        t1,
-                        t2,
-                        totalPiezas
-                    })
-                    .OrderByDescending(x => x.t1.order_date)
-                    .ToList();
-
-                lista_pickup = resultadosBase.Select(x =>
+                try
                 {
-                    float? horasTotal = null;
-                    if (x.t1.order_date.HasValue && x.t2?.fecha_creacion.HasValue == true)
+                    // PASO 1: Obtener los headers únicos por orden (último registro)
+                    var headersQuery = db.EOMNotification_Header
+                        .Where(header => header.order_date.HasValue &&
+                                       header.order_date >= fechaIniDate &&
+                                       header.order_date <= fechaFinDate &&
+                                       header.OrderStatus == "Ordered")
+                        .AsEnumerable() // Traer a memoria para hacer el GroupBy
+                        .GroupBy(header => header.orden_number)
+                        .Select(g => g.OrderByDescending(h => h.fecha_creacion)
+                                   .FirstOrDefault())
+                        .Where(h => h != null)
+                        .ToList();
+
+                    // PASO 2: Obtener los números de orden que queremos procesar
+                    var ordenesNumeros = headersQuery.Select(h => h.orden_number).ToList();
+
+                    // PASO 3: Filtrar por detalles que cumplen las condiciones
+                    var detallesValidos = db.EOMNotification_Detail
+                        .Where(d => ordenesNumeros.Contains(d.order_number) &&
+                                   d.item_status_id == "40" &&
+                                   //d.fecha_creacion.HasValue &&
+                                   d.fecha_creacion >= fechaIniDate &&
+                                   d.fecha_creacion <= fechaFinDate &&
+                                   (string.IsNullOrEmpty(orden) || d.order_number == orden))
+                        .ToList();
+
+                    // Filtrar headers que tienen detalles válidos
+                    var ordenesConDetalles = detallesValidos.Select(d => d.order_number).Distinct().ToList();
+                    var headersFinales = headersQuery.Where(h => ordenesConDetalles.Contains(h.orden_number)).ToList();
+
+                    // PASO 4: Para cada header, obtener el detalle más reciente
+                    var resultadosBase = new List<dynamic>();
+
+                    foreach (var header in headersFinales)
                     {
-                        TimeSpan diferencia = x.t2.fecha_creacion.Value - x.t1.order_date.Value;
-                        horasTotal = (float)diferencia.TotalHours; // Conversión explícita a float
+                        // Obtener el último detalle para esta orden
+                        var ultimoDetalle = detallesValidos
+                            .Where(d => d.order_number == header.orden_number)
+                            .OrderByDescending(d => d.fecha_creacion)
+                            .FirstOrDefault();
+
+                        // Calcular total de piezas para esta orden
+                        var totalPiezas = db.EOMNotification_Detail
+                            .Where(o => o.order_number == header.orden_number)
+                            .ToList() // Traer a memoria para hacer el GroupBy
+                            .GroupBy(o => o.sku)
+                            .Sum(g => g.Sum(x => x.quantity));
+
+                        resultadosBase.Add(new
+                        {
+                            t1 = header,
+                            t2 = ultimoDetalle,
+                            totalPiezas = totalPiezas
+                        });
                     }
 
-                    return new ViewModelOrdenes
-                    {
-                        orden = x.t1.orden_number,
-                        fecha_orden = x.t1.order_date,
-                        metodo_compra = x.t1.affiliate_externalid == "1198" ? "Compra en linea" : "Compra en tienda",
-                        ciudad_compra = "",
-                        tienda_origen = x.t1.affiliate_externalid,
-                        tienda_surtido = "",
-                        cliente_direccion = "",
-                        id_tienda_surtido = x.t2?.supplier_name,
-                        cliente_nombre = x.t1.customer_firstname + " " + x.t1.customer_lastname,
-                        cliente_telefono = null,
-                        cliente_correo = x.t1.customer_email,
-                        metodo_pago = null,
-                        metodo_entrega = null,
-                        piezas = x.totalPiezas,
-                        estatus_id = x.t2?.item_status_id,
-                        estatus = (
-                            x.t2?.item_status_id == "4" ? "Pendiente" :
-                            x.t2?.item_status_id == "15" ? "Surtida" :
-                            x.t2?.item_status_id == "17" ? "Entregada" :
-                            x.t2?.item_status_id == "29" ? "Cancelada" :
-                            x.t2?.item_status_description
-                        ),
-                        tiempo_preparacion = 0f,
-                        tiempo_recoleccion = 0f,
-                        tiempo_transito = 0f,
-                        tiempo_total = 0f,
-                        total_orden = (decimal?)x.t1.order_total,
-                        // tienda_ubicacion = x.t1.Direccion1 + ", " + x.t1.Ciudad + ", " + x.t1.Estado + ", " + x.t1.CodigoPostal
-                    };
-                }).ToList();
+                    // PASO 5: Ordenar por fecha de orden
+                    var resultadosOrdenados = resultadosBase
+                        .OrderByDescending(x => x.t1.order_date)
+                        .ToList();
 
-                if (lista_pickup != null)
+                    // PASO 6: Crear los ViewModels
+                    lista_pickup = resultadosOrdenados.Select(x =>
+                    {
+                        float? horasTotal = null;
+                        if (x.t1.order_date != null)
+                        {
+                            TimeSpan diferencia = x.t2.fecha_creacion - x.t1.order_date;
+                            horasTotal = (float)diferencia.TotalHours;
+                        }
+
+                        return new ViewModelOrdenes
+                        {
+                            orden = x.t1.orden_number,
+                            fecha_orden = x.t1.order_date ?? fechaIniDate,
+                            metodo_compra = x.t1.affiliate_externalid == "1198" ? "Compra en linea" : "Compra en tienda",
+                            ciudad_compra = "",
+                            tienda_origen = x.t1.affiliate_externalid,
+                            tienda_surtido = "",
+                            cliente_direccion = "",
+                            id_tienda_surtido = x.t2?.supplier_name,
+                            cliente_nombre = x.t1.customer_firstname + " " + x.t1.customer_lastname,
+                            cliente_telefono = null,
+                            cliente_correo = x.t1.customer_email,
+                            metodo_pago = null,
+                            metodo_entrega = null,
+                            piezas = x.totalPiezas,
+                            estatus_id = x.t2?.item_status_id,
+                            estatus = (
+                                x.t2?.item_status_id == "4" ? "Pendiente" :
+                                x.t2?.item_status_id == "15" ? "Surtida" :
+                                x.t2?.item_status_id == "17" ? "Entregada" :
+                                x.t2?.item_status_id == "29" ? "Cancelada" :
+                                x.t2?.item_status_description
+                            ),
+                            tiempo_preparacion = 0f,
+                            tiempo_recoleccion = 0f,
+                            tiempo_transito = 0f,
+                            tiempo_total = 0f,
+                            total_orden = (decimal?)x.t1.order_total,
+                        };
+                    }).ToList();
+
+                    if (lista_pickup != null)
+                    {
+                        pedidos.AddRange(lista_pickup);
+                    }
+                }
+                catch (Exception ex)
                 {
-                    pedidos.AddRange(lista_pickup);
+                    // Log del error para debugging
+                    System.Diagnostics.Debug.WriteLine($"Error en ObtenerPedidosUTF: {ex.Message}");
+                    System.Diagnostics.Debug.WriteLine($"Inner Exception: {ex.InnerException?.Message}");
+                    throw; // Re-throw para mantener el comportamiento original
                 }
             }
 
