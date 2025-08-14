@@ -221,7 +221,8 @@
                                 </li>
                             }
                             @if (HttpContext.Current.Session["Usuario_ID"] != null &&
-                                                    Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 1)
+                                                    Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 1 ||
+                                                    Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 5)
                             {
                                 <li class="sidebar-items">
                                     <a href="@Url.Action("ConsultaOrdenes", "EnvioEstandar")" class="sidebar-link">
