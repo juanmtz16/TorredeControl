@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link href="@Url.Content("~/Content/twitter_bootstrap.css")" rel="stylesheet" type="text/css" />
-    <link href="@Url.Content("~/Content/2nd_datatable_style.css")" rel="stylesheet" type="text/css" />
+    
     <style>
         /* ESTILO PARA NAVBAR */
         .navbar {
@@ -109,21 +109,6 @@
                 background: #ffffff;
             }
 
-        /* Estilo del loader (spinner) */
-        .overlay {
-            background-color: rgba(0, 0, 0, 0.8);
-            color: white;
-            padding: 20px;
-            position: fixed;
-            border-radius: 80px;
-            top: 50%;
-            left: 55%;
-            transform: translate(-50%, -50%);
-            font-size: 20px;
-            z-index: 9999;
-            display: none; /* Inicialmente oculto */
-        }
-
         .tooltip-text {
             visibility: hidden; /* Ocultar el mensaje por defecto */
             position: absolute;
@@ -187,11 +172,6 @@
         }
     </style>
 </head>
-
-<!-- Loader (spinner) que se muestra hasta que la pagina cargue -->
-<div id="overlay" class="overlay">
-    <i class="fas fa-spinner fa-spin" style="margin:4px;"></i> Cargando...
-</div>
 
 <div id="pantalla">
 

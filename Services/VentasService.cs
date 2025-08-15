@@ -20,7 +20,7 @@ namespace TorreControl.Services
             _context = eOMNotifyEntities;
         }
 
-        public async Task<responseTotalForHeaderDTO> TotalForHeaderWeb(string dateFrom, string dateEnd)
+        public async Task<TotalForHeaderDTO> TotalForHeaderWeb(string dateFrom, string dateEnd)
         {
             try
             {
@@ -80,7 +80,7 @@ namespace TorreControl.Services
                     new SqlParameter("@dateEnd", dateEnd)
                 ).FirstOrDefaultAsync()).ToString();
 
-                return new responseTotalForHeaderDTO
+                return new TotalForHeaderDTO
                 {
                     totalOrders = totalOrders,
                     totalCompleteOrders = totalCompleteOrders,

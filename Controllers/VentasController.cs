@@ -33,7 +33,7 @@ namespace TorreControl.Controllers
                 {
                     return Json(new { error = "No se recibieron los parámetros esperados." }, JsonRequestBehavior.AllowGet);
                 }
-                responseTotalForHeaderDTO totalVentaGNCWeb = await _ventasService.TotalForHeaderWeb(dateFrom, dateEnd);
+                TotalForHeaderDTO totalVentaGNCWeb = await _ventasService.TotalForHeaderWeb(dateFrom, dateEnd);
 
                 return Json(totalVentaGNCWeb, JsonRequestBehavior.AllowGet);
             }

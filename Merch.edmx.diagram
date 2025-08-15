@@ -6,6 +6,9 @@
     <edmx:Diagrams>
       <Diagram DiagramId="9d406f66ef5f45c3bbfbdcc310c8ca36" Name="Diagram1">
         <EntityTypeShape EntityType="me_xpr_01Model.ATARI_LOCATION_REGION_ZONE_V" Width="3.25" PointX="0.75" PointY="0.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="me_xpr_01Model.location" Width="1.5" PointX="0.75" PointY="4.75" />
+        <EntityTypeShape EntityType="me_xpr_01Model.address" Width="1.5" PointX="3.375" PointY="4.75" />
+        <EntityTypeShape EntityType="me_xpr_01Model.contact" Width="1.5" PointX="5.375" PointY="0.75" />
       </Diagram>
     </edmx:Diagrams>
   </edmx:Designer>

@@ -1,15 +1,16 @@
+using Newtonsoft.Json;
+using Newtonsoft.Json.Converters;
+using Newtonsoft.Json.Serialization;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Web;
 using System.Web.Mvc;
-using Unity;
 using System.Web.Optimization;
 using System.Web.Routing;
-using Unity.AspNet.Mvc;
 using TorreControl.Services;
-using Newtonsoft.Json.Converters;
-using Newtonsoft.Json;
+using Unity;
+using Unity.AspNet.Mvc;
 
 namespace TorreControl
 {
@@ -22,7 +23,9 @@ namespace TorreControl
             container.RegisterType<EOMNotifyEntities>();
             container.RegisterType<CRMEntities>();
             container.RegisterType<iPickEntities>();
+            container.RegisterType<iRouteEntities>();
             container.RegisterType<VentasService>();
+            container.RegisterType<ConfigurationService>();
 
             DependencyResolver.SetResolver(new UnityDependencyResolver(container));
 
@@ -30,6 +33,24 @@ namespace TorreControl
             FilterConfig.RegisterGlobalFilters(GlobalFilters.Filters);
             RouteConfig.RegisterRoutes(RouteTable.Routes);
             BundleConfig.RegisterBundles(BundleTable.Bundles);
+
+            JsonConvert.DefaultSettings = () => new JsonSerializerSettings
+            {
+                // Ignorar propiedades null
+                NullValueHandling = NullValueHandling.Ignore,
+
+                // Formato de fechas
+                DateFormatHandling = DateFormatHandling.IsoDateFormat,
+
+                // Manejo de errores
+                MissingMemberHandling = MissingMemberHandling.Ignore,
+
+                // Case insensitive para nombres de propiedades
+                ContractResolver = new CamelCasePropertyNamesContractResolver(),
+
+                // Formateo indentado para debugging
+                Formatting = Formatting.Indented
+            };
 
             ConfigureJsonSettings();
         }

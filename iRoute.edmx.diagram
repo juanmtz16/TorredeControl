@@ -37,6 +37,7 @@
         <AssociationConnector Association="iRouteModel.FK__Subcatego__categ__656C112C" />
         <EntityTypeShape EntityType="iRouteModel.SLA_Status" Width="1.5" PointX="5.375" PointY="15.75" />
         <EntityTypeShape EntityType="iRouteModel.Carrier_Pickup_SLA_Limit" Width="1.5" PointX="15.375" PointY="3.75" />
+        <EntityTypeShape EntityType="iRouteModel.Carrier_By_Store" Width="1.5" PointX="15.375" PointY="7.75" />
       </Diagram>
     </edmx:Diagrams>
   </edmx:Designer>

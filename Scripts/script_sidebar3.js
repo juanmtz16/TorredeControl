@@ -45,7 +45,6 @@ function formatDate(date) {
     return `${year}-${month}-${day}`;
 }
 
-
 // ============ FUNCIONES PERSONALIZADAS PARA MODAL ============
 
 // Función para mostrar el modal manualmente
@@ -81,7 +80,6 @@ function showCustomModal(modalId) {
     // 6. Agregar eventos para cerrar el modal
     addModalCloseEvents(modalId);
 
-    console.log(`Modal '${modalId}' mostrado exitosamente`);
 }
 
 // Función para ocultar el modal manualmente
@@ -113,7 +111,6 @@ function hideCustomModal(modalId) {
         // Remover el backdrop
         removeModalBackdrop();
 
-        console.log(`Modal '${modalId}' ocultado exitosamente`);
     }, 300); // 300ms para que coincida con la duración de la transición CSS
 }
 
@@ -131,8 +128,6 @@ function createModalBackdrop() {
 
     // Agregar el backdrop al body
     document.body.appendChild(backdrop);
-
-    console.log('Backdrop creado');
 }
 
 // Función para remover el backdrop del modal

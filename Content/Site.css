@@ -6,7 +6,7 @@
 /* Set padding to keep content from hitting the edges */
 .body-content {
     padding-left: 115px;
-  /*  padding-right: 1px;*/
+    /*  padding-right: 1px;*/
 }
 
 /* Override the default bootstrap behavior where horizontal description lists 
@@ -24,8 +24,8 @@ textarea {
 }*/
 .styleTitleForm {
     color: #a12222;
-    text-align:center;
-    font-weight:800;
+    text-align: center;
+    font-weight: 800;
 }
 
 
@@ -43,3 +43,309 @@ textarea {
         color: #FFF;
         text-decoration: none;
     }
+
+.overlay {
+    background-color: rgba(0, 0, 0, 0.8);
+    color: white;
+    padding: 20px;
+    position: fixed;
+    border-radius: 80px;
+    top: 50%;
+    left: 55%;
+    transform: translate(-50%, -50%);
+    font-size: 20px;
+    z-index: 9999;
+    display: none; /* Inicialmente oculto */
+}
+
+.title-font {
+    font-weight: 800;
+    margin-top: 0;
+}
+
+.text-center {
+    text-align: center !important;
+}
+
+.padding-2 {
+    padding: 2rem;
+}
+
+.ph-2 {
+    padding-left: 2rem;
+    padding-right: 2rem;
+}
+
+.m-header {
+    display: flex;
+    justify-content: space-between;
+    padding: 14px 20px;
+}
+
+.content-center {
+    display: flex;
+    justify-content: center;
+}
+
+.btn {
+    border-radius: 8px;
+}
+
+.btn-danger {
+    background-color: #ea1d2d;
+}
+
+    .btn-danger:hover {
+        background-color: #c11825;
+    }
+
+.btn-map {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px;
+    border-radius: 12px;
+    background-color: #4ee744;
+    border: none;
+}
+
+    .btn-map:hover {
+        background-color: #3fbf36;
+    }
+
+.modal-body {
+    position: initial;
+}
+
+/* Estilos para el modal y transiciones */
+.modal-dialog {
+    max-width: 800px;
+}
+
+.modal-body {
+    padding: 20px;
+}
+
+/* Transiciones para el modal */
+.modal.fade {
+    opacity: 0;
+    transition: opacity 0.3s ease-out;
+    transform: translateY(-50px);
+}
+
+    .modal.fade.in {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    /* Transición del modal-dialog para el efecto de deslizamiento */
+    .modal.fade .modal-dialog {
+        transform: translateY(-50px);
+        transition: transform 0.3s ease-out;
+    }
+
+    .modal.fade.in .modal-dialog {
+        transform: translateY(0);
+    }
+
+/* Transiciones para el backdrop */
+.modal-backdrop {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1040;
+    background-color: #000;
+}
+
+    .modal-backdrop.fade {
+        opacity: 0;
+        transition: opacity 0.3s ease-out;
+    }
+
+        .modal-backdrop.fade.in {
+            opacity: 0.5;
+        }
+
+/* Asegurar que el modal esté por encima del backdrop */
+.modal {
+    z-index: 1050;
+    backdrop-filter: blur(8px)
+}
+
+/* Prevenir scroll del body cuando el modal está abierto */
+body.modal-open {
+    overflow: hidden;
+}
+
+/* Mejorar la apariencia del modal */
+.modal-content {
+    border-radius: 12px;
+    border: 1px solid rgba(130, 130, 130, 0.1);
+    box-shadow: initial;
+}
+
+.modal-header.bg-primary {
+    border-top-left-radius: 6px;
+    border-top-right-radius: 6px;
+}
+
+.d_flex {
+    display: flex;
+}
+
+.flex-column {
+    flex-direction: column;
+}
+
+.align-items-center {
+    align-items: center
+}
+
+.justify-content-space-between {
+    justify-content: space-between;
+}
+
+.pd-horizontal-2 {
+    padding: 2px 18px;
+}
+
+.border-color-right {
+    border-right: 1px solid #dbdbdb;
+}
+
+.text-white {
+    color: #fff
+}
+
+.font-bold {
+    font-weight: bold;
+}
+
+.gap-02 {
+    gap: 0.2rem;
+}
+
+.gap-1 {
+    gap: 1rem;
+}
+
+.gap-2 {
+    gap: 2rem;
+}
+
+.pd-top {
+    padding-top: 3rem;
+}
+
+.pl-0 {
+    padding-left: 0px;
+}
+
+.mb-3 {
+    margin-bottom: 3rem;
+}
+
+.badge-card {
+    padding: 4px 10px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.b-success {
+    background-color: #dcfce7;
+    border: solid #9fefbd 1px;
+    color: #166534;
+}
+
+.b-warning {
+    background-color: #fff5e2;
+    border: solid #e9ca92 1px;
+    color: #bb7b06;
+}
+
+.b-danger {
+    background-color: #ffe2e2;
+    border: solid #fbb8b8 1px;
+    color: #740b0b;
+}
+
+.width-100 {
+    width: 100%;
+}
+
+.card-item-li {
+    border: 1px solid #e7e7e7;
+    border-radius: 8px;
+    padding: 1rem 1.5rem;
+    margin: 0.5rem 0rem;
+}
+
+.cursor-grab {
+    cursor: pointer;
+}
+
+.button-item {
+    border: 1px solid #e7e7e7;
+    border-radius: 8px;
+    padding: 10px 10px;
+    margin: 0.5rem 0rem;
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.font-size-big-icon {
+    font-size: 3rem;
+}
+
+.font-size-20 {
+    font-size: 20px;
+}
+
+.color-secondary {
+    color: #858585;
+}
+
+.icon-body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    border-radius: 12px;
+    font-size: 40px;
+}
+
+.icon-red {
+    background-color: #ff0000;
+}
+
+.icon-dark {
+    background-color: #000;
+}
+
+.btn-red {
+    background-color: #ff0000;
+}
+
+    .btn-red:hover {
+        background-color: #d30202;
+    }
+
+.btn-blue-sky {
+    background-color: #1689ff;
+}
+
+    .btn-blue-sky:hover {
+        background-color: #1274d9;
+    }
+
+.card-intern {
+    border: 1px solid rgba(130, 130, 130, 0.2);
+    border-radius: 12px;
+    padding: 1.5rem 0px;
+}

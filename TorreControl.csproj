@@ -271,6 +271,9 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="address.cs">
+      <DependentUpon>Merch.tt</DependentUpon>
+    </Compile>
     <Compile Include="App_Start\BundleConfig.cs" />
     <Compile Include="App_Start\FilterConfig.cs" />
     <Compile Include="App_Start\RouteConfig.cs" />
@@ -291,6 +294,9 @@
     <Compile Include="CarrierSLA.cs">
       <DependentUpon>iPick.tt</DependentUpon>
     </Compile>
+    <Compile Include="Carrier_By_Store.cs">
+      <DependentUpon>iRoute.tt</DependentUpon>
+    </Compile>
     <Compile Include="Carrier_Pickup_SLA_Limit.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
     </Compile>
@@ -305,6 +311,10 @@
       <DesignTime>True</DesignTime>
       <DependentUpon>Reference.svcmap</DependentUpon>
     </Compile>
+    <Compile Include="contact.cs">
+      <DependentUpon>Merch.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Controllers\ConfigurationController.cs" />
     <Compile Include="Controllers\EnvioEstandarController.cs" />
     <Compile Include="Controllers\HomeController.cs" />
     <Compile Include="Controllers\iDelivery2Controller.cs" />
@@ -439,6 +449,9 @@
     <Compile Include="LastMiller.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
     </Compile>
+    <Compile Include="location.cs">
+      <DependentUpon>Merch.tt</DependentUpon>
+    </Compile>
     <Compile Include="LogCancelacion.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
     </Compile>
@@ -498,7 +511,14 @@
       <DependentUpon>iPick.edmx</DependentUpon>
     </Compile>
     <Compile Include="Models\ClickAndCollectOrderResult.cs" />
-    <Compile Include="Models\DTO\responseTotalForHeaderDTO.cs" />
+    <Compile Include="Models\DTO\ConfCarrierByStoreDTO.cs" />
+    <Compile Include="Models\DTO\ConfCarrierDTO.cs" />
+    <Compile Include="Models\DTO\ConfListStoreWithCarriersAndListCarriers.cs" />
+    <Compile Include="Models\DTO\ConfLocationDTO.cs" />
+    <Compile Include="Models\DTO\ConfResponseCreateCarrierByStore.cs" />
+    <Compile Include="Models\DTO\LocationWithCarriersDTO.cs" />
+    <Compile Include="Models\DTO\SaveListConfCarrierByStoreDTO.cs" />
+    <Compile Include="Models\DTO\TotalForHeaderDTO.cs" />
     <Compile Include="Models\EmailModel.cs" />
     <Compile Include="Models\EOM\OutFileModel.cs" />
     <Compile Include="Models\EOM\TokenResponse.cs" />
@@ -629,6 +649,7 @@
     <Compile Include="Services\Carriers\GenerateXML.cs" />
     <Compile Include="Services\Carriers\Moova\MoovaMex.cs" />
     <Compile Include="Services\Carriers\Teiker\TeikerMex.cs" />
+    <Compile Include="Services\ConfigurationService.cs" />
     <Compile Include="Services\EmailService.cs" />
     <Compile Include="Services\EnvioEstandarService.cs" />
     <Compile Include="Services\EOM\EOMFuseOrders.cs" />
@@ -4968,6 +4989,7 @@
       <LastGenOutput>Settings.Designer.cs</LastGenOutput>
     </None>
     <None Include="Scripts\jquery-3.4.1.intellisense.js" />
+    <Content Include="Scripts\Configuration\Carriers.js" />
     <Content Include="Scripts\flujoOTD.js" />
     <Content Include="Scripts\script_sidebar3.js" />
     <Content Include="Scripts\chart.js" />
@@ -4982,6 +5004,7 @@
     <Content Include="Scripts\jquery.validate.unobtrusive.js" />
     <Content Include="Scripts\jquery.validate.unobtrusive.min.js" />
     <Content Include="Scripts\modernizr-2.8.3.js" />
+    <Content Include="Scripts\Ventas\index.js" />
     <Content Include="Web.config" />
     <Content Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
@@ -5082,9 +5105,11 @@
     <Content Include="Views\EnvioEstandar\ConsultaPedidosMag.cshtml" />
     <Content Include="Views\Home\RepInfoArt.cshtml" />
     <Content Include="Views\EnvioEstandar\DetalleOrdenUTF.cshtml" />
+    <Content Include="Views\Configuration\Carriers.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
+    <Folder Include="Views\Configuracion\" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="Content\bootstrap.rtl.min.css.map" />

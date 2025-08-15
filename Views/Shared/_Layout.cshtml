@@ -44,6 +44,7 @@
     <link href="@Url.Content("~/Content/kendo/2016.1.112/all.css")" rel="stylesheet" />
     <link href="@Url.Content("~/Content/sidebar3.css")" rel="stylesheet" />
     <link href="@Url.Content("~/Content/buttons_dataTable.css")" rel="stylesheet" type="text/css" />
+    <link href="@Url.Content("~/Content/2nd_datatable_style.css")" rel="stylesheet" type="text/css" />
 
     <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
     <link href="@Url.Content("~/Content/boxicons/fonts/basic/boxicons.css")" rel='stylesheet'>
@@ -70,6 +71,7 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
     @*<script src="https://cdnjs.cloudflare.com/ajax/libs/dayjs/1.11.13/dayjs.min.js" integrity="sha512-FwNWaxyfy2XlEINoSnZh1JQ5TRRtGow0D6XcmAWmYCRgvqOUTnzCxPc9uF35u5ZEpirk1uhlPVA19tflhvnW1g==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>*@
     @*<link href="~/Content/datatable_style.css" rel="stylesheet" />*@
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 
     <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
@@ -127,6 +129,12 @@
 }
 
 <body>
+
+    <!-- Loader (spinner) que se muestra hasta que la pagina cargue -->
+    <div id="overlay" class="overlay">
+        <i class="fas fa-spinner fa-spin" style="margin:4px;"></i> Cargando...
+    </div>
+
     <div class="navbar navbar-default navbar-fixed-top" id="nav-top">
         <div style="padding-left:160px !important;" id="HeadContentToHide">
             <div class="navbar-header">
@@ -550,7 +558,7 @@
                         </a>
                         <ul id="auth" class="sidebar-dropdown list-unstyled collapse sub-menu" data-bs-parent="sidebar">
                             <li class="sidebar-items">
-                                <a class="sidebar-link" @*href="@Url.Action("NoReply", "Home")"*@>
+                                <a class="sidebar-link" href="@Url.Action("Carriers", "Configuration")">
                                     Asignar
                                     Carriers
                                 </a>
@@ -645,6 +653,7 @@
     @RenderSection("scripts", required: false)
 
     <script src="@Url.Content("~/Scripts/script_sidebar3.js")"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
 </body>
 
 </html>
