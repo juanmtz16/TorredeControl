@@ -40,7 +40,7 @@
 <br />
 <br />
 <div class="row" id="Refresh">
-    <div class="table-responsive" style="margin: 30px 30px 0px 0px; max-height: 500px; overflow-y: auto; ">
+    <div class="table-responsive" style="margin: 0px 0px 0px 20px; max-height: 500px; overflow-y: auto; ">
         <table class="table table-bordered" id="table" >
             <thead>
                 <tr>
@@ -76,7 +76,7 @@
                                 <i class="fas fa-eye"></i>
                                 <span class="tooltip-text">Seguir</span>
                             </button>
-                            @if (ViewBag.Status_ID != 10 && Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 1)
+                            @if (ViewBag.Status_ID != 10 && Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 1 || Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 5)
                             {
                                 <button type="button" class="btn btn-danger btn-block info-btn" onclick="btnCancelar('@reg.Orden')">
                                     <i class="fas fa-times"></i>
