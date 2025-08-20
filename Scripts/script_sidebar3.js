@@ -45,6 +45,28 @@ function formatDate(date) {
     return `${year}-${month}-${day}`;
 }
 
+// Función para formatear en dd-MM-yyyy hh:mm am o pm
+function formatDateTime(date) {
+    const d = new Date(date);
+    if (isNaN(d.getTime())) return 'Fecha inválida';
+
+    // Fecha
+    const year = d.getFullYear();
+    const month = (d.getMonth() + 1).toString().padStart(2, '0');
+    const day = d.getDate().toString().padStart(2, '0');
+
+    // Hora
+    let hours = d.getHours();
+    const minutes = d.getMinutes().toString().padStart(2, '0');
+    const ampm = hours >= 12 ? 'PM' : 'AM';
+
+    hours = hours % 12;
+    hours = hours ? hours : 12;
+    const formattedHours = hours.toString().padStart(2, '0');
+
+    return `${day}-${month}-${year} ${formattedHours}:${minutes} ${ampm}`;
+}
+
 // ============ FUNCIONES PERSONALIZADAS PARA MODAL ============
 
 // Función para mostrar el modal manualmente
