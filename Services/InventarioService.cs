@@ -62,7 +62,7 @@ namespace TorreControl.Services
             }
         }
 
-        public async Task<List<ResponseSinInventario>> GetDataReport1(
+        public async Task<List<ResponseSinInventario>> GetDataStoresWithInsufficientProducts(
     DateTime dateFrom,
     DateTime dateTo,
     FilterSelection storeFilter,
@@ -106,6 +106,20 @@ namespace TorreControl.Services
                               inventario_teorico = inv.inventario_teorico,
                               catalogo_activo = inv.catalogo_activo
                           })
+                    .Join(_context.Producto,
+                    prev => prev.sku,
+                    prod => prod.sku,
+                    (prev, prod) => new ResponseSinInventario
+                    {
+                        no_pedido = prev.no_pedido,
+                        no_store = prev.no_store,
+                        store = prev.store,
+                        fecha = prev.fecha,
+                        sku = prev.sku + " - " + prod.description,
+                        ordenado = prev.ordenado,
+                        inventario_teorico = prev.inventario_teorico,
+                        catalogo_activo = prev.catalogo_activo
+                    })
                     .OrderByDescending(x => x.fecha)
                     .ToListAsync();
 
