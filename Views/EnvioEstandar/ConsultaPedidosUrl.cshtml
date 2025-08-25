@@ -455,7 +455,12 @@
             <p class="negritas">Tipo de orden: <span class="colorTexto">@((Model?.OrderDetails?.OrderType) ?? "N/A")</span></p>
             <p class="negritas">Colocada en: <span class="colorTexto">@((Model?.OrderDetails?.OrderSalesPerson) ?? "N/A")</span></p>
             <p class="negritas">Estatus: <span class="colorTexto">@((Model?.OrderDetails?.OrderStatus) ?? "N/A")</span></p>
-            <p class="negritas">Tienda que entrega: <span class="colorTexto">@((Model?.OrderDetails?.SupplierName) ?? "--")</span></p>
+            <p class="negritas">
+                Tienda que entrega:
+                <span class="colorTexto">
+                    @(Model?.OrderDetails?.SupplierName == "0002 - " ? "N/A" : Model?.OrderDetails?.SupplierName ?? "N/A")
+                </span>
+            </p>
         </div>
 
         <div class="detallesEnvio">
@@ -542,7 +547,7 @@
                                 <td>@counter</td>
                                 <td>@(reg?.ProductPartNo ?? "N/A")</td>
                                 <td>@(reg?.ProductCode ?? "N/A")</td>
-                                <td>@(reg?.ProductSupplier.SupplierName ?? "N/A")</td>
+                                <td>@(string.IsNullOrEmpty(reg?.ProductSupplier.SupplierName) ? "N/A" : reg.ProductSupplier.SupplierName)</td>
                                 <td>@(reg?.ItemStatus ?? "N/A")</td>
                                 <td>@(reg?.ItemQuantity ?? 0)</td>
                                 <td>$@((reg?.ItemPrice ?? 0).ToString("N2", System.Globalization.CultureInfo.InvariantCulture))</td>

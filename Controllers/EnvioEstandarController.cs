@@ -121,6 +121,71 @@ namespace TorreControl.Controllers
 
                     if (pedidodet != null)
                     {
+                        // *** CORRECCIÓN: Inicializa OrderDetails aquí, al inicio del bloque ***
+                        orderData.OrderDetails = new OrderDetails();
+                        // *** OBTENER TIENDA QUE SURTE DE EOM ***
+                        using (var dbEOM = new EOMNotifyEntities())
+                        {
+                            var eomDetail = await dbEOM.EOMNotification_Detail
+                                .Where(w => w.order_number == pedido)
+                                .FirstOrDefaultAsync();
+
+                            if (eomDetail != null)
+                            {
+                                // Asignar el nombre del proveedor si se encuentra
+                                orderData.OrderDetails.SupplierName = eomDetail.supplier_name;
+                            }
+                            else
+                            {
+                                // Opcional: Asignar un valor por defecto si no se encuentra
+                                orderData.OrderDetails.SupplierName = "N/A";
+                            }
+                        }
+                        // *** INICIO DE LA LÓGICA DE DETALLE POR PRODUCTO ***
+
+                        // 1. Obtener todos los detalles del pedido desde EOM una sola vez
+                        //    Se necesita un nuevo using para EOMNotifyEntities
+                        List<EOMNotification_Detail> eomDetalles;
+                        using (var dbEOM = new EOMNotifyEntities())
+                        {
+                            eomDetalles = await dbEOM.EOMNotification_Detail
+                                .Where(d => d.order_number == pedido)
+                                .ToListAsync();
+                        }
+
+                        // 2. Crear un diccionario para una búsqueda rápida por SKU
+                        var eomDetallesPorSku = eomDetalles
+                            .GroupBy(d => d.sku)
+                            .ToDictionary(g => g.Key, g => g.First());
+
+                        // 🔹 Obtener tienda si supplier_name es un código numérico
+                        string tiendaDisplay = "N/A";
+                        using (var dbiRoute = new iRouteEntities())
+                        {
+                            var firstDetail = eomDetalles.FirstOrDefault();
+                            if (firstDetail != null)
+                            {
+                                int storeCode;
+                                if (int.TryParse(firstDetail.supplier_name, out storeCode))
+                                {
+                                    var tienda = await dbiRoute.Tienda
+                                        .Where(t => t.store_code == storeCode)
+                                        .FirstOrDefaultAsync();
+
+                                    tiendaDisplay = tienda != null
+                                        ? $"{tienda.store_code} - {tienda.description}"
+                                        : firstDetail.supplier_name;
+                                }
+                                else
+                                {
+                                    tiendaDisplay = firstDetail.supplier_name;
+                                }
+                            }
+                        }
+
+                        // *** FIN DE LA LÓGICA DE DETALLE POR PRODUCTO ***
+                        // ******************************************
+
                         var serializer = new XmlSerializer(typeof(Orders));
                         Orders result = new Orders();
 
@@ -140,6 +205,9 @@ namespace TorreControl.Controllers
                             orderData.OrderDetails.OrderType = result.order.OrderType;
                             orderData.OrderDetails.OrderSalesPerson = result.order.ExternalAffId == "1198" ? "Compra En Linea" : "Compra En Tienda";
                             orderData.OrderDetails.OrderStatus = result.order.OrderStatusId == "4" ? "Ordered" : string.Empty;
+
+                            // 🔹 Asignamos el nombre de la tienda
+                            orderData.OrderDetails.SupplierName = tiendaDisplay ?? "N/A";
 
                             orderData.OrderShipping = new OrderShipping();
                             orderData.OrderShipping.OrderContact = result.order.OrderContact;
@@ -171,6 +239,7 @@ namespace TorreControl.Controllers
 
                             orderData.OrderItems = new List<OrderItem>();
                             decimal item_total, item_price;
+
                             foreach (var prod in result.order.orderItems.item)
                             {
                                 var item_total_try = Decimal.TryParse(prod.ItemTotal, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out item_total);
@@ -183,7 +252,13 @@ namespace TorreControl.Controllers
                                     ItemStatus = prod.ItemStatusId == "4" ? "Ordered" : string.Empty,
                                     ItemQuantity = Int32.Parse(prod.ItemQuantity),
                                     ItemPrice = item_price,
-                                    ItemTotal = item_total
+                                    ItemTotal = item_total,
+                                    ProductSupplier = new ProductSupplier
+                                    {
+                                        SupplierName = eomDetallesPorSku.ContainsKey(prod.ItemProduct.ProductPartNo)
+                                        ? eomDetallesPorSku[prod.ItemProduct.ProductPartNo].supplier_name
+                                        : "N/A"
+                                    }
                                 });
                             }
 
@@ -313,6 +388,11 @@ namespace TorreControl.Controllers
                         .OrderByDescending(w => w.fecha_creacion)
                         .FirstOrDefaultAsync();
 
+                    var eomdetail = await dbEOM.EOMNotification_Detail
+                        .Where(w => w.order_number == pedido)
+                        .OrderByDescending(w => w.fecha_creacion)
+                        .FirstOrDefaultAsync();
+                    
                     if (pedidodetEOM == null)
                     {
                         detalle.No_pedido = "Pedido no encontrado";
@@ -340,12 +420,26 @@ namespace TorreControl.Controllers
                         .Where(p => skus.Contains(p.sku))
                         .ToDictionaryAsync(p => p.sku, p => p.description);
 
+                    // Obtener tienda de manera segura usando int.TryParse
+                    Tienda tienda = null;
+                    int storeCode;
+                    if (int.TryParse(eomdetail.supplier_name, out storeCode))
+                    {
+                        tienda = await dbiroute.Tienda
+                            .Where(t => t.store_code == storeCode)
+                            .FirstOrDefaultAsync();
+                    }
+
+                    string tiendaDisplay = tienda != null
+                    ? $"{tienda.store_code} - {tienda.description}"
+                    : eomdetail.supplier_name;
 
                     orderData.OrderDetails = new OrderDetails
                     {
                         OrderExternalOrderID = pedido,
                         OrderDate = (DateTime)pedidodetEOM.order_date,
                         OrderType = pedidodetEOM.order_type,
+                        SupplierName = tiendaDisplay,
                         OrderSalesPerson = pedidodetEOM.affiliate_externalid == "1198" ? "Compra en Línea" : "Compra en Tienda",
                         OrderStatus = pedidodetEOM.OrderStatus
                     };
@@ -402,7 +496,11 @@ namespace TorreControl.Controllers
                         ItemQuantity = d.quantity,
                         ItemPrice = (decimal)d.item_price,
                         ItemTotal = (decimal)d.item_total,
-                        ItemStatus = d.item_status_description
+                        ItemStatus = d.item_status_description,
+                        ProductSupplier = new ProductSupplier
+                        {
+                            SupplierName = d.supplier_name // <-- aquí asignas el nombre del proveedor desde EOMNotification_Detail
+                        }
                     }).ToList();
 
                     orderData.OrderTotals = new OrderTotals
