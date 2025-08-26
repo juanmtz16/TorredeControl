@@ -62,7 +62,7 @@ namespace TorreControl.Controllers
                 var productFilter = request.ProductFilter ?? new FilterSelection();
 
                 // Llamar al servicio con los nuevos parámetros
-                var listData = await _inventarioService.GetDataReport1(
+                var listData = await _inventarioService.GetDataStoresWithInsufficientProducts(
                     fechaInicio,
                     fechaFin,
                     storeFilter,

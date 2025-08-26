@@ -216,6 +216,9 @@ function buildTableRows(data) {
                     ${reg.no_pedido || ''}
                 </td>
                 <td class="text-center">
+                    ${formatDateTime(reg.fecha)}
+                </td>
+                <td class="text-center">
                     1
                 </td>
                 <td>
@@ -229,9 +232,6 @@ function buildTableRows(data) {
                 </td>
                 <td class="text-center">
                     ${reg.inventario_teorico || 0}
-                </td>
-                <td class="text-center">
-                    ${formatDateTime(reg.fecha)}
                 </td>
             </tr>
         `;
