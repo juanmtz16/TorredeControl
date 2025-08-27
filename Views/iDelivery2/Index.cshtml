@@ -12,18 +12,15 @@
 
 </div>
 <br />
-<br />
 <div id="Load">
 
 </div>
-<h1>Ordenes con método de envío estándar</h1>
+<h2 style="text-align:center;">Ordenes con método de envío estándar</h2>
 <br />
-<br />
-<br />
-<div class="row" id="Refresh">
+<div id="Refresh">
     <div class="table-responsive">
         <table class="table table-bordered" id="table" style="text-align: center;">
-            <thead style="background: rgb(29, 28, 28); color:white; margin-left: 20px; text-align: center;">
+            <thead>
                 <tr>
                     <th>Numero de Orden</th>
                     <th>Cantidad de Productos</th>
@@ -197,4 +194,69 @@
     // Crear un temporizador que refresque la página cada 30 segundos
     setInterval(refrescarPantalla, 150000);
 </script>
+<style>
+    /* Estilo común para todas las tablas */
+    .table-responsive {
+        padding: 25px 20px;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 20px 0;
+        font-family: Arial, sans-serif;
+    }
+
+    table, th, td {
+        border: 1px solid #b81c34;
+    }
+
+    th {
+        background-color: #b81c34;
+        color: white;
+        text-align: center;
+        padding: 10px;
+        align-content: center;
+    }
+
+    td {
+        text-align: center;
+        align-content: center;
+        padding: 10px;
+        font-size: 16px;
+        color: black;
+        border: 2px solid #b81c34;
+    }
+
+    tr {
+        background-color: white;
+    }
+
+        tr:nth-child(even) {
+            background-color: #fff0f0;
+        }
+
+        tr:hover {
+            background-color: #ffd3d3;
+        }
+    /* Estilo para el tbody con un fondo blanco */
+    #DataContent {
+        text-align: center;
+        background-color: white;
+    }
+
+        #DataContent tr:nth-child(even) {
+            background-color: #fff0f0;
+        }
+        /* Efecto hover para las filas dentro de #DataContent */
+        #DataContent tr:hover {
+            background-color: #ffd3d3; /* Color de fondo al pasar el ratón */
+            cursor: pointer; /* Cambia el cursor al pasar sobre la fila */
+        }
+
+            /* Opcional: Estilo adicional para celdas dentro de tr en hover */
+            #DataContent tr:hover td {
+                color: black; /* Cambia el color de texto en las celdas al pasar el ratón */
+            }
+</style>
 <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.js"></script>

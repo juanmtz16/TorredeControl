@@ -11,14 +11,16 @@
 <div id="windowForAssign">
 
 </div>
-
-<br />
+<div style="position: fixed; margin: 10px 0px 0px 10px; z-index:1000;">
+    <button class="btn btn-danger btn-lg" type="button" onclick="window.history.back()">
+        <i class="fas fa-arrow-left"></i>
+    </button>
+</div>
 <div id="Load">
 
 </div>
 <h1 style="text-align:center;">Canceladas Pre-Pickup</h1>
 
-<br />
 <div class="row margen" style="display: flex; justify-content: center; align-items: center;">
     <input id="tipo" type="hidden" value="1"/>
     <div class="col-md-1.5">
@@ -45,8 +47,8 @@
 </div>
 <br />
 <br />
-<div class="row" id="Refresh">
-    <div class="table-responsive" style="margin-right: 50px;">
+<div id="Refresh">
+    <div class="table-responsive">
         <table class="table table-bordered" id="table">
             <thead>
                 <tr>
@@ -82,7 +84,7 @@
                                 <i class="fas fa-eye"></i>
                                 <span class="tooltip-text">Seguir</span>
                             </button>
-                            @if (ViewBag.Status_ID != 10 && Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 1)
+                            @if (ViewBag.Status_ID != 10 && Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 1 || Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 5)
                             {
                                 <button type="button" class="btn btn-danger btn-block info-btn" onclick="btnCancelar('@reg.Orden')">
                                     <i class="fas fa-times"></i>
@@ -316,13 +318,16 @@
 
 </script>
 <style>
-        /* Estilo para boton buscar*/
-        .custom-btn {
-            background-color: #b81c34;
-            color: white;
-            font-family: 'Gotham Rounded Book', Arial, sans-serif;
-            transition: background-color 0.3s, transform 0.2s; /* Efecto de transición para el hover */
-        }
+    .table-responsive {
+        padding: 0px 20px;
+    }
+    /* Estilo para boton buscar*/
+    .custom-btn {
+        background-color: #b81c34;
+        color: white;
+        font-family: 'Gotham Rounded Book', Arial, sans-serif;
+        transition: background-color 0.3s, transform 0.2s; /* Efecto de transición para el hover */
+    }
 
         .custom-btn:hover {
             background-color: #ea1d2d; /* Cambio de color de fondo al pasar el mouse */

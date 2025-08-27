@@ -152,7 +152,7 @@
                                  src="~/Content/logos/Logotipo-06.png"
                                  id="logo"
                                  style="cursor:pointer;"
-                                 onclick="location.href='@Url.Action("IndexPedidos", "Home")';" />
+                                 onclick="location.href='@Url.Action("FlujoOTD", "Home")';" />
                         }
                         else
                         {
@@ -545,6 +545,10 @@
                                 <li class="sidebar-items">
                                     <a class="sidebar-link"
                                        href="@Url.Action("ReporteSinInventario", "Inventario")">Rep. Sin Inventario</a>
+                                </li>
+                                <li class="sidebar-items">
+                                    <a class="sidebar-link"
+                                       href="@Url.Action("ReporteNegados", "Home")">Rep. Productos Negados</a>
                                 </li>
                             }
                         </ul>

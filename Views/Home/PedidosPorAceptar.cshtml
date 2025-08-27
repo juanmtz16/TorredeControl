@@ -12,11 +12,16 @@
 
 </div>
 
-<br />
+<div style="position: fixed; margin: 10px 0px 0px 10px; z-index:1000;">
+    <button class="btn btn-danger btn-lg" type="button" onclick="window.history.back()">
+        <i class="fas fa-arrow-left"></i>
+    </button>
+</div>
+
 <h2 style="text-align:center;">Ordenes por Aceptar</h2>
 
-<div class="row margen" id="Refresh">
-    <div class="table-responsive" style="margin-right: 40px;">
+<div id="Refresh">
+    <div class="table-responsive">
         <table class="table table-bordered table-sm" id="table" >
             <thead>
                 <tr>
@@ -231,6 +236,9 @@
     }
 
     /* Estilo común para todas las tablas */
+    .table-responsive {
+        padding: 25px 20px;
+    }
     table {
         width: 100%;
         border-collapse: collapse;

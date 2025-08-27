@@ -5114,6 +5114,7 @@
     <Content Include="Views\EnvioEstandar\DetalleOrdenUTF.cshtml" />
     <Content Include="Views\Configuration\Carriers.cshtml" />
     <Content Include="Views\Inventario\ReporteSinInventario.cshtml" />
+    <Content Include="Views\Home\ReporteNegados.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
