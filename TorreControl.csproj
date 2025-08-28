@@ -323,6 +323,7 @@
     <Compile Include="Controllers\RecogerTiendaController.cs" />
     <Compile Include="Controllers\Serializer.cs" />
     <Compile Include="Controllers\SLAController.cs" />
+    <Compile Include="Controllers\TorreControlController.cs" />
     <Compile Include="Controllers\VentasController.cs" />
     <Compile Include="crmEntity.Context.cs">
       <AutoGen>True</AutoGen>
@@ -667,6 +668,7 @@
     <Compile Include="Services\RappiCargoLM.cs" />
     <Compile Include="Services\SaveData.cs" />
     <Compile Include="Services\ShippingOrderModel.cs" />
+    <Compile Include="Services\TorreControlService.cs" />
     <Compile Include="Services\VentasService.cs" />
     <Compile Include="ShipmentDetail.cs">
       <DependentUpon>iPick.tt</DependentUpon>
