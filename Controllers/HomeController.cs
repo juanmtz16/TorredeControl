@@ -623,6 +623,27 @@ namespace TorreControl.Controllers
             }
         }
 
+        public JsonResult CancelacionTotalTorreControl(string no_pedido)
+        {
+            try
+            {
+                using (var db = new iRouteEntities())
+                {
+                    var order = db.PedidoHeader.Where(x => x.no_pedido == no_pedido).FirstOrDefault();
+
+                    order.status_id = 12;
+                    order.last_update = DateTime.Now;
+
+                    db.SaveChanges();
+                }
+                return Json(1, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(ex.Message, JsonRequestBehavior.AllowGet);
+            }
+        }
+
         public JsonResult CancelarRappi(string no_pedido)
         {
             bool result = false;
