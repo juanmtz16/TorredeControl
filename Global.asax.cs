@@ -25,6 +25,7 @@ namespace TorreControl
             container.RegisterType<iPickEntities>();
             container.RegisterType<iRouteEntities>();
             container.RegisterType<VentasService>();
+            container.RegisterType<TorreControlService>();
             container.RegisterType<InventarioService>();
             container.RegisterType<ConfigurationService>();
 
