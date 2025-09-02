@@ -17,7 +17,8 @@
     <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
     <MvcBuildViews>false</MvcBuildViews>
     <UseIISExpress>true</UseIISExpress>
-    <Use64BitIISExpress>false</Use64BitIISExpress>
+    <Use64BitIISExpress>
+    </Use64BitIISExpress>
     <IISExpressSSLPort>44396</IISExpressSSLPort>
     <IISExpressAnonymousAuthentication />
     <IISExpressWindowsAuthentication />
@@ -318,9 +319,11 @@
     <Compile Include="Controllers\EnvioEstandarController.cs" />
     <Compile Include="Controllers\HomeController.cs" />
     <Compile Include="Controllers\iDelivery2Controller.cs" />
+    <Compile Include="Controllers\InventarioController.cs" />
     <Compile Include="Controllers\RecogerTiendaController.cs" />
     <Compile Include="Controllers\Serializer.cs" />
     <Compile Include="Controllers\SLAController.cs" />
+    <Compile Include="Controllers\TorreControlController.cs" />
     <Compile Include="Controllers\VentasController.cs" />
     <Compile Include="crmEntity.Context.cs">
       <AutoGen>True</AutoGen>
@@ -517,6 +520,9 @@
     <Compile Include="Models\DTO\ConfLocationDTO.cs" />
     <Compile Include="Models\DTO\ConfResponseCreateCarrierByStore.cs" />
     <Compile Include="Models\DTO\LocationWithCarriersDTO.cs" />
+    <Compile Include="Models\DTO\ReporteTiendasSinInventarioRequest.cs" />
+    <Compile Include="Models\DTO\ResponseDataFilterReportInventory.cs" />
+    <Compile Include="Models\DTO\ResponseSinInventario.cs" />
     <Compile Include="Models\DTO\SaveListConfCarrierByStoreDTO.cs" />
     <Compile Include="Models\DTO\TotalForHeaderDTO.cs" />
     <Compile Include="Models\EmailModel.cs" />
@@ -656,11 +662,13 @@
     <Compile Include="Services\GetConfiguration.cs" />
     <Compile Include="Services\GetData.cs" />
     <Compile Include="Services\GetXMLFile.cs" />
+    <Compile Include="Services\InventarioService.cs" />
     <Compile Include="Services\Loggs.cs" />
     <Compile Include="Services\Pedido.cs" />
     <Compile Include="Services\RappiCargoLM.cs" />
     <Compile Include="Services\SaveData.cs" />
     <Compile Include="Services\ShippingOrderModel.cs" />
+    <Compile Include="Services\TorreControlService.cs" />
     <Compile Include="Services\VentasService.cs" />
     <Compile Include="ShipmentDetail.cs">
       <DependentUpon>iPick.tt</DependentUpon>
@@ -4991,6 +4999,7 @@
     <None Include="Scripts\jquery-3.4.1.intellisense.js" />
     <Content Include="Scripts\Configuration\Carriers.js" />
     <Content Include="Scripts\flujoOTD.js" />
+    <Content Include="Scripts\Inventario\ReporteTiendaProductosNegados.js" />
     <Content Include="Scripts\script_sidebar3.js" />
     <Content Include="Scripts\chart.js" />
     <Content Include="Scripts\chart.min.js" />
@@ -5106,6 +5115,8 @@
     <Content Include="Views\Home\RepInfoArt.cshtml" />
     <Content Include="Views\EnvioEstandar\DetalleOrdenUTF.cshtml" />
     <Content Include="Views\Configuration\Carriers.cshtml" />
+    <Content Include="Views\Inventario\ReporteSinInventario.cshtml" />
+    <Content Include="Views\Home\ReporteNegados.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

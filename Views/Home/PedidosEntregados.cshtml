@@ -11,36 +11,24 @@
 <div id="windowForAssign">
 
 </div>
+<div style="position: fixed; margin: 10px 0px 0px 10px; z-index:1000;">
+    <button class="btn btn-danger btn-lg" type="button" onclick="window.history.back()">
+        <i class="fas fa-arrow-left"></i>
+    </button>
+</div>
 <h2 style="text-align:center;">Pedidos Entregados</h2>
-<br />
-<div class="row align-items-center" style="padding-left:30px !important;">
-    <div class="col-md-1">
-        <label class="col-form-label">Fecha desde:</label>
-    </div>
-    <div class="col-md-2">
-        <input class="calendario" type="date" id="FechaDesde" value="@ViewBag.FechaIni" />
-    </div>
-    <div class="col-md-1">
-        <label class="col-form-label">Fecha Hasta:</label>
-    </div>
-    <div class="col-md-2">
-        <input class="calendario" type="date" id="FechaHasta" value="@ViewBag.FechaFin" />
-    </div>
-    <div class="col-md-1" style="margin: 13px 0px 0px 0px">
-        <label class="col-form-label">Estado: </label>
-    </div>
-    <div class="col-md-2">
-        @Html.DropDownList("estadoID", new SelectList(ViewBag.Estados), new { id = "Estado_ID", onchange = "Refresh()", @class = "form-control custom-dropdown" })
-    </div>
-    <div class="col-md-2">
-        <button type="button" class="btn btn-lg btn-block custom-btn" onclick="Refresh()">Buscar</button>
-    </div>
-    @*<div class="col-md-1">
-        <button type="button" class="btn btn-success btn-block btn-lg export-btn" onclick="htmlExcel()">
-            <i class="fas fa-cloud-download-alt"></i>
-            <span class="tooltip-text">Exportar a Excel</span>
-        </button>
-    </div>*@
+<div class="filtros">
+    <label for="FechaDesde">Fecha desde:</label>
+    <input class="calendario" type="date" id="FechaDesde" value="@ViewBag.FechaIni" />
+
+    <label for="FechaHasta">Fecha hasta:</label>
+    <input class="calendario" type="date" id="FechaHasta" value="@ViewBag.FechaFin" />
+
+    <label for="Estado_ID">Estado:</label>
+    @Html.DropDownList("estadoID", new SelectList(ViewBag.Estados),
+        new { id = "Estado_ID", onchange = "Refresh()", @class = "custom-dropdown" })
+
+    <button type="button" class="btn btn-lg custom-btn" onclick="Refresh()">Buscar</button>
 </div>
 <div id="Load">
 
@@ -49,8 +37,8 @@
 <div id="overlay" class="overlay">
     <i class="fas fa-spinner fa-spin" style="margin:4px;"></i> Cargando...
 </div>
-<div class="row" id="Refresh">
-    <div class="table-responsive" style="margin: 30px; max-height: 500px; overflow-y: auto;padding-top:20px;">
+<div id="Refresh">
+    <div class="table-responsive">
         <table class="table table-bordered table-sm" id="table" style="text-align: center;">
             <thead>
                 <tr>
@@ -72,7 +60,7 @@
                     <th>Acciones</th>
                 </tr>
             </thead>
-            <tbody>
+            <tbody id="DataContent">
                 @foreach (var reg in Model)
                 {
                     <tr>
@@ -364,6 +352,18 @@
         color: blue;
         cursor: pointer;
     }
+    .filtros {
+        display: flex;
+        align-items: center; /* Centra verticalmente */
+        justify-content: center;
+        gap: 40px; /* Espacio entre elementos */
+        flex-wrap: wrap; /* Para que se acomode en pantallas pequeñas */
+    }
+
+        .filtros label {
+            font-weight: bold;
+            margin-right: 5px;
+        }
 
     .custom-btn {
         background-color: #b81c34;
@@ -488,11 +488,14 @@
     }
 
     /* Estilo común para todas las tablas */
+    .table-responsive {
+        padding: 25px 20px;
+    }
+
     table {
-        /*width: 100%;*/
-        /* width: 300px;
-    height: 300px;*/
+        width: 100%;
         border-collapse: collapse;
+        margin: 20px 0;
         font-family: Arial, sans-serif;
     }
 
@@ -504,11 +507,8 @@
         background-color: #b81c34;
         color: white;
         text-align: center;
-        padding: 0px;
+        padding: 10px;
         align-content: center;
-        position: sticky;
-        top: 0;
-        z-index: 1; /* Asegura que los encabezados se mantengan sobre el contenido */
     }
 
     td {
@@ -520,13 +520,36 @@
         border: 2px solid #b81c34;
     }
 
-    tr:nth-child(even) {
+    tr {
         background-color: white;
     }
 
-    tr:hover {
-        background-color: #ffd3d3;
+        tr:nth-child(even) {
+            background-color: #fff0f0;
+        }
+
+        tr:hover {
+            background-color: #ffd3d3;
+        }
+    /* Estilo para el tbody con un fondo blanco */
+    #DataContent {
+        text-align: center;
+        background-color: white;
     }
+
+        #DataContent tr:nth-child(even) {
+            background-color: #fff0f0;
+        }
+        /* Efecto hover para las filas dentro de #DataContent */
+        #DataContent tr:hover {
+            background-color: #ffd3d3; /* Color de fondo al pasar el ratón */
+            cursor: pointer; /* Cambia el cursor al pasar sobre la fila */
+        }
+
+            /* Opcional: Estilo adicional para celdas dentro de tr en hover */
+            #DataContent tr:hover td {
+                color: black; /* Cambia el color de texto en las celdas al pasar el ratón */
+            }
 
 </style>
 <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.js"></script>

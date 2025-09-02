@@ -1,0 +1,192 @@
+﻿@{
+    ViewBag.Title = "ReporteSinInventario";
+}
+
+<div>
+    <div class="padding-2" style="background-color: white">
+        <h2 class="title-font">Tienda con productos insufuciente para pedidos</h2>
+        <div>
+            <div>
+                <form class="form-inline" onsubmit="searchData(event)">
+                    <div class="form-group">
+                        <label for="dateFrom">Fecha inicio</label>
+                        <input type="date" class="form-control" id="dateFrom" placeholder="Date">
+                    </div>
+                    <div class="form-group">
+                        <label for="dateTo">Fecha final</label>
+                        <input type="date" class="form-control" id="dateTo" placeholder="Date">
+                    </div>
+                    <div class="form-group">
+                        <label for="storeDropdown">Tiendas</label>
+                        <div class="custom-dropdown">
+                            <button type="button" class="form-control dropdown-button" id="storeDropdownButton" onclick="toggleDropdown('storeDropdownContent')">
+                                Selecciona una tienda: <i class="arrow fas fa-chevron-down"></i>
+                            </button>
+                            <div id="storeDropdownContent" class="dropdown-content" style="display: none;">
+                                <!-- Las opciones se cargan dinámicamente -->
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="productDropdown">Productos (SKU)</label>
+                        <div class="custom-dropdown">
+                            <button type="button" class="form-control dropdown-button" id="productDropdownButton" onclick="toggleDropdown('productDropdownContent')">
+                                Selecciona productos: <i class="arrow fas fa-chevron-down"></i>
+                            </button>
+                            <div id="productDropdownContent" class="dropdown-content" style="display: none;">
+                                <!-- Las opciones se cargan dinámicamente -->
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="noOrden">Orden</label>
+                        <input type="text" class="form-control" id="noOrden">
+                    </div>
+                    <div class="form-group" style="padding-top: 2rem;">
+                        <button type="submit" class="btn btn-default">Buscar</button>
+                    </div>
+                    <div class="form-group" style="padding-top: 2rem;">
+                        <input type="checkbox" class="product-option" id="filterBySelected" value="1" data-name="show-selected" onchange="handlerFilterSelected(event)">
+                        Sin disponibilidad
+                        <i class='bx bxs-message-question-mark' style="font-size: 1.8rem"
+                           data-toggle="tooltip"
+                           data-placement="top"
+                           title="Mostrar registros con la cantidad ordenada menor a la existente."></i>
+                    </div>
+                </form>
+            </div>
+            <table id="table" class="table table-responsive">
+                <thead class="p-datatable-thead" role="rowgroup">
+                    <tr role="row">
+                        <th class="text-center">Orden</th>
+                        <th class="text-center">Fecha de validación</th>
+                        <th class="text-center">Intento</th>
+                        <th>Tienda</th>
+                        <th>SKU</th>
+                        <th>Cant. Ordenada</th>
+                        <th>Inv. Disponible</th>
+                    </tr>
+                </thead>
+                <tbody>
+                </tbody>
+            </table>
+
+            <!-- Modal -->
+            <div id="AddStore" class="modal fade" tabindex="-1" role="dialog">
+                <div class="modal-dialog" role="document">
+                    <div class="modal-content" style="width:100%;">
+                        <div class="modal-header m-header">
+                            <p class="modal-title">Title</p>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            <div id="bodyContentModal">
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+                            <button type="button" class="btn btn-danger" id="confirmButton">Guardar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="StoreLocation" class="modal fade" tabindex="-1" role="dialog">
+                <div class="modal-dialog" role="document">
+                    <div class="modal-content" style="width:100%;">
+                        <div class="modal-header m-header">
+                            <p class="modal-title">Ubicación de tienda</p>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            <div id="bodyMapModal">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .custom-dropdown {
+        position: relative;
+        display: inline-block;
+        width: 100%;
+    }
+
+    .dropdown-button {
+        background: white;
+        border: 1px solid #ccc;
+        padding: 6px 12px;
+        text-align: left;
+        cursor: pointer;
+        width: 100%;
+        min-width: 250px;
+        box-sizing: border-box;
+    }
+
+        .dropdown-button:hover {
+            background-color: #f5f5f5;
+        }
+
+    .dropdown-content {
+        position: absolute;
+        background-color: white;
+        min-width: 100%;
+        max-width: 400px;
+        max-height: 300px;
+        overflow-y: auto;
+        border: 1px solid #ccc;
+        border-top: none;
+        z-index: 1000;
+        box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+    }
+
+    .dropdown-option {
+        display: block;
+        padding: 8px 12px;
+        cursor: pointer;
+        border-bottom: 1px solid #eee;
+        margin: 0;
+        font-weight: normal;
+    }
+
+        .dropdown-option:hover {
+            background-color: #f1f1f1;
+        }
+
+        .dropdown-option input[type="checkbox"] {
+            margin-right: 8px;
+        }
+
+        .dropdown-option:first-child {
+            background-color: #f8f9fa;
+            font-weight: bold;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+    .arrow {
+        float: right;
+        margin-top: 2px;
+    }
+
+    /* Ajustes para formulario inline */
+    .form-inline .form-group {
+        margin-right: 10px;
+        margin-bottom: 10px;
+    }
+
+    .form-inline .custom-dropdown {
+        min-width: 200px;
+    }
+</style>
+
+@section Scripts {
+    <script src="~/Scripts/Inventario/ReporteTiendaProductosNegados.js"></script>
+}

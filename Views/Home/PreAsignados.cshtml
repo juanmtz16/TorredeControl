@@ -6,45 +6,49 @@
 <div id="windowForAssign">
 
 </div>
-<br />
+<div style="position: fixed; margin: 10px 0px 0px 10px; z-index:1000;">
+    <button class="btn btn-danger btn-lg" type="button" onclick="window.history.back()">
+        <i class="fas fa-arrow-left"></i>
+    </button>
+</div>
 <h1 style="text-align: center;">Ordenes por Asignar</h1>
 
-<div class="row margen margen2" id="Refresh">
-    <div class="table-responsive" style="margin-right: 70px;">
-        <table class="table table-bordered table-sm" id="table">
-            <thead>
+<div class="table-responsive">
+    <table class="table table-bordered table-sm" id="table">
+        <thead>
+            <tr>
+                <th>Orden</th>
+                <th>Piezas</th>
+                <th>Comprada</th>
+                <th>Tiempo en Espera</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody id="DataContent" style="text-align: center;">
+            @foreach (var reg in Model)
+            {
                 <tr>
-                    <th>Orden</th>
-                    <th>Piezas</th>
-                    <th>Comprada</th>
-                    <th>Tiempo en Espera</th>
-                    <th>Acciones</th>
+                    <td onclick="btnDetalle('@reg.no_pedido', 0)">@reg.no_pedido</td>
+                    <td>@reg.cantidad_articulos</td>
+                    <td>@reg.last_update</td>
+                    <td id="TiempoEspera">00:00:00</td>
+                    <td>
+                        <button class="btn btn-info" type="button" onclick="btnDetalle('@reg.no_pedido', 0)">Seguir</button>
+                        <button class="btn btn-danger" type="button" hidden="hidden" onclick="btnCancelar('@reg.no_pedido')">Cancelar</button>
+                    </td>
                 </tr>
-            </thead>
-            <tbody id="DataContent" style="text-align: center;">
-                @foreach (var reg in Model)
-                {
-                    <tr>
-                        <td onclick="btnDetalle('@reg.no_pedido', 0)">@reg.no_pedido</td>
-                        <td>@reg.cantidad_articulos</td>
-                        <td>@reg.last_update</td>
-                        <td id="TiempoEspera">00:00:00</td>
-                        <td>
-                            <button class="btn btn-info" type="button" onclick="btnDetalle('@reg.no_pedido', 0)">Seguir</button>
-                            <button class="btn btn-danger" type="button" hidden="hidden" onclick="btnCancelar('@reg.no_pedido')">Cancelar</button>
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
+            }
+        </tbody>
+    </table>
 </div>
 <style>
     /* Estilo común para todas las tablas */
+    .table-responsive {
+        padding: 25px 20px;
+    }
     table {
         width: 100%;
         border-collapse: collapse;
-        margin: 20px 0;
         font-family: Arial, sans-serif;
     }
 

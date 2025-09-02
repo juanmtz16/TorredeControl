@@ -121,6 +121,71 @@ namespace TorreControl.Controllers
 
                     if (pedidodet != null)
                     {
+                        // *** CORRECCIÓN: Inicializa OrderDetails aquí, al inicio del bloque ***
+                        orderData.OrderDetails = new OrderDetails();
+                        // *** OBTENER TIENDA QUE SURTE DE EOM ***
+                        using (var dbEOM = new EOMNotifyEntities())
+                        {
+                            var eomDetail = await dbEOM.EOMNotification_Detail
+                                .Where(w => w.order_number == pedido)
+                                .FirstOrDefaultAsync();
+
+                            if (eomDetail != null)
+                            {
+                                // Asignar el nombre del proveedor si se encuentra
+                                orderData.OrderDetails.SupplierName = eomDetail.supplier_name;
+                            }
+                            else
+                            {
+                                // Opcional: Asignar un valor por defecto si no se encuentra
+                                orderData.OrderDetails.SupplierName = "N/A";
+                            }
+                        }
+                        // *** INICIO DE LA LÓGICA DE DETALLE POR PRODUCTO ***
+
+                        // 1. Obtener todos los detalles del pedido desde EOM una sola vez
+                        //    Se necesita un nuevo using para EOMNotifyEntities
+                        List<EOMNotification_Detail> eomDetalles;
+                        using (var dbEOM = new EOMNotifyEntities())
+                        {
+                            eomDetalles = await dbEOM.EOMNotification_Detail
+                                .Where(d => d.order_number == pedido)
+                                .ToListAsync();
+                        }
+
+                        // 2. Crear un diccionario para una búsqueda rápida por SKU
+                        var eomDetallesPorSku = eomDetalles
+                            .GroupBy(d => d.sku)
+                            .ToDictionary(g => g.Key, g => g.First());
+
+                        // 🔹 Obtener tienda si supplier_name es un código numérico
+                        string tiendaDisplay = "N/A";
+                        using (var dbiRoute = new iRouteEntities())
+                        {
+                            var firstDetail = eomDetalles.FirstOrDefault();
+                            if (firstDetail != null)
+                            {
+                                int storeCode;
+                                if (int.TryParse(firstDetail.supplier_name, out storeCode))
+                                {
+                                    var tienda = await dbiRoute.Tienda
+                                        .Where(t => t.store_code == storeCode)
+                                        .FirstOrDefaultAsync();
+
+                                    tiendaDisplay = tienda != null
+                                        ? $"{tienda.store_code} - {tienda.description}"
+                                        : firstDetail.supplier_name;
+                                }
+                                else
+                                {
+                                    tiendaDisplay = firstDetail.supplier_name;
+                                }
+                            }
+                        }
+
+                        // *** FIN DE LA LÓGICA DE DETALLE POR PRODUCTO ***
+                        // ******************************************
+
                         var serializer = new XmlSerializer(typeof(Orders));
                         Orders result = new Orders();
 
@@ -140,6 +205,9 @@ namespace TorreControl.Controllers
                             orderData.OrderDetails.OrderType = result.order.OrderType;
                             orderData.OrderDetails.OrderSalesPerson = result.order.ExternalAffId == "1198" ? "Compra En Linea" : "Compra En Tienda";
                             orderData.OrderDetails.OrderStatus = result.order.OrderStatusId == "4" ? "Ordered" : string.Empty;
+
+                            // 🔹 Asignamos el nombre de la tienda
+                            orderData.OrderDetails.SupplierName = tiendaDisplay ?? "N/A";
 
                             orderData.OrderShipping = new OrderShipping();
                             orderData.OrderShipping.OrderContact = result.order.OrderContact;
@@ -171,6 +239,7 @@ namespace TorreControl.Controllers
 
                             orderData.OrderItems = new List<OrderItem>();
                             decimal item_total, item_price;
+
                             foreach (var prod in result.order.orderItems.item)
                             {
                                 var item_total_try = Decimal.TryParse(prod.ItemTotal, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out item_total);
@@ -183,7 +252,13 @@ namespace TorreControl.Controllers
                                     ItemStatus = prod.ItemStatusId == "4" ? "Ordered" : string.Empty,
                                     ItemQuantity = Int32.Parse(prod.ItemQuantity),
                                     ItemPrice = item_price,
-                                    ItemTotal = item_total
+                                    ItemTotal = item_total,
+                                    ProductSupplier = new ProductSupplier
+                                    {
+                                        SupplierName = eomDetallesPorSku.ContainsKey(prod.ItemProduct.ProductPartNo)
+                                        ? eomDetallesPorSku[prod.ItemProduct.ProductPartNo].supplier_name
+                                        : "N/A"
+                                    }
                                 });
                             }
 
@@ -313,6 +388,11 @@ namespace TorreControl.Controllers
                         .OrderByDescending(w => w.fecha_creacion)
                         .FirstOrDefaultAsync();
 
+                    var eomdetail = await dbEOM.EOMNotification_Detail
+                        .Where(w => w.order_number == pedido)
+                        .OrderByDescending(w => w.fecha_creacion)
+                        .FirstOrDefaultAsync();
+                    
                     if (pedidodetEOM == null)
                     {
                         detalle.No_pedido = "Pedido no encontrado";
@@ -340,12 +420,26 @@ namespace TorreControl.Controllers
                         .Where(p => skus.Contains(p.sku))
                         .ToDictionaryAsync(p => p.sku, p => p.description);
 
+                    // Obtener tienda de manera segura usando int.TryParse
+                    Tienda tienda = null;
+                    int storeCode;
+                    if (int.TryParse(eomdetail.supplier_name, out storeCode))
+                    {
+                        tienda = await dbiroute.Tienda
+                            .Where(t => t.store_code == storeCode)
+                            .FirstOrDefaultAsync();
+                    }
+
+                    string tiendaDisplay = tienda != null
+                    ? $"{tienda.store_code} - {tienda.description}"
+                    : eomdetail.supplier_name;
 
                     orderData.OrderDetails = new OrderDetails
                     {
                         OrderExternalOrderID = pedido,
                         OrderDate = (DateTime)pedidodetEOM.order_date,
                         OrderType = pedidodetEOM.order_type,
+                        SupplierName = tiendaDisplay,
                         OrderSalesPerson = pedidodetEOM.affiliate_externalid == "1198" ? "Compra en Línea" : "Compra en Tienda",
                         OrderStatus = pedidodetEOM.OrderStatus
                     };
@@ -402,7 +496,11 @@ namespace TorreControl.Controllers
                         ItemQuantity = d.quantity,
                         ItemPrice = (decimal)d.item_price,
                         ItemTotal = (decimal)d.item_total,
-                        ItemStatus = d.item_status_description
+                        ItemStatus = d.item_status_description,
+                        ProductSupplier = new ProductSupplier
+                        {
+                            SupplierName = d.supplier_name // <-- aquí asignas el nombre del proveedor desde EOMNotification_Detail
+                        }
                     }).ToList();
 
                     orderData.OrderTotals = new OrderTotals
@@ -2519,7 +2617,6 @@ namespace TorreControl.Controllers
         private List<ViewModelOrdenes> ObtenerPedidosUTF(DateTime fechaIni, DateTime fechaFin, string orden, string estatus)
         {
             var dbIroute = new iRouteEntities();
-
             var pedidos = new List<ViewModelOrdenes>();
             List<ViewModelOrdenes> lista_pickup = new List<ViewModelOrdenes>();
 
@@ -2528,94 +2625,122 @@ namespace TorreControl.Controllers
 
             using (var db = new EOMNotifyEntities())
             {
-                var db2 = _contextCRM;
-                var resultadosBase = (
-                    from t1 in (
-                        // Primero obtenemos el último registro de cada orden
-                        from header in db.EOMNotification_Header
-                        where header.order_date.HasValue &&
-                              header.order_date >= fechaIniDate &&
-                              header.order_date <= fechaFinDate
-                        group header by header.orden_number into g
-                        select g.OrderByDescending(h => h.fecha_creacion ?? h.order_date ?? DateTime.MinValue)
-                               .FirstOrDefault()
-                    )
-
-                    where t1.OrderStatus == "Ordered"
-
-                    where db.EOMNotification_Detail.Any(d =>
-                        d.order_number == t1.orden_number &&
-                        d.item_status_id == "40" &&
-                        d.fecha_creacion.HasValue &&
-                        d.fecha_creacion >= fechaIniDate &&
-                        d.fecha_creacion <= fechaFinDate &&
-                        (string.IsNullOrEmpty(orden) || d.order_number == orden))
-                    let t2 = db.EOMNotification_Detail
-                        .Where(d => d.order_number == t1.orden_number &&
-                                    d.item_status_id == "40" &&
-                                    d.fecha_creacion.HasValue &&
-                                    d.fecha_creacion >= fechaIniDate &&
-                                    d.fecha_creacion <= fechaFinDate)
-                        .OrderByDescending(d => d.fecha_creacion)
-                        .FirstOrDefault()
-                    let totalPiezas = db.EOMNotification_Detail
-                        .Where(o => t1.orden_number == o.order_number)
-                        .GroupBy(o => o.sku)
-                        .Sum(g => g.Sum(x => x.quantity))
-                    select new
-                    {
-                        t1,
-                        t2,
-                        totalPiezas
-                    })
-                    .OrderByDescending(x => x.t1.order_date)
-                    .ToList();
-
-                lista_pickup = resultadosBase.Select(x =>
+                try
                 {
-                    float? horasTotal = null;
-                    if (x.t1.order_date.HasValue && x.t2?.fecha_creacion.HasValue == true)
+                    // PASO 1: Obtener los headers únicos por orden (último registro)
+                    var headersQuery = db.EOMNotification_Header
+                        .Where(header => header.order_date.HasValue &&
+                                       header.order_date >= fechaIniDate &&
+                                       header.order_date <= fechaFinDate &&
+                                       header.OrderStatus == "Ordered")
+                        .AsEnumerable() // Traer a memoria para hacer el GroupBy
+                        .GroupBy(header => header.orden_number)
+                        .Select(g => g.OrderByDescending(h => h.fecha_creacion)
+                                   .FirstOrDefault())
+                        .Where(h => h != null)
+                        .ToList();
+
+                    // PASO 2: Obtener los números de orden que queremos procesar
+                    var ordenesNumeros = headersQuery.Select(h => h.orden_number).ToList();
+
+                    // PASO 3: Filtrar por detalles que cumplen las condiciones
+                    var detallesValidos = db.EOMNotification_Detail
+                        .Where(d => ordenesNumeros.Contains(d.order_number) &&
+                                   d.item_status_id == "40" &&
+                                   //d.fecha_creacion.HasValue &&
+                                   d.fecha_creacion >= fechaIniDate &&
+                                   d.fecha_creacion <= fechaFinDate &&
+                                   (string.IsNullOrEmpty(orden) || d.order_number == orden))
+                        .ToList();
+
+                    // Filtrar headers que tienen detalles válidos
+                    var ordenesConDetalles = detallesValidos.Select(d => d.order_number).Distinct().ToList();
+                    var headersFinales = headersQuery.Where(h => ordenesConDetalles.Contains(h.orden_number)).ToList();
+
+                    // PASO 4: Para cada header, obtener el detalle más reciente
+                    var resultadosBase = new List<dynamic>();
+
+                    foreach (var header in headersFinales)
                     {
-                        TimeSpan diferencia = x.t2.fecha_creacion.Value - x.t1.order_date.Value;
-                        horasTotal = (float)diferencia.TotalHours; // Conversión explícita a float
+                        // Obtener el último detalle para esta orden
+                        var ultimoDetalle = detallesValidos
+                            .Where(d => d.order_number == header.orden_number)
+                            .OrderByDescending(d => d.fecha_creacion)
+                            .FirstOrDefault();
+
+                        // Calcular total de piezas para esta orden
+                        var totalPiezas = db.EOMNotification_Detail
+                            .Where(o => o.order_number == header.orden_number)
+                            .ToList() // Traer a memoria para hacer el GroupBy
+                            .GroupBy(o => o.sku)
+                            .Sum(g => g.Sum(x => x.quantity));
+
+                        resultadosBase.Add(new
+                        {
+                            t1 = header,
+                            t2 = ultimoDetalle,
+                            totalPiezas = totalPiezas
+                        });
                     }
 
-                    return new ViewModelOrdenes
-                    {
-                        orden = x.t1.orden_number,
-                        fecha_orden = x.t1.order_date,
-                        metodo_compra = x.t1.affiliate_externalid == "1198" ? "Compra en linea" : "Compra en tienda",
-                        ciudad_compra = "",
-                        tienda_origen = x.t1.affiliate_externalid,
-                        tienda_surtido = "",
-                        cliente_direccion = "",
-                        id_tienda_surtido = x.t2?.supplier_name,
-                        cliente_nombre = x.t1.customer_firstname + " " + x.t1.customer_lastname,
-                        cliente_telefono = null,
-                        cliente_correo = x.t1.customer_email,
-                        metodo_pago = null,
-                        metodo_entrega = null,
-                        piezas = x.totalPiezas,
-                        estatus_id = x.t2?.item_status_id,
-                        estatus = (
-                            x.t2?.item_status_id == "4" ? "Pendiente" :
-                            x.t2?.item_status_id == "15" ? "Surtida" :
-                            x.t2?.item_status_id == "17" ? "Entregada" :
-                            x.t2?.item_status_id == "29" ? "Cancelada" :
-                            x.t2?.item_status_description
-                        ),
-                        tiempo_preparacion = 0f,
-                        tiempo_recoleccion = 0f,
-                        tiempo_transito = 0f,
-                        tiempo_total = 0f,
-                        total_orden = (decimal?)x.t1.order_total,
-                        // tienda_ubicacion = x.t1.Direccion1 + ", " + x.t1.Ciudad + ", " + x.t1.Estado + ", " + x.t1.CodigoPostal
-                    };
-                }).ToList();
+                    // PASO 5: Ordenar por fecha de orden
+                    var resultadosOrdenados = resultadosBase
+                        .OrderByDescending(x => x.t1.order_date)
+                        .ToList();
 
-                if (lista_pickup != null)
+                    // PASO 6: Crear los ViewModels
+                    lista_pickup = resultadosOrdenados.Select(x =>
+                    {
+                        float? horasTotal = null;
+                        if (x.t1.order_date != null)
+                        {
+                            TimeSpan diferencia = x.t2.fecha_creacion - x.t1.order_date;
+                            horasTotal = (float)diferencia.TotalHours;
+                        }
+
+                        return new ViewModelOrdenes
+                        {
+                            orden = x.t1.orden_number,
+                            fecha_orden = x.t1.order_date ?? fechaIniDate,
+                            metodo_compra = x.t1.affiliate_externalid == "1198" ? "Compra en linea" : "Compra en tienda",
+                            ciudad_compra = "",
+                            tienda_origen = x.t1.affiliate_externalid,
+                            tienda_surtido = "",
+                            cliente_direccion = "",
+                            id_tienda_surtido = x.t2?.supplier_name,
+                            cliente_nombre = x.t1.customer_firstname + " " + x.t1.customer_lastname,
+                            cliente_telefono = null,
+                            cliente_correo = x.t1.customer_email,
+                            metodo_pago = null,
+                            metodo_entrega = null,
+                            piezas = x.totalPiezas,
+                            estatus_id = x.t2?.item_status_id,
+                            estatus = (
+                                x.t2?.item_status_id == "4" ? "Pendiente" :
+                                x.t2?.item_status_id == "15" ? "Surtida" :
+                                x.t2?.item_status_id == "17" ? "Entregada" :
+                                x.t2?.item_status_id == "29" ? "Cancelada" :
+                                x.t2?.item_status_description
+                            ),
+                            tiempo_preparacion = 0f,
+                            tiempo_recoleccion = 0f,
+                            tiempo_transito = 0f,
+                            tiempo_total = 0f,
+                            total_orden = (decimal?)x.t1.order_total,
+                        };
+                    }).ToList();
+
+                    if (lista_pickup != null)
+                    {
+                        pedidos.AddRange(lista_pickup);
+                    }
+                }
+                catch (Exception ex)
                 {
-                    pedidos.AddRange(lista_pickup);
+                    // Log del error para debugging
+                    System.Diagnostics.Debug.WriteLine($"Error en ObtenerPedidosUTF: {ex.Message}");
+                    System.Diagnostics.Debug.WriteLine($"Inner Exception: {ex.InnerException?.Message}");
+                    throw; // Re-throw para mantener el comportamiento original
                 }
             }
 

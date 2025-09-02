@@ -162,10 +162,7 @@
                     </div>
                 </div>
             </main>
-            <!-- Loader (spinner) -->
-            <div id="overlay" class="overlay">
-                <i class="fas fa-spinner fa-spin" style="margin:4px;"></i> Cargando...
-            </div>
+
         </div>
     </div>
 </body>
@@ -604,78 +601,91 @@
         }
     }
     // ************************ NOTIFICACIONES **************************
-    var puedeVerNotificaciones = @(
+var puedeVerNotificaciones = @(
     (HttpContext.Current.Session["Usuario_ID"] != null &&
-            (Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 1 ||
-            Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 3 ||
-            Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 5))
+        (Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 1 ||
+         Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 3 ||
+         Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 5))
     ? "true" : "false"
-    );
-    if (puedeVerNotificaciones === true) {
-        function toggleDropdown() {
-            const dropdown = document.getElementById("dropdownNotificaciones");
+);
+
+if (puedeVerNotificaciones === true) {
+
+    function toggleDropdown() {
+        const dropdown = document.getElementById("dropdownNotificaciones");
+        if (dropdown) {
             dropdown.style.display = dropdown.style.display === "none" ? "block" : "none";
         }
+    }
 
-        async function cargarNotificacionesPRE() {
-            try {
-                const response = await fetch('@Url.Action("OrdenesNoAsignadas", "Home")');
-                const data = await response.json();
+    async function cargarNotificacionesPRE() {
+        try {
+            const response = await fetch('@Url.Action("OrdenesNoAsignadas", "Home")');
+            const data = await response.json();
 
-                const badge = document.getElementById("badgeNotificaciones");
-                const btn = document.getElementById("btnNotificaciones");
-                const mensaje = document.getElementById("mensajeNotificacion");
+            const badge   = document.getElementById("badgeNotificaciones");
+            const mensaje = document.getElementById("mensajeNotificacion");
 
-                if (data.success) {
-                    const totalPRE = data.ord.length;
+            if (data.success) {
+                const totalPRE = data.ord.length;
 
-                    if (totalPRE > 0) {
-                        badge.innerText = totalPRE;
-                        badge.style.display = "inline-block";
+                if (badge) {
+                    badge.innerText = totalPRE;
+                    badge.style.display = "inline-block";
+                }
+
+                if (totalPRE > 0) {
+                    if (badge) {
                         badge.classList.remove("btn-secondary");
                         badge.classList.add("btn-danger");
+                    }
 
+                    if (mensaje) {
                         mensaje.innerHTML = `
                             <i class="bi bi-box-seam icono-orden"></i>
                             <span>Hay ${totalPRE} órdenes que no se encuentran en iPick, por favor revísalas.</span>
                         `;
                         mensaje.href = "@Url.Action("NoReply", "Home")";
-                        Swal.fire({
-                            icon: 'warning',
-                            title: 'Revisa las notificaciones...',
-                            text: `Hay ${totalPRE} órdenes que requieren atención`,
-                            toast: true,
-                            position: 'bottom-end',
-                            showConfirmButton: false,
-                            timer: 6000,
-                            timerProgressBar: true
-                        });
-                    } else {
-                        badge.innerText = totalPRE;
-                        badge.style.display = "inline-block";
+                    }
+
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Revisa las notificaciones...',
+                        text: `Hay ${totalPRE} órdenes que requieren atención`,
+                        toast: true,
+                        position: 'bottom-end',
+                        showConfirmButton: false,
+                        timer: 6000,
+                        timerProgressBar: true
+                    });
+                } else {
+                    if (badge) {
                         badge.style.backgroundColor = "#6c757d";
+                    }
+                    if (mensaje) {
                         mensaje.innerText = "Sin notificaciones.";
                     }
                 }
-            } catch (error) {
-                console.error("Error al cargar notificaciones:", error);
             }
+        } catch (error) {
+            console.error("Error al cargar notificaciones:", error);
         }
-
-        // Ocultar dropdown si se hace clic fuera de él
-        document.addEventListener("click", function (event) {
-            const dropdown = document.getElementById("dropdownNotificaciones");
-            const wrapper = document.getElementById("notificacionesWrapper");
-
-            if (!wrapper.contains(event.target)) {
-                dropdown.style.display = "none";
-            }
-        });
-
-        document.addEventListener("DOMContentLoaded", function () {
-            cargarNotificacionesPRE();
-        });
     }
+
+    // Ocultar dropdown si se hace clic fuera de él
+    document.addEventListener("click", function (event) {
+        const dropdown = document.getElementById("dropdownNotificaciones");
+        const wrapper  = document.getElementById("notificacionesWrapper");
+
+        if (dropdown && wrapper && !wrapper.contains(event.target)) {
+            dropdown.style.display = "none";
+        }
+    });
+
+    document.addEventListener("DOMContentLoaded", function () {
+        cargarNotificacionesPRE();
+    });
+}
 
 </script>
 
