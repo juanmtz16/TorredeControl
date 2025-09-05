@@ -11,6 +11,6 @@ namespace TorreControl.Models
         public List<string> Regiones { get; set; }
         public List<string> Categorias { get; set; }
         public int Page { get; set; } = 1;
-        public int PageSize { get; set; } = 5000;
+        public int PageSize { get; set; } = 10000;
     }
 }

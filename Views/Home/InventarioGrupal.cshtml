@@ -224,7 +224,7 @@
     // BOTON BUSCAR
     let inventario = [];
     let currentPage = 1;
-    const pageSize = 5000;
+    const pageSize = 10000;
 
     function buscarProducto(page = 1) {
         currentPage = page;
@@ -337,13 +337,10 @@
 
                     // PAGINACION
                     const paginacionContainer = document.getElementById('paginacionInventario');
-                    const totalPaginas = data.totalPaginas || 1;
-                    const totalRegistros = data.totalRegistros || inventario.length;
-
                     paginacionContainer.innerHTML = `
-                        <button onclick="buscarProducto(${page - 1})" ${page === 1 ? "disabled" : ""}>Anterior</button>
-                        <span> Página ${page} de ${totalPaginas} | Total registros: ${totalRegistros} </span>
-                        <button onclick="buscarProducto(${page + 1})" ${page === totalPaginas ? "disabled" : ""}>Siguiente</button>
+                        <button onclick="buscarProducto(${page - 1})" ${!data.hayAnterior ? "disabled" : ""}>Anterior</button>
+                        <span> Página ${page} </span>
+                        <button onclick="buscarProducto(${page + 1})" ${!data.haySiguiente ? "disabled" : ""}>Siguiente</button>
                     `;
 
                     document.getElementById('prodSele').style.display = 'block';

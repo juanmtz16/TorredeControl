@@ -4317,21 +4317,20 @@ namespace TorreControl.Controllers
                 List<InventarioProducto> inventario = null;
                 Dictionary<string, string> styleCodeCategoriaMap;
 
+                // Obtener mapa de sku -> categoria
                 using (var db = new iRouteEntities())
                 {
-                    styleCodeCategoriaMap = db.Producto
+                    styleCodeCategoriaMap = db.Producto.AsNoTracking()
                         .GroupBy(p => p.sku)
                         .Select(g => g.FirstOrDefault())
                         .ToDictionary(p => p.sku, p => p.category_id);
                 }
 
-                var tareaInventario = Task.Run(() =>
+                using (var db = new me_xpr_01Entities())
                 {
-                    using (var db = new me_xpr_01Entities())
-                    {
-                        db.Database.CommandTimeout = 600; // 10 minutos
+                    db.Database.CommandTimeout = 600; // 10 minutos
 
-                        string baseQuery = @"
+                    string baseQuery = @"
                         FROM ib_inventory_total ib
                         INNER JOIN location l ON l.location_id = ib.location_id
                         INNER JOIN sku k ON k.sku_id = ib.sku_id
@@ -4360,104 +4359,80 @@ namespace TorreControl.Controllers
                             AND l.location_code NOT IN (9101,9102,9103,9104,9105,9106,9109,9110,9111,9112,9113,9114)
                         ";
 
-                        // Aplicar filtros dinámicos
-                        if (!filtros.TodasLasTiendas && filtros.Tiendas?.Any() == true)
-                            baseQuery += $" AND l.location_code IN ({string.Join(",", filtros.Tiendas)})";
+                    // Aplicar filtros dinámicos
+                    if (!filtros.TodasLasTiendas && filtros.Tiendas?.Any() == true)
+                        baseQuery += $" AND l.location_code IN ({string.Join(",", filtros.Tiendas)})";
 
-                        if (filtros.Tipos?.Any() == true)
-                        {
-                            if (filtros.Tipos.Contains("Shipping")) baseQuery += " AND l.allow_customer_shipment_flag = 1";
-                            if (filtros.Tipos.Contains("Omnicanal")) baseQuery += " AND 1=1";
-                            if (filtros.Tipos.Contains("Ecommerce")) baseQuery += " AND l.location_code = 1198";
-                            if (filtros.Tipos.Contains("Cedis")) baseQuery += " AND l.location_code = 2";
-                        }
-
-                        if (filtros.Zonas?.Any() == true)
-                            baseQuery += $" AND al.Zona IN ({string.Join(",", filtros.Zonas.Select(c => $"'{c.Replace("'", "''")}'"))})";
-
-                        if (filtros.Regiones?.Any() == true)
-                            baseQuery += $" AND al.Region IN ({string.Join(",", filtros.Regiones.Select(c => $"'{c.Replace("'", "''")}'"))})";
-
-                        int offset = (filtros.Page - 1) * filtros.PageSize;
-
-                        // Consulta principal con paginación
-                        string queryFinal = $@"
-                            SELECT 
-                                l.location_code,
-                                l.location_name,
-                                s.long_desc,
-                                s.style_code,
-                                al.Region AS Region,
-                                al.Zona AS Zona,
-                                SUM(CASE WHEN st.inventory_status_desc = 'Disponible' THEN ib.total_on_hand_units ELSE 0 END) AS DISPONIBLE,
-                                SUM(CASE WHEN st.inventory_status_desc = 'Indisp: orden de cust reservados' THEN ib.total_on_hand_units ELSE 0 END) AS RESERVADO,
-                                SUM(CASE WHEN st.inventory_status_desc = 'Indisp: discrepancia' THEN ib.total_on_hand_units ELSE 0 END) AS DISCREPANCIA,
-                                SUM(CASE WHEN st.inventory_status_desc = 'Indisp: en tránsito' THEN ib.total_on_hand_units ELSE 0 END) AS EN_TRANSITO
-                            {baseQuery}
-                            GROUP BY 
-                                l.location_code, 
-                                l.location_name, 
-                                s.long_desc, 
-                                s.style_code, 
-                                al.Region, 
-                                al.Zona
-                            ORDER BY 
-                                l.location_code ASC, 
-                                s.style_code ASC
-                            OFFSET {offset} ROWS FETCH NEXT {filtros.PageSize} ROWS ONLY";
-
-
-                        var resultado = db.Database.SqlQuery<InventarioProducto>(queryFinal).ToList();
-
-                        // Obtener total de registros sin paginación para calcular total de páginas
-                        string countQuery = $@"
-                        SELECT COUNT(*) FROM (
-                            SELECT 
-                                l.location_code,
-                                l.location_name,
-                                s.long_desc,
-                                s.style_code,
-                                al.Region,
-                                al.Zona
-                            {baseQuery}
-                            GROUP BY 
-                                l.location_code, 
-                                l.location_name, 
-                                s.long_desc, 
-                                s.style_code, 
-                                al.Region, 
-                                al.Zona
-                        ) AS conteo";
-
-                        int totalRegistros2 = db.Database.SqlQuery<int>(countQuery).FirstOrDefault();
-
-                        return new { Resultado = resultado, TotalRegistros = totalRegistros2 };
+                    if (filtros.Tipos?.Any() == true)
+                    {
+                        if (filtros.Tipos.Contains("Shipping")) baseQuery += " AND l.allow_customer_shipment_flag = 1";
+                        if (filtros.Tipos.Contains("Omnicanal")) baseQuery += " AND 1=1";
+                        if (filtros.Tipos.Contains("Ecommerce")) baseQuery += " AND l.location_code = 1198";
+                        if (filtros.Tipos.Contains("Cedis")) baseQuery += " AND l.location_code = 2";
                     }
-                });
 
-                await Task.WhenAll(tareaInventario);
+                    if (filtros.Zonas?.Any() == true)
+                        baseQuery += $" AND al.Zona IN ({string.Join(",", filtros.Zonas.Select(c => $"'{c.Replace("'", "''")}'"))})";
 
-                var tareaResult = tareaInventario.Result;
-                inventario = tareaResult.Resultado;
-                int totalRegistros = tareaResult.TotalRegistros;
-                int totalPaginas = (int)Math.Ceiling(totalRegistros / (double)filtros.PageSize);
+                    if (filtros.Regiones?.Any() == true)
+                        baseQuery += $" AND al.Region IN ({string.Join(",", filtros.Regiones.Select(c => $"'{c.Replace("'", "''")}'"))})";
 
-                if (filtros.Categorias?.Any() == true)
-                {
-                    inventario = inventario
-                        .Where(p => styleCodeCategoriaMap.TryGetValue(p.style_code, out string cat) && filtros.Categorias.Contains(cat))
-                        .ToList();
+                    int offset = (filtros.Page - 1) * filtros.PageSize;
+                    int pageSizeConExtra = filtros.PageSize + 1; // pedimos una fila extra
+
+                    string queryFinal = $@"
+                        SELECT 
+                            l.location_code,
+                            l.location_name,
+                            s.long_desc,
+                            s.style_code,
+                            al.Region AS Region,
+                            al.Zona AS Zona,
+                            SUM(CASE WHEN st.inventory_status_desc = 'Disponible' THEN ib.total_on_hand_units ELSE 0 END) AS DISPONIBLE,
+                            SUM(CASE WHEN st.inventory_status_desc = 'Indisp: orden de cust reservados' THEN ib.total_on_hand_units ELSE 0 END) AS RESERVADO,
+                            SUM(CASE WHEN st.inventory_status_desc = 'Indisp: discrepancia' THEN ib.total_on_hand_units ELSE 0 END) AS DISCREPANCIA,
+                            SUM(CASE WHEN st.inventory_status_desc = 'Indisp: en tránsito' THEN ib.total_on_hand_units ELSE 0 END) AS EN_TRANSITO
+                        {baseQuery}
+                        GROUP BY 
+                            l.location_code, 
+                            l.location_name, 
+                            s.long_desc, 
+                            s.style_code, 
+                            al.Region, 
+                            al.Zona
+                        ORDER BY 
+                            l.location_code ASC, 
+                            s.style_code ASC
+                        OFFSET {offset} ROWS FETCH NEXT {pageSizeConExtra} ROWS ONLY";
+
+                    // Ejecutar consulta principal de manera asíncrona
+                    var resultado = await db.Database.SqlQuery<InventarioProducto>(queryFinal).ToListAsync();
+
+                    // Checar si hay siguiente página
+                    bool haySiguiente = resultado.Count > filtros.PageSize;
+
+                    // Nos quedamos solo con la página actual
+                    inventario = resultado.Take(filtros.PageSize).ToList();
+
+                    // Filtrar categorías en memoria usando HashSet
+                    if (filtros.Categorias?.Any() == true)
+                    {
+                        var categoriasSet = new HashSet<string>(filtros.Categorias);
+                        inventario = inventario
+                            .Where(p => styleCodeCategoriaMap.TryGetValue(p.style_code, out string cat) && categoriasSet.Contains(cat))
+                            .ToList();
+                    }
+
+                    return JsonLarge(new
+                    {
+                        success = true,
+                        inventario = inventario,
+                        page = filtros.Page,
+                        pageSize = filtros.PageSize,
+                        hayAnterior = filtros.Page > 1,
+                        haySiguiente = haySiguiente
+                    });
                 }
-
-                return JsonLarge(new
-                {
-                    success = true,
-                    inventario = inventario,
-                    page = filtros.Page,
-                    pageSize = filtros.PageSize,
-                    totalRegistros = totalRegistros,
-                    totalPaginas = totalPaginas
-                });
             }
             catch (Exception ex)
             {
