@@ -546,12 +546,18 @@
                                     <a class="sidebar-link"
                                        href="@Url.Action("ReporteSinInventario", "Inventario")">Rep. Sin Inventario</a>
                                 </li>
+                            }
+                            @if (HttpContext.Current.Session["Usuario_ID"] != null &&
+                                    Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 1 ||
+                                    Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 5 ||
+                                    Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 8)
+                             {
                                 <li class="sidebar-items">
                                     <a class="sidebar-link"
                                        href="@Url.Action("ReporteNegados", "Home")">Rep. Productos Negados</a>
                                 </li>
-                            }
-                        </ul>
+                             }
+                            </ul>
                     </li>
                 }
                 @if (HttpContext.Current.Session["Usuario_ID"] != null &&

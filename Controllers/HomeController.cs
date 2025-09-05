@@ -4309,139 +4309,137 @@ namespace TorreControl.Controllers
             return View();
         }
 
-        [HttpGet]
-        public async Task<JsonResult> BuscarInventarioAsync(List<int> tiendas, List<string> tipos, List<string> zonas, List<string> regiones, List<string> categorias)
+        [HttpPost]
+        public async Task<JsonResult> BuscarInventarioAsync(InventarioFiltro filtros)
         {
             try
             {
                 List<InventarioProducto> inventario = null;
-
                 Dictionary<string, string> styleCodeCategoriaMap;
+
+                // Obtener mapa de sku -> categoria
                 using (var db = new iRouteEntities())
                 {
-                    styleCodeCategoriaMap = db.Producto
-                                            .GroupBy(p => p.sku)
-                                            .Select(g => g.FirstOrDefault())
-                                            .ToDictionary(p => p.sku, p => p.category_id);
+                    styleCodeCategoriaMap = db.Producto.AsNoTracking()
+                        .GroupBy(p => p.sku)
+                        .Select(g => g.FirstOrDefault())
+                        .ToDictionary(p => p.sku, p => p.category_id);
                 }
 
-                var tareaInventario = Task.Run(() =>
+                using (var db = new me_xpr_01Entities())
                 {
-                    using (var db = new me_xpr_01Entities())
-                    {
-                        string query = @"
+                    db.Database.CommandTimeout = 600; // 10 minutos
 
+                    string baseQuery = @"
+                        FROM ib_inventory_total ib
+                        INNER JOIN location l ON l.location_id = ib.location_id
+                        INNER JOIN sku k ON k.sku_id = ib.sku_id
+                        INNER JOIN style s ON s.style_id = k.style_id
+                        INNER JOIN inventory_status st ON st.inventory_status_id = ib.inventory_status_id
+                        INNER JOIN ATARI_LOCATION_REGION_ZONE_V al ON al.location_code = l.location_code
+                        INNER JOIN (
+                            SELECT p.product_id AS SKU
+                            FROM [BDPROSCSQL01\MSSQLINTERNA].[gnc_product_system].[dbo].[product] p
+                            LEFT JOIN [BDPROSCSQL01\MSSQLINTERNA].[gnc_product_system].[dbo].[sale_channel_rel] sr
+                                ON sr.product_id = p.product_id AND sr.sale_channel_id = 3
+                            LEFT JOIN (
+                                SELECT ssr.product_id, iss.item_sub_status_id
+                                FROM [BDPROSCSQL01\MSSQLINTERNA].[gnc_product_system].[dbo].substatus_rel ssr
+                                INNER JOIN [BDPROSCSQL01\MSSQLINTERNA].[gnc_product_system].[dbo].item_sub_status iss 
+                                    ON iss.item_sub_status_id = ssr.sub_status_id
+                            ) AS Subst ON Subst.product_id = p.product_id
+                            WHERE p.item_status_id = 1
+                                AND Subst.item_sub_status_id NOT IN (4,7) -- 4 Obseq , 7 Rec Cat
+                                AND ISNULL(p.cofepris_fraction_id,9) <> 1
+                                AND sr.sale_channel_flag = 1
+                        ) E ON E.SKU = s.style_code
+                        WHERE 1=1
+                            AND l.location_type IN (4,2)
+                            AND l.active_flag = 1
+                            AND l.location_code NOT IN (9101,9102,9103,9104,9105,9106,9109,9110,9111,9112,9113,9114)
+                        ";
+
+                    // Aplicar filtros dinámicos
+                    if (!filtros.TodasLasTiendas && filtros.Tiendas?.Any() == true)
+                        baseQuery += $" AND l.location_code IN ({string.Join(",", filtros.Tiendas)})";
+
+                    if (filtros.Tipos?.Any() == true)
+                    {
+                        if (filtros.Tipos.Contains("Shipping")) baseQuery += " AND l.allow_customer_shipment_flag = 1";
+                        if (filtros.Tipos.Contains("Omnicanal")) baseQuery += " AND 1=1";
+                        if (filtros.Tipos.Contains("Ecommerce")) baseQuery += " AND l.location_code = 1198";
+                        if (filtros.Tipos.Contains("Cedis")) baseQuery += " AND l.location_code = 2";
+                    }
+
+                    if (filtros.Zonas?.Any() == true)
+                        baseQuery += $" AND al.Zona IN ({string.Join(",", filtros.Zonas.Select(c => $"'{c.Replace("'", "''")}'"))})";
+
+                    if (filtros.Regiones?.Any() == true)
+                        baseQuery += $" AND al.Region IN ({string.Join(",", filtros.Regiones.Select(c => $"'{c.Replace("'", "''")}'"))})";
+
+                    int offset = (filtros.Page - 1) * filtros.PageSize;
+                    int pageSizeConExtra = filtros.PageSize + 1; // pedimos una fila extra
+
+                    string queryFinal = $@"
                         SELECT 
                             l.location_code,
                             l.location_name,
                             s.long_desc,
                             s.style_code,
-	                        al.Region as Region,
-	                        al.Zona as Zona,
+                            al.Region AS Region,
+                            al.Zona AS Zona,
                             SUM(CASE WHEN st.inventory_status_desc = 'Disponible' THEN ib.total_on_hand_units ELSE 0 END) AS DISPONIBLE,
                             SUM(CASE WHEN st.inventory_status_desc = 'Indisp: orden de cust reservados' THEN ib.total_on_hand_units ELSE 0 END) AS RESERVADO,
                             SUM(CASE WHEN st.inventory_status_desc = 'Indisp: discrepancia' THEN ib.total_on_hand_units ELSE 0 END) AS DISCREPANCIA,
                             SUM(CASE WHEN st.inventory_status_desc = 'Indisp: en tránsito' THEN ib.total_on_hand_units ELSE 0 END) AS EN_TRANSITO
-                        FROM 
-                            ib_inventory_total ib
-                        INNER JOIN 
-                            location l ON l.location_id = ib.location_id
-                        INNER JOIN 
-                            sku k ON k.sku_id = ib.sku_id
-                        INNER JOIN 
-                            style s ON s.style_id = k.style_id
-                        INNER JOIN 
-                            inventory_status st ON st.inventory_status_id = ib.inventory_status_id
-                        INNER JOIN 
-                            ATARI_LOCATION_REGION_ZONE_V al ON al.location_code = l.location_code
-                        INNER JOIN
-	                        (
-				            select p.product_id as SKU
-				            from [BDPROSCSQL01\MSSQLINTERNA].[gnc_product_system].[dbo].[product] P
-				            left join [BDPROSCSQL01\MSSQLINTERNA].[gnc_product_system].[dbo].[sale_channel_rel] SR on sr.product_id = p.product_id and sr.sale_channel_id = 3 --and sr.sale_channel_flag = 1 -- sale_channel_id: 2 = Mayoreo, 4 = MarketPlace 
-				            left join style s on s.style_code = p.product_id
-				            left join sku k on k.style_id = s.style_id
-				            left join (
-						            select *
-						            from [BDPROSCSQL01\MSSQLINTERNA].[gnc_product_system].[dbo].substatus_rel ssr
-						            inner join [BDPROSCSQL01\MSSQLINTERNA].[gnc_product_system].[dbo].item_sub_status iss 
-						            on iss.item_sub_status_id = ssr.sub_status_id
-						            ) as Subst on Subst.product_id  = p.product_id
-				            where p.item_status_id = 1			
-				            --and isnull(p.is_medicine_id,2) = 2
-				            --and Subst.descripcion <> 'Reciente catalogación'
-				            and Subst.item_sub_status_id not in (4,7) --4 Obseq , 7 Rec Cat	Ver.8
-				            and isnull(p.cofepris_fraction_id,9) <> 1
-				            and sr.sale_channel_flag = 1 
-				            ) E on e.SKU = s.style_code
-                        WHERE 
-                            1=1
-                            and l.location_type in (4,2)
-	                        and l.active_flag = 1
-	                        and l.location_code not in (9101,9102,9103,9104,9105,9106,9109,9110,9111,9112,9113,9114)
-                        ";
+                        {baseQuery}
+                        GROUP BY 
+                            l.location_code, 
+                            l.location_name, 
+                            s.long_desc, 
+                            s.style_code, 
+                            al.Region, 
+                            al.Zona
+                        ORDER BY 
+                            l.location_code ASC, 
+                            s.style_code ASC
+                        OFFSET {offset} ROWS FETCH NEXT {pageSizeConExtra} ROWS ONLY";
 
-                        // Funciones para construir condiciones
-                        Func<string, string> construirCondiciones = (extraCondition) =>
-                        {
-                            var condiciones = "";
-                            if (tiendas?.Any() == true)
-                                condiciones += $" AND l.location_code IN ({string.Join(",", tiendas)})";
-                            if (tipos?.Any() == true)
-                            {
-                                if (tipos.Contains("Shipping"))
-                                    condiciones += " AND l.allow_customer_shipment_flag = 1";
-                                if (tipos.Contains("Omnicanal"))
-                                    condiciones += " AND 1=1";
-                                if (tipos.Contains("Ecommerce"))
-                                    condiciones += " AND l.location_code = 1198";
-                                if (tipos.Contains("Cedis"))
-                                    condiciones += " AND l.location_code = 0002";
-                            }
-                            if (zonas?.Any() == true)
-                            {
-                                condiciones += $" AND al.Zona IN ({string.Join(",", zonas.Select(c => $"'{c.Replace("'", "''")}'"))})";
-                            }
-                            if (regiones?.Any() == true)
-                            {
-                                condiciones += $" AND al.Region IN ({string.Join(",", regiones.Select(c => $"'{c.Replace("'", "''")}'"))})";
-                            }
+                    // Ejecutar consulta principal de manera asíncrona
+                    var resultado = await db.Database.SqlQuery<InventarioProducto>(queryFinal).ToListAsync();
 
-                            if (!string.IsNullOrEmpty(extraCondition))
-                                condiciones += $" AND {extraCondition}";
+                    // Checar si hay siguiente página
+                    bool haySiguiente = resultado.Count > filtros.PageSize;
 
-                            return condiciones;
-                        };
+                    // Nos quedamos solo con la página actual
+                    inventario = resultado.Take(filtros.PageSize).ToList();
 
-
-                        var queryPrincipal = query + construirCondiciones(null) + "GROUP BY l.location_code, l.location_name, s.long_desc, s.style_code, al.Region, al.Zona ORDER BY l.location_code ASC, s.style_code ASC";
-
-                        return db.Database.SqlQuery<InventarioProducto>(queryPrincipal).ToList();
+                    // Filtrar categorías en memoria usando HashSet
+                    if (filtros.Categorias?.Any() == true)
+                    {
+                        var categoriasSet = new HashSet<string>(filtros.Categorias);
+                        inventario = inventario
+                            .Where(p => styleCodeCategoriaMap.TryGetValue(p.style_code, out string cat) && categoriasSet.Contains(cat))
+                            .ToList();
                     }
-                });
 
-                await Task.WhenAll(tareaInventario);
-
-                inventario = tareaInventario.Result;
-
-                if (categorias?.Any() == true)
-                {
-                    inventario = inventario
-                        .Where(p => styleCodeCategoriaMap.TryGetValue(p.style_code, out string cat) && categorias.Contains(cat))
-                        .ToList();
+                    return JsonLarge(new
+                    {
+                        success = true,
+                        inventario = inventario,
+                        page = filtros.Page,
+                        pageSize = filtros.PageSize,
+                        hayAnterior = filtros.Page > 1,
+                        haySiguiente = haySiguiente
+                    });
                 }
-
-                return JsonLarge(new
-                {
-                    success = true,
-                    inventario = inventario
-                });
             }
             catch (Exception ex)
             {
                 return Json(new { success = false, mensaje = "Error: " + ex.Message }, JsonRequestBehavior.AllowGet);
             }
         }
+
         public ActionResult InventarioDisponible()
         {
             List<ATARI_LOCATION_REGION_ZONE_V> tiendas = new List<ATARI_LOCATION_REGION_ZONE_V>();

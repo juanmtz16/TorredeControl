@@ -62,7 +62,7 @@
     <div id="mensaje" class="mensaje"></div>
     <div id="Pantalla" style="padding-left:30px;">
         <div class="container">
-            <div id="TiendaSeleccionada"></div>
+            @*<div id="TiendaSeleccionada"></div>*@
             <main>
                 <div id="Refresh">
                     <div class="row">
@@ -217,9 +217,9 @@
         }
 
         // MOSTRAR TIENDA SELECCIONADA
-        document.getElementById("TiendaSeleccionada").innerHTML = `
-        Tiendas: ${nombresTiendas.join(', ')}
-        `;
+        //document.getElementById("TiendaSeleccionada").innerHTML = `
+        //Tiendas: ${nombresTiendas.join(', ')}
+        //`;
 
         // Mostrar el loader antes de realizar la petición
         document.getElementById('overlay').style.display = 'block';
@@ -303,7 +303,7 @@
                             <tr class="fila-producto ${claseSinStock} ${claseRiesgo}">
                                 <td>${item.style_code}</td>
                                 <td>${item.long_desc}</td>
-                                <td>${item.location_code}</td>
+                                <td>${item.location_code} - ${item.location_name}</td>
                                 <td style="text-align: center;">${item.disponible}</td>
                                 <td style="text-align: center;">${item.reservado}</td>
                                 <td style="text-align: center;">${item.discrepancia}</td>
@@ -345,7 +345,7 @@
             })
             .catch(error => {
                 document.getElementById('overlay').style.display = 'none';
-                mensajeDiv.textContent = `Error al buscar producto: ${error.message}`;
+                mensajeDiv.textContent = `Intenta buscar con menos tiendas.`;
                 mensajeDiv.className = "mensaje error";
                 mensajeDiv.style.display = "block";
             });
@@ -1060,12 +1060,12 @@
         text-align: center;
     }
 
-    #TiendaSeleccionada {
+/*    #TiendaSeleccionada {
         text-align: end;
         margin: 2px 0;
         font-weight: bold;
         font-size: 1.1rem;
-    }
+    }*/
     /***********COLORES EN CELDAS DE TABLA***********/
     .sin-stock {
         background-color: #f8d7da !important; /* Rojo claro tipo alerta */
