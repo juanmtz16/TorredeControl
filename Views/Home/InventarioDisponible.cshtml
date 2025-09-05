@@ -303,7 +303,7 @@
                             <tr class="fila-producto ${claseSinStock} ${claseRiesgo}">
                                 <td>${item.style_code}</td>
                                 <td>${item.long_desc}</td>
-                                <td>${item.location_code}</td>
+                                <td>${item.location_code} - ${item.location_name}</td>
                                 <td style="text-align: center;">${item.disponible}</td>
                                 <td style="text-align: center;">${item.reservado}</td>
                                 <td style="text-align: center;">${item.discrepancia}</td>
@@ -345,7 +345,7 @@
             })
             .catch(error => {
                 document.getElementById('overlay').style.display = 'none';
-                mensajeDiv.textContent = `Error al buscar producto: ${error.message}`;
+                mensajeDiv.textContent = `Intenta buscar con menos tiendas.`;
                 mensajeDiv.className = "mensaje error";
                 mensajeDiv.style.display = "block";
             });

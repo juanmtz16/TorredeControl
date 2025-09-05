@@ -18,7 +18,7 @@ namespace TorreControl.Models
         public int discrepancia { get; set; }
         public int en_transito { get; set; }
         public int shipping { get; set; }
-
+        public int TotalRegistros { get; set; }
         public int total_general => disponible + reservado + discrepancia + en_transito;
     }
 }

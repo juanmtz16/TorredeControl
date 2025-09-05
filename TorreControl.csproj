@@ -320,6 +320,7 @@
     <Compile Include="Controllers\HomeController.cs" />
     <Compile Include="Controllers\iDelivery2Controller.cs" />
     <Compile Include="Controllers\InventarioController.cs" />
+    <Compile Include="Models\InventarioFiltro.cs" />
     <Compile Include="Controllers\RecogerTiendaController.cs" />
     <Compile Include="Controllers\Serializer.cs" />
     <Compile Include="Controllers\SLAController.cs" />
