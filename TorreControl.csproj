@@ -561,6 +561,7 @@
     <Compile Include="Models\ViewModelProductosReasignados.cs" />
     <Compile Include="Models\ViewModelReasignadasOmni.cs" />
     <Compile Include="Models\ViewModelSupplyOrderDetail.cs" />
+    <Compile Include="Models\VMeom.cs" />
     <Compile Include="Models\VMLabels.cs" />
     <Compile Include="Models\VMapi.cs" />
     <Compile Include="Models\VMDetalleOmni.cs" />
