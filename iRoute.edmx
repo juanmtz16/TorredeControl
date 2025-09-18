@@ -5,6 +5,13 @@
     <!-- SSDL content -->
     <edmx:StorageModels>
     <Schema Namespace="iRouteModel.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+        <EntityType Name="CanalVentaCatalogo">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="nombreCanal" Type="varchar" MaxLength="25" Nullable="false" />
+        </EntityType>
         <EntityType Name="Carrier_By_Store">
           <Key>
             <PropertyRef Name="storeId" />
@@ -221,6 +228,7 @@
           <Property Name="error_description" Type="text" />
           <Property Name="service_response" Type="text" />
           <Property Name="no_pedido" Type="nvarchar" MaxLength="255" />
+          <Property Name="store_no" Type="int" />
         </EntityType>
         <EntityType Name="MotivosRechazos">
           <Key>
@@ -282,6 +290,8 @@
           <Property Name="distancia" Type="varchar" MaxLength="50" />
           <Property Name="distancia_lineal" Type="varchar" MaxLength="50" />
           <Property Name="iConvert_auto" Type="bit" />
+          <Property Name="DevolucionPOS" Type="bit" />
+          <Property Name="externalAff_id" Type="int" Nullable="false" />
         </EntityType>
         <EntityType Name="PedidoHeader_Alterno">
           <Key>
@@ -302,6 +312,7 @@
           <Property Name="file_xml" Type="text" />
           <Property Name="distancia" Type="varchar" MaxLength="50" />
           <Property Name="distancia_lineal" Type="varchar" MaxLength="50" />
+          <Property Name="externalAff_id" Type="int" Nullable="false" />
         </EntityType>
         <EntityType Name="PedidoHeader_ExternalDestination">
           <Key>
@@ -346,6 +357,14 @@
           <Property Name="fecha_acept" Type="datetime" />
           <Property Name="inicioIncidencia" Type="datetime" />
           <Property Name="fechaRecoleccion" Type="datetime" />
+        </EntityType>
+        <EntityType Name="Rel_CanalVentaTienda">
+          <Key>
+            <PropertyRef Name="tienda_id" />
+            <PropertyRef Name="canal_venta_id" />
+          </Key>
+          <Property Name="tienda_id" Type="int" Nullable="false" />
+          <Property Name="canal_venta_id" Type="int" Nullable="false" />
         </EntityType>
         <EntityType Name="SLA_Status">
           <Key>
@@ -395,19 +414,19 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
             <PropertyRef Name="id" />
           </Key>
           <Property Name="id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
-          <Property Name="Username" Type="varchar" MaxLength="50" />
+          <Property Name="Username" Type="varchar" MaxLength="20" />
           <Property Name="Password" Type="varchar(max)" />
           <Property Name="Perfil_ID" Type="int" />
         </EntityType>
-        <Association Name="FK__Subcatego__categ__656C112C">
-          <End Role="Categoria" Type="Self.Categoria" Multiplicity="0..1" />
-          <End Role="Subcategoria" Type="Self.Subcategoria" Multiplicity="*" />
+        <Association Name="FK_Rel_CanalVentaTienda_canal_venta_id">
+          <End Role="CanalVentaCatalogo" Type="Self.CanalVentaCatalogo" Multiplicity="1" />
+          <End Role="Rel_CanalVentaTienda" Type="Self.Rel_CanalVentaTienda" Multiplicity="*" />
           <ReferentialConstraint>
-            <Principal Role="Categoria">
+            <Principal Role="CanalVentaCatalogo">
               <PropertyRef Name="id" />
             </Principal>
-            <Dependent Role="Subcategoria">
-              <PropertyRef Name="category_id" />
+            <Dependent Role="Rel_CanalVentaTienda">
+              <PropertyRef Name="canal_venta_id" />
             </Dependent>
           </ReferentialConstraint>
         </Association>
@@ -447,6 +466,7 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
           <Parameter Name="status" Type="int" Mode="In" />
         </Function>
         <EntityContainer Name="iRouteModelStoreContainer">
+          <EntitySet Name="CanalVentaCatalogo" EntityType="Self.CanalVentaCatalogo" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Carrier_By_Store" EntityType="Self.Carrier_By_Store" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Carrier_Pickup_SLA_Limit" EntityType="Self.Carrier_Pickup_SLA_Limit" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Categoria" EntityType="Self.Categoria" Schema="dbo" store:Type="Tables" />
@@ -475,6 +495,7 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
           <EntitySet Name="Perfil_Usuarios" EntityType="Self.Perfil_Usuarios" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Producto" EntityType="Self.Producto" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="RappiIncidencias" EntityType="Self.RappiIncidencias" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Rel_CanalVentaTienda" EntityType="Self.Rel_CanalVentaTienda" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="SLA_Status" EntityType="Self.SLA_Status" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Subcategoria" EntityType="Self.Subcategoria" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Tienda" EntityType="Self.Tienda" Schema="dbo" store:Type="Tables" />
@@ -486,9 +507,9 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
     [Usuarios].[Perfil_ID] AS [Perfil_ID]
     FROM [dbo].[Usuarios] AS [Usuarios]</DefiningQuery>
           </EntitySet>
-          <AssociationSet Name="FK__Subcatego__categ__656C112C" Association="Self.FK__Subcatego__categ__656C112C">
-            <End Role="Categoria" EntitySet="Categoria" />
-            <End Role="Subcategoria" EntitySet="Subcategoria" />
+          <AssociationSet Name="FK_Rel_CanalVentaTienda_canal_venta_id" Association="Self.FK_Rel_CanalVentaTienda_canal_venta_id">
+            <End Role="CanalVentaCatalogo" EntitySet="CanalVentaCatalogo" />
+            <End Role="Rel_CanalVentaTienda" EntitySet="Rel_CanalVentaTienda" />
           </AssociationSet>
         </EntityContainer>
       </Schema></edmx:StorageModels>
@@ -674,6 +695,7 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
           <Property Name="error_description" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
           <Property Name="service_response" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
           <Property Name="no_pedido" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="store_no" Type="Int32" />
         </EntityType>
         <EntityType Name="MotivosRechazos">
           <Key>
@@ -735,6 +757,8 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
           <Property Name="distancia" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
           <Property Name="distancia_lineal" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
           <Property Name="iConvert_auto" Type="Boolean" />
+          <Property Name="DevolucionPOS" Type="Boolean" />
+          <Property Name="externalAff_id" Type="Int32" Nullable="false" />
         </EntityType>
         <EntityType Name="PedidoHeader_Alterno">
           <Key>
@@ -755,6 +779,7 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
           <Property Name="file_xml" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
           <Property Name="distancia" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
           <Property Name="distancia_lineal" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+          <Property Name="externalAff_id" Type="Int32" Nullable="false" />
         </EntityType>
         <EntityType Name="PedidoHeader_ExternalDestination">
           <Key>
@@ -830,7 +855,7 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
             <PropertyRef Name="id" />
           </Key>
           <Property Name="id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
-          <Property Name="Username" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+          <Property Name="Username" Type="String" MaxLength="20" FixedLength="false" Unicode="false" />
           <Property Name="Password" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
           <Property Name="Perfil_ID" Type="Int32" />
         </EntityType>
@@ -910,6 +935,12 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
           <EntitySet Name="SLA_Status" EntityType="iRouteModel.SLA_Status" />
           <EntitySet Name="Carrier_Pickup_SLA_Limit" EntityType="iRouteModel.Carrier_Pickup_SLA_Limit" />
           <EntitySet Name="Carrier_By_Store" EntityType="iRouteModel.Carrier_By_Store" />
+          <EntitySet Name="CanalVentaCatalogo" EntityType="iRouteModel.CanalVentaCatalogo" />
+          <EntitySet Name="Rel_CanalVentaTienda" EntityType="iRouteModel.Rel_CanalVentaTienda" />
+          <AssociationSet Name="FK_Rel_CanalVentaTienda_canal_venta_id" Association="iRouteModel.FK_Rel_CanalVentaTienda_canal_venta_id">
+            <End Role="CanalVentaCatalogo" EntitySet="CanalVentaCatalogo" />
+            <End Role="Rel_CanalVentaTienda" EntitySet="Rel_CanalVentaTienda" />
+          </AssociationSet>
         </EntityContainer>
         <ComplexType Name="GetStoreDistanceList_Result">
           <Property Type="String" Name="description" Nullable="true" MaxLength="255" />
@@ -1056,6 +1087,35 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
           <Property Name="priority" Type="Int32" Nullable="false" />
           <Property Name="active" Type="Int32" Nullable="false" />
         </EntityType>
+        <EntityType Name="CanalVentaCatalogo">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="nombreCanal" Type="String" Nullable="false" MaxLength="25" FixedLength="false" Unicode="false" />
+          <NavigationProperty Name="Rel_CanalVentaTienda" Relationship="iRouteModel.FK_Rel_CanalVentaTienda_canal_venta_id" FromRole="CanalVentaCatalogo" ToRole="Rel_CanalVentaTienda" />
+        </EntityType>
+        <EntityType Name="Rel_CanalVentaTienda">
+          <Key>
+            <PropertyRef Name="tienda_id" />
+            <PropertyRef Name="canal_venta_id" />
+          </Key>
+          <Property Name="tienda_id" Type="Int32" Nullable="false" />
+          <Property Name="canal_venta_id" Type="Int32" Nullable="false" />
+          <NavigationProperty Name="CanalVentaCatalogo" Relationship="iRouteModel.FK_Rel_CanalVentaTienda_canal_venta_id" FromRole="Rel_CanalVentaTienda" ToRole="CanalVentaCatalogo" />
+        </EntityType>
+        <Association Name="FK_Rel_CanalVentaTienda_canal_venta_id">
+          <End Type="iRouteModel.CanalVentaCatalogo" Role="CanalVentaCatalogo" Multiplicity="1" />
+          <End Type="iRouteModel.Rel_CanalVentaTienda" Role="Rel_CanalVentaTienda" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="CanalVentaCatalogo">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="Rel_CanalVentaTienda">
+              <PropertyRef Name="canal_venta_id" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
       </Schema>
     </edmx:ConceptualModels>
     <!-- C-S mapping content -->
@@ -1243,6 +1303,7 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
           <EntitySetMapping Name="LogEventosRappi">
             <EntityTypeMapping TypeName="iRouteModel.LogEventosRappi">
               <MappingFragment StoreEntitySet="LogEventosRappi">
+                <ScalarProperty Name="store_no" ColumnName="store_no" />
                 <ScalarProperty Name="execution_id" ColumnName="execution_id" />
                 <ScalarProperty Name="service_id" ColumnName="service_id" />
                 <ScalarProperty Name="execution_date" ColumnName="execution_date" />
@@ -1288,6 +1349,8 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
           <EntitySetMapping Name="PedidoHeader">
             <EntityTypeMapping TypeName="iRouteModel.PedidoHeader">
               <MappingFragment StoreEntitySet="PedidoHeader">
+                <ScalarProperty Name="externalAff_id" ColumnName="externalAff_id" />
+                <ScalarProperty Name="DevolucionPOS" ColumnName="DevolucionPOS" />
                 <ScalarProperty Name="iConvert_auto" ColumnName="iConvert_auto" />
                 <ScalarProperty Name="distancia_lineal" ColumnName="distancia_lineal" />
                 <ScalarProperty Name="id" ColumnName="id" />
@@ -1321,6 +1384,7 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
           <EntitySetMapping Name="PedidoHeader_Alterno">
             <EntityTypeMapping TypeName="iRouteModel.PedidoHeader_Alterno">
               <MappingFragment StoreEntitySet="PedidoHeader_Alterno">
+                <ScalarProperty Name="externalAff_id" ColumnName="externalAff_id" />
                 <ScalarProperty Name="distancia_lineal" ColumnName="distancia_lineal" />
                 <ScalarProperty Name="distancia" ColumnName="distancia" />
                 <ScalarProperty Name="id" ColumnName="id" />
@@ -1581,6 +1645,22 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
                 <ScalarProperty Name="priority" ColumnName="priority" />
                 <ScalarProperty Name="carrierId" ColumnName="carrierId" />
                 <ScalarProperty Name="storeId" ColumnName="storeId" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="CanalVentaCatalogo">
+            <EntityTypeMapping TypeName="iRouteModel.CanalVentaCatalogo">
+              <MappingFragment StoreEntitySet="CanalVentaCatalogo">
+                <ScalarProperty Name="nombreCanal" ColumnName="nombreCanal" />
+                <ScalarProperty Name="id" ColumnName="id" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Rel_CanalVentaTienda">
+            <EntityTypeMapping TypeName="iRouteModel.Rel_CanalVentaTienda">
+              <MappingFragment StoreEntitySet="Rel_CanalVentaTienda">
+                <ScalarProperty Name="canal_venta_id" ColumnName="canal_venta_id" />
+                <ScalarProperty Name="tienda_id" ColumnName="tienda_id" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>

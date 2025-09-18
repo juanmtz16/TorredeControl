@@ -47,7 +47,7 @@
                 @foreach (var metodoCompra in ViewBag.MetodosCompra as List<TorreControl.Models.VMMetodoCompra>)
                 {
                     <label>
-                        <input type="checkbox" class="option" id="option_@metodoCompra.metodoCompra" value="@metodoCompra.metodoCompra">
+                        <input type="checkbox" class="option" id="option_@metodoCompra.metodoCompra" value="@metodoCompra.valueMetodo">
                         @metodoCompra.metodoCompra
                     </label>
                 }

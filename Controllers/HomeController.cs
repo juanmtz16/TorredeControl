@@ -4011,8 +4011,10 @@ namespace TorreControl.Controllers
                     NumeroOrden = x.NumeroOrden,
                     Carrier = x.CarrierSLA_carrier_name,
                     FechaCreacion = x.SupplyOrder_FechaCreacion,
-/*Se cambian */     TiendaSurte = x.Request_TiendaVende?.ToString(),
-/* las varibales */ TiendaVende = x.Request_TiendaSurte?.ToString(),
+                    /*Se cambian */
+                    TiendaSurte = x.Request_TiendaVende?.ToString(),
+                    /* las varibales */
+                    TiendaVende = x.Request_TiendaSurte?.ToString(),
                     EstatusCarrier = x.TrackShipment_EventCode,
                     EventCodeIPick = x.RelEventCode_EventCodeIPick,
                     Guia = x.ShipmentTracking_ShipmentIdentificationNumber,
@@ -5105,7 +5107,7 @@ namespace TorreControl.Controllers
                                 json = resultado
                             });
                         }
-                    } 
+                    }
                     else
                     {
                         var destino = db.ExternalDestination.FirstOrDefault(x => x.SupplyOrder.Id == idSupplyOrder);
@@ -5200,11 +5202,12 @@ namespace TorreControl.Controllers
                     new VMMetodoEntrega { metodo = "Recoger en tienda"}
                 };
 
-                var metodosCompra = new List<VMMetodoCompra>
+                var metodosCompra = new List<VMMetodoCompra>();
+                using (var db = new iRouteEntities())
                 {
-                    new VMMetodoCompra { metodoCompra = "En tienda"},
-                    new VMMetodoCompra { metodoCompra = "En linea"}
-                };
+                    metodosCompra = db.CanalVentaCatalogo
+                        .Select(x => new VMMetodoCompra { metodoCompra = x.nombreCanal, valueMetodo = x.id }).ToList();
+                }
 
                 ViewBag.FechaHoy = fechaFin?.ToString("yyyy-MM-dd");
                 ViewBag.Tiendas = tiendas;
@@ -5273,6 +5276,9 @@ namespace TorreControl.Controllers
                 var db = new iPickEntities();
                 var db2 = new iRouteEntities();
                 var db3 = new EOMNotifyEntities();
+
+                var relCanalVentaTienda = db2.Rel_CanalVentaTienda.ToList();
+                var CanalVentaCatalogo = db2.CanalVentaCatalogo.ToList();
 
                 var baseQuery = @"
                    WITH UltimoTSC AS (
@@ -5462,17 +5468,64 @@ namespace TorreControl.Controllers
                         }
                     }
 
-                    if (metodosCompra?.Any() == true)
+                    if (metodosCompra?.Any() != true)
+                        return condiciones;
+
+                    // Convertir a enteros para facilitar el manejo
+                    var idsSeleccionados = metodosCompra.Select(int.Parse).ToList();
+
+                    // Obtener las tiendas que tienen canales específicos asignados
+                    var tiendasConCanal = relCanalVentaTienda
+                        .Where(r => idsSeleccionados.Contains(r.canal_venta_id))
+                        .Select(r => r.tienda_id)
+                        .Distinct()
+                        .ToList();
+
+                    // Obtener canales que NO tienen tiendas específicas asignadas (como el canal 4 "En tienda")
+                    var canalesSinTiendaEspecifica = idsSeleccionados
+                        .Where(id => !relCanalVentaTienda.Any(r => r.canal_venta_id == id))
+                        .ToList();
+
+                    // Construir condiciones
+                    var condicionesLista = new List<string>();
+
+                    // Si hay tiendas con canales específicos, agregar condición IN
+                    if (tiendasConCanal.Any())
                     {
-                        if (metodosCompra.Contains("En linea") && !metodosCompra.Contains("En tienda"))
+                        var tiendasStr = string.Join(",", tiendasConCanal.Select(t => $"'{t}'"));
+                        condicionesLista.Add($"{metCom} IN ({tiendasStr})");
+                    }
+
+                    // Si hay canales sin tiendas específicas, agregar condición NOT IN
+                    if (canalesSinTiendaEspecifica.Any())
+                    {
+                        // Obtener todas las tiendas que SÍ tienen canales específicos asignados
+                        var todasTiendasConCanalEspecifico = relCanalVentaTienda
+                            .Select(r => r.tienda_id)
+                            .Distinct()
+                            .ToList();
+
+                        if (todasTiendasConCanalEspecifico.Any())
                         {
-                            condiciones += $" AND {metCom} = '1198'";
-                        }
-                        else if (metodosCompra.Contains("En tienda") && !metodosCompra.Contains("En linea"))
-                        {
-                            condiciones += $" AND {metCom} <> '1198'";
+                            var tiendasExcluidasStr = string.Join(",", todasTiendasConCanalEspecifico.Select(t => $"'{t}'"));
+                            condicionesLista.Add($"{metCom} NOT IN ({tiendasExcluidasStr})");
                         }
                     }
+
+                    // Combinar condiciones con OR si hay múltiples
+                    if (condicionesLista.Any())
+                    {
+                        if (condicionesLista.Count == 1)
+                        {
+                            condiciones += $" AND {condicionesLista[0]}";
+                        }
+                        else
+                        {
+                            var condicionCombinada = string.Join(" OR ", condicionesLista);
+                            condiciones += $" AND ({condicionCombinada})";
+                        }
+                    }
+
                     return condiciones;
                 };
                 // Versión para Pedidos Express
@@ -5510,14 +5563,62 @@ namespace TorreControl.Controllers
                     }
 
                     // Filtro especial para método de compra
-                    if (metodosCompra?.Any() == true)
+                    if (metodosCompra?.Any() != true)
+                        return condiciones;
+
+                    // Convertir a enteros para facilitar el manejo
+                    var idsSeleccionados = metodosCompra.Select(int.Parse).ToList();
+
+                    // Obtener las tiendas que tienen canales específicos asignados
+                    var tiendasConCanal = relCanalVentaTienda
+                        .Where(r => idsSeleccionados.Contains(r.canal_venta_id))
+                        .Select(r => r.tienda_id)
+                        .Distinct()
+                        .ToList();
+
+                    // Obtener canales que NO tienen tiendas específicas asignadas (como el canal 4 "En tienda")
+                    var canalesSinTiendaEspecifica = idsSeleccionados
+                        .Where(id => !relCanalVentaTienda.Any(r => r.canal_venta_id == id))
+                        .ToList();
+
+                    // Construir condiciones
+                    var condicionesLista = new List<string>();
+
+                    // Si hay tiendas con canales específicos, agregar condición IN
+                    if (tiendasConCanal.Any())
                     {
-                        if (metodosCompra.Contains("En tienda") && !metodosCompra.Contains("En linea"))
+                        var tiendasStr = string.Join(",", tiendasConCanal.Select(t => $"'{t}'"));
+                        condicionesLista.Add($"{metCom} IN ({tiendasStr})");
+                    }
+
+                    // Si hay canales sin tiendas específicas, agregar condición NOT IN
+                    if (canalesSinTiendaEspecifica.Any())
+                    {
+                        // Obtener todas las tiendas que SÍ tienen canales específicos asignados
+                        var todasTiendasConCanalEspecifico = relCanalVentaTienda
+                            .Select(r => r.tienda_id)
+                            .Distinct()
+                            .ToList();
+
+                        if (todasTiendasConCanalEspecifico.Any())
                         {
-                            // Usuario solo seleccionó "En tienda" → no mostrar nada
-                            condiciones += " AND 1 = 0";
+                            var tiendasExcluidasStr = string.Join(",", todasTiendasConCanalEspecifico.Select(t => $"'{t}'"));
+                            condicionesLista.Add($"{metCom} NOT IN ({tiendasExcluidasStr})");
                         }
-                        // Si es solo "En línea" o ambos → no se aplica ningún filtro extra
+                    }
+
+                    // Combinar condiciones con OR si hay múltiples
+                    if (condicionesLista.Any())
+                    {
+                        if (condicionesLista.Count == 1)
+                        {
+                            condiciones += $" AND {condicionesLista[0]}";
+                        }
+                        else
+                        {
+                            var condicionCombinada = string.Join(" OR ", condicionesLista);
+                            condiciones += $" AND ({condicionCombinada})";
+                        }
                     }
 
                     return condiciones;
@@ -5532,18 +5633,64 @@ namespace TorreControl.Controllers
                     if (tiendas?.Any() == true)
                         condiciones += $" AND {tiendaCol} IN ({string.Join(",", tiendas)})";
                     // Filtro por método de compra
-                    if (metodosCompra?.Any() == true)
+                    if (metodosCompra?.Any() != true)
+                        return condiciones;
+
+                    // Convertir a enteros para facilitar el manejo
+                    var idsSeleccionados = metodosCompra.Select(int.Parse).ToList();
+
+                    // Obtener las tiendas que tienen canales específicos asignados
+                    var tiendasConCanal = relCanalVentaTienda
+                        .Where(r => idsSeleccionados.Contains(r.canal_venta_id))
+                        .Select(r => r.tienda_id)
+                        .Distinct()
+                        .ToList();
+
+                    // Obtener canales que NO tienen tiendas específicas asignadas (como el canal 4 "En tienda")
+                    var canalesSinTiendaEspecifica = idsSeleccionados
+                        .Where(id => !relCanalVentaTienda.Any(r => r.canal_venta_id == id))
+                        .ToList();
+
+                    // Construir condiciones
+                    var condicionesLista = new List<string>();
+
+                    // Si hay tiendas con canales específicos, agregar condición IN
+                    if (tiendasConCanal.Any())
                     {
-                        if (metodosCompra.Contains("En linea") && !metodosCompra.Contains("En tienda"))
-                        {
-                            condiciones += $" AND {metCom} = '1198'";
-                        }
-                        else if (metodosCompra.Contains("En tienda") && !metodosCompra.Contains("En linea"))
-                        {
-                            condiciones += $" AND {metCom} <> '1198'";
-                        }
-                        // Si contiene ambos, no se agrega ninguna condición
+                        var tiendasStr = string.Join(",", tiendasConCanal.Select(t => $"'{t}'"));
+                        condicionesLista.Add($"{metCom} IN ({tiendasStr})");
                     }
+
+                    // Si hay canales sin tiendas específicas, agregar condición NOT IN
+                    if (canalesSinTiendaEspecifica.Any())
+                    {
+                        // Obtener todas las tiendas que SÍ tienen canales específicos asignados
+                        var todasTiendasConCanalEspecifico = relCanalVentaTienda
+                            .Select(r => r.tienda_id)
+                            .Distinct()
+                            .ToList();
+
+                        if (todasTiendasConCanalEspecifico.Any())
+                        {
+                            var tiendasExcluidasStr = string.Join(",", todasTiendasConCanalEspecifico.Select(t => $"'{t}'"));
+                            condicionesLista.Add($"{metCom} NOT IN ({tiendasExcluidasStr})");
+                        }
+                    }
+
+                    // Combinar condiciones con OR si hay múltiples
+                    if (condicionesLista.Any())
+                    {
+                        if (condicionesLista.Count == 1)
+                        {
+                            condiciones += $" AND {condicionesLista[0]}";
+                        }
+                        else
+                        {
+                            var condicionCombinada = string.Join(" OR ", condicionesLista);
+                            condiciones += $" AND ({condicionCombinada})";
+                        }
+                    }
+
                     return condiciones;
                 };
 

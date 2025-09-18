@@ -21,5 +21,6 @@ namespace TorreControl
         public string error_description { get; set; }
         public string service_response { get; set; }
         public string no_pedido { get; set; }
+        public Nullable<int> store_no { get; set; }
     }
 }

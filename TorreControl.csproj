@@ -286,6 +286,9 @@
     <Compile Include="ATARI_LOCATION_REGION_ZONE_V.cs">
       <DependentUpon>Merch.tt</DependentUpon>
     </Compile>
+    <Compile Include="CanalVentaCatalogo.cs">
+      <DependentUpon>iRoute.tt</DependentUpon>
+    </Compile>
     <Compile Include="CarrierRate.cs">
       <DependentUpon>iPick.tt</DependentUpon>
     </Compile>
@@ -635,6 +638,9 @@
       <DependentUpon>Settings.settings</DependentUpon>
     </Compile>
     <Compile Include="RappiIncidencias.cs">
+      <DependentUpon>iRoute.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Rel_CanalVentaTienda.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
     </Compile>
     <Compile Include="Request.cs">
