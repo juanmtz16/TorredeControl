@@ -15,6 +15,7 @@ namespace TorreControl.Models
         public string EstatusSupplyOrder { get; set; }
         public string TiendaVende { get; set; }
         public string TiendaSurte { get; set; }
+        public string MetodoCompra { get; set; }
         public string MetodoPago { get; set; }
 
         // Datos del cliente

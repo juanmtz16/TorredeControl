@@ -10,6 +10,7 @@ namespace TorreControl.Models
         public string NumeroOrden { get; set; }
         public string Carrier { get; set; }
         public DateTime? FechaCreacion { get; set; }
+        public string MetodoCompra { get; set; }
         public string TiendaVende { get; set; }
         public string TiendaSurte { get; set; }
         public string EstatusCarrier { get; set; }

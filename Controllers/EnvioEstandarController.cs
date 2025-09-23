@@ -697,6 +697,14 @@ namespace TorreControl.Controllers
             var jsonResponse = await response.Content.ReadAsStringAsync();
             var model = JsonConvert.DeserializeObject<VMOrderMagento>(jsonResponse);
 
+            var db = new iRouteEntities();
+            var store_id = db.PedidoHeader_Alterno.Where(w => w.no_pedido == pedido).Select(w => w.externalAff_id).FirstOrDefault();
+            var canal_venta_id = db.Rel_CanalVentaTienda.Where(w => w.tienda_id == store_id).Select(w => (int?)w.canal_venta_id).FirstOrDefault() ?? 4;
+            var nombre_canal = db.CanalVentaCatalogo.Where(w => (w.id == canal_venta_id)).Select(w => w.nombreCanal).FirstOrDefault();
+
+            //model.canal_venta = nombre_canal;
+            ViewBag.CanalVenta = nombre_canal;
+
             return View(model);
         }
         public ActionResult ConsultaOrdenes()

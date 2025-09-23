@@ -18,6 +18,7 @@ namespace TorreControl.Models
         public string TiendaSurte { get; set; }
         public string EstatusSurtido { get; set; }
         public string EstatusGNC { get; set; }
+        public string MetodoCompra { get; set; }
         public string MetodoPago { get; set; }
 
         // Datos del cliente

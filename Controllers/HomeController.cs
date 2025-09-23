@@ -3832,6 +3832,7 @@ namespace TorreControl.Controllers
                                     ELSE 4
                                 END
                         ) AS StatusGNC_estatus_gnc,
+                        CVC.nombreCanal AS MetodoCompra,
 	                    req.SourceId as Request_TiendaVende,
 	                    req.OrderSourceId as Request_TiendaSurte,
                         ss.OrderDate as SupplyOrder_FechaCreacion,
@@ -3893,6 +3894,9 @@ namespace TorreControl.Controllers
                         LEFT JOIN ContadorOrdenes contador_ordenes ON contador_ordenes.ExternalOrderId = so.ExternalOrderId
 	                    LEFT JOIN FechaGuia fg ON fg.RequestId = so.RequestId
 	                    LEFT JOIN MinCarrierRate cr ON cr.RequestId = so.RequestId
+                        LEFT JOIN [BDPROSCSQL01\MSSQLINTERNA].[iRoute].[dbo].[Rel_CanalVentaTienda] RCVT ON RCVT.tienda_id = req.SourceId
+	                    LEFT JOIN [BDPROSCSQL01\MSSQLINTERNA].[iRoute].[dbo].[CanalVentaCatalogo] CVC ON (RCVT.tienda_id IS NOT NULL AND CVC.id = RCVT.canal_venta_id) OR
+		                    (RCVT.tienda_id IS NULL AND CVC.id = 4)
                     WHERE 
                         so.OrderTypeId = 1 
                         AND (
@@ -3933,7 +3937,8 @@ namespace TorreControl.Controllers
                         ph.rappi_order_id AS RappiOrder_Id,
                         lm.description AS Carrier,
                         ep.descripcion AS EstatusOrden,
-                        '1198' AS Tienda_Vende,
+                        CVC.nombreCanal AS MetodoCompra,
+                        CAST(ph.externalAff_id AS VARCHAR) AS Tienda_Vende,
                         ph.id_tienda_origen AS Tienda_Surte,
                         ph.handshake_code AS No_Guia,
                         'Pedido Express' AS Tipo_Servicio,
@@ -3949,6 +3954,9 @@ namespace TorreControl.Controllers
                     LEFT JOIN EstatusPedidoRappi epr ON ut.estatus_rappi = epr.id
                     LEFT JOIN EstatusPedido ep ON ep.id = ph.status_id
                     LEFT JOIN LastMiller lm ON lm.id = 1
+                    LEFT JOIN [dbo].[Rel_CanalVentaTienda] RCVT ON RCVT.tienda_id = ph.externalAff_id
+                    LEFT JOIN [dbo].[CanalVentaCatalogo] CVC ON (RCVT.tienda_id IS NOT NULL AND CVC.id = RCVT.canal_venta_id) OR
+	                    (RCVT.tienda_id IS NULL AND CVC.id = 4)
                     WHERE ph.status_id IN (13,14)
                     and ph.last_update BETWEEN @FechaIni AND @FechaFin
                      ";
@@ -4011,6 +4019,7 @@ namespace TorreControl.Controllers
                     NumeroOrden = x.NumeroOrden,
                     Carrier = x.CarrierSLA_carrier_name,
                     FechaCreacion = x.SupplyOrder_FechaCreacion,
+                    MetodoCompra = x.MetodoCompra,
                     /*Se cambian */
                     TiendaSurte = x.Request_TiendaVende?.ToString(),
                     /* las varibales */
@@ -4029,6 +4038,7 @@ namespace TorreControl.Controllers
                     NumeroOrden = x.NumeroOrden,
                     Carrier = x.Carrier,
                     FechaCreacion = x.FechaCreacion,
+                    MetodoCompra = x.MetodoCompra,
                     TiendaVende = x.Tienda_Vende,
                     TiendaSurte = x.Tienda_Surte.ToString(),
                     EstatusCarrier = x.EstatusOrden,
@@ -4717,6 +4727,7 @@ namespace TorreControl.Controllers
                                 END
                         ) AS EstatusGNC,
                         REPLACE(req.Description, 'PEDIDO ', '') AS Correo,
+                        CVC.nombreCanal AS MetodoCompra,
                         ss.PayMethod AS MetodoPago,
 	                    ed.ExternalId as Correo,
 	                    ed.Name as Cliente,
@@ -4753,6 +4764,9 @@ namespace TorreControl.Controllers
                         LEFT JOIN RelEventCode rec2 ON rec2.EventCode = tsdhl.EventCode
                         LEFT JOIN ContadorOrdenes contador_ordenes ON contador_ordenes.ExternalOrderId = so.ExternalOrderId
 	                    LEFT JOIN ExternalDestination ed ON ed.SupplyOrderId = so.Id
+                        LEFT JOIN [BDPROSCSQL01\MSSQLINTERNA].[iRoute].[dbo].[Rel_CanalVentaTienda] RCVT ON RCVT.tienda_id = req.SourceId
+	                    LEFT JOIN [BDPROSCSQL01\MSSQLINTERNA].[iRoute].[dbo].[CanalVentaCatalogo] CVC ON (RCVT.tienda_id IS NOT NULL AND CVC.id = RCVT.canal_venta_id) OR
+		                    (RCVT.tienda_id IS NULL AND CVC.id = 4)
                     WHERE 
                         so.OrderTypeId = 1 
                         AND so.StatusId in ('1','3','4','5')
@@ -4775,6 +4789,7 @@ namespace TorreControl.Controllers
 	                     sosc.ShortName as EstatusSupplyOrder,
                          prereq.OrderSourceId as TiendaVende,
                          prereq.SourceId as TiendaSurte,
+                         CVC.nombreCanal AS MetodoCompra,
 	                     press.PayMethod AS MetodoPago,
                          preed.ExternalId as Correo,
                          preed.Name as Cliente,
@@ -4793,6 +4808,9 @@ namespace TorreControl.Controllers
                      LEFT JOIN PRERequest prereq ON prereq.Id = preso.RequestId
                      LEFT JOIN PREExternalDestination preed ON preed.SupplyOrderId = preso.Id
                      LEFT JOIN PRERequestErrors prere ON prere.RequestId = prereq.Id
+                     LEFT JOIN [BDPROSCSQL01\MSSQLINTERNA].[iRoute].[dbo].[Rel_CanalVentaTienda] RCVT ON RCVT.tienda_id = prereq.SourceId
+                     LEFT JOIN [BDPROSCSQL01\MSSQLINTERNA].[iRoute].[dbo].[CanalVentaCatalogo] CVC ON (RCVT.tienda_id IS NOT NULL AND CVC.id = RCVT.canal_venta_id) OR
+	                    (RCVT.tienda_id IS NULL AND CVC.id = 4)
                     where ExternalOrderId not in (select ExternalOrderId from SupplyOrder)
                     ";
                     // PENDIENTES EXPRESS
@@ -4806,7 +4824,8 @@ namespace TorreControl.Controllers
                         ph.no_pedido as NumeroOrden,
                         ph.create_date as FechaCreacion,
                         ph.last_update as FechaFinal,
-                        '1198' AS TiendaVende,
+                        CVC.nombreCanal AS MetodoCompra,
+                        CAST(ph.externalAff_id AS VARCHAR) AS TiendaVende,
                         ph.id_tienda_origen AS TiendaSurte,
                         lm.description AS Carrier,
                         'Entrega Express' AS Tipo_Servicio,
@@ -4826,6 +4845,9 @@ namespace TorreControl.Controllers
                         LEFT JOIN EstatusPedidoRappi epr ON epr.id = uer.estatus_rappi
                         LEFT JOIN ExternalDestination ed ON ed.no_pedido = ph.no_pedido
                         LEFT JOIN LastMiller lm ON lm.id = 1
+                        LEFT JOIN [dbo].[Rel_CanalVentaTienda] RCVT ON RCVT.tienda_id = ph.externalAff_id
+                        LEFT JOIN [dbo].[CanalVentaCatalogo] CVC ON (RCVT.tienda_id IS NOT NULL AND CVC.id = RCVT.canal_venta_id) OR
+	                        (RCVT.tienda_id IS NULL AND CVC.id = 4)
                         where ph.status_id = 2
                     ";
                     var ordenesIpick = await db.Database.SqlQuery<VMSinGuia>(queryOrdenIpick).ToListAsync();
