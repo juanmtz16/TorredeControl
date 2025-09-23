@@ -38,6 +38,9 @@
         <EntityTypeShape EntityType="iRouteModel.SLA_Status" Width="1.5" PointX="5.375" PointY="15.75" />
         <EntityTypeShape EntityType="iRouteModel.Carrier_Pickup_SLA_Limit" Width="1.5" PointX="15.375" PointY="3.75" />
         <EntityTypeShape EntityType="iRouteModel.Carrier_By_Store" Width="1.5" PointX="15.375" PointY="7.75" />
+        <EntityTypeShape EntityType="iRouteModel.CanalVentaCatalogo" Width="1.5" PointX="15.375" PointY="10.875" />
+        <EntityTypeShape EntityType="iRouteModel.Rel_CanalVentaTienda" Width="1.5" PointX="17.625" PointY="10.875" />
+        <AssociationConnector Association="iRouteModel.FK_Rel_CanalVentaTienda_canal_venta_id" />
       </Diagram>
     </edmx:Diagrams>
   </edmx:Designer>

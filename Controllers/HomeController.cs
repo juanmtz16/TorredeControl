@@ -4213,12 +4213,39 @@ namespace TorreControl.Controllers
                     }
                 });
 
+                var tareaProductoEcommerce = Task.Run(() =>
+                {
+                    using (var db = new gnc_product_systemEntities())
+                    {
+                        // Convertir sku a int
+                        if (!int.TryParse(sku, out int skuInt))
+                        {
+                            return null; // El sku no es un número válido
+                        }
+
+                        // Buscar producto en ecommerce_product
+                        var ecommerceProduct = db.ecommerce_product
+                            .FirstOrDefault(p => p.product_id == skuInt);
+
+                        if (ecommerceProduct == null)
+                        {
+                            return null;
+                        }
+
+                        // ✅ Llamar directamente al SP desde el contexto
+                        var result = db.getEcommerceProduct(ecommerceProduct.ecommerce_product_id).FirstOrDefault();
+
+                        return result;
+                    }
+                });
+
                 // Esperamos tareas
-                await Task.WhenAll(tareaInventario, tareaInventarioShipping, tareaProducto);
+                await Task.WhenAll(tareaInventario, tareaInventarioShipping, tareaProducto, tareaProductoEcommerce);
 
                 inventario = tareaInventario.Result;
                 var inventarioShipping = tareaInventarioShipping.Result;
                 productoInfo = tareaProducto.Result;
+                var productoEcommerce = tareaProductoEcommerce.Result;
 
                 if (productoInfo == null)
                 {
@@ -4230,7 +4257,8 @@ namespace TorreControl.Controllers
                     success = true,
                     producto = productoInfo,
                     inventario = inventario,
-                    shipping = inventarioShipping
+                    shipping = inventarioShipping,
+                    prodEcom = productoEcommerce
                 }, JsonRequestBehavior.AllowGet);
             }
             catch (Exception ex)

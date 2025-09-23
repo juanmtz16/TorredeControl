@@ -41,5 +41,7 @@ namespace TorreControl
         public string distancia { get; set; }
         public string distancia_lineal { get; set; }
         public Nullable<bool> iConvert_auto { get; set; }
+        public Nullable<bool> DevolucionPOS { get; set; }
+        public int externalAff_id { get; set; }
     }
 }

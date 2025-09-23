@@ -2569,12 +2569,25 @@ namespace TorreControl.Controllers
                     else
                         statusTextEntreg = lista_SLA_status[3].textContent; // Cumplio
 
+                    var canales = dbIroute.CanalVentaCatalogo.ToList();
+                    var tiendaCanal = dbIroute.Rel_CanalVentaTienda.ToList();
+
                     return new ViewModelOrdenes
                     {
                         orden = x.t1.OrderNumber,
                         fecha_orden = x.t1.OrderDate,
-                        metodo_compra = x.t1.MetodoCompra == "En Linea" ? "Compra en linea" :
-                            x.t1.MetodoCompra == "En tienda" ? "Compra en tienda" : x.t1.MetodoCompra,
+                        //metodo_compra = x.t1.MetodoCompra == "En Linea" ? "Compra en linea" :
+                        //    x.t1.MetodoCompra == "En tienda" ? "Compra en tienda" : x.t1.MetodoCompra,
+                        
+                        metodo_compra = tiendaCanal
+                        .Where(tc => tc.tienda_id == (int.TryParse(x.t1.TiendaId, out var tid) ? tid : 0))
+                        .Join(canales,
+                              tc => tc.canal_venta_id,
+                              c => c.id,
+                              (tc, c) => c.nombreCanal)
+                        .FirstOrDefault()
+                        ?? canales.FirstOrDefault(c => c.id == 4)?.nombreCanal, // Canal "En Tienda"
+
                         ciudad_compra = x.t1.Ciudad,
                         tienda_origen = x.t1.TiendaId + " - " + x.t1.Tienda,
                         tienda_surtido = (x.t4?.store_code.ToString() ?? "N/A") + " - " + (x.t4?.description ?? "N/A"),

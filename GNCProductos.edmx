@@ -1,0 +1,380 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+  <!-- EF Runtime content -->
+  <edmx:Runtime>
+    <!-- SSDL content -->
+    <edmx:StorageModels>
+    <Schema Namespace="gnc_product_systemModel.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+        <EntityType Name="ecommerce_product">
+          <Key>
+            <PropertyRef Name="ecommerce_product_id" />
+          </Key>
+          <Property Name="ecommerce_product_id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="product_id" Type="int" Nullable="false" />
+          <Property Name="ecommerce_flag" Type="bit" Nullable="false" />
+          <Property Name="ecommerce_category_id" Type="int" Nullable="false" />
+          <Property Name="ecommerce_subcategory_id" Type="int" Nullable="false" />
+          <Property Name="aditional_ecommerce_category_id" Type="int" Nullable="false" />
+          <Property Name="aditional_ecommerce_subcategory_id" Type="int" Nullable="false" />
+          <Property Name="tradename" Type="nvarchar(max)" />
+          <Property Name="brand" Type="nvarchar" MaxLength="120" />
+          <Property Name="net_content" Type="nvarchar" MaxLength="50" />
+          <Property Name="flavor" Type="nvarchar" MaxLength="120" />
+          <Property Name="ecommerce_url" Type="nvarchar" MaxLength="120" Nullable="false" />
+          <Property Name="how_to_use" Type="nvarchar(max)" />
+          <Property Name="benefits" Type="nvarchar(max)" />
+          <Property Name="ingredients" Type="nvarchar(max)" />
+          <Property Name="caution" Type="nvarchar(max)" />
+          <Property Name="comments" Type="nvarchar(max)" />
+          <Property Name="nutritional_table" Type="nvarchar(max)" />
+          <Property Name="line_1" Type="nvarchar" MaxLength="255" />
+          <Property Name="line_2" Type="nvarchar" MaxLength="255" />
+          <Property Name="line_3" Type="nvarchar" MaxLength="255" />
+          <Property Name="line_4" Type="nvarchar" MaxLength="255" />
+          <Property Name="line_5" Type="nvarchar" MaxLength="255" />
+          <Property Name="line_6" Type="nvarchar" MaxLength="255" />
+          <Property Name="meta_title" Type="nvarchar" MaxLength="120" />
+          <Property Name="meta_keyword" Type="nvarchar" MaxLength="160" />
+          <Property Name="meta_description" Type="nvarchar" MaxLength="160" />
+          <Property Name="product_group_id" Type="int" />
+          <Property Name="video_url_1" Type="nvarchar(max)" />
+          <Property Name="video_url_2" Type="nvarchar(max)" />
+          <Property Name="video_url_3" Type="nvarchar(max)" />
+          <Property Name="note_1" Type="nvarchar" MaxLength="255" />
+          <Property Name="note_2" Type="nvarchar" MaxLength="255" />
+          <Property Name="note_3" Type="nvarchar" MaxLength="255" />
+          <Property Name="info_1" Type="nvarchar(max)" />
+          <Property Name="info_2" Type="nvarchar(max)" />
+          <Property Name="info_3" Type="nvarchar(max)" />
+          <Property Name="site_keywords" Type="nvarchar" MaxLength="255" />
+          <Property Name="user_id" Type="int" />
+          <Property Name="creation_date" Type="datetime" />
+          <Property Name="last_update_date" Type="datetime" />
+          <Property Name="regulatory_status_id" Type="int" />
+          <Property Name="regulatory_user_id" Type="int" />
+          <Property Name="regulatory_approval_date" Type="datetime" />
+          <Property Name="contraindications" Type="nvarchar(max)" />
+        </EntityType>
+        <Function Name="getEcommerceProduct" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="ecommerce_product_id" Type="int" Mode="In" />
+        </Function>
+        <EntityContainer Name="gnc_product_systemModelStoreContainer">
+          <EntitySet Name="ecommerce_product" EntityType="Self.ecommerce_product" Schema="dbo" store:Type="Tables" />
+        </EntityContainer>
+      </Schema></edmx:StorageModels>
+    <!-- CSDL content -->
+    <edmx:ConceptualModels>
+      <Schema Namespace="gnc_product_systemModel" Alias="Self" annotation:UseStrongSpatialTypes="false" xmlns:annotation="http://schemas.microsoft.com/ado/2009/02/edm/annotation" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm">
+        <EntityType Name="ecommerce_product">
+          <Key>
+            <PropertyRef Name="ecommerce_product_id" />
+          </Key>
+          <Property Name="ecommerce_product_id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="product_id" Type="Int32" Nullable="false" />
+          <Property Name="ecommerce_flag" Type="Boolean" Nullable="false" />
+          <Property Name="ecommerce_category_id" Type="Int32" Nullable="false" />
+          <Property Name="ecommerce_subcategory_id" Type="Int32" Nullable="false" />
+          <Property Name="aditional_ecommerce_category_id" Type="Int32" Nullable="false" />
+          <Property Name="aditional_ecommerce_subcategory_id" Type="Int32" Nullable="false" />
+          <Property Name="tradename" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="brand" Type="String" MaxLength="120" FixedLength="false" Unicode="true" />
+          <Property Name="net_content" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="flavor" Type="String" MaxLength="120" FixedLength="false" Unicode="true" />
+          <Property Name="ecommerce_url" Type="String" MaxLength="120" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="how_to_use" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="benefits" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="ingredients" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="caution" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="comments" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="nutritional_table" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="line_1" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="line_2" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="line_3" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="line_4" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="line_5" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="line_6" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="meta_title" Type="String" MaxLength="120" FixedLength="false" Unicode="true" />
+          <Property Name="meta_keyword" Type="String" MaxLength="160" FixedLength="false" Unicode="true" />
+          <Property Name="meta_description" Type="String" MaxLength="160" FixedLength="false" Unicode="true" />
+          <Property Name="product_group_id" Type="Int32" />
+          <Property Name="video_url_1" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="video_url_2" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="video_url_3" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="note_1" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="note_2" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="note_3" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="info_1" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="info_2" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="info_3" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="site_keywords" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="user_id" Type="Int32" />
+          <Property Name="creation_date" Type="DateTime" Precision="3" />
+          <Property Name="last_update_date" Type="DateTime" Precision="3" />
+          <Property Name="regulatory_status_id" Type="Int32" />
+          <Property Name="regulatory_user_id" Type="Int32" />
+          <Property Name="regulatory_approval_date" Type="DateTime" Precision="3" />
+          <Property Name="contraindications" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+        </EntityType>
+        <EntityContainer Name="gnc_product_systemEntities" annotation:LazyLoadingEnabled="true">
+          <EntitySet Name="ecommerce_product" EntityType="Self.ecommerce_product" />
+          <FunctionImport Name="getEcommerceProduct" ReturnType="Collection(gnc_product_systemModel.getEcommerceProduct_Result)">
+          <Parameter Name="ecommerce_product_id" Mode="In" Type="Int32" />
+          </FunctionImport>
+        </EntityContainer>
+        <ComplexType Name="getEcommerceProduct_Result">
+          <Property Type="Int32" Name="ecommerce_product_id" Nullable="false" />
+          <Property Type="Int32" Name="product_id" Nullable="false" />
+          <Property Type="Boolean" Name="ecommerce_flag" Nullable="false" />
+          <Property Type="String" Name="digital_channel_description" Nullable="false" MaxLength="146" />
+          <Property Type="Int32" Name="ecommerce_category_id" Nullable="false" />
+          <Property Type="Int32" Name="ecommerce_subcategory_id" Nullable="false" />
+          <Property Type="Int32" Name="aditional_ecommerce_category_id" Nullable="false" />
+          <Property Type="Int32" Name="aditional_ecommerce_subcategory_id" Nullable="false" />
+          <Property Type="String" Name="tradename" Nullable="true" />
+          <Property Type="String" Name="brand" Nullable="true" MaxLength="120" />
+          <Property Type="String" Name="net_content" Nullable="true" MaxLength="50" />
+          <Property Type="String" Name="flavor" Nullable="true" MaxLength="120" />
+          <Property Type="String" Name="ecommerce_url" Nullable="false" MaxLength="120" />
+          <Property Type="String" Name="how_to_use" Nullable="true" />
+          <Property Type="String" Name="benefits" Nullable="true" />
+          <Property Type="String" Name="ingredients" Nullable="true" />
+          <Property Type="String" Name="caution" Nullable="true" />
+          <Property Type="String" Name="comments" Nullable="true" />
+          <Property Type="String" Name="nutritional_table" Nullable="true" />
+          <Property Type="String" Name="line_1" Nullable="true" MaxLength="255" />
+          <Property Type="String" Name="line_2" Nullable="true" MaxLength="255" />
+          <Property Type="String" Name="line_3" Nullable="true" MaxLength="255" />
+          <Property Type="String" Name="line_4" Nullable="true" MaxLength="255" />
+          <Property Type="String" Name="line_5" Nullable="true" MaxLength="255" />
+          <Property Type="String" Name="line_6" Nullable="true" MaxLength="255" />
+          <Property Type="String" Name="meta_title" Nullable="true" MaxLength="120" />
+          <Property Type="String" Name="meta_keyword" Nullable="true" MaxLength="160" />
+          <Property Type="String" Name="meta_description" Nullable="true" MaxLength="160" />
+          <Property Type="Int32" Name="product_group_id" Nullable="true" />
+          <Property Type="String" Name="video_url_1" Nullable="true" />
+          <Property Type="String" Name="video_url_2" Nullable="true" />
+          <Property Type="String" Name="video_url_3" Nullable="true" />
+          <Property Type="String" Name="note_1" Nullable="true" MaxLength="255" />
+          <Property Type="String" Name="note_2" Nullable="true" MaxLength="255" />
+          <Property Type="String" Name="note_3" Nullable="true" MaxLength="255" />
+          <Property Type="String" Name="info_1" Nullable="true" />
+          <Property Type="String" Name="info_2" Nullable="true" />
+          <Property Type="String" Name="info_3" Nullable="true" />
+          <Property Type="String" Name="site_keywords" Nullable="true" MaxLength="255" />
+          <Property Type="Int32" Name="user_id" Nullable="true" />
+          <Property Type="DateTime" Name="creation_date" Nullable="true" Precision="23" />
+          <Property Type="DateTime" Name="last_update_date" Nullable="true" Precision="23" />
+          <Property Type="Int32" Name="regulatory_status_id" Nullable="true" />
+          <Property Type="Int32" Name="regulatory_user_id" Nullable="true" />
+          <Property Type="DateTime" Name="regulatory_approval_date" Nullable="true" Precision="23" />
+          <Property Type="Int32" Name="marketplace_product_id" Nullable="true" />
+          <Property Type="Int32" Name="mp_ecommerce_product_id" Nullable="true" />
+          <Property Type="String" Name="recuento_unidades" Nullable="true" MaxLength="300" />
+          <Property Type="Int32" Name="contiene_liquido" Nullable="true" />
+          <Property Type="String" Name="estado_producto" Nullable="true" MaxLength="300" />
+          <Property Type="String" Name="ingrediente_activo" Nullable="true" MaxLength="500" />
+          <Property Type="DateTime" Name="fecha_expiracion_registro_sanitario" Nullable="true" />
+          <Property Type="String" Name="registro_sanitario" Nullable="true" MaxLength="300" />
+          <Property Type="DateTime" Name="fecha_expiracion" Nullable="true" />
+          <Property Type="Int32" Name="es_producto_fecha_expiracion" Nullable="true" />
+          <Property Type="String" Name="tipo_caducidad_producto" Nullable="true" MaxLength="300" />
+          <Property Type="String" Name="precio_oferta" Nullable="true" MaxLength="300" />
+          <Property Type="DateTime" Name="fecha_inicio_oferta" Nullable="true" />
+          <Property Type="DateTime" Name="fecha_fin_oferta" Nullable="true" />
+          <Property Type="String" Name="cantidad_maxima_pedido" Nullable="true" MaxLength="300" />
+          <Property Type="String" Name="imagen_lado_a" Nullable="true" MaxLength="300" />
+          <Property Type="String" Name="imagen_lado_b" Nullable="true" MaxLength="300" />
+          <Property Type="String" Name="imagen_lado_c" Nullable="true" MaxLength="300" />
+          <Property Type="String" Name="imagen_lado_d" Nullable="true" MaxLength="300" />
+          <Property Type="String" Name="imagen_lado_e" Nullable="true" MaxLength="300" />
+          <Property Type="String" Name="imagen_lado_f" Nullable="true" MaxLength="300" />
+          <Property Type="String" Name="terminos_busqueda" Nullable="true" />
+          <Property Type="Int32" Name="amazon_category_id" Nullable="true" />
+          <Property Type="Int32" Name="mercadolibre_category_id" Nullable="true" />
+          <Property Type="Int32" Name="complementary_1_product_id" Nullable="true" />
+          <Property Type="Int32" Name="complementary_2_product_id" Nullable="true" />
+          <Property Type="Int32" Name="complementary_3_product_id" Nullable="true" />
+          <Property Type="Int32" Name="complementary_4_product_id" Nullable="true" />
+          <Property Type="Int32" Name="complementary_5_product_id" Nullable="true" />
+          <Property Type="Int32" Name="substitute_1_product_id" Nullable="true" />
+          <Property Type="Int32" Name="substitute_2_product_id" Nullable="true" />
+          <Property Type="Int32" Name="substitute_3_product_id" Nullable="true" />
+          <Property Type="Int32" Name="substitute_4_product_id" Nullable="true" />
+          <Property Type="Int32" Name="substitute_5_product_id" Nullable="true" />
+          <Property Type="Int32" Name="related_1_product_id" Nullable="true" />
+          <Property Type="Int32" Name="related_2_product_id" Nullable="true" />
+          <Property Type="Int32" Name="related_3_product_id" Nullable="true" />
+          <Property Type="Int32" Name="related_4_product_id" Nullable="true" />
+          <Property Type="Int32" Name="related_5_product_id" Nullable="true" />
+        </ComplexType>
+      </Schema>
+    </edmx:ConceptualModels>
+    <!-- C-S mapping content -->
+    <edmx:Mappings>
+      <Mapping Space="C-S" xmlns="http://schemas.microsoft.com/ado/2009/11/mapping/cs">
+        <EntityContainerMapping StorageEntityContainer="gnc_product_systemModelStoreContainer" CdmEntityContainer="gnc_product_systemEntities">
+          <EntitySetMapping Name="ecommerce_product">
+            <EntityTypeMapping TypeName="gnc_product_systemModel.ecommerce_product">
+              <MappingFragment StoreEntitySet="ecommerce_product">
+                <ScalarProperty Name="ecommerce_product_id" ColumnName="ecommerce_product_id" />
+                <ScalarProperty Name="product_id" ColumnName="product_id" />
+                <ScalarProperty Name="ecommerce_flag" ColumnName="ecommerce_flag" />
+                <ScalarProperty Name="ecommerce_category_id" ColumnName="ecommerce_category_id" />
+                <ScalarProperty Name="ecommerce_subcategory_id" ColumnName="ecommerce_subcategory_id" />
+                <ScalarProperty Name="aditional_ecommerce_category_id" ColumnName="aditional_ecommerce_category_id" />
+                <ScalarProperty Name="aditional_ecommerce_subcategory_id" ColumnName="aditional_ecommerce_subcategory_id" />
+                <ScalarProperty Name="tradename" ColumnName="tradename" />
+                <ScalarProperty Name="brand" ColumnName="brand" />
+                <ScalarProperty Name="net_content" ColumnName="net_content" />
+                <ScalarProperty Name="flavor" ColumnName="flavor" />
+                <ScalarProperty Name="ecommerce_url" ColumnName="ecommerce_url" />
+                <ScalarProperty Name="how_to_use" ColumnName="how_to_use" />
+                <ScalarProperty Name="benefits" ColumnName="benefits" />
+                <ScalarProperty Name="ingredients" ColumnName="ingredients" />
+                <ScalarProperty Name="caution" ColumnName="caution" />
+                <ScalarProperty Name="comments" ColumnName="comments" />
+                <ScalarProperty Name="nutritional_table" ColumnName="nutritional_table" />
+                <ScalarProperty Name="line_1" ColumnName="line_1" />
+                <ScalarProperty Name="line_2" ColumnName="line_2" />
+                <ScalarProperty Name="line_3" ColumnName="line_3" />
+                <ScalarProperty Name="line_4" ColumnName="line_4" />
+                <ScalarProperty Name="line_5" ColumnName="line_5" />
+                <ScalarProperty Name="line_6" ColumnName="line_6" />
+                <ScalarProperty Name="meta_title" ColumnName="meta_title" />
+                <ScalarProperty Name="meta_keyword" ColumnName="meta_keyword" />
+                <ScalarProperty Name="meta_description" ColumnName="meta_description" />
+                <ScalarProperty Name="product_group_id" ColumnName="product_group_id" />
+                <ScalarProperty Name="video_url_1" ColumnName="video_url_1" />
+                <ScalarProperty Name="video_url_2" ColumnName="video_url_2" />
+                <ScalarProperty Name="video_url_3" ColumnName="video_url_3" />
+                <ScalarProperty Name="note_1" ColumnName="note_1" />
+                <ScalarProperty Name="note_2" ColumnName="note_2" />
+                <ScalarProperty Name="note_3" ColumnName="note_3" />
+                <ScalarProperty Name="info_1" ColumnName="info_1" />
+                <ScalarProperty Name="info_2" ColumnName="info_2" />
+                <ScalarProperty Name="info_3" ColumnName="info_3" />
+                <ScalarProperty Name="site_keywords" ColumnName="site_keywords" />
+                <ScalarProperty Name="user_id" ColumnName="user_id" />
+                <ScalarProperty Name="creation_date" ColumnName="creation_date" />
+                <ScalarProperty Name="last_update_date" ColumnName="last_update_date" />
+                <ScalarProperty Name="regulatory_status_id" ColumnName="regulatory_status_id" />
+                <ScalarProperty Name="regulatory_user_id" ColumnName="regulatory_user_id" />
+                <ScalarProperty Name="regulatory_approval_date" ColumnName="regulatory_approval_date" />
+                <ScalarProperty Name="contraindications" ColumnName="contraindications" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <FunctionImportMapping FunctionImportName="getEcommerceProduct" FunctionName="gnc_product_systemModel.Store.getEcommerceProduct">
+            <ResultMapping>
+              <ComplexTypeMapping TypeName="gnc_product_systemModel.getEcommerceProduct_Result">
+                <ScalarProperty Name="ecommerce_product_id" ColumnName="ecommerce_product_id" />
+                <ScalarProperty Name="product_id" ColumnName="product_id" />
+                <ScalarProperty Name="ecommerce_flag" ColumnName="ecommerce_flag" />
+                <ScalarProperty Name="digital_channel_description" ColumnName="digital_channel_description" />
+                <ScalarProperty Name="ecommerce_category_id" ColumnName="ecommerce_category_id" />
+                <ScalarProperty Name="ecommerce_subcategory_id" ColumnName="ecommerce_subcategory_id" />
+                <ScalarProperty Name="aditional_ecommerce_category_id" ColumnName="aditional_ecommerce_category_id" />
+                <ScalarProperty Name="aditional_ecommerce_subcategory_id" ColumnName="aditional_ecommerce_subcategory_id" />
+                <ScalarProperty Name="tradename" ColumnName="tradename" />
+                <ScalarProperty Name="brand" ColumnName="brand" />
+                <ScalarProperty Name="net_content" ColumnName="net_content" />
+                <ScalarProperty Name="flavor" ColumnName="flavor" />
+                <ScalarProperty Name="ecommerce_url" ColumnName="ecommerce_url" />
+                <ScalarProperty Name="how_to_use" ColumnName="how_to_use" />
+                <ScalarProperty Name="benefits" ColumnName="benefits" />
+                <ScalarProperty Name="ingredients" ColumnName="ingredients" />
+                <ScalarProperty Name="caution" ColumnName="caution" />
+                <ScalarProperty Name="comments" ColumnName="comments" />
+                <ScalarProperty Name="nutritional_table" ColumnName="nutritional_table" />
+                <ScalarProperty Name="line_1" ColumnName="line_1" />
+                <ScalarProperty Name="line_2" ColumnName="line_2" />
+                <ScalarProperty Name="line_3" ColumnName="line_3" />
+                <ScalarProperty Name="line_4" ColumnName="line_4" />
+                <ScalarProperty Name="line_5" ColumnName="line_5" />
+                <ScalarProperty Name="line_6" ColumnName="line_6" />
+                <ScalarProperty Name="meta_title" ColumnName="meta_title" />
+                <ScalarProperty Name="meta_keyword" ColumnName="meta_keyword" />
+                <ScalarProperty Name="meta_description" ColumnName="meta_description" />
+                <ScalarProperty Name="product_group_id" ColumnName="product_group_id" />
+                <ScalarProperty Name="video_url_1" ColumnName="video_url_1" />
+                <ScalarProperty Name="video_url_2" ColumnName="video_url_2" />
+                <ScalarProperty Name="video_url_3" ColumnName="video_url_3" />
+                <ScalarProperty Name="note_1" ColumnName="note_1" />
+                <ScalarProperty Name="note_2" ColumnName="note_2" />
+                <ScalarProperty Name="note_3" ColumnName="note_3" />
+                <ScalarProperty Name="info_1" ColumnName="info_1" />
+                <ScalarProperty Name="info_2" ColumnName="info_2" />
+                <ScalarProperty Name="info_3" ColumnName="info_3" />
+                <ScalarProperty Name="site_keywords" ColumnName="site_keywords" />
+                <ScalarProperty Name="user_id" ColumnName="user_id" />
+                <ScalarProperty Name="creation_date" ColumnName="creation_date" />
+                <ScalarProperty Name="last_update_date" ColumnName="last_update_date" />
+                <ScalarProperty Name="regulatory_status_id" ColumnName="regulatory_status_id" />
+                <ScalarProperty Name="regulatory_user_id" ColumnName="regulatory_user_id" />
+                <ScalarProperty Name="regulatory_approval_date" ColumnName="regulatory_approval_date" />
+                <ScalarProperty Name="marketplace_product_id" ColumnName="marketplace_product_id" />
+                <ScalarProperty Name="mp_ecommerce_product_id" ColumnName="mp_ecommerce_product_id" />
+                <ScalarProperty Name="recuento_unidades" ColumnName="recuento_unidades" />
+                <ScalarProperty Name="contiene_liquido" ColumnName="contiene_liquido" />
+                <ScalarProperty Name="estado_producto" ColumnName="estado_producto" />
+                <ScalarProperty Name="ingrediente_activo" ColumnName="ingrediente_activo" />
+                <ScalarProperty Name="fecha_expiracion_registro_sanitario" ColumnName="fecha_expiracion_registro_sanitario" />
+                <ScalarProperty Name="registro_sanitario" ColumnName="registro_sanitario" />
+                <ScalarProperty Name="fecha_expiracion" ColumnName="fecha_expiracion" />
+                <ScalarProperty Name="es_producto_fecha_expiracion" ColumnName="es_producto_fecha_expiracion" />
+                <ScalarProperty Name="tipo_caducidad_producto" ColumnName="tipo_caducidad_producto" />
+                <ScalarProperty Name="precio_oferta" ColumnName="precio_oferta" />
+                <ScalarProperty Name="fecha_inicio_oferta" ColumnName="fecha_inicio_oferta" />
+                <ScalarProperty Name="fecha_fin_oferta" ColumnName="fecha_fin_oferta" />
+                <ScalarProperty Name="cantidad_maxima_pedido" ColumnName="cantidad_maxima_pedido" />
+                <ScalarProperty Name="imagen_lado_a" ColumnName="imagen_lado_a" />
+                <ScalarProperty Name="imagen_lado_b" ColumnName="imagen_lado_b" />
+                <ScalarProperty Name="imagen_lado_c" ColumnName="imagen_lado_c" />
+                <ScalarProperty Name="imagen_lado_d" ColumnName="imagen_lado_d" />
+                <ScalarProperty Name="imagen_lado_e" ColumnName="imagen_lado_e" />
+                <ScalarProperty Name="imagen_lado_f" ColumnName="imagen_lado_f" />
+                <ScalarProperty Name="terminos_busqueda" ColumnName="terminos_busqueda" />
+                <ScalarProperty Name="amazon_category_id" ColumnName="amazon_category_id" />
+                <ScalarProperty Name="mercadolibre_category_id" ColumnName="mercadolibre_category_id" />
+                <ScalarProperty Name="complementary_1_product_id" ColumnName="complementary_1_product_id" />
+                <ScalarProperty Name="complementary_2_product_id" ColumnName="complementary_2_product_id" />
+                <ScalarProperty Name="complementary_3_product_id" ColumnName="complementary_3_product_id" />
+                <ScalarProperty Name="complementary_4_product_id" ColumnName="complementary_4_product_id" />
+                <ScalarProperty Name="complementary_5_product_id" ColumnName="complementary_5_product_id" />
+                <ScalarProperty Name="substitute_1_product_id" ColumnName="substitute_1_product_id" />
+                <ScalarProperty Name="substitute_2_product_id" ColumnName="substitute_2_product_id" />
+                <ScalarProperty Name="substitute_3_product_id" ColumnName="substitute_3_product_id" />
+                <ScalarProperty Name="substitute_4_product_id" ColumnName="substitute_4_product_id" />
+                <ScalarProperty Name="substitute_5_product_id" ColumnName="substitute_5_product_id" />
+                <ScalarProperty Name="related_1_product_id" ColumnName="related_1_product_id" />
+                <ScalarProperty Name="related_2_product_id" ColumnName="related_2_product_id" />
+                <ScalarProperty Name="related_3_product_id" ColumnName="related_3_product_id" />
+                <ScalarProperty Name="related_4_product_id" ColumnName="related_4_product_id" />
+                <ScalarProperty Name="related_5_product_id" ColumnName="related_5_product_id" />
+              </ComplexTypeMapping>
+            </ResultMapping>
+          </FunctionImportMapping>
+        </EntityContainerMapping>
+      </Mapping>
+    </edmx:Mappings>
+  </edmx:Runtime>
+  <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <Connection>
+      <DesignerInfoPropertySet>
+        <DesignerProperty Name="MetadataArtifactProcessing" Value="EmbedInOutputAssembly" />
+      </DesignerInfoPropertySet>
+    </Connection>
+    <Options>
+      <DesignerInfoPropertySet>
+        <DesignerProperty Name="ValidateOnBuild" Value="true" />
+        <DesignerProperty Name="EnablePluralization" Value="false" />
+        <DesignerProperty Name="IncludeForeignKeysInModel" Value="true" />
+        <DesignerProperty Name="UseLegacyProvider" Value="false" />
+        <DesignerProperty Name="CodeGenerationStrategy" Value="Ninguno" />
+      </DesignerInfoPropertySet>
+    </Options>
+    <!-- Diagram content (shape and connector positions) -->
+    <Diagrams></Diagrams>
+  </Designer>
+</edmx:Edmx>

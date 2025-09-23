@@ -286,6 +286,9 @@
     <Compile Include="ATARI_LOCATION_REGION_ZONE_V.cs">
       <DependentUpon>Merch.tt</DependentUpon>
     </Compile>
+    <Compile Include="CanalVentaCatalogo.cs">
+      <DependentUpon>iRoute.tt</DependentUpon>
+    </Compile>
     <Compile Include="CarrierRate.cs">
       <DependentUpon>iPick.tt</DependentUpon>
     </Compile>
@@ -320,6 +323,27 @@
     <Compile Include="Controllers\HomeController.cs" />
     <Compile Include="Controllers\iDelivery2Controller.cs" />
     <Compile Include="Controllers\InventarioController.cs" />
+    <Compile Include="ecommerce_product.cs">
+      <DependentUpon>GNCProductos.tt</DependentUpon>
+    </Compile>
+    <Compile Include="getEcommerceProduct_Result.cs">
+      <DependentUpon>GNCProductos.tt</DependentUpon>
+    </Compile>
+    <Compile Include="GNCProductos.Context.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>GNCProductos.Context.tt</DependentUpon>
+    </Compile>
+    <Compile Include="GNCProductos.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>GNCProductos.tt</DependentUpon>
+    </Compile>
+    <Compile Include="GNCProductos.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>GNCProductos.edmx</DependentUpon>
+    </Compile>
     <Compile Include="Models\InventarioFiltro.cs" />
     <Compile Include="Controllers\RecogerTiendaController.cs" />
     <Compile Include="Controllers\Serializer.cs" />
@@ -636,6 +660,9 @@
       <DependentUpon>Settings.settings</DependentUpon>
     </Compile>
     <Compile Include="RappiIncidencias.cs">
+      <DependentUpon>iRoute.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Rel_CanalVentaTienda.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
     </Compile>
     <Compile Include="Request.cs">
@@ -4787,6 +4814,16 @@
     <Content Include="favicon.ico" />
     <Content Include="Global.asax" />
     <Content Include="Content\Site.css" />
+    <Content Include="GNCProductos.Context.tt">
+      <Generator>TextTemplatingFileGenerator</Generator>
+      <DependentUpon>GNCProductos.edmx</DependentUpon>
+      <LastGenOutput>GNCProductos.Context.cs</LastGenOutput>
+    </Content>
+    <Content Include="GNCProductos.tt">
+      <Generator>TextTemplatingFileGenerator</Generator>
+      <DependentUpon>GNCProductos.edmx</DependentUpon>
+      <LastGenOutput>GNCProductos.cs</LastGenOutput>
+    </Content>
     <Content Include="iPick.Context.tt">
       <Generator>TextTemplatingFileGenerator</Generator>
       <LastGenOutput>iPick.Context.cs</LastGenOutput>
@@ -4993,6 +5030,13 @@
     </EntityDeploy>
     <Content Include="crmEntity.edmx.diagram">
       <DependentUpon>crmEntity.edmx</DependentUpon>
+    </Content>
+    <EntityDeploy Include="GNCProductos.edmx">
+      <Generator>EntityModelCodeGenerator</Generator>
+      <LastGenOutput>GNCProductos.Designer.cs</LastGenOutput>
+    </EntityDeploy>
+    <Content Include="GNCProductos.edmx.diagram">
+      <DependentUpon>GNCProductos.edmx</DependentUpon>
     </Content>
     <None Include="Properties\Settings.settings">
       <Generator>SettingsSingleFileGenerator</Generator>

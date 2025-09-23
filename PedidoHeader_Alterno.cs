@@ -29,5 +29,6 @@ namespace TorreControl
         public string file_xml { get; set; }
         public string distancia { get; set; }
         public string distancia_lineal { get; set; }
+        public int externalAff_id { get; set; }
     }
 }

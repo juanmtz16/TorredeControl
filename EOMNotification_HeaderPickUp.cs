@@ -17,7 +17,6 @@ namespace TorreControl
         public int Id { get; set; }
         public string OrderNumber { get; set; }
         public Nullable<System.DateTime> OrderDate { get; set; }
-        public string MetodoCompra { get; set; }
         public string TiendaId { get; set; }
         public string Tienda { get; set; }
         public string NombreCliente { get; set; }

@@ -34,9 +34,10 @@ advertencia 6002: La tabla o vista 'EOMNotify.dbo.EOMNotification_Detail' no tie
           <Property Name="item_price" Type="float" Nullable="false" />
           <Property Name="item_status_id" Type="varchar" MaxLength="50" Nullable="false" />
           <Property Name="item_status_description" Type="varchar" MaxLength="50" Nullable="false" />
-          <Property Name="fecha_creacion" Type="datetime" />
+          <Property Name="fecha_creacion" Type="date" />
           <Property Name="fecha_modificacion" Type="date" />
           <Property Name="item_id" Type="numeric" Precision="18" Scale="0" />
+          <Property Name="row_creationdate" Type="datetime" />
         </EntityType>
         <!--Errores durante la generación:
 advertencia 6002: La tabla o vista 'EOMNotify.dbo.EOMNotification_Header' no tiene definida ninguna clave principal. Se ha inferido la clave y la definición se creado como una vista o tabla de solo lectura.-->
@@ -56,8 +57,8 @@ advertencia 6002: La tabla o vista 'EOMNotify.dbo.EOMNotification_Header' no tie
           <Property Name="order_id" Type="varchar" MaxLength="50" Nullable="false" />
           <Property Name="orden_number" Type="varchar" MaxLength="50" Nullable="false" />
           <Property Name="order_type" Type="varchar" MaxLength="50" Nullable="false" />
-          <Property Name="transaction_date" Type="date" />
-          <Property Name="order_date" Type="date" />
+          <Property Name="transaction_date" Type="datetime" />
+          <Property Name="order_date" Type="datetime" />
           <Property Name="OrderStatus" Type="varchar" MaxLength="50" Nullable="false" />
           <Property Name="affiliate_externalid" Type="varchar" MaxLength="50" Nullable="false" />
           <Property Name="order_total" Type="float" Nullable="false" />
@@ -67,6 +68,7 @@ advertencia 6002: La tabla o vista 'EOMNotify.dbo.EOMNotification_Header' no tie
           <Property Name="customer_lastname" Type="varchar" MaxLength="50" Nullable="false" />
           <Property Name="fecha_creacion" Type="datetime" />
           <Property Name="fecha_modificacion" Type="date" />
+          <Property Name="row_creationdate" Type="datetime" />
         </EntityType>
         <EntityType Name="EOMNotification_HeaderPickUp">
           <Key>
@@ -75,19 +77,18 @@ advertencia 6002: La tabla o vista 'EOMNotify.dbo.EOMNotification_Header' no tie
           <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
           <Property Name="OrderNumber" Type="varchar" MaxLength="50" />
           <Property Name="OrderDate" Type="datetime" />
-          <Property Name="MetodoCompra" Type="varchar" MaxLength="50" />
           <Property Name="TiendaId" Type="varchar" MaxLength="50" />
-          <Property Name="Tienda" Type="varchar" MaxLength="50" />
-          <Property Name="NombreCliente" Type="varchar" MaxLength="50" />
-          <Property Name="ApellidoCliente" Type="varchar" MaxLength="50" />
-          <Property Name="Direccion1" Type="varchar" MaxLength="100" />
-          <Property Name="Direccion2" Type="varchar" MaxLength="100" />
-          <Property Name="Ciudad" Type="varchar" MaxLength="50" />
-          <Property Name="Estado" Type="varchar" MaxLength="50" />
+          <Property Name="Tienda" Type="varchar" MaxLength="100" />
+          <Property Name="NombreCliente" Type="varchar" MaxLength="100" />
+          <Property Name="ApellidoCliente" Type="varchar" MaxLength="100" />
+          <Property Name="Direccion1" Type="varchar" MaxLength="255" />
+          <Property Name="Direccion2" Type="varchar" MaxLength="255" />
+          <Property Name="Ciudad" Type="varchar" MaxLength="100" />
+          <Property Name="Estado" Type="varchar" MaxLength="100" />
           <Property Name="CodigoPostal" Type="varchar" MaxLength="20" />
-          <Property Name="Pais" Type="varchar" MaxLength="50" />
+          <Property Name="Pais" Type="varchar" MaxLength="100" />
           <Property Name="TelefonoCliente" Type="varchar" MaxLength="50" />
-          <Property Name="CorreoCliente" Type="varchar" MaxLength="50" />
+          <Property Name="CorreoCliente" Type="varchar" MaxLength="100" />
           <Property Name="MetodoPago" Type="varchar" MaxLength="50" />
           <Property Name="MetodoEntrega" Type="varchar" MaxLength="50" />
           <Property Name="TotalPiezas" Type="int" />
@@ -128,7 +129,8 @@ advertencia 6002: La tabla o vista 'EOMNotify.dbo.EOMNotification_Header' no tie
     [EOMNotification_Detail].[item_status_description] AS [item_status_description], 
     [EOMNotification_Detail].[fecha_creacion] AS [fecha_creacion], 
     [EOMNotification_Detail].[fecha_modificacion] AS [fecha_modificacion], 
-    [EOMNotification_Detail].[item_id] AS [item_id]
+    [EOMNotification_Detail].[item_id] AS [item_id], 
+    [EOMNotification_Detail].[row_creationdate] AS [row_creationdate]
     FROM [dbo].[EOMNotification_Detail] AS [EOMNotification_Detail]</DefiningQuery>
           </EntitySet>
           <EntitySet Name="EOMNotification_Header" EntityType="Self.EOMNotification_Header" store:Type="Tables" store:Schema="dbo">
@@ -146,7 +148,8 @@ advertencia 6002: La tabla o vista 'EOMNotify.dbo.EOMNotification_Header' no tie
     [EOMNotification_Header].[customer_firstname] AS [customer_firstname], 
     [EOMNotification_Header].[customer_lastname] AS [customer_lastname], 
     [EOMNotification_Header].[fecha_creacion] AS [fecha_creacion], 
-    [EOMNotification_Header].[fecha_modificacion] AS [fecha_modificacion]
+    [EOMNotification_Header].[fecha_modificacion] AS [fecha_modificacion], 
+    [EOMNotification_Header].[row_creationdate] AS [row_creationdate]
     FROM [dbo].[EOMNotification_Header] AS [EOMNotification_Header]</DefiningQuery>
           </EntitySet>
         </EntityContainer>
@@ -181,9 +184,10 @@ advertencia 6002: La tabla o vista 'EOMNotify.dbo.EOMNotification_Header' no tie
           <Property Name="item_price" Type="Double" Nullable="false" />
           <Property Name="item_status_id" Type="String" MaxLength="50" FixedLength="false" Unicode="false" Nullable="false" />
           <Property Name="item_status_description" Type="String" MaxLength="50" FixedLength="false" Unicode="false" Nullable="false" />
-          <Property Name="fecha_creacion" Type="DateTime" Precision="3" />
+          <Property Name="fecha_creacion" Type="DateTime" Precision="0" />
           <Property Name="fecha_modificacion" Type="DateTime" Precision="0" />
           <Property Name="item_id" Type="Decimal" Precision="18" Scale="0" />
+          <Property Name="row_creationdate" Type="DateTime" Precision="3" />
         </EntityType>
         <EntityType Name="EOMNotification_Header">
           <Key>
@@ -201,8 +205,8 @@ advertencia 6002: La tabla o vista 'EOMNotify.dbo.EOMNotification_Header' no tie
           <Property Name="order_id" Type="String" MaxLength="50" FixedLength="false" Unicode="false" Nullable="false" />
           <Property Name="orden_number" Type="String" MaxLength="50" FixedLength="false" Unicode="false" Nullable="false" />
           <Property Name="order_type" Type="String" MaxLength="50" FixedLength="false" Unicode="false" Nullable="false" />
-          <Property Name="transaction_date" Type="DateTime" Precision="0" />
-          <Property Name="order_date" Type="DateTime" Precision="0" />
+          <Property Name="transaction_date" Type="DateTime" Precision="3" />
+          <Property Name="order_date" Type="DateTime" Precision="3" />
           <Property Name="OrderStatus" Type="String" MaxLength="50" FixedLength="false" Unicode="false" Nullable="false" />
           <Property Name="affiliate_externalid" Type="String" MaxLength="50" FixedLength="false" Unicode="false" Nullable="false" />
           <Property Name="order_total" Type="Double" Nullable="false" />
@@ -212,6 +216,7 @@ advertencia 6002: La tabla o vista 'EOMNotify.dbo.EOMNotification_Header' no tie
           <Property Name="customer_lastname" Type="String" MaxLength="50" FixedLength="false" Unicode="false" Nullable="false" />
           <Property Name="fecha_creacion" Type="DateTime" Precision="3" />
           <Property Name="fecha_modificacion" Type="DateTime" Precision="0" />
+          <Property Name="row_creationdate" Type="DateTime" Precision="3" />
         </EntityType>
         <EntityContainer Name="EOMNotifyEntities" annotation:LazyLoadingEnabled="true">
           <EntitySet Name="EOMNotification_Detail" EntityType="Self.EOMNotification_Detail" />
@@ -262,19 +267,18 @@ advertencia 6002: La tabla o vista 'EOMNotify.dbo.EOMNotification_Header' no tie
           <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
           <Property Name="OrderNumber" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
           <Property Name="OrderDate" Type="DateTime" Precision="3" />
-          <Property Name="MetodoCompra" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
           <Property Name="TiendaId" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
-          <Property Name="Tienda" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
-          <Property Name="NombreCliente" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
-          <Property Name="ApellidoCliente" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
-          <Property Name="Direccion1" Type="String" MaxLength="100" FixedLength="false" Unicode="false" />
-          <Property Name="Direccion2" Type="String" MaxLength="100" FixedLength="false" Unicode="false" />
-          <Property Name="Ciudad" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
-          <Property Name="Estado" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+          <Property Name="Tienda" Type="String" MaxLength="100" FixedLength="false" Unicode="false" />
+          <Property Name="NombreCliente" Type="String" MaxLength="100" FixedLength="false" Unicode="false" />
+          <Property Name="ApellidoCliente" Type="String" MaxLength="100" FixedLength="false" Unicode="false" />
+          <Property Name="Direccion1" Type="String" MaxLength="255" FixedLength="false" Unicode="false" />
+          <Property Name="Direccion2" Type="String" MaxLength="255" FixedLength="false" Unicode="false" />
+          <Property Name="Ciudad" Type="String" MaxLength="100" FixedLength="false" Unicode="false" />
+          <Property Name="Estado" Type="String" MaxLength="100" FixedLength="false" Unicode="false" />
           <Property Name="CodigoPostal" Type="String" MaxLength="20" FixedLength="false" Unicode="false" />
-          <Property Name="Pais" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+          <Property Name="Pais" Type="String" MaxLength="100" FixedLength="false" Unicode="false" />
           <Property Name="TelefonoCliente" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
-          <Property Name="CorreoCliente" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+          <Property Name="CorreoCliente" Type="String" MaxLength="100" FixedLength="false" Unicode="false" />
           <Property Name="MetodoPago" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
           <Property Name="MetodoEntrega" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
           <Property Name="TotalPiezas" Type="Int32" />
@@ -308,6 +312,7 @@ advertencia 6002: La tabla o vista 'EOMNotify.dbo.EOMNotification_Header' no tie
           <EntitySetMapping Name="EOMNotification_Detail">
             <EntityTypeMapping TypeName="EOMNotifyModel.EOMNotification_Detail">
               <MappingFragment StoreEntitySet="EOMNotification_Detail">
+                <ScalarProperty Name="row_creationdate" ColumnName="row_creationdate" />
                 <ScalarProperty Name="order_number" ColumnName="order_number" />
                 <ScalarProperty Name="order_item_type" ColumnName="order_item_type" />
                 <ScalarProperty Name="quantity" ColumnName="quantity" />
@@ -329,6 +334,7 @@ advertencia 6002: La tabla o vista 'EOMNotify.dbo.EOMNotification_Header' no tie
           <EntitySetMapping Name="EOMNotification_Header">
             <EntityTypeMapping TypeName="EOMNotifyModel.EOMNotification_Header">
               <MappingFragment StoreEntitySet="EOMNotification_Header">
+                <ScalarProperty Name="row_creationdate" ColumnName="row_creationdate" />
                 <ScalarProperty Name="order_id" ColumnName="order_id" />
                 <ScalarProperty Name="orden_number" ColumnName="orden_number" />
                 <ScalarProperty Name="order_type" ColumnName="order_type" />
@@ -393,7 +399,6 @@ advertencia 6002: La tabla o vista 'EOMNotify.dbo.EOMNotification_Header' no tie
                 <ScalarProperty Name="NombreCliente" ColumnName="NombreCliente" />
                 <ScalarProperty Name="Tienda" ColumnName="Tienda" />
                 <ScalarProperty Name="TiendaId" ColumnName="TiendaId" />
-                <ScalarProperty Name="MetodoCompra" ColumnName="MetodoCompra" />
                 <ScalarProperty Name="OrderDate" ColumnName="OrderDate" />
                 <ScalarProperty Name="OrderNumber" ColumnName="OrderNumber" />
                 <ScalarProperty Name="Id" ColumnName="Id" />

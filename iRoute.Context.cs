@@ -59,6 +59,8 @@ namespace TorreControl
         public virtual DbSet<SLA_Status> SLA_Status { get; set; }
         public virtual DbSet<Carrier_Pickup_SLA_Limit> Carrier_Pickup_SLA_Limit { get; set; }
         public virtual DbSet<Carrier_By_Store> Carrier_By_Store { get; set; }
+        public virtual DbSet<CanalVentaCatalogo> CanalVentaCatalogo { get; set; }
+        public virtual DbSet<Rel_CanalVentaTienda> Rel_CanalVentaTienda { get; set; }
     
         public virtual ObjectResult<GetStoreDistanceList_Result> GetStoreDistanceList(Nullable<double> lAT, Nullable<double> lNG, string customer_zipcode)
         {

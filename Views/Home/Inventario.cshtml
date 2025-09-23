@@ -24,7 +24,7 @@
             <div class="tabs">
                 <button class="tab-button active" data-tab="tab-inventario">Inventario</button>
                 <button class="tab-button" data-tab="tab-detalles">Detalles</button>
-                @*<button class="tab-button" data-tab="tab-otros">Otros</button>*@
+                <button class="tab-button" data-tab="tab-fichatecnica">Ficha técnica</button>
             </div>
             <div class="tab-content" id="tab-inventario">
                 <div style="display: flex; justify-content: center; align-items: center; margin: 0;">
@@ -76,9 +76,61 @@
                     </div>
                 </div>
             </div>
-            @*<div class="tab-content" id="tab-otros">
-                    <p>Otras observaciones, ofertas o notas del producto.</p>
-                </div>*@
+            <div class="tab-content" id="tab-fichatecnica">
+                <div class="ficha-tecnica">
+                    <div class="meta">
+                        <h2>Meta descripción: </h2>
+                        <p id="metaDescription"></p>
+                    </div>
+
+                    <div class="ficha">
+                        <h2>Ficha técnica</h2>
+                        <ul>
+                            <li id="line_1"></li>
+                            <li id="line_2"></li>
+                            <li id="line_3"></li>
+                            <li id="line_4"></li>
+                            <li id="line_5"></li>
+                        </ul>
+                    </div>
+
+                    <!-- Productos Relacionados -->
+                    <div class="rel">
+                        <h2>Productos relacionados</h2>
+                        <div class="rel-products">
+                            <div class="product-item"><p id="productosRelacionados1"></p></div>
+                            <div class="product-item"><p id="productosRelacionados2"></p></div>
+                            <div class="product-item"><p id="productosRelacionados3"></p></div>
+                            <div class="product-item"><p id="productosRelacionados4"></p></div>
+                            <div class="product-item"><p id="productosRelacionados5"></p></div>
+                        </div>
+                    </div>
+
+                    <!-- Productos Complementarios -->
+                    <div class="com">
+                        <h2>Productos complementarios</h2>
+                        <div class="com-products">
+                            <div class="product-item"><p id="productosComplementarios1"></p></div>
+                            <div class="product-item"><p id="productosComplementarios2"></p></div>
+                            <div class="product-item"><p id="productosComplementarios3"></p></div>
+                            <div class="product-item"><p id="productosComplementarios4"></p></div>
+                            <div class="product-item"><p id="productosComplementarios5"></p></div>
+                        </div>
+                    </div>
+
+                    <!-- Productos Sustitutos -->
+                    <div class="sus">
+                        <h2>Productos sustitutos</h2>
+                        <div class="sus-products">
+                            <div class="product-item"><p id="productosSustitutos1"></p></div>
+                            <div class="product-item"><p id="productosSustitutos2"></p></div>
+                            <div class="product-item"><p id="productosSustitutos3"></p></div>
+                            <div class="product-item"><p id="productosSustitutos4"></p></div>
+                            <div class="product-item"><p id="productosSustitutos5"></p></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
         <div class="producto-info" id="productoInfo">
             <h2 id="productoSku"></h2>
@@ -109,6 +161,7 @@
             .then(response => response.json())
             .then(data => {
                 if (data.success) {
+                    console.log("🔎 Respuesta del servidor:", data);
                     document.getElementById('overlay').style.display = 'none';
                     const imagenPorDefecto = "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/No_image_available.svg/480px-No_image_available.svg.png";
                     const imagen = data.producto.imagen && data.producto.imagen.trim() !== ""
@@ -142,6 +195,85 @@
                     document.getElementById('productoSubcategoriaId').innerText = `${data.producto.subcategoria}`;
                     document.getElementById('productoServicio').innerText = `${data.producto.servicio}`;
                     document.getElementById('productoVida').innerText = `${data.producto.vida}`;
+
+                    // **************************** PESTAÑA FICHA TECNICA *****************************
+
+                    // Función para asignar texto solo si existe
+                    function setTextoSiExiste(id, texto, label = "") {
+                        const elemento = document.getElementById(id);
+                        const textoSeguro = texto != null ? String(texto).trim() : "";
+                        const parent = elemento.parentElement;
+
+                        if (textoSeguro !== "") {
+                            elemento.innerText = `${label}${textoSeguro}`;
+                            elemento.style.display = "block";
+
+                            // Asegurarse de que el contenedor padre también esté visible
+                            if (parent && parent.classList.contains("product-item")) {
+                                parent.style.display = "block";
+                            }
+                        } else {
+                            elemento.innerText = "";
+                            elemento.style.display = "none";
+
+                            if (parent && parent.classList.contains("product-item")) {
+                                parent.style.display = "none";
+                            }
+                        }
+                    }
+                    if (data.prodEcom != null) {
+                        setTextoSiExiste('metaDescription', data.prodEcom.meta_description);
+                        setTextoSiExiste('line_1', data.prodEcom.line_1, "");
+                        setTextoSiExiste('line_2', data.prodEcom.line_2, "");
+                        setTextoSiExiste('line_3', data.prodEcom.line_3, "");
+                        setTextoSiExiste('line_4', data.prodEcom.line_4, "");
+                        setTextoSiExiste('line_5', data.prodEcom.line_5, "");
+
+                        // Productos relacionados, complementarios y sustitutos
+                        setTextoSiExiste('productosRelacionados1', data.prodEcom.related_1_product_id);
+                        setTextoSiExiste('productosRelacionados2', data.prodEcom.related_2_product_id);
+                        setTextoSiExiste('productosRelacionados3', data.prodEcom.related_3_product_id);
+                        setTextoSiExiste('productosRelacionados4', data.prodEcom.related_4_product_id);
+                        setTextoSiExiste('productosRelacionados5', data.prodEcom.related_5_product_id);
+
+                        setTextoSiExiste('productosComplementarios1', data.prodEcom.complementary_1_product_id);
+                        setTextoSiExiste('productosComplementarios2', data.prodEcom.complementary_2_product_id);
+                        setTextoSiExiste('productosComplementarios3', data.prodEcom.complementary_3_product_id);
+                        setTextoSiExiste('productosComplementarios4', data.prodEcom.complementary_4_product_id);
+                        setTextoSiExiste('productosComplementarios5', data.prodEcom.complementary_5_product_id);
+
+                        setTextoSiExiste('productosSustitutos1', data.prodEcom.substitute_1_product_id);
+                        setTextoSiExiste('productosSustitutos2', data.prodEcom.substitute_2_product_id);
+                        setTextoSiExiste('productosSustitutos3', data.prodEcom.substitute_3_product_id);
+                        setTextoSiExiste('productosSustitutos4', data.prodEcom.substitute_4_product_id);
+                        setTextoSiExiste('productosSustitutos5', data.prodEcom.substitute_5_product_id);
+                    }
+                    // ----------------- Hacer clickeables los SKUs -----------------
+                    const allProductIds = [
+                        'productosRelacionados1', 'productosRelacionados2', 'productosRelacionados3', 'productosRelacionados4', 'productosRelacionados5',
+                        'productosComplementarios1', 'productosComplementarios2', 'productosComplementarios3', 'productosComplementarios4', 'productosComplementarios5',
+                        'productosSustitutos1', 'productosSustitutos2', 'productosSustitutos3', 'productosSustitutos4', 'productosSustitutos5'
+                    ];
+
+                    allProductIds.forEach(id => {
+                        const elem = document.getElementById(id);
+                        if (!elem) return;
+
+                        // Resetear estilo y eventos antes de volver a asignar
+                        elem.style.cursor = "default";
+                        elem.style.color = "";
+                        elem.style.textDecoration = "";
+                        elem.onclick = null;
+
+                        if (elem.innerText.trim() !== "") {
+                            elem.style.cursor = "pointer";
+                            elem.style.textDecoration = "underline";
+                            elem.onclick = function () {
+                                document.getElementById('buscador').value = elem.innerText.trim();
+                                buscarProducto();
+                            };
+                        }
+                    });
 
                     // === Mostrar tabla de inventario ===
                     inventario = data.inventario;
@@ -507,9 +639,10 @@
         display: flex;
         width: 100%;
         min-height: 0;
-        height: calc(90vh - 40px); 
+        height: calc(90vh - 40px);
         gap: 20px;
         padding: 20px;
+        padding-bottom: 40px;
         align-items: stretch;
         box-sizing: border-box;
     }
@@ -592,9 +725,12 @@
 
     .tab-content {
         display: none;
-        padding: 16px;
         height: 90%;
         overflow-y: auto;
+        font-family: 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+        color: #343a40;
+        padding: 20px;
+        background-color: #ffffff;
     }
 
         .tab-content.active {
@@ -602,10 +738,10 @@
         }
     /*TABLA DE INVENTARIO*/
     .scroll-tabla {
-        max-height: 80%; 
+        max-height: 80%;
         overflow-y: auto;
-        /*overflow-x: auto;*/ 
-        /*border: 1px solid #ccc;*/ 
+        /*overflow-x: auto;*/
+        /*border: 1px solid #ccc;*/
     }
         /* Estilos necesarios para encabezado fijo */
         .scroll-tabla table {
@@ -661,8 +797,12 @@
     .detalle-producto {
         padding: 0 15px;
         margin: 0 0 50px 0;
+        height: auto;
         font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         color: #333;
+        background-color: #ffffff;
+        border-radius: 12px;
+        /*box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);*/ /* Sombra sutil */
     }
 
         .detalle-producto h2 {
@@ -712,6 +852,115 @@
                 border-radius: 6px;*/
                 /*text-align: right;*/
                 /*font-weight: 500;*/
+            }
+
+
+        /* ****************** FICHA TECNICA *********************** */
+        .ficha-tecnica {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            padding: 0 15px;
+            background-color: #ffffff;
+            border-radius: 12px;
+            /*box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);*/ /* Sombra sutil */
+        }
+
+            /* Las siguientes dos secciones ocupan el ancho completo de las 3 columnas */
+            .meta, .ficha {
+                grid-column: span 3;
+            }
+
+            /* Estilos para los títulos principales de cada sección */
+        .ficha-tecnica h2 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #007bff; /* Un azul vibrante */
+            border-bottom: 3px solid #e9ecef; /* Borde gris claro */
+            padding-bottom: 10px;
+        
+        }
+
+            /* Sección de meta descripción */
+        .meta p {
+            font-size: 20px;
+            line-height: 1.6;
+            color: #444; 
+        }
+
+            /* Sección de ficha técnica */
+            .ficha ul {
+              list-style: none;
+              padding: 0;
+              margin: 0;
+            }
+
+        .ficha li {
+            background-color: #f8f9fa;
+            color: #444; 
+            font-size: 16px;
+            border-radius: 8px;
+            padding: 12px 20px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease;
+        }
+
+            .ficha li:hover {
+              transform: translateY(-3px);
+              box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+            }
+
+            .ficha li::before {
+              content: '➡️';
+              margin-right: 15px;
+              font-size: 1.2em;
+              color: #007bff;
+            }
+
+            /* Estilos para las secciones de productos (relacionados, complementarios, sustitutos) */
+            /* Los contenedores de productos ahora se apilan verticalmente, como si fueran una sola columna */
+            .rel, .com, .sus h2 {
+                text-align: center;
+                margin-left: 10px;
+            }
+            .rel-products, .com-products, .sus-products {
+              display: flex;
+              flex-direction: column;
+              gap: 5px;
+            }
+
+            .product-item {
+              background-color: #ffffff;
+              border: 1px solid #e9ecef;
+              border-radius: 8px;
+              padding: 5px;
+              text-align: center;
+              box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+              transition: transform 0.3s ease, box-shadow 0.3s ease;
+              cursor: pointer;
+            }
+
+            .product-item:hover {
+              transform: translateY(-5px);
+              box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+            }
+
+                .product-item p {
+                    margin: 0;
+                    font-size: 16px;
+                    font-weight: 500;
+                    color: #444;
+                }
+
+            /* Media query para hacer el diseño responsivo en pantallas más pequeñas */
+            @@media (max-width: 768px) {
+              .ficha-tecnica {
+                /* En pantallas pequeñas, muestra 1 sola columna para todo */
+                grid-template-columns: 1fr;
+                gap: 20px;
+              }
             }
 
         /*OTRAS COSAS*/
