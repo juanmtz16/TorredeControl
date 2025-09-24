@@ -1,0 +1,775 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reporte de Órdenes con Adeudo en Rappi</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="mensaje" class="mensaje"></div>
+    <main class="report-container">
+
+        <section class="filters-section">
+            <h2 class="section-title">Reporte de órdenes con adeudo en Rappi</h2>
+            <div class="filter-group">
+                <div class="dropdown">
+                    <label class="col-form-label">Inicio:</label>
+                    <input class="calendario" type="date" id="FechaDesde" value="@ViewBag.FechaIni" />
+                </div>
+                <div class="dropdown">
+                    <label class="col-form-label">Final:</label>
+                    <input class="calendario" type="date" id="FechaHasta" value="@ViewBag.FechaFin" />
+                </div>
+                <div class="dropdown">
+                    <button class="ddTienda" style="background-color: white;" onclick="toggleDropdown('myDropdown4', 'arrow4')">Region: <i id="arrow4" class="arrow fas fa-chevron-down"></i></button>
+                    <div id="myDropdown4" class="dropdown-content">
+                        <label><input type="checkbox" id="selectAll4" onclick="selectAllOptions('myDropdown4')"> Seleccionar Todo</label>
+                        @foreach (var region in ViewBag.Regiones as List<ATARI_LOCATION_REGION_ZONE_V>)
+                        {
+                            <label>
+                                <input type="checkbox" class="option" id="option_@region.Region" value="@region.Region" />
+                                @region.Region
+                            </label>
+                        }
+                    </div>
+                </div>
+                <div class="dropdown">
+                    <button class="ddTienda" style="background-color: white;" onclick="toggleDropdown('myDropdown3', 'arrow3')">Zona: <i id="arrow3" class="arrow fas fa-chevron-down"></i></button>
+                    <div id="myDropdown3" class="dropdown-content">
+                        <label><input type="checkbox" id="selectAll3" onclick="selectAllOptions('myDropdown3')"> Seleccionar Todo</label>
+                        @foreach (var zona in ViewBag.Zonas as List<ATARI_LOCATION_REGION_ZONE_V>)
+                        {
+                            <label data-region="@zona.Region">
+                                <input type="checkbox" class="option" id="option_@zona.Zona" value="@zona.Zona" />
+                                @zona.Zona
+                            </label>
+                        }
+                    </div>
+                </div>
+                <div class="dropdown">
+                    <button class="ddTienda" style="background-color: white;" onclick="toggleDropdown('myDropdown', 'arrow')">Tienda: <i id="arrow" class="arrow fas fa-chevron-down"></i></button>
+                    <div id="myDropdown" class="dropdown-content">
+                        <label><input type="checkbox" id="selectAll" onclick="selectAllOptions('myDropdown')"> Seleccionar Todo</label>
+                        @foreach (var tienda in ViewBag.Tiendas as List<ATARI_LOCATION_REGION_ZONE_V>)
+                        {
+                            <label data-zona="@tienda.Zona">
+                                <input type="checkbox" class="option" id="option_@tienda.location_code" value="@tienda.location_code" />
+                                @tienda.location_code - @tienda.location_name
+                            </label>
+                        }
+                    </div>
+                </div>
+                <div class="buscador-container">
+                    <button class="buscar" onclick="ReporteAdeudo()">Buscar</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="summary-section">
+            <div class="summary-card total-orders">
+                <h3>Total de Órdenes</h3>
+                <p id="totalOrdenes">-</p>
+            </div>
+            <div class="summary-card outstanding-orders">
+                <h3>Órdenes con Adeudo</h3>
+                <p id="totalAdeudo">-</p>
+            </div>
+            <div class="summary-card released-orders">
+                <h3>Órdenes Liberadas</h3>
+                <p id="totalLiberadas">-</p>
+            </div>
+        </section>
+
+        <section class="data-table-section">
+            <div class="tabs-container">
+                <button class="tab-button active" data-tab="all">Todas</button>
+                <button class="tab-button" data-tab="outstanding">Con adeudo</button>
+                <button class="tab-button" data-tab="released">Liberadas</button>
+            </div>
+
+            <div id="all-orders-table" class="table-container tab-content active">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Fecha de orden</th>
+                            <th>Orden</th>
+                            <th>Tienda</th>
+                            <th>Articulos</th>
+                            <th>Monto</th>
+                            <th>Fecha cancelación</th>
+                            <th>Motivo cancelación</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="outstanding-orders-table" class="table-container tab-content hidden">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Orden</th>
+                            <th>Tienda</th>
+                            <th>Articulos</th>
+                            <th>Monto</th>
+                            <th>Estado</th>
+                            <th>Fecha de orden</th>
+                            <th>Motivo cancelación</th>
+                            <th>Fecha cancelación</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                       
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="released-orders-table" class="table-container tab-content hidden">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Orden</th>
+                            <th>Tienda</th>
+                            <th>Articulos</th>
+                            <th>Monto</th>
+                            <th>Estado</th>
+                            <th>Fecha de orden</th>
+                            <th>Motivo cancelación</th>
+                            <th>Fecha cancelación</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+    </main>
+    <div id="overlay" class="overlay">
+        <i class="fas fa-spinner fa-spin" style="margin:4px;"></i> Cargando...
+    </div>
+</body>
+</html>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+
+        const tabButtons = document.querySelectorAll('.tab-button');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        tabButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                // Elimina la clase 'active' de todos los botones
+                tabButtons.forEach(btn => btn.classList.remove('active'));
+
+                // Oculta todas las tablas
+                tabContents.forEach(content => content.classList.add('hidden'));
+
+                // Agrega la clase 'active' al botón clickeado
+                button.classList.add('active');
+
+                // Muestra la tabla correspondiente al botón
+                const targetTab = button.getAttribute('data-tab');
+                const targetTable = document.getElementById(`${targetTab}-orders-table`);
+                if (targetTable) {
+                    targetTable.classList.remove('hidden');
+                }
+            });
+        });
+    });
+    //// DROPDOWN TIENDAS Y CARRIER
+    // SELECCION DE REGION
+    document.querySelectorAll('#myDropdown4 input[type=checkbox].option').forEach(cb => {
+        cb.addEventListener('change', function () {
+            const selectedRegions = Array.from(document.querySelectorAll('#myDropdown4 input[type=checkbox].option:checked'))
+                .map(cb => cb.id.replace('option_', ''));
+
+            let zonasVisibles = 0;
+
+            document.querySelectorAll('#myDropdown3 label').forEach(label => {
+                const regionAttr = label.getAttribute('data-region');
+                const show = selectedRegions.includes(regionAttr);
+                label.style.display = show ? 'block' : 'none';
+
+                if (show) zonasVisibles++;
+
+                const checkbox = label.querySelector('input[type=checkbox]');
+                if (!show && checkbox) checkbox.checked = false;
+            });
+
+            // Mostrar/ocultar el botón de "Seleccionar todo" solo si hay zonas visibles
+            const selectAllZonas = document.querySelector('#selectAll3').parentElement;
+            if (selectAllZonas) {
+                selectAllZonas.style.display = zonasVisibles > 0 ? 'block' : 'none';
+            }
+        });
+    });
+    document.querySelectorAll('#myDropdown3 label').forEach(label => label.style.display = 'none');
+    document.querySelectorAll('#myDropdown label[data-zona]').forEach(label => label.style.display = 'none');
+    document.querySelector('#selectAll').parentElement.style.display = 'none';
+
+    // SELECCION DE ZONAS
+    document.querySelectorAll('#myDropdown3 input[type=checkbox].option').forEach(cb => {
+        cb.addEventListener('change', function () {
+            // Obtener todas las zonas seleccionadas
+            const selectedZonas = Array.from(document.querySelectorAll('#myDropdown3 input[type=checkbox].option:checked'))
+                .map(cb => cb.id.replace('option_', ''));
+
+            // Mostrar/ocultar tiendas según las zonas seleccionadas
+            document.querySelectorAll('#myDropdown label[data-zona]').forEach(label => {
+                const zonaAttr = label.getAttribute('data-zona');
+                const show = selectedZonas.includes(zonaAttr);
+                label.style.display = show ? 'block' : 'none';
+
+                if (!show) {
+                    const checkbox = label.querySelector('input[type=checkbox]');
+                    if (checkbox) checkbox.checked = false;
+                }
+            });
+            // Mostrar/ocultar el botón "Seleccionar Todo" en tiendas solo si hay alguna visible
+            const tiendasVisibles = Array.from(document.querySelectorAll('#myDropdown label[data-zona]'))
+                .filter(label => label.style.display !== 'none');
+
+            document.querySelector('#selectAll').parentElement.style.display = tiendasVisibles.length > 0 ? 'block' : 'none';
+        });
+    });
+    document.querySelectorAll('#myDropdown label[data-zona]').forEach(label => label.style.display = 'none');
+    // Función para alternar la visibilidad del dropdown
+    function toggleDropdown(dropdownId, arrowId) {
+        const allDropdowns = document.querySelectorAll('.dropdown-content');
+        const allArrows = document.querySelectorAll('.arrow');
+
+        // Cerrar todos los dropdowns antes de abrir el nuevo
+        allDropdowns.forEach(dropdown => {
+            if (dropdown.id !== dropdownId) {
+                dropdown.classList.remove("show");
+            }
+        });
+
+        allArrows.forEach(arrow => {
+            if (arrow.id !== arrowId) {
+                arrow.classList.remove("fa-chevron-up");
+                arrow.classList.add("fa-chevron-down");
+            }
+        });
+
+        // Alternar la visibilidad del dropdown actual
+        const dropdown = document.getElementById(dropdownId);
+        const arrow = document.getElementById(arrowId);
+
+        dropdown.classList.toggle("show");
+
+        // Cambiar la dirección de la flecha al abrir o cerrar el dropdown
+        if (dropdown.classList.contains("show")) {
+            arrow.classList.remove("fa-chevron-down");
+            arrow.classList.add("fa-chevron-up");
+        } else {
+            arrow.classList.remove("fa-chevron-up");
+            arrow.classList.add("fa-chevron-down");
+        }
+    }
+
+    // Función para casillas de seleccionar todo
+    function selectAllOptions(dropdownId) {
+        let isSelected;
+
+        const selectAllMap = {
+            'myDropdown': 'selectAll',
+            'myDropdown2': 'selectAll2',
+            'myDropdown3': 'selectAll3',
+            'myDropdown4': 'selectAll4'
+        };
+
+        isSelected = document.getElementById(selectAllMap[dropdownId]).checked;
+
+        if (dropdownId === 'myDropdown3') {
+            // Selección de zonas
+            const zonaLabels = document.querySelectorAll(`#${dropdownId} label[data-region]`);
+            zonaLabels.forEach(label => {
+                if (label.style.display !== 'none') {
+                    const checkbox = label.querySelector('input[type=checkbox]');
+                    checkbox.checked = isSelected;
+                    checkbox.dispatchEvent(new Event('change'));
+                }
+            });
+
+        } else if (dropdownId === 'myDropdown') {
+            // Selección de tiendas
+            const zonasSeleccionadas = Array.from(document.querySelectorAll('#myDropdown3 input[type=checkbox].option:checked'))
+                .map(cb => cb.value);
+
+            document.querySelectorAll('#myDropdown label[data-zona]').forEach(label => {
+                const zona = label.getAttribute('data-zona');
+                const checkbox = label.querySelector('input[type=checkbox]');
+                const visible = zonasSeleccionadas.includes(zona);
+
+                label.style.display = visible ? 'block' : 'none';
+
+                if (visible) {
+                    checkbox.checked = isSelected;
+                    checkbox.dispatchEvent(new Event('change'));
+                } else {
+                    checkbox.checked = false;
+                }
+            });
+
+        } else {
+            // Regiones y categorías
+            const checkboxes = document.querySelectorAll(`#${dropdownId} .option`);
+            checkboxes.forEach(cb => {
+                cb.checked = isSelected;
+                cb.dispatchEvent(new Event('change'));
+            });
+        }
+    }
+
+    // FUNCION PARA SELECCIONAR SOLO 1 CHECKBOX
+    function onlyOneChecked(clickedCheckbox) {
+        const parent = clickedCheckbox.closest('.dropdown');
+        const checkboxes = parent.querySelectorAll('.option');
+
+        checkboxes.forEach(cb => {
+            if (cb !== clickedCheckbox) {
+                cb.checked = false;
+            }
+        });
+    }
+    // Cerrar el dropdown si se hace clic fuera de él
+    window.addEventListener("click", function (event) {
+        const dropdowns = document.querySelectorAll('.dropdown-content');
+        const buttons = document.querySelectorAll('.ddTienda');
+
+        dropdowns.forEach(dropdown => {
+            // Si el clic fue fuera de cualquier dropdown, se cierra
+            if (!dropdown.contains(event.target) && !event.target.closest('.ddTienda')) {
+                dropdown.classList.remove("show");
+                const arrow = dropdown.previousElementSibling.querySelector('.arrow');
+                arrow.classList.remove("fa-chevron-up");
+                arrow.classList.add("fa-chevron-down");
+            }
+        });
+    });
+
+    function ReporteAdeudo() {
+
+        const mensajeDiv = document.getElementById('mensaje');
+
+        // Regiones
+        const regiones = Array.from(document.querySelectorAll('#myDropdown4 input[type=checkbox].option:checked'))
+            .map(cb => cb.value);
+
+        // Zonas
+        const zonas = Array.from(document.querySelectorAll('#myDropdown3 input[type=checkbox].option:checked'))
+            .map(cb => cb.value);
+
+        // Tiendas
+        const selectAllTiendas = document.getElementById('selectAll').checked;
+        let tiendas = [];
+        let todasLasTiendas = false;
+        if (selectAllTiendas) {
+            todasLasTiendas = true;
+        } else {
+            tiendas = Array.from(document.querySelectorAll('#myDropdown input[type=checkbox].option:checked'))
+                .map(cb => parseInt(cb.value));
+        }
+
+        // VALIDACIONES
+        if (regiones.length === 0) {
+            mensajeDiv.textContent = "Selecciona una Region";
+            mensajeDiv.className = "mensaje error";
+            mensajeDiv.style.display = "block";
+            return;
+        }
+        if (zonas.length === 0) {
+            mensajeDiv.textContent = "Selecciona una Zona";
+            mensajeDiv.className = "mensaje error";
+            mensajeDiv.style.display = "block";
+            return;
+        }
+        if (!todasLasTiendas && tiendas.length === 0) {
+            mensajeDiv.textContent = "Selecciona una Tienda";
+            mensajeDiv.className = "mensaje error";
+            mensajeDiv.style.display = "block";
+            return;
+        }
+
+        // Mostrar loader
+        document.getElementById('overlay').style.display = 'block';
+
+        // Crear objeto de filtros
+        const filtros = {
+            Tiendas: tiendas,
+            TodasLasTiendas: todasLasTiendas,
+        };
+
+        // Fetch POST
+        fetch(`/Home/BuscarOrdenesAdeudo`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(filtros)
+        })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('overlay').style.display = 'none';
+                console.log(data);
+                if (data.success && data.res.length > 0) {
+                    var resultado = data.res;
+                    document.getElementById("totalOrdenes").innerHTML = `${data.TotalOrdenes}`;
+                    document.getElementById("totalAdeudo").innerHTML = `${data.TotalAdeudo}`;
+                    document.getElementById("totalLiberadas").innerHTML = `${data.TotalLiberadas}`;
+                    // Limpiar tablas
+                    document.querySelector('#all-orders-table tbody').innerHTML = "";
+                    document.querySelector('#outstanding-orders-table tbody').innerHTML = "";
+                    document.querySelector('#released-orders-table tbody').innerHTML = "";
+
+                    // Recorrer resultados
+                    resultado.forEach(orden => {
+                        const fila = crearFilaOrden(orden);
+
+                        // Siempre agregar a la tabla de "todas"
+                        document.querySelector('#all-orders-table tbody').insertAdjacentHTML('beforeend', fila);
+
+                        // Según Devuelto, agregar a la tabla que corresponda
+                        if (orden.Devuelto) {
+                            document.querySelector('#released-orders-table tbody').insertAdjacentHTML('beforeend', fila);
+                        } else {
+                            document.querySelector('#outstanding-orders-table tbody').insertAdjacentHTML('beforeend', fila);
+                        }
+                    });
+                } else {
+                    console.log('No hay ordenes por el momento');
+                    document.getElementById("totalOrdenes").innerHTML = 0
+                    document.getElementById("totalAdeudo").innerHTML = 0;
+                }
+            })
+            .catch(error => {
+                document.getElementById('overlay').style.display = 'none';
+                console.log('Entre al catch');
+            });
+    }
+
+    function crearFilaOrden(orden) {
+        const estado = orden.Devuelto
+            ? '<td class="status-released">Liberada</td>'
+            : '<td class="status-outstanding">Adeudo Vivo</td>';
+
+        function parseFechaHora(fechaDotNet) {
+            if (!fechaDotNet) return "-";
+            const timestamp = parseInt(fechaDotNet.match(/\d+/)[0], 10);
+            const fecha = new Date(timestamp);
+
+            const yyyy = fecha.getFullYear();
+            const mm = String(fecha.getMonth() + 1).padStart(2, '0');
+            const dd = String(fecha.getDate()).padStart(2, '0');
+            const hh = String(fecha.getHours()).padStart(2, '0');
+            const min = String(fecha.getMinutes()).padStart(2, '0');
+            const ss = String(fecha.getSeconds()).padStart(2, '0');
+
+            return `${yyyy}-${mm}-${dd} ${hh}:${min}:${ss}`;
+        }
+
+        return `
+        <tr>
+            <td>${parseFechaHora(orden.FechaCreacion)}</td>
+            <td>${orden.NumeroOrden}</td>
+            <td>${orden.TiendaSurte}</td>
+            <td>${orden.Articulos}</td>
+            <td>$${orden.Monto.toFixed(2)}</td>
+            <td>${parseFechaHora(orden.FechaCancelacion)}</td>
+            <td>${orden.MotivoCancelacion}</td>
+            ${estado}
+        </tr>
+    `;
+    }
+</script>
+<style>
+    /* Paleta de Colores y Tipografía */
+    :root {
+        --primary-color: #e44337; /* Rojo para elementos principales */
+        --secondary-color: #F44336; /* Rojo para alertas (adeudos) */
+        --tertiary-color: #4CAF50; /* Verde para éxito (liberadas) */
+        --background-color: #f4f7f9; /* Gris claro de fondo */
+        --card-background: #ffffff; /* Blanco para tarjetas y contenedores */
+        --text-color: #333; /* Negro para el texto principal */
+        --light-text-color: #666; /* Gris oscuro para texto secundario */
+        --border-color: #e0e0e0;
+        --font-family: 'Helvetica Neue', Arial, sans-serif;
+    }
+
+    body {
+        font-family: var(--font-family);
+        margin: 0;
+        padding: 0;
+        background-color: var(--background-color);
+        color: var(--text-color);
+        line-height: 1.6;
+    }
+
+    .report-container {
+        padding: 20px;
+        width: 100%;
+/*        max-width: 1200px;*/
+        margin: 0 auto;
+    }
+
+    .section-title {
+        font-size: 1.8rem;
+        color: var(--primary-color);
+        border-bottom: 2px solid var(--border-color);
+        padding: 0;
+        margin: 0;
+        padding-bottom: 5px;
+    }
+
+    /* Sección de Filtros */
+    .filters-section {
+        background-color: var(--card-background);
+        border-radius: 10px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        margin-bottom: 2rem;
+    }
+
+    .filter-group {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding-top: 10px;
+    }
+
+    .filter-select {
+        padding: 0.75rem 1rem;
+        border-radius: 5px;
+        border: 1px solid var(--border-color);
+        font-size: 1rem;
+        cursor: pointer;
+    }
+
+    
+
+    /* Sección de Resumen (Tarjetas) */
+    .summary-section {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 2rem;
+        margin-bottom: 2rem;
+    }
+
+    /* Estilos de las tarjetas */
+    .summary-card {
+        background-color: var(--card-background);
+        border-radius: 15px;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.1); /* Sombra más pronunciada */
+        text-align: center;
+        color: white; /* Color de texto blanco para los fondos coloridos */
+        transition: transform 0.3s ease, box-shadow 0.3s ease; /* Transición para el hover */
+    }
+
+        /* Efecto al pasar el cursor */
+        .summary-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+        }
+
+        .summary-card h3 {
+            margin: 0;
+            padding: 0;
+            padding-top: 10px;
+            font-size: 1.5rem;
+            font-weight: 300; /* Texto más delgado */
+            opacity: 0.9;
+        }
+
+        .summary-card p {
+            font-size: 3.5rem; /* Número más grande */
+            font-weight: 700;
+            margin: 0;
+            padding: 0;
+        }
+
+    /* Fondos con gradiente para cada tarjeta */
+    .total-orders {
+        background: linear-gradient(135deg, #1e3a8a, #4a90e2); /* Azul oscuro a claro */
+    }
+
+    .outstanding-orders {
+        background: linear-gradient(135deg, #b91c1c, #f75959); /* Rojo a rojo más claro */
+    }
+
+    .released-orders {
+        background: linear-gradient(135deg, #065f46, #10b981); /* Verde oscuro a verde claro */
+    }
+
+    /* Sección de Tabla */
+    .data-table-section {
+        background-color: var(--card-background);
+        border-radius: 10px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+
+    .tabs-container {
+        display: flex;
+        margin-bottom: 1rem;
+        border-bottom: 2px solid var(--border-color);
+    }
+
+    .tab-button {
+        background-color: transparent;
+        border: none;
+        padding: 1rem 1.5rem;
+        font-size: 1.5rem;
+        cursor: pointer;
+        color: var(--light-text-color);
+        border-bottom: 2px solid transparent;
+        transition: all 0.3s ease;
+    }
+
+        .tab-button.active {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+            font-weight: bold;
+        }
+        .tab-button:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+    .table-container {
+        overflow-x: auto; /* Para tablas que no caben en la pantalla */
+    }
+
+    /* Ocultar las tablas */
+    .hidden {
+        display: none;
+    }
+
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+        .data-table th, .data-table td {
+            text-align: center;
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .data-table th {
+            background-color: #fafafa;
+            font-weight: bold;
+            color: var(--light-text-color);
+        }
+
+    .status-outstanding {
+        color: var(--secondary-color);
+        font-weight: bold;
+    }
+
+    .status-released {
+        color: var(--tertiary-color);
+        font-weight: bold;
+    }
+
+    /* ESTILO PARA LOS DROPDOWN */
+    .dropdown {
+        width: 250px;
+    }
+
+    .ddTienda {
+        border-radius: 10px;
+        /*border: 2px solid #FF0060;*/
+        padding: 0px;
+    }
+
+        .ddTienda:hover {
+            transform: scale(1.02); /* Agranda el icono ligeramente */
+        }
+
+    /* Estilo para el contenido del dropdown */
+    .dropdown-content {
+        display: none;
+        position: absolute;
+        color: #333;
+        background-color: #f9f9f9;
+        height: auto;
+        max-height: 300px;
+        width: 230px;
+        min-width: 250px;
+        box-shadow: 0px 8px 16px rgba(0, 0, 0, 0.2);
+        z-index: 1000;
+        /*border: 1px solid #ccc;*/
+        overflow-y: auto;
+        resize: both; /* Permite cambiar el tamaño */
+        overflow: auto; /* Asegura que el contenido se ajuste al tamaño */
+    }
+
+
+        .dropdown-content label {
+            display: block;
+            padding: 8px;
+            cursor: pointer;
+        }
+
+            .dropdown-content label:hover {
+                background-color: #f1f1f1;
+            }
+
+    .dropdown button {
+        width: 100%;
+        padding: 7px;
+        text-align: left;
+        display: flex;
+        justify-content: space-between;
+    }
+
+    .show {
+        display: block;
+    }
+    /* Estilo para el ícono de flecha */
+    .arrow {
+        font-size: 16px;
+    }
+
+    /* Estilo para el ícono de flecha */
+    .arrow2, .arrow3, .arrow4 {
+        font-size: 16px;
+    }
+    /* Estilo para calendario fechas*/
+    .calendario {
+        border-radius: 10px;
+        border: 2px solid #005c6e;
+        padding: 5px;
+        width: 150px;
+    }
+
+        .calendario:hover {
+            transform: scale(1.02); /* Agranda el icono ligeramente */
+        }
+    .buscador-container {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+    }
+    .buscar {
+        padding: 8px 16px;
+        background-color: #F44336;
+        border: none;
+        border-radius: 4px;
+        color: white;
+        cursor: pointer;
+        font-size: 14px;
+        transition: background-color 0.3s ease;
+    }
+
+        .buscar:hover {
+            background-color: #2980b9;
+            transform: scale(1.02);
+        }
+</style>
