@@ -3585,8 +3585,9 @@ namespace TorreControl.Controllers
                 // Obtener productos únicos por SKU y más recientes por fecha
                 var productos = db.EOMNotification_Detail
                     .Where(w => w.order_number == No_pedido)
-                    .GroupBy(p => p.sku)
-                    .Select(g => g.OrderByDescending(p => p.fecha_creacion).FirstOrDefault())
+                    .OrderByDescending(p => p.fecha_creacion)
+                    //.GroupBy(p => p.sku)
+                    //.Select(g => g.OrderByDescending(p => p.fecha_creacion).FirstOrDefault())
                     .ToList();
 
                 // Obtener todos los SKUs para evitar N+1
@@ -5268,11 +5269,12 @@ namespace TorreControl.Controllers
                     carriers = dbc.CarrierSLA.Where(c => c.service_id == 1).ToList();
                 }
 
-                var metodosCompra = new List<VMMetodoCompra>
+                var metodosCompra = new List<VMMetodoCompra>();
+                using (var db = new iRouteEntities())
                 {
-                    new VMMetodoCompra { metodoCompra = "En tienda"},
-                    new VMMetodoCompra { metodoCompra = "En linea"}
-                };
+                    metodosCompra = db.CanalVentaCatalogo
+                        .Select(x => new VMMetodoCompra { metodoCompra = x.nombreCanal, valueMetodo = x.id }).ToList();
+                }
 
                 ViewBag.FechaHoy = fechaFin?.ToString("yyyy-MM-dd");
                 ViewBag.Tiendas = tiendas;
