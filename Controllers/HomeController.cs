@@ -3585,8 +3585,9 @@ namespace TorreControl.Controllers
                 // Obtener productos únicos por SKU y más recientes por fecha
                 var productos = db.EOMNotification_Detail
                     .Where(w => w.order_number == No_pedido)
-                    .GroupBy(p => p.sku)
-                    .Select(g => g.OrderByDescending(p => p.fecha_creacion).FirstOrDefault())
+                    .OrderByDescending(p => p.fecha_creacion)
+                    //.GroupBy(p => p.sku)
+                    //.Select(g => g.OrderByDescending(p => p.fecha_creacion).FirstOrDefault())
                     .ToList();
 
                 // Obtener todos los SKUs para evitar N+1
@@ -3832,6 +3833,7 @@ namespace TorreControl.Controllers
                                     ELSE 4
                                 END
                         ) AS StatusGNC_estatus_gnc,
+                        CVC.nombreCanal AS MetodoCompra,
 	                    req.SourceId as Request_TiendaVende,
 	                    req.OrderSourceId as Request_TiendaSurte,
                         ss.OrderDate as SupplyOrder_FechaCreacion,
@@ -3893,6 +3895,9 @@ namespace TorreControl.Controllers
                         LEFT JOIN ContadorOrdenes contador_ordenes ON contador_ordenes.ExternalOrderId = so.ExternalOrderId
 	                    LEFT JOIN FechaGuia fg ON fg.RequestId = so.RequestId
 	                    LEFT JOIN MinCarrierRate cr ON cr.RequestId = so.RequestId
+                        LEFT JOIN [BDPROSCSQL01\MSSQLINTERNA].[iRoute].[dbo].[Rel_CanalVentaTienda] RCVT ON RCVT.tienda_id = req.SourceId
+	                    LEFT JOIN [BDPROSCSQL01\MSSQLINTERNA].[iRoute].[dbo].[CanalVentaCatalogo] CVC ON (RCVT.tienda_id IS NOT NULL AND CVC.id = RCVT.canal_venta_id) OR
+		                    (RCVT.tienda_id IS NULL AND CVC.id = 4)
                     WHERE 
                         so.OrderTypeId = 1 
                         AND (
@@ -3933,7 +3938,8 @@ namespace TorreControl.Controllers
                         ph.rappi_order_id AS RappiOrder_Id,
                         lm.description AS Carrier,
                         ep.descripcion AS EstatusOrden,
-                        '1198' AS Tienda_Vende,
+                        CVC.nombreCanal AS MetodoCompra,
+                        CAST(ph.externalAff_id AS VARCHAR) AS Tienda_Vende,
                         ph.id_tienda_origen AS Tienda_Surte,
                         ph.handshake_code AS No_Guia,
                         'Pedido Express' AS Tipo_Servicio,
@@ -3949,6 +3955,9 @@ namespace TorreControl.Controllers
                     LEFT JOIN EstatusPedidoRappi epr ON ut.estatus_rappi = epr.id
                     LEFT JOIN EstatusPedido ep ON ep.id = ph.status_id
                     LEFT JOIN LastMiller lm ON lm.id = 1
+                    LEFT JOIN [dbo].[Rel_CanalVentaTienda] RCVT ON RCVT.tienda_id = ph.externalAff_id
+                    LEFT JOIN [dbo].[CanalVentaCatalogo] CVC ON (RCVT.tienda_id IS NOT NULL AND CVC.id = RCVT.canal_venta_id) OR
+	                    (RCVT.tienda_id IS NULL AND CVC.id = 4)
                     WHERE ph.status_id IN (13,14)
                     and ph.last_update BETWEEN @FechaIni AND @FechaFin
                      ";
@@ -4011,8 +4020,11 @@ namespace TorreControl.Controllers
                     NumeroOrden = x.NumeroOrden,
                     Carrier = x.CarrierSLA_carrier_name,
                     FechaCreacion = x.SupplyOrder_FechaCreacion,
-/*Se cambian */     TiendaSurte = x.Request_TiendaVende?.ToString(),
-/* las varibales */ TiendaVende = x.Request_TiendaSurte?.ToString(),
+                    MetodoCompra = x.MetodoCompra,
+                    /*Se cambian */
+                    TiendaSurte = x.Request_TiendaVende?.ToString(),
+                    /* las varibales */
+                    TiendaVende = x.Request_TiendaSurte?.ToString(),
                     EstatusCarrier = x.TrackShipment_EventCode,
                     EventCodeIPick = x.RelEventCode_EventCodeIPick,
                     Guia = x.ShipmentTracking_ShipmentIdentificationNumber,
@@ -4027,6 +4039,7 @@ namespace TorreControl.Controllers
                     NumeroOrden = x.NumeroOrden,
                     Carrier = x.Carrier,
                     FechaCreacion = x.FechaCreacion,
+                    MetodoCompra = x.MetodoCompra,
                     TiendaVende = x.Tienda_Vende,
                     TiendaSurte = x.Tienda_Surte.ToString(),
                     EstatusCarrier = x.EstatusOrden,
@@ -4743,6 +4756,7 @@ namespace TorreControl.Controllers
                                 END
                         ) AS EstatusGNC,
                         REPLACE(req.Description, 'PEDIDO ', '') AS Correo,
+                        CVC.nombreCanal AS MetodoCompra,
                         ss.PayMethod AS MetodoPago,
 	                    ed.ExternalId as Correo,
 	                    ed.Name as Cliente,
@@ -4779,6 +4793,9 @@ namespace TorreControl.Controllers
                         LEFT JOIN RelEventCode rec2 ON rec2.EventCode = tsdhl.EventCode
                         LEFT JOIN ContadorOrdenes contador_ordenes ON contador_ordenes.ExternalOrderId = so.ExternalOrderId
 	                    LEFT JOIN ExternalDestination ed ON ed.SupplyOrderId = so.Id
+                        LEFT JOIN [BDPROSCSQL01\MSSQLINTERNA].[iRoute].[dbo].[Rel_CanalVentaTienda] RCVT ON RCVT.tienda_id = req.SourceId
+	                    LEFT JOIN [BDPROSCSQL01\MSSQLINTERNA].[iRoute].[dbo].[CanalVentaCatalogo] CVC ON (RCVT.tienda_id IS NOT NULL AND CVC.id = RCVT.canal_venta_id) OR
+		                    (RCVT.tienda_id IS NULL AND CVC.id = 4)
                     WHERE 
                         so.OrderTypeId = 1 
                         AND so.StatusId in ('1','3','4','5')
@@ -4801,6 +4818,7 @@ namespace TorreControl.Controllers
 	                     sosc.ShortName as EstatusSupplyOrder,
                          prereq.OrderSourceId as TiendaVende,
                          prereq.SourceId as TiendaSurte,
+                         CVC.nombreCanal AS MetodoCompra,
 	                     press.PayMethod AS MetodoPago,
                          preed.ExternalId as Correo,
                          preed.Name as Cliente,
@@ -4819,6 +4837,9 @@ namespace TorreControl.Controllers
                      LEFT JOIN PRERequest prereq ON prereq.Id = preso.RequestId
                      LEFT JOIN PREExternalDestination preed ON preed.SupplyOrderId = preso.Id
                      LEFT JOIN PRERequestErrors prere ON prere.RequestId = prereq.Id
+                     LEFT JOIN [BDPROSCSQL01\MSSQLINTERNA].[iRoute].[dbo].[Rel_CanalVentaTienda] RCVT ON RCVT.tienda_id = prereq.SourceId
+                     LEFT JOIN [BDPROSCSQL01\MSSQLINTERNA].[iRoute].[dbo].[CanalVentaCatalogo] CVC ON (RCVT.tienda_id IS NOT NULL AND CVC.id = RCVT.canal_venta_id) OR
+	                    (RCVT.tienda_id IS NULL AND CVC.id = 4)
                     where ExternalOrderId not in (select ExternalOrderId from SupplyOrder)
                     ";
                     // PENDIENTES EXPRESS
@@ -4832,7 +4853,8 @@ namespace TorreControl.Controllers
                         ph.no_pedido as NumeroOrden,
                         ph.create_date as FechaCreacion,
                         ph.last_update as FechaFinal,
-                        '1198' AS TiendaVende,
+                        CVC.nombreCanal AS MetodoCompra,
+                        CAST(ph.externalAff_id AS VARCHAR) AS TiendaVende,
                         ph.id_tienda_origen AS TiendaSurte,
                         lm.description AS Carrier,
                         'Entrega Express' AS Tipo_Servicio,
@@ -4852,6 +4874,9 @@ namespace TorreControl.Controllers
                         LEFT JOIN EstatusPedidoRappi epr ON epr.id = uer.estatus_rappi
                         LEFT JOIN ExternalDestination ed ON ed.no_pedido = ph.no_pedido
                         LEFT JOIN LastMiller lm ON lm.id = 1
+                        LEFT JOIN [dbo].[Rel_CanalVentaTienda] RCVT ON RCVT.tienda_id = ph.externalAff_id
+                        LEFT JOIN [dbo].[CanalVentaCatalogo] CVC ON (RCVT.tienda_id IS NOT NULL AND CVC.id = RCVT.canal_venta_id) OR
+	                        (RCVT.tienda_id IS NULL AND CVC.id = 4)
                         where ph.status_id = 2
                     ";
                     var ordenesIpick = await db.Database.SqlQuery<VMSinGuia>(queryOrdenIpick).ToListAsync();
@@ -5133,7 +5158,7 @@ namespace TorreControl.Controllers
                                 json = resultado
                             });
                         }
-                    } 
+                    }
                     else
                     {
                         var destino = db.ExternalDestination.FirstOrDefault(x => x.SupplyOrder.Id == idSupplyOrder);
@@ -5228,11 +5253,12 @@ namespace TorreControl.Controllers
                     new VMMetodoEntrega { metodo = "Recoger en tienda"}
                 };
 
-                var metodosCompra = new List<VMMetodoCompra>
+                var metodosCompra = new List<VMMetodoCompra>();
+                using (var db = new iRouteEntities())
                 {
-                    new VMMetodoCompra { metodoCompra = "En tienda"},
-                    new VMMetodoCompra { metodoCompra = "En linea"}
-                };
+                    metodosCompra = db.CanalVentaCatalogo
+                        .Select(x => new VMMetodoCompra { metodoCompra = x.nombreCanal, valueMetodo = x.id }).ToList();
+                }
 
                 ViewBag.FechaHoy = fechaFin?.ToString("yyyy-MM-dd");
                 ViewBag.Tiendas = tiendas;
@@ -5271,11 +5297,12 @@ namespace TorreControl.Controllers
                     carriers = dbc.CarrierSLA.Where(c => c.service_id == 1).ToList();
                 }
 
-                var metodosCompra = new List<VMMetodoCompra>
+                var metodosCompra = new List<VMMetodoCompra>();
+                using (var db = new iRouteEntities())
                 {
-                    new VMMetodoCompra { metodoCompra = "En tienda"},
-                    new VMMetodoCompra { metodoCompra = "En linea"}
-                };
+                    metodosCompra = db.CanalVentaCatalogo
+                        .Select(x => new VMMetodoCompra { metodoCompra = x.nombreCanal, valueMetodo = x.id }).ToList();
+                }
 
                 ViewBag.FechaHoy = fechaFin?.ToString("yyyy-MM-dd");
                 ViewBag.Tiendas = tiendas;
@@ -5301,6 +5328,9 @@ namespace TorreControl.Controllers
                 var db = new iPickEntities();
                 var db2 = new iRouteEntities();
                 var db3 = new EOMNotifyEntities();
+
+                var relCanalVentaTienda = db2.Rel_CanalVentaTienda.ToList();
+                var CanalVentaCatalogo = db2.CanalVentaCatalogo.ToList();
 
                 var baseQuery = @"
                    WITH UltimoTSC AS (
@@ -5491,17 +5521,64 @@ namespace TorreControl.Controllers
                         }
                     }
 
-                    if (metodosCompra?.Any() == true)
+                    if (metodosCompra?.Any() != true)
+                        return condiciones;
+
+                    // Convertir a enteros para facilitar el manejo
+                    var idsSeleccionados = metodosCompra.Select(int.Parse).ToList();
+
+                    // Obtener las tiendas que tienen canales específicos asignados
+                    var tiendasConCanal = relCanalVentaTienda
+                        .Where(r => idsSeleccionados.Contains(r.canal_venta_id))
+                        .Select(r => r.tienda_id)
+                        .Distinct()
+                        .ToList();
+
+                    // Obtener canales que NO tienen tiendas específicas asignadas (como el canal 4 "En tienda")
+                    var canalesSinTiendaEspecifica = idsSeleccionados
+                        .Where(id => !relCanalVentaTienda.Any(r => r.canal_venta_id == id))
+                        .ToList();
+
+                    // Construir condiciones
+                    var condicionesLista = new List<string>();
+
+                    // Si hay tiendas con canales específicos, agregar condición IN
+                    if (tiendasConCanal.Any())
                     {
-                        if (metodosCompra.Contains("En linea") && !metodosCompra.Contains("En tienda"))
+                        var tiendasStr = string.Join(",", tiendasConCanal.Select(t => $"'{t}'"));
+                        condicionesLista.Add($"{metCom} IN ({tiendasStr})");
+                    }
+
+                    // Si hay canales sin tiendas específicas, agregar condición NOT IN
+                    if (canalesSinTiendaEspecifica.Any())
+                    {
+                        // Obtener todas las tiendas que SÍ tienen canales específicos asignados
+                        var todasTiendasConCanalEspecifico = relCanalVentaTienda
+                            .Select(r => r.tienda_id)
+                            .Distinct()
+                            .ToList();
+
+                        if (todasTiendasConCanalEspecifico.Any())
                         {
-                            condiciones += $" AND {metCom} = '1198'";
-                        }
-                        else if (metodosCompra.Contains("En tienda") && !metodosCompra.Contains("En linea"))
-                        {
-                            condiciones += $" AND {metCom} <> '1198'";
+                            var tiendasExcluidasStr = string.Join(",", todasTiendasConCanalEspecifico.Select(t => $"'{t}'"));
+                            condicionesLista.Add($"{metCom} NOT IN ({tiendasExcluidasStr})");
                         }
                     }
+
+                    // Combinar condiciones con OR si hay múltiples
+                    if (condicionesLista.Any())
+                    {
+                        if (condicionesLista.Count == 1)
+                        {
+                            condiciones += $" AND {condicionesLista[0]}";
+                        }
+                        else
+                        {
+                            var condicionCombinada = string.Join(" OR ", condicionesLista);
+                            condiciones += $" AND ({condicionCombinada})";
+                        }
+                    }
+
                     return condiciones;
                 };
                 // Versión para Pedidos Express
@@ -5539,14 +5616,62 @@ namespace TorreControl.Controllers
                     }
 
                     // Filtro especial para método de compra
-                    if (metodosCompra?.Any() == true)
+                    if (metodosCompra?.Any() != true)
+                        return condiciones;
+
+                    // Convertir a enteros para facilitar el manejo
+                    var idsSeleccionados = metodosCompra.Select(int.Parse).ToList();
+
+                    // Obtener las tiendas que tienen canales específicos asignados
+                    var tiendasConCanal = relCanalVentaTienda
+                        .Where(r => idsSeleccionados.Contains(r.canal_venta_id))
+                        .Select(r => r.tienda_id)
+                        .Distinct()
+                        .ToList();
+
+                    // Obtener canales que NO tienen tiendas específicas asignadas (como el canal 4 "En tienda")
+                    var canalesSinTiendaEspecifica = idsSeleccionados
+                        .Where(id => !relCanalVentaTienda.Any(r => r.canal_venta_id == id))
+                        .ToList();
+
+                    // Construir condiciones
+                    var condicionesLista = new List<string>();
+
+                    // Si hay tiendas con canales específicos, agregar condición IN
+                    if (tiendasConCanal.Any())
                     {
-                        if (metodosCompra.Contains("En tienda") && !metodosCompra.Contains("En linea"))
+                        var tiendasStr = string.Join(",", tiendasConCanal.Select(t => $"'{t}'"));
+                        condicionesLista.Add($"{metCom} IN ({tiendasStr})");
+                    }
+
+                    // Si hay canales sin tiendas específicas, agregar condición NOT IN
+                    if (canalesSinTiendaEspecifica.Any())
+                    {
+                        // Obtener todas las tiendas que SÍ tienen canales específicos asignados
+                        var todasTiendasConCanalEspecifico = relCanalVentaTienda
+                            .Select(r => r.tienda_id)
+                            .Distinct()
+                            .ToList();
+
+                        if (todasTiendasConCanalEspecifico.Any())
                         {
-                            // Usuario solo seleccionó "En tienda" → no mostrar nada
-                            condiciones += " AND 1 = 0";
+                            var tiendasExcluidasStr = string.Join(",", todasTiendasConCanalEspecifico.Select(t => $"'{t}'"));
+                            condicionesLista.Add($"{metCom} NOT IN ({tiendasExcluidasStr})");
                         }
-                        // Si es solo "En línea" o ambos → no se aplica ningún filtro extra
+                    }
+
+                    // Combinar condiciones con OR si hay múltiples
+                    if (condicionesLista.Any())
+                    {
+                        if (condicionesLista.Count == 1)
+                        {
+                            condiciones += $" AND {condicionesLista[0]}";
+                        }
+                        else
+                        {
+                            var condicionCombinada = string.Join(" OR ", condicionesLista);
+                            condiciones += $" AND ({condicionCombinada})";
+                        }
                     }
 
                     return condiciones;
@@ -5561,18 +5686,64 @@ namespace TorreControl.Controllers
                     if (tiendas?.Any() == true)
                         condiciones += $" AND {tiendaCol} IN ({string.Join(",", tiendas)})";
                     // Filtro por método de compra
-                    if (metodosCompra?.Any() == true)
+                    if (metodosCompra?.Any() != true)
+                        return condiciones;
+
+                    // Convertir a enteros para facilitar el manejo
+                    var idsSeleccionados = metodosCompra.Select(int.Parse).ToList();
+
+                    // Obtener las tiendas que tienen canales específicos asignados
+                    var tiendasConCanal = relCanalVentaTienda
+                        .Where(r => idsSeleccionados.Contains(r.canal_venta_id))
+                        .Select(r => r.tienda_id)
+                        .Distinct()
+                        .ToList();
+
+                    // Obtener canales que NO tienen tiendas específicas asignadas (como el canal 4 "En tienda")
+                    var canalesSinTiendaEspecifica = idsSeleccionados
+                        .Where(id => !relCanalVentaTienda.Any(r => r.canal_venta_id == id))
+                        .ToList();
+
+                    // Construir condiciones
+                    var condicionesLista = new List<string>();
+
+                    // Si hay tiendas con canales específicos, agregar condición IN
+                    if (tiendasConCanal.Any())
                     {
-                        if (metodosCompra.Contains("En linea") && !metodosCompra.Contains("En tienda"))
-                        {
-                            condiciones += $" AND {metCom} = '1198'";
-                        }
-                        else if (metodosCompra.Contains("En tienda") && !metodosCompra.Contains("En linea"))
-                        {
-                            condiciones += $" AND {metCom} <> '1198'";
-                        }
-                        // Si contiene ambos, no se agrega ninguna condición
+                        var tiendasStr = string.Join(",", tiendasConCanal.Select(t => $"'{t}'"));
+                        condicionesLista.Add($"{metCom} IN ({tiendasStr})");
                     }
+
+                    // Si hay canales sin tiendas específicas, agregar condición NOT IN
+                    if (canalesSinTiendaEspecifica.Any())
+                    {
+                        // Obtener todas las tiendas que SÍ tienen canales específicos asignados
+                        var todasTiendasConCanalEspecifico = relCanalVentaTienda
+                            .Select(r => r.tienda_id)
+                            .Distinct()
+                            .ToList();
+
+                        if (todasTiendasConCanalEspecifico.Any())
+                        {
+                            var tiendasExcluidasStr = string.Join(",", todasTiendasConCanalEspecifico.Select(t => $"'{t}'"));
+                            condicionesLista.Add($"{metCom} NOT IN ({tiendasExcluidasStr})");
+                        }
+                    }
+
+                    // Combinar condiciones con OR si hay múltiples
+                    if (condicionesLista.Any())
+                    {
+                        if (condicionesLista.Count == 1)
+                        {
+                            condiciones += $" AND {condicionesLista[0]}";
+                        }
+                        else
+                        {
+                            var condicionCombinada = string.Join(" OR ", condicionesLista);
+                            condiciones += $" AND ({condicionCombinada})";
+                        }
+                    }
+
                     return condiciones;
                 };
 

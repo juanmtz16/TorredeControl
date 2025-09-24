@@ -453,7 +453,7 @@
             <p class="negritas">Número de orden: <span class="colorTexto">@((Model?.OrderDetails?.OrderExternalOrderID) ?? "N/A")</span></p>
             <p class="negritas">Fecha de orden: <span class="colorTexto">@((Model?.OrderDetails?.OrderDate != null) ? Model.OrderDetails.OrderDate.ToString("yyyy-MM-dd") : "N/A")</span></p>
             <p class="negritas">Tipo de orden: <span class="colorTexto">@((Model?.OrderDetails?.OrderType) ?? "N/A")</span></p>
-            <p class="negritas">Colocada en: <span class="colorTexto">@((Model?.OrderDetails?.OrderSalesPerson) ?? "N/A")</span></p>
+            <p class="negritas">Método de compra: <span class="colorTexto">@((Model?.OrderDetails?.OrderSalesPerson) ?? "N/A")</span></p>
             <p class="negritas">Estatus: <span class="colorTexto">@((Model?.OrderDetails?.OrderStatus) ?? "N/A")</span></p>
             <p class="negritas">
                 Tienda que entrega:

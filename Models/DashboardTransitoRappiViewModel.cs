@@ -11,6 +11,7 @@ namespace TorreControl.Models
         public string RappiOrder_Id { get; set; }
         public string Carrier { get; set; }
         public string EstatusOrden { get; set; }
+        public string MetodoCompra { get; set; }
         public string Tienda_Vende { get; set; }
         public int Tienda_Surte { get; set; }
         public string No_Guia { get; set; }

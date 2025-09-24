@@ -12,6 +12,7 @@ namespace TorreControl.Models
         public string CarrierSLA_carrier_name { get; set; }
         public string SupplyOrderStatusCatalog_Status { get; set; }
         public string StatusGNC_estatus_gnc { get; set; }
+        public string MetodoCompra { get; set; }
         public string Request_TiendaVende { get; set; }
         public string Request_TiendaSurte { get; set; }
         public DateTime? SupplyOrder_FechaCreacion { get; set; }

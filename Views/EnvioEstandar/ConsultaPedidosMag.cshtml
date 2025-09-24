@@ -360,6 +360,7 @@
             <p class="negritas">Número de orden: <span class="colorTexto">@((Model?.increment_id) ?? "N/A")</span></p>
             <p class="negritas">Fecha de orden: <span class="colorTexto">@((Model?.created_at != null) ? Model.created_at : "N/A")</span></p>
             <p class="negritas">Tipo de orden: <span class="colorTexto">@((Model?.shipping_description) ?? "N/A")</span></p>
+            <p class="negritas">Método de compra: <span class="colorTexto">@((ViewBag.CanalVenta as string) ?? "N/A")</span></p>
             <p class="negritas">Estatus: <span style="background-color: #b81c34; color: white;">@((Model?.status) ?? "N/A")</span></p>
         </div>
 

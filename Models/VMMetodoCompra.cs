@@ -8,5 +8,6 @@ namespace TorreControl.Models
     public class VMMetodoCompra
     {
         public string metodoCompra { get; set; }
+        public int valueMetodo { get; set; }
     }
 }

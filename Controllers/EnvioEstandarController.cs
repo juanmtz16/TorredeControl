@@ -55,6 +55,10 @@ namespace TorreControl.Controllers
     public class EnvioEstandarController : Controller
     {
         public SqlConnection conn = null;
+        // Las credenciales de Test No funcionan
+        //private readonly string fuseApiHost = "http://servicestest.gnc.mx:81/ws/";
+        //private readonly string basicUser = "srvlealtad"; // Usuario
+        //private readonly string basicPassword = "2018hmvxrs"; // Contraseña
 
         private readonly string fuseApiHost = "https://services.axera.com:9000/";
         private readonly string basicUser = "srvgncops"; // Usuario
@@ -196,6 +200,22 @@ namespace TorreControl.Controllers
                             result = (Orders)serializer.Deserialize(reader);
                         }
 
+                        var canalVenta = "";
+                        using (var dbiRoute = new iRouteEntities())
+                        {
+                            var relCanalVentaTienda = dbiRoute.Rel_CanalVentaTienda.ToList();
+                            var CanalVentaCatalogo = dbiRoute.CanalVentaCatalogo.ToList();
+
+                            var canalVentaId = relCanalVentaTienda
+                                .Where(w => w.tienda_id == Convert.ToInt32(pedidodet.externalAff_id))
+                                .Select(w => (int?)w.canal_venta_id) // lo hago nullable para manejar FirstOrDefault
+                                .FirstOrDefault() ?? 4;
+                            canalVenta = CanalVentaCatalogo
+                                .Where(w => w.id == canalVentaId)
+                                .Select(w => w.nombreCanal)
+                                .FirstOrDefault();
+                        }
+
                         if (result.order.OrderExternalOrderID != null)
                         {
                             orderData.OrderDetails = new OrderDetails();
@@ -203,7 +223,7 @@ namespace TorreControl.Controllers
                             DateTime orderDate = DateTime.Parse(result.order.OrderDate);
                             orderData.OrderDetails.OrderDate = orderDate;
                             orderData.OrderDetails.OrderType = result.order.OrderType;
-                            orderData.OrderDetails.OrderSalesPerson = result.order.ExternalAffId == "1198" ? "Compra En Linea" : "Compra En Tienda";
+                            orderData.OrderDetails.OrderSalesPerson = canalVenta;
                             orderData.OrderDetails.OrderStatus = result.order.OrderStatusId == "4" ? "Ordered" : string.Empty;
 
                             // 🔹 Asignamos el nombre de la tienda
@@ -392,7 +412,7 @@ namespace TorreControl.Controllers
                         .Where(w => w.order_number == pedido)
                         .OrderByDescending(w => w.fecha_creacion)
                         .FirstOrDefaultAsync();
-                    
+
                     if (pedidodetEOM == null)
                     {
                         detalle.No_pedido = "Pedido no encontrado";
@@ -430,6 +450,18 @@ namespace TorreControl.Controllers
                             .FirstOrDefaultAsync();
                     }
 
+                    var relCanalVentaTienda = dbiroute.Rel_CanalVentaTienda.ToList();
+                    var CanalVentaCatalogo = dbiroute.CanalVentaCatalogo.ToList();
+
+                    var canalVentaId = relCanalVentaTienda
+                        .Where(w => w.tienda_id == Convert.ToInt32(pedidoreq.OrderSourceId))
+                        .Select(w => (int?)w.canal_venta_id) // lo hago nullable para manejar FirstOrDefault
+                        .FirstOrDefault() ?? 4;
+                    var canalVenta = CanalVentaCatalogo
+                        .Where(w => w.id == canalVentaId)
+                        .Select(w => w.nombreCanal)
+                        .FirstOrDefault();
+
                     string tiendaDisplay = tienda != null
                     ? $"{tienda.store_code} - {tienda.description}"
                     : eomdetail.supplier_name;
@@ -440,7 +472,7 @@ namespace TorreControl.Controllers
                         OrderDate = (DateTime)pedidodetEOM.order_date,
                         OrderType = pedidodetEOM.order_type,
                         SupplierName = tiendaDisplay,
-                        OrderSalesPerson = pedidodetEOM.affiliate_externalid == "1198" ? "Compra en Línea" : "Compra en Tienda",
+                        OrderSalesPerson = canalVenta,
                         OrderStatus = pedidodetEOM.OrderStatus
                     };
 
@@ -485,7 +517,8 @@ namespace TorreControl.Controllers
                                 EventDate = item.fecha_reg?.ToString("yyyy-MM-ddTHH:mm:ss")
                             });
                         }
-                    };
+                    }
+                    ;
 
                     orderData.OrderItems = articulosUnicos.Select(d => new OrderItem
                     {
@@ -528,6 +561,22 @@ namespace TorreControl.Controllers
                     return View();
                 }
 
+                var canalVenta = "";
+                using (var dbiRoute = new iRouteEntities())
+                {
+                    var relCanalVentaTienda = dbiRoute.Rel_CanalVentaTienda.ToList();
+                    var CanalVentaCatalogo = dbiRoute.CanalVentaCatalogo.ToList();
+
+                    var canalVentaId = relCanalVentaTienda
+                        .Where(w => w.tienda_id == Convert.ToInt32(pedidodet.affiliate_externalid))
+                        .Select(w => (int?)w.canal_venta_id) // lo hago nullable para manejar FirstOrDefault
+                        .FirstOrDefault() ?? 4;
+                    canalVenta = CanalVentaCatalogo
+                        .Where(w => w.id == canalVentaId)
+                        .Select(w => w.nombreCanal)
+                        .FirstOrDefault();
+                }
+
                 detalle.Email = pedidodet.customer_email;
 
                 var url = $"{fuseApiHost}/cxf/clickandcollect/orders/api/v1/order?orderNumber={pedido}&email={pedidodet.customer_email}";
@@ -551,6 +600,7 @@ namespace TorreControl.Controllers
 
                     var jsonResponse = await response.Content.ReadAsStringAsync();
                     orderData = JsonConvert.DeserializeObject<VMapi>(jsonResponse);
+                    orderData.OrderDetails.OrderSalesPerson = canalVenta;
 
                     return View(orderData);
                 }
@@ -696,6 +746,14 @@ namespace TorreControl.Controllers
             var jsonResponse = await response.Content.ReadAsStringAsync();
             var model = JsonConvert.DeserializeObject<VMOrderMagento>(jsonResponse);
 
+            var db = new iRouteEntities();
+            var store_id = db.PedidoHeader_Alterno.Where(w => w.no_pedido == pedido).Select(w => w.externalAff_id).FirstOrDefault();
+            var canal_venta_id = db.Rel_CanalVentaTienda.Where(w => w.tienda_id == store_id).Select(w => (int?)w.canal_venta_id).FirstOrDefault() ?? 4;
+            var nombre_canal = db.CanalVentaCatalogo.Where(w => (w.id == canal_venta_id)).Select(w => w.nombreCanal).FirstOrDefault();
+
+            //model.canal_venta = nombre_canal;
+            ViewBag.CanalVenta = nombre_canal;
+
             return View(model);
         }
         public ActionResult ConsultaOrdenes()
@@ -724,11 +782,17 @@ namespace TorreControl.Controllers
                 ViewData["Estatus"] = vlEstatus;
             }
 
-            var vlMetodoCompra = new List<SelectListItem>();
-            vlMetodoCompra.Add(new SelectListItem { Value = "", Text = "Todos" });
-            vlMetodoCompra.Add(new SelectListItem { Value = "Compra en linea", Text = "En linea" });
-            vlMetodoCompra.Add(new SelectListItem { Value = "Compra en tienda", Text = "En tienda" });
-            ViewData["MetodosCompra"] = vlMetodoCompra;
+            using (var db = new iRouteEntities())
+            {
+                var vlMetodoCompra = new List<SelectListItem>();
+                vlMetodoCompra.Add(new SelectListItem { Value = "", Text = "Todos" });
+                var lista_canal = db.CanalVentaCatalogo.ToList();
+                foreach (var item in lista_canal)
+                {
+                    vlMetodoCompra.Add(new SelectListItem { Value = item.nombreCanal, Text = item.nombreCanal });
+                }
+                ViewData["MetodosCompra"] = vlMetodoCompra;
+            }
 
             ViewBag.FechaIni = fechaIni.ToString("yyyy-MM-dd");
             ViewBag.FechaFin = fechaFin.ToString("yyyy-MM-dd");
@@ -1904,7 +1968,8 @@ namespace TorreControl.Controllers
 
                     avm = await eom.SendUpdateOrdersEOM(outdata);
 
-                    if (avm.success == true) {
+                    if (avm.success == true)
+                    {
 
                         /* Modifica registros UTF a No Stock, esto causará que la orden ya no aparezca en el visor con estatus UTF, 
                           en caso que la orden vuelva a UTF esta actualización permite que el proceso de Fuse vuelva a registrar UTFs */
@@ -1966,7 +2031,8 @@ namespace TorreControl.Controllers
         }
 
 
-        public OrderServ.Orders ObtenerOrdenUTF(string no_pedido) {
+        public OrderServ.Orders ObtenerOrdenUTF(string no_pedido)
+        {
             try
             {
                 OrderServ.GetConfiguration conf = new OrderServ.GetConfiguration();
@@ -2014,7 +2080,7 @@ namespace TorreControl.Controllers
             }
             catch (Exception ex)
             {
-               return null;
+                return null;
             }
         }
 
@@ -2203,7 +2269,7 @@ namespace TorreControl.Controllers
                     p.fecha_entrega,
                     p.estatus_carrier,
                     p.estatus_recoleccion,
-                    
+
                     p.recuperado,
 
                 }).ToList();
@@ -2291,7 +2357,7 @@ namespace TorreControl.Controllers
                             requestId = item.RequestId,
                             orden = item.orden.ToString(),
                             fecha_orden = String.IsNullOrEmpty(item.fecha_orden?.ToString()) ? null : (DateTime?)item.fecha_orden,
-                            metodo_compra = item.metodo_compra.ToString(),
+                            metodo_compra = item.metodo_compra,
                             ciudad_compra = item.ciudad_compra.ToString(),
                             cliente_nombre = item.cliente_nombre.ToString(),
                             cliente_correo = item.cliente_correo.ToString(),
@@ -2378,11 +2444,11 @@ namespace TorreControl.Controllers
                             {
                                 orden = item.orden.ToString(),
                                 fecha_orden = String.IsNullOrEmpty(item.fecha_orden.ToString()) ? null : (DateTime?)item.fecha_orden,
-                                metodo_compra = item.metodo_compra.ToString(),
+                                metodo_compra = item.metodo_compra,
                                 ciudad_compra = item.ciudad_compra.ToString(),
                                 cliente_nombre = item.cliente_nombre.ToString(),
                                 cliente_correo = item.cliente_correo.ToString(),
-                                cliente_telefono = item.cliente_telefono.ToString(),
+                                cliente_telefono = String.IsNullOrEmpty(item.cliente_telefono) ? item.cliente_telefono : "",
                                 cliente_direccion = item.cliente_direccion.ToString(),
                                 piezas = (int?)item.piezas,
                                 fecha_recolectada = String.IsNullOrEmpty(item.fecha_recolectada.ToString()) ? null : (DateTime?)item.fecha_recolectada,
@@ -2463,6 +2529,8 @@ namespace TorreControl.Controllers
 
                 var lista_limite_tiempo_recoleccion = dbIroute.Carrier_Pickup_SLA_Limit.Where(e => e.serviceId == 3 && e.carrierId == 0 && e.active == 1).Take(1).DefaultIfEmpty().ToList();
                 var lista_SLA_status = dbIroute.SLA_Status.Where(e => e.active == 1).DefaultIfEmpty().ToList();
+                var relCanalVentaTienda = dbIroute.Rel_CanalVentaTienda.ToList();
+                var CanalVentaCatalogo = dbIroute.CanalVentaCatalogo.ToList();
 
                 var resultadosBase = (
                     from t1 in db.EOMNotification_HeaderPickUp.Where(w =>
@@ -2569,25 +2637,19 @@ namespace TorreControl.Controllers
                     else
                         statusTextEntreg = lista_SLA_status[3].textContent; // Cumplio
 
-                    var canales = dbIroute.CanalVentaCatalogo.ToList();
-                    var tiendaCanal = dbIroute.Rel_CanalVentaTienda.ToList();
-
+                    var canalVentaId = relCanalVentaTienda
+                        .Where(w => w.tienda_id == Convert.ToInt32(x.t1.TiendaId))
+                        .Select(w => (int?)w.canal_venta_id) // lo hago nullable para manejar FirstOrDefault
+                        .FirstOrDefault() ?? 4;
+                    var canalVenta = CanalVentaCatalogo
+                        .Where(w => w.id == canalVentaId)
+                        .Select(w => w.nombreCanal)
+                        .FirstOrDefault();
                     return new ViewModelOrdenes
                     {
                         orden = x.t1.OrderNumber,
                         fecha_orden = x.t1.OrderDate,
-                        //metodo_compra = x.t1.MetodoCompra == "En Linea" ? "Compra en linea" :
-                        //    x.t1.MetodoCompra == "En tienda" ? "Compra en tienda" : x.t1.MetodoCompra,
-                        
-                        metodo_compra = tiendaCanal
-                        .Where(tc => tc.tienda_id == (int.TryParse(x.t1.TiendaId, out var tid) ? tid : 0))
-                        .Join(canales,
-                              tc => tc.canal_venta_id,
-                              c => c.id,
-                              (tc, c) => c.nombreCanal)
-                        .FirstOrDefault()
-                        ?? canales.FirstOrDefault(c => c.id == 4)?.nombreCanal, // Canal "En Tienda"
-
+                        metodo_compra = canalVenta,
                         ciudad_compra = x.t1.Ciudad,
                         tienda_origen = x.t1.TiendaId + " - " + x.t1.Tienda,
                         tienda_surtido = (x.t4?.store_code.ToString() ?? "N/A") + " - " + (x.t4?.description ?? "N/A"),
@@ -2640,6 +2702,8 @@ namespace TorreControl.Controllers
             {
                 try
                 {
+                    var relCanalVentaTienda = dbIroute.Rel_CanalVentaTienda.ToList();
+                    var CanalVentaCatalogo = dbIroute.CanalVentaCatalogo.ToList();
                     // PASO 1: Obtener los headers únicos por orden (último registro)
                     var headersQuery = db.EOMNotification_Header
                         .Where(header => header.order_date.HasValue &&
@@ -2711,11 +2775,20 @@ namespace TorreControl.Controllers
                             horasTotal = (float)diferencia.TotalHours;
                         }
 
+                        var canalVentaId = relCanalVentaTienda
+                        .Where(w => w.tienda_id == Convert.ToInt32(x.t1.affiliate_externalid))
+                        .Select(w => (int?)w.canal_venta_id) // lo hago nullable para manejar FirstOrDefault
+                        .FirstOrDefault() ?? 4;
+                        var canalVenta = CanalVentaCatalogo
+                            .Where(w => w.id == canalVentaId)
+                            .Select(w => w.nombreCanal)
+                            .FirstOrDefault();
+
                         return new ViewModelOrdenes
                         {
                             orden = x.t1.orden_number,
                             fecha_orden = x.t1.order_date ?? fechaIniDate,
-                            metodo_compra = x.t1.affiliate_externalid == "1198" ? "Compra en linea" : "Compra en tienda",
+                            metodo_compra = canalVenta,
                             ciudad_compra = "",
                             tienda_origen = x.t1.affiliate_externalid,
                             tienda_surtido = "",
@@ -2761,7 +2834,7 @@ namespace TorreControl.Controllers
         }
 
 
-        public ActionResult DetalleOrdenUTF(string No_pedido,string email, OrderServ.Orders orden_eom)
+        public ActionResult DetalleOrdenUTF(string No_pedido, string email, OrderServ.Orders orden_eom)
         {
             VMOrdRec detalle = new VMOrdRec();
             detalle.Productos = new List<VMdetprod>();  // Inicializamos la lista de productos
@@ -2772,7 +2845,8 @@ namespace TorreControl.Controllers
                     orden_eom = ObtenerOrdenUTF(No_pedido);
                 }
 
-                if (orden_eom.order != null) {
+                if (orden_eom.order != null)
+                {
                     detalle.No_pedido = orden_eom.order.OrderExternalOrderID;
                     detalle.OrderStatus = orden_eom.order.OrderStatus;
                     detalle.Order_date = Convert.ToDateTime(orden_eom.order.OrderDate);
@@ -2800,7 +2874,8 @@ namespace TorreControl.Controllers
                         }
                     }
                 }
-                else {
+                else
+                {
                     detalle.No_pedido = "Pedido no encontrado"; // Si no se encuentra, muestra un mensaje alternativo
                 }
             }
@@ -2808,7 +2883,7 @@ namespace TorreControl.Controllers
             {
 
             }
-           
+
 
             return PartialView(detalle);
         }

@@ -10,7 +10,8 @@ namespace TorreControl.Models
         public string NumeroOrden { get; set; }               // ph.no_pedido
         public DateTime? FechaCreacion { get; set; }           // ph.create_date
         public DateTime? FechaFinal { get; set; }              // ph.last_update
-        public string TiendaVende { get; set; }               // '1198' (constante)
+        public string MetodoCompra { get; set; }                // label del catálogo del "canal de venta" según la tienda de origen
+        public string TiendaVende { get; set; }               // Se actualizo para indicar cual es la tienda de origen
         public int? TiendaSurte { get; set; }                  // ph.id_tienda_origen
         public string Carrier { get; set; }                   // lm.description
         public string Tipo_Servicio { get; set; }             // 'Entrega Express' (constante)
