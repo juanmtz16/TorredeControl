@@ -44,6 +44,14 @@
             <div class="tab-content" id="tab-detalles">
                 <div class="detalle-producto">
                     <div class="cat">
+                        <h2>Código de producto</h2>
+                        <p id="prodcod2"></p>
+                    </div>
+                    <div class="cat">
+                        <h2>Nombre del producto</h2>
+                        <p id="productonombre2"></p>
+                    </div>
+                    <div class="cat">
                         <h2>Estatus del producto</h2>
                         <p id="productoEstatus"></p>
                     </div>
@@ -91,6 +99,7 @@
                             <li id="line_3"></li>
                             <li id="line_4"></li>
                             <li id="line_5"></li>
+                            <li id="line_6"></li>
                         </ul>
                     </div>
 
@@ -169,9 +178,12 @@
                         : imagenPorDefecto;
 
                     document.getElementById('productoImg').src = imagen;
-
                     document.getElementById('productoSku').innerText = `Sku: ${data.producto.codigo}`;
                     document.getElementById('productoNombre').innerText = `${data.producto.nombre}`;
+
+                    document.getElementById('productonombre2').innerText = `${data.producto.nombre}`;
+                    document.getElementById('prodcod2').innerText = `${data.producto.codigo}`;
+
                     const estatus = data.producto.estatus;
                     const estatusColorClass = estatus.toLowerCase() === 'activo' ? 'estatus-activo' : 'estatus-inactivo';
                     document.getElementById('productoEstatus').innerHTML = `
@@ -228,6 +240,7 @@
                         setTextoSiExiste('line_3', data.prodEcom.line_3, "");
                         setTextoSiExiste('line_4', data.prodEcom.line_4, "");
                         setTextoSiExiste('line_5', data.prodEcom.line_5, "");
+                        setTextoSiExiste('line_6', data.prodEcom.line_6, "");
 
                         // Productos relacionados, complementarios y sustitutos
                         setTextoSiExiste('productosRelacionados1', data.prodEcom.related_1_product_id);
