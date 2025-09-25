@@ -5967,12 +5967,12 @@ namespace TorreControl.Controllers
             if (vgFechaIni2.Date.ToString("d") != "01/01/0001" && vgFechaIni2 != null)
             {
                 fechaFin = DateTime.Today;
-                fechaIni = DateTime.Today;
+                fechaIni = DateTime.Today.AddDays(-7);
             }
             else
             {
                 fechaFin = DateTime.Today;
-                fechaIni = DateTime.Today;
+                fechaIni = DateTime.Today.AddDays(-7);
             }
 
             List<ATARI_LOCATION_REGION_ZONE_V> tiendas = new List<ATARI_LOCATION_REGION_ZONE_V>();
@@ -6056,9 +6056,16 @@ namespace TorreControl.Controllers
                         ";
 
                     // Aplicar filtros dinámicos
-                    if (!filtros.TodasLasTiendas && filtros.Tiendas?.Any() == true)
+                    if (filtros.Tiendas?.Any() == true)
                         baseQuery += $" AND ph.id_tienda_origen IN ({string.Join(",", filtros.Tiendas)})";
 
+                    if (!string.IsNullOrEmpty(filtros.FechaDesde) && !string.IsNullOrEmpty(filtros.FechaHasta))
+                    {
+                        DateTime fechaIni = DateTime.Parse(filtros.FechaDesde);
+                        DateTime fechaFin = DateTime.Parse(filtros.FechaHasta);
+
+                        baseQuery += $" AND ph.create_date BETWEEN '{fechaIni:yyyy-MM-dd}' AND '{fechaFin:yyyy-MM-dd}'";
+                    }
                     // Ejecutar consulta principal de manera asíncrona
                     var resultado = await db.Database.SqlQuery<OrdenesAdeudo>(baseQuery).ToListAsync();
                     

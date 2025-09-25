@@ -4,10 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Reporte de Órdenes con Adeudo en Rappi</title>
-    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
 <body>
-    <div id="mensaje" class="mensaje"></div>
     <main class="report-container">
 
         <section class="filters-section">
@@ -112,14 +111,14 @@
                 <table class="data-table">
                     <thead>
                         <tr>
+                            <th>Fecha de orden</th>
                             <th>Orden</th>
                             <th>Tienda</th>
                             <th>Articulos</th>
                             <th>Monto</th>
-                            <th>Estado</th>
-                            <th>Fecha de orden</th>
-                            <th>Motivo cancelación</th>
                             <th>Fecha cancelación</th>
+                            <th>Motivo cancelación</th>
+                            <th>Estado</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -132,14 +131,14 @@
                 <table class="data-table">
                     <thead>
                         <tr>
+                            <th>Fecha de orden</th>
                             <th>Orden</th>
                             <th>Tienda</th>
                             <th>Articulos</th>
                             <th>Monto</th>
-                            <th>Estado</th>
-                            <th>Fecha de orden</th>
-                            <th>Motivo cancelación</th>
                             <th>Fecha cancelación</th>
+                            <th>Motivo cancelación</th>
+                            <th>Estado</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -182,6 +181,7 @@
                 }
             });
         });
+        ReporteAdeudo(true);
     });
     //// DROPDOWN TIENDAS Y CARRIER
     // SELECCION DE REGION
@@ -356,48 +356,90 @@
         });
     });
 
-    function ReporteAdeudo() {
+    function ReporteAdeudo(soloFechas = false) {
 
-        const mensajeDiv = document.getElementById('mensaje');
+        // Fechas
+        const fechaDesde = document.getElementById('FechaDesde').value;
+        const fechaHasta = document.getElementById('FechaHasta').value;
 
-        // Regiones
+        if (!fechaDesde || !fechaHasta) {
+            Swal.fire({
+                icon: 'warning',
+                title: '¡Fechas!',
+                text: 'Selecciona las fechas de inicio y fin',
+                toast: true,
+                position: 'top-end',
+                showConfirmButton: false,
+                timer: 2500,
+                timerProgressBar: true
+            });
+            return;
+        }
+
+        if (new Date(fechaDesde) > new Date(fechaHasta)) {
+            Swal.fire({
+                icon: 'warning',
+                title: '¡Fechas!',
+                text: 'La fecha de inicio no puede ser mayor a la final',
+                toast: true,
+                position: 'top-end',
+                showConfirmButton: false,
+                timer: 2500,
+                timerProgressBar: true
+            });
+            return;
+        }
+
+        // --- FILTROS ---
         const regiones = Array.from(document.querySelectorAll('#myDropdown4 input[type=checkbox].option:checked'))
             .map(cb => cb.value);
-
-        // Zonas
         const zonas = Array.from(document.querySelectorAll('#myDropdown3 input[type=checkbox].option:checked'))
             .map(cb => cb.value);
+        const tiendas = Array.from(document.querySelectorAll('#myDropdown input[type=checkbox].option:checked'))
+            .map(cb => parseInt(cb.value));
 
-        // Tiendas
-        const selectAllTiendas = document.getElementById('selectAll').checked;
-        let tiendas = [];
-        let todasLasTiendas = false;
-        if (selectAllTiendas) {
-            todasLasTiendas = true;
-        } else {
-            tiendas = Array.from(document.querySelectorAll('#myDropdown input[type=checkbox].option:checked'))
-                .map(cb => parseInt(cb.value));
-        }
-
-        // VALIDACIONES
-        if (regiones.length === 0) {
-            mensajeDiv.textContent = "Selecciona una Region";
-            mensajeDiv.className = "mensaje error";
-            mensajeDiv.style.display = "block";
-            return;
-        }
-        if (zonas.length === 0) {
-            mensajeDiv.textContent = "Selecciona una Zona";
-            mensajeDiv.className = "mensaje error";
-            mensajeDiv.style.display = "block";
-            return;
-        }
-        if (!todasLasTiendas && tiendas.length === 0) {
-            mensajeDiv.textContent = "Selecciona una Tienda";
-            mensajeDiv.className = "mensaje error";
-            mensajeDiv.style.display = "block";
-            return;
-        }
+        // --- VALIDACIONES SOLO SI NO ES CARGA INICIAL ---
+        if (!soloFechas) {
+            if (regiones.length === 0) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: '¡Region!',
+                    text: 'Selecciona una Region',
+                    toast: true,
+                    position: 'top-end',
+                    showConfirmButton: false,
+                    timer: 2500,
+                    timerProgressBar: true
+                });
+                return;
+            }
+            if (zonas.length === 0) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: '¡Zona!',
+                    text: 'Selecciona una Zona',
+                    toast: true,
+                    position: 'top-end',
+                    showConfirmButton: false,
+                    timer: 2500,
+                    timerProgressBar: true
+                });
+                return;
+            }
+            if (tiendas.length === 0) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: '¡Tienda!',
+                    text: 'Selecciona una Tienda',
+                    toast: true,
+                    position: 'top-end',
+                    showConfirmButton: false,
+                    timer: 2500,
+                    timerProgressBar: true
+                });
+                return;
+            }
+        }  
 
         // Mostrar loader
         document.getElementById('overlay').style.display = 'block';
@@ -405,7 +447,8 @@
         // Crear objeto de filtros
         const filtros = {
             Tiendas: tiendas,
-            TodasLasTiendas: todasLasTiendas,
+            FechaDesde: fechaDesde,
+            FechaHasta: fechaHasta
         };
 
         // Fetch POST
@@ -417,6 +460,8 @@
             .then(response => response.json())
             .then(data => {
                 document.getElementById('overlay').style.display = 'none';
+                // Limpiar tablas siempre
+                document.querySelectorAll('.table-container tbody').forEach(tbody => tbody.innerHTML = '');
                 console.log(data);
                 if (data.success && data.res.length > 0) {
                     var resultado = data.res;
@@ -446,6 +491,7 @@
                     console.log('No hay ordenes por el momento');
                     document.getElementById("totalOrdenes").innerHTML = 0
                     document.getElementById("totalAdeudo").innerHTML = 0;
+                    document.getElementById("totalLiberadas").innerHTML = 0;
                 }
             })
             .catch(error => {
@@ -679,16 +725,26 @@
 
     /* ESTILO PARA LOS DROPDOWN */
     .dropdown {
-        width: 250px;
+        width: 100%;
     }
 
     .ddTienda {
         border-radius: 10px;
-        /*border: 2px solid #FF0060;*/
+        border: 1px solid #666;
         padding: 0px;
     }
 
         .ddTienda:hover {
+            transform: scale(1.02); /* Agranda el icono ligeramente */
+        }
+    .calendario {
+        border-radius: 10px;
+        border: 1px solid #666;
+        padding: 6px;
+        width: 70%;
+    }
+
+        .calendario:hover {
             transform: scale(1.02); /* Agranda el icono ligeramente */
         }
 
@@ -697,12 +753,12 @@
         display: none;
         position: absolute;
         color: #333;
-        background-color: #f9f9f9;
+        background-color: #ffffff;
         height: auto;
-        max-height: 300px;
+        max-height: 380px;
         width: 230px;
         min-width: 250px;
-        box-shadow: 0px 8px 16px rgba(0, 0, 0, 0.2);
+        box-shadow: 0px 8px 16px rgba(0, 0, 0, 0.5);
         z-index: 1000;
         /*border: 1px solid #ccc;*/
         overflow-y: auto;
@@ -713,12 +769,15 @@
 
         .dropdown-content label {
             display: block;
-            padding: 8px;
+            font-size: 16px;
+            font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+            padding: 5px 0 0 10px;
             cursor: pointer;
         }
 
             .dropdown-content label:hover {
-                background-color: #f1f1f1;
+                background-color: #2980b9;
+                color: white;
             }
 
     .dropdown button {
@@ -741,17 +800,6 @@
     .arrow2, .arrow3, .arrow4 {
         font-size: 16px;
     }
-    /* Estilo para calendario fechas*/
-    .calendario {
-        border-radius: 10px;
-        border: 2px solid #005c6e;
-        padding: 5px;
-        width: 150px;
-    }
-
-        .calendario:hover {
-            transform: scale(1.02); /* Agranda el icono ligeramente */
-        }
     .buscador-container {
         display: flex;
         align-items: center;
@@ -772,4 +820,21 @@
             background-color: #2980b9;
             transform: scale(1.02);
         }
+
+    /***************Swalfire******************/
+    .swal2-container {
+        z-index: 99999 !important; /* Muy por encima del modal, overlays, etc. */
+    }
+
+    .swal2-popup {
+        font-size: 1.5rem !important; /* Hace más grande el texto del popup */
+        width: 40em !important; /* Ajusta el tamaño del cuadro */
+        padding: 0.5em 2em !important;
+    }
+
+    /* Para los toasts específicamente */
+    .swal2-toast {
+        z-index: 99999 !important;
+        font-size: 1.5rem !important;
+    }
 </style>
