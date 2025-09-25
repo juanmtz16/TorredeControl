@@ -150,14 +150,14 @@ namespace TorreControl.Services.EOM
                 DateTime _EndSuppliedDate = DateTime.Now;
                 var to_send = 0;
                 int codigo_tienda_ruteo;
-                string descp_tienda_ruteo;
+                //string descp_tienda_ruteo;
 
-                using (var db = new iRouteEntities())
-                {
-                    codigo_tienda_ruteo = Int32.Parse(db.ConfigRappi.Where(w => w.Campo == "tienda_default_ruteo").Select(s => s.Value).FirstOrDefault());
+                //using (var db = new iRouteEntities())
+                //{
+                //    codigo_tienda_ruteo = Int32.Parse(db.ConfigRappi.Where(w => w.Campo == "tienda_default_ruteo").Select(s => s.Value).FirstOrDefault());
 
-                    descp_tienda_ruteo = db.Tienda.Where(w => w.store_code == codigo_tienda_ruteo).Select(s => s.description).FirstOrDefault();
-                }
+                //    descp_tienda_ruteo = db.Tienda.Where(w => w.store_code == codigo_tienda_ruteo).Select(s => s.description).FirstOrDefault();
+                //}
                   
                 var outProducts = new List<OrderProduct>();
 
@@ -209,11 +209,11 @@ namespace TorreControl.Services.EOM
                         Id = 2,
                         Name = "Cliente final"
                     },
-                    InventorySource = new Source()
-                    {
-                        Id = codigo_tienda_ruteo.ToString(),
-                        Name = descp_tienda_ruteo
-                    },
+                    //InventorySource = new Source()
+                    //{
+                    //    Id = codigo_tienda_ruteo.ToString(),
+                    //    Name = descp_tienda_ruteo
+                    //},
                     SuppliedSheet = new SuppliedSheets()
                     {
                         Barcode = string.Empty,
