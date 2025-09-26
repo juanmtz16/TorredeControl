@@ -1,68 +1,64 @@
-﻿using DocumentFormat.OpenXml.Wordprocessing;
+﻿using DocumentFormat.OpenXml.Drawing;
+using DocumentFormat.OpenXml.Drawing.Charts;
+using DocumentFormat.OpenXml.Drawing.Diagrams;
+using DocumentFormat.OpenXml.EMMA;
+using DocumentFormat.OpenXml.Math;
+using DocumentFormat.OpenXml.Office2016.Drawing.ChartDrawing;
+using DocumentFormat.OpenXml.Spreadsheet;
+using DocumentFormat.OpenXml.Wordprocessing;
+using Irony.Parsing;
+using Microsoft.Ajax.Utilities;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+using Renci.SshNet.Common;
 using System;
 using System.Collections.Generic;
-using System.Globalization;
+using System.Configuration;
+using System.Data;
+using System.Data.Entity;
+using System.Data.SqlClient;
+using System.Diagnostics;
 using System.Drawing;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Net;
+using System.Net.Http;
+using System.Net.Http.Headers;
+using System.Net.NetworkInformation;
 using System.Security.Policy;
+using System.Text;
+//using Microsoft.AspNetCore.Mvc;
+using System.Text.Json;
+using System.Text.RegularExpressions;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Web;
+using System.Web.Configuration;
+using System.Web.Helpers;
 using System.Web.Mvc;
 using System.Web.Services.Protocols;
 using System.Xml.Serialization;
 using TorreControl.Models;
-using TorreControl.OrderServiceWS;
-using OrderServ = TorreControl.Services;
-using Orders = TorreControl.Models.Orders;
-using System.Data.SqlClient;
-using System.Configuration;
-using System.Data;
-using DocumentFormat.OpenXml.Drawing;
-using Newtonsoft.Json;
-using DocumentFormat.OpenXml.EMMA;
-using DocumentFormat.OpenXml.Spreadsheet;
-using DocumentFormat.OpenXml.Drawing.Diagrams;
-using System.Net.Http.Headers;
-using System.Net.Http;
-using System.Text;
-using System.Web.Helpers;
-using DocumentFormat.OpenXml.Math;
-using TorreControl.Services;
-using System.Threading.Tasks;
-//using Microsoft.AspNetCore.Mvc;
-using System.Text.Json;
-using JsonSerializer = System.Text.Json.JsonSerializer;
-using System.Net.NetworkInformation;
-using DocumentFormat.OpenXml.Drawing.Charts;
-using DataTable = System.Data.DataTable;
-using System.Data.Entity;
-using TorreControl.Services.Carriers;
-using Microsoft.Ajax.Utilities;
-using Newtonsoft.Json.Linq;
-using Renci.SshNet.Common;
-using TorreControl.Services.EOM;
-using System.Diagnostics;
-using System.Text.RegularExpressions;
-using DocumentFormat.OpenXml.Office2016.Drawing.ChartDrawing;
-using TorreControl.Models.EOM;
-using Irony.Parsing;
 using TorreControl.Models.Carrier;
+using TorreControl.Models.EOM;
+using TorreControl.OrderServiceWS;
+using TorreControl.Services;
+using TorreControl.Services.Carriers;
+using TorreControl.Services.EOM;
+using DataTable = System.Data.DataTable;
+using JsonSerializer = System.Text.Json.JsonSerializer;
+using Orders = TorreControl.Models.Orders;
+using OrderServ = TorreControl.Services;
 
 namespace TorreControl.Controllers
 {
     public class EnvioEstandarController : Controller
     {
         public SqlConnection conn = null;
-        // Las credenciales de Test No funcionan
-        //private readonly string fuseApiHost = "http://servicestest.gnc.mx:81/ws/";
-        //private readonly string basicUser = "srvlealtad"; // Usuario
-        //private readonly string basicPassword = "2018hmvxrs"; // Contraseña
-
-        private readonly string fuseApiHost = "https://services.axera.com:9000/";
-        private readonly string basicUser = "srvgncops"; // Usuario
-        private readonly string basicPassword = "j16pLfqk23pk"; // Contraseña
+        private readonly string fuseApiHost = WebConfigurationManager.AppSettings["FuseApiHost"].ToString();
+        private readonly string basicUser = WebConfigurationManager.AppSettings["BasicUser"].ToString(); // Usuario
+        private readonly string basicPassword = WebConfigurationManager.AppSettings["BasicPassword"].ToString(); // Contraseña
         private readonly CRMEntities _contextCRM;
         private readonly iPickEntities _contextiPick;
         private readonly EnvioEstandarService _envioEstandarService;
@@ -1523,10 +1519,10 @@ namespace TorreControl.Controllers
                     else if (modelo.metodo_entrega == "pickup")
                     {
                         //llamada json
-                        string URLBase = "https://services.axera.com:9000";
+                        string URLBase = fuseApiHost;
                         string endpoint = "/cxf/clickandcollect/orders/api/v1/order?orderNumber=";
-                        string user = "srvgncops";
-                        string password = "j16pLfqk23pk";
+                        string user = basicUser;
+                        string password = basicPassword;
                         ClickAndCollectOrderResult clickandcollectResponse = new ClickAndCollectOrderResult();
 
                         using (var client = new HttpClient())
