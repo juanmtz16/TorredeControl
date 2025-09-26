@@ -4011,8 +4011,10 @@ namespace TorreControl.Controllers
                     NumeroOrden = x.NumeroOrden,
                     Carrier = x.CarrierSLA_carrier_name,
                     FechaCreacion = x.SupplyOrder_FechaCreacion,
-/*Se cambian */     TiendaSurte = x.Request_TiendaVende?.ToString(),
-/* las varibales */ TiendaVende = x.Request_TiendaSurte?.ToString(),
+                    /*Se cambian */
+                    TiendaSurte = x.Request_TiendaVende?.ToString(),
+                    /* las varibales */
+                    TiendaVende = x.Request_TiendaSurte?.ToString(),
                     EstatusCarrier = x.TrackShipment_EventCode,
                     EventCodeIPick = x.RelEventCode_EventCodeIPick,
                     Guia = x.ShipmentTracking_ShipmentIdentificationNumber,
@@ -5105,7 +5107,7 @@ namespace TorreControl.Controllers
                                 json = resultado
                             });
                         }
-                    } 
+                    }
                     else
                     {
                         var destino = db.ExternalDestination.FirstOrDefault(x => x.SupplyOrder.Id == idSupplyOrder);
@@ -5410,7 +5412,7 @@ namespace TorreControl.Controllers
                 where ph.status_id NOT IN (7, 8) AND CAST(ph.last_update AS DATE) BETWEEN @FechaIni AND @FechaFin
                 ";
                 var queryEOM = @"
-                WITH UltimoEstatusEOM AS (
+                 WITH UltimoEstatusEOM AS (
                     SELECT *,
                            ROW_NUMBER() OVER (
                                PARTITION BY orden_number
@@ -5420,15 +5422,16 @@ namespace TorreControl.Controllers
                                        ELSE 2
                                    END,
                                    fecha_creacion DESC
-                           ) AS rn
+                           ) AS rn,
+                           MIN(fecha_creacion) OVER (PARTITION BY orden_number) AS fecha_orden
                     FROM EOMNotification_Header
                     WHERE order_type = 'pickup'
                 )
 
-                 SELECT *
-                 FROM UltimoEstatusEOM
-                 WHERE rn = 1
-                 AND CAST(fecha_creacion AS DATE) BETWEEN @FechaIni AND @FechaFin
+                SELECT *
+                FROM UltimoEstatusEOM
+                WHERE rn = 1
+                 AND CAST(fecha_orden AS DATE) BETWEEN @FechaIni AND @FechaFin
                 ";
                 // Funciones para construir condiciones
                 Func<string, string, string, string> construirCondiciones = (string tiendaCol, string carrierCol, string metCom) =>
@@ -5549,12 +5552,12 @@ namespace TorreControl.Controllers
 
                 var queryPrincipal = baseQuery + construirCondiciones("req.SourceId", "csla.carrier_name", "req.OrderSourceId") + " ORDER BY FechaCreacion DESC";
                 var queryRappiCompleta = queryRappi + construirCondicionesRappiFinal("ph.id_tienda_origen", "lm.description", "ph.id_tienda_origen") + " ORDER BY ph.create_date DESC";
-                var queryEOMcompleto = queryEOM + construirCondicionesSoloTienda("affiliate_externalid", "affiliate_externalid") + " ORDER BY fecha_creacion DESC";
+                var queryEOMcompleto = queryEOM + construirCondicionesSoloTienda("affiliate_externalid", "affiliate_externalid") + " ORDER BY fecha_orden DESC";
 
                 // Ejecución de tareas SQL de manera paralela
                 var ipickTask = db.Database.SqlQuery<VMPickPack>(queryPrincipal, new SqlParameter("@FechaIni", fechaIni), new SqlParameter("@FechaFin", fechaFin)).ToListAsync();
                 var rappiTask = db2.Database.SqlQuery<VMRappi>(queryRappiCompleta, new SqlParameter("@FechaIni", fechaIni), new SqlParameter("@FechaFin", fechaFin)).ToListAsync();
-                var eomTask = db3.Database.SqlQuery<EOMNotification_Header>(queryEOMcompleto, new SqlParameter("@FechaIni", fechaIni), new SqlParameter("@FechaFin", fechaFin)).ToListAsync();
+                var eomTask = db3.Database.SqlQuery<VMeom>(queryEOMcompleto, new SqlParameter("@FechaIni", fechaIni), new SqlParameter("@FechaFin", fechaFin)).ToListAsync();
 
                 // Manejo de errores individuales
                 var tasks = new List<Task>
@@ -5571,7 +5574,7 @@ namespace TorreControl.Controllers
                     }),
                     eomTask.ContinueWith(t =>
                     {
-                        if (t.IsFaulted) return new List<EOMNotification_Header>();
+                        if (t.IsFaulted) return new List<VMeom>();
                         return t.Result;
                     })
                 };
@@ -5597,7 +5600,7 @@ namespace TorreControl.Controllers
 
                     if (!metodos.Contains("Recoger en tienda"))
                     {
-                        eomResult = new List<EOMNotification_Header>();
+                        eomResult = new List<VMeom>();
                     }
                 }
 
