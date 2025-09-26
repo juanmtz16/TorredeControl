@@ -749,7 +749,7 @@
                     result.dataEOM.forEach(function (item) {
                         htmlEOM += `<tr>`;
                         htmlEOM += `<td><a class="link" onclick="btnDetalleRecuperadasDetail('${item.orden_number}')">${item.orden_number}</a></td>`;
-                        htmlEOM += '<td>' + parseDotNetDate(item.fecha_creacion) + '</td>';
+                        htmlEOM += '<td>' + parseDotNetDate(item.fecha_orden) + '</td>';
                         htmlEOM += '<td>' + item.order_type + '</td>';
                         htmlEOM += '<td>' + item.affiliate_externalid + '</td>';
                         let estatusEOM = '';
