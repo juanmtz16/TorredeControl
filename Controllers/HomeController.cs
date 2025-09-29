@@ -3833,7 +3833,6 @@ namespace TorreControl.Controllers
                                     ELSE 4
                                 END
                         ) AS StatusGNC_estatus_gnc,
-                        CVC.nombreCanal AS MetodoCompra,
 	                    req.SourceId as Request_TiendaVende,
 	                    req.OrderSourceId as Request_TiendaSurte,
                         ss.OrderDate as SupplyOrder_FechaCreacion,
@@ -4057,6 +4056,7 @@ namespace TorreControl.Controllers
                 return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
             }
         }
+
 
         public ActionResult Inventario()
         {
@@ -4836,8 +4836,7 @@ namespace TorreControl.Controllers
                         ph.no_pedido as NumeroOrden,
                         ph.create_date as FechaCreacion,
                         ph.last_update as FechaFinal,
-                        CVC.nombreCanal AS MetodoCompra,
-                        CAST(ph.externalAff_id AS VARCHAR) AS TiendaVende,
+                        '1198' AS TiendaVende,
                         ph.id_tienda_origen AS TiendaSurte,
                         lm.description AS Carrier,
                         'Entrega Express' AS Tipo_Servicio,
@@ -5176,7 +5175,7 @@ namespace TorreControl.Controllers
                 {
                     client.Headers[HttpRequestHeader.ContentType] = "application/json";
                     string jsonString = JsonConvert.SerializeObject(jsonData);
-                    string url = "http://172.21.1.217/ipick/Service/NewRequest";
+                    string url = "http://ipick.axera.com/ipick/Service/NewRequest";
 
                     string response = client.UploadString(url, "POST", jsonString);
 
