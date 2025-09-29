@@ -37,6 +37,11 @@ using Microsoft.AspNetCore.Mvc;
 using Antlr.Runtime.Tree;
 using Newtonsoft.Json;
 using System.Net;
+using DocumentFormat.OpenXml.Office2013.Excel;
+using Renci.SshNet.Common;
+using System.Net.Http.Headers;
+using System.Net.Http;
+using System.Text;
 
 namespace TorreControl.Controllers
 {
@@ -47,6 +52,11 @@ namespace TorreControl.Controllers
         private static DateTime vgFechaIni = vgFechaFin.AddDays(-1);
         private static DateTime vgFechaFin2 = DateTime.Today;
         private static DateTime vgFechaIni2 = DateTime.Today;
+
+        private static readonly HttpClient _httpClient = new HttpClient();
+        private readonly string fuseApiHost = "https://services.axera.com:9000/";
+        private readonly string basicUser = "srvgncops"; // Usuario
+        private readonly string basicPassword = "j16pLfqk23pk"; // Contraseña
 
         [HttpGet]
         [OutputCache(NoStore = true, Duration = 0)]
@@ -6028,7 +6038,7 @@ namespace TorreControl.Controllers
                         SELECT
                             ph.rappi_order_id AS rappi_order_id,
                             ph.no_pedido AS NumeroOrden,
-	                        ph.externalAff_id AS TiendaVende,
+	                        --ph.externalAff_id AS TiendaVende,
 	                        ph.id_tienda_origen AS TiendaSurte,
                             ph.cantidad_articulos AS Articulos,
 	                        ph.total_pedido AS Monto,
@@ -6068,7 +6078,30 @@ namespace TorreControl.Controllers
                     }
                     // Ejecutar consulta principal de manera asíncrona
                     var resultado = await db.Database.SqlQuery<OrdenesAdeudo>(baseQuery).ToListAsync();
-                    
+
+                    // Procesar validación SOAP en paralelo
+                    var tareas = resultado.Select(async orden =>
+                    {
+                        try
+                        {
+                            var soapOrden = ObtenerOrdenSOAP(orden.NumeroOrden);
+                            var primerOrder = soapOrden?.order;
+                            var items = primerOrder?.orderItems?.item;
+
+                            if (items != null && items.All(i =>
+                                    i.ItemStatus.Equals("Item Return Received", StringComparison.OrdinalIgnoreCase)))
+                            {
+                                orden.Devuelto = true;
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            System.Diagnostics.Debug.WriteLine($"Error SOAP para orden {orden.NumeroOrden}: {ex.Message}");
+                        }
+                    });
+
+                    await Task.WhenAll(tareas); // Esperar que todas las tareas SOAP terminen
+
                     // Totales
                     var totalOrdenes = resultado.Count;
                     var totalLiberadas = resultado.Count(x => x.Devuelto == true);
@@ -6089,5 +6122,34 @@ namespace TorreControl.Controllers
                 return Json(new { success = false, mensaje = "Error: " + ex.Message }, JsonRequestBehavior.AllowGet);
             }
         }
+
+        private OrderServ.Orders ObtenerOrdenSOAP(string no_pedido)
+        {
+            try
+            {
+                OrderServ.GetConfiguration conf = new OrderServ.GetConfiguration();
+                var client_name = conf.GetClientName_EOM();
+                var guid_soap = conf.GetGUID_EOM();
+
+                OrderServ.Orders result = null;
+                OrderServiceSoapClient client = new OrderServiceSoapClient();
+
+                var exist = client.GetOrderByOrderNumber(client_name, guid_soap, no_pedido, "");
+                string xml = exist.OuterXml;
+
+                var serializer = new XmlSerializer(typeof(OrderServ.Orders));
+                using (TextReader reader = new StringReader(xml))
+                {
+                    result = (OrderServ.Orders)serializer.Deserialize(reader);
+                }
+
+                return result;
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
     }
 }
