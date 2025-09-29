@@ -3585,8 +3585,9 @@ namespace TorreControl.Controllers
                 // Obtener productos únicos por SKU y más recientes por fecha
                 var productos = db.EOMNotification_Detail
                     .Where(w => w.order_number == No_pedido)
-                    .GroupBy(p => p.sku)
-                    .Select(g => g.OrderByDescending(p => p.fecha_creacion).FirstOrDefault())
+                    .OrderByDescending(p => p.fecha_creacion)
+                    //.GroupBy(p => p.sku)
+                    //.Select(g => g.OrderByDescending(p => p.fecha_creacion).FirstOrDefault())
                     .ToList();
 
                 // Obtener todos los SKUs para evitar N+1
@@ -3832,6 +3833,7 @@ namespace TorreControl.Controllers
                                     ELSE 4
                                 END
                         ) AS StatusGNC_estatus_gnc,
+                        CVC.nombreCanal AS MetodoCompra,
 	                    req.SourceId as Request_TiendaVende,
 	                    req.OrderSourceId as Request_TiendaSurte,
                         ss.OrderDate as SupplyOrder_FechaCreacion,
@@ -4215,12 +4217,39 @@ namespace TorreControl.Controllers
                     }
                 });
 
+                var tareaProductoEcommerce = Task.Run(() =>
+                {
+                    using (var db = new gnc_product_systemEntities())
+                    {
+                        // Convertir sku a int
+                        if (!int.TryParse(sku, out int skuInt))
+                        {
+                            return null; // El sku no es un número válido
+                        }
+
+                        // Buscar producto en ecommerce_product
+                        var ecommerceProduct = db.ecommerce_product
+                            .FirstOrDefault(p => p.product_id == skuInt);
+
+                        if (ecommerceProduct == null)
+                        {
+                            return null;
+                        }
+
+                        // ✅ Llamar directamente al SP desde el contexto
+                        var result = db.getEcommerceProduct(ecommerceProduct.ecommerce_product_id).FirstOrDefault();
+
+                        return result;
+                    }
+                });
+
                 // Esperamos tareas
-                await Task.WhenAll(tareaInventario, tareaInventarioShipping, tareaProducto);
+                await Task.WhenAll(tareaInventario, tareaInventarioShipping, tareaProducto, tareaProductoEcommerce);
 
                 inventario = tareaInventario.Result;
                 var inventarioShipping = tareaInventarioShipping.Result;
                 productoInfo = tareaProducto.Result;
+                var productoEcommerce = tareaProductoEcommerce.Result;
 
                 if (productoInfo == null)
                 {
@@ -4232,7 +4261,8 @@ namespace TorreControl.Controllers
                     success = true,
                     producto = productoInfo,
                     inventario = inventario,
-                    shipping = inventarioShipping
+                    shipping = inventarioShipping,
+                    prodEcom = productoEcommerce
                 }, JsonRequestBehavior.AllowGet);
             }
             catch (Exception ex)
@@ -4806,7 +4836,8 @@ namespace TorreControl.Controllers
                         ph.no_pedido as NumeroOrden,
                         ph.create_date as FechaCreacion,
                         ph.last_update as FechaFinal,
-                        '1198' AS TiendaVende,
+                        CVC.nombreCanal AS MetodoCompra,
+                        CAST(ph.externalAff_id AS VARCHAR) AS TiendaVende,
                         ph.id_tienda_origen AS TiendaSurte,
                         lm.description AS Carrier,
                         'Entrega Express' AS Tipo_Servicio,

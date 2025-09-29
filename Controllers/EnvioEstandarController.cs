@@ -392,7 +392,7 @@ namespace TorreControl.Controllers
                         .Where(w => w.order_number == pedido)
                         .OrderByDescending(w => w.fecha_creacion)
                         .FirstOrDefaultAsync();
-                    
+
                     if (pedidodetEOM == null)
                     {
                         detalle.No_pedido = "Pedido no encontrado";
@@ -2014,7 +2014,7 @@ namespace TorreControl.Controllers
             }
             catch (Exception ex)
             {
-               return null;
+                return null;
             }
         }
 
@@ -2203,7 +2203,7 @@ namespace TorreControl.Controllers
                     p.fecha_entrega,
                     p.estatus_carrier,
                     p.estatus_recoleccion,
-                    
+
                     p.recuperado,
 
                 }).ToList();
@@ -2382,7 +2382,7 @@ namespace TorreControl.Controllers
                                 ciudad_compra = item.ciudad_compra.ToString(),
                                 cliente_nombre = item.cliente_nombre.ToString(),
                                 cliente_correo = item.cliente_correo.ToString(),
-                                cliente_telefono = item.cliente_telefono.ToString(),
+                                cliente_telefono = String.IsNullOrEmpty(item.cliente_telefono) ? item.cliente_telefono : "",
                                 cliente_direccion = item.cliente_direccion.ToString(),
                                 piezas = (int?)item.piezas,
                                 fecha_recolectada = String.IsNullOrEmpty(item.fecha_recolectada.ToString()) ? null : (DateTime?)item.fecha_recolectada,
@@ -2803,7 +2803,7 @@ namespace TorreControl.Controllers
             {
 
             }
-           
+
 
             return PartialView(detalle);
         }
