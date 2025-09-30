@@ -4114,7 +4114,7 @@ namespace TorreControl.Controllers
 				            where p.item_status_id = 1			
 				            --and isnull(p.is_medicine_id,2) = 2
 				            --and Subst.descripcion <> 'Reciente catalogación'
-				            and Subst.item_sub_status_id not in (4,7) --4 Obseq , 7 Rec Cat	Ver.8
+				            and Subst.item_sub_status_id not in (4) --4 Obseq , 7 Rec Cat	Ver.8
 				            and isnull(p.cofepris_fraction_id,9) <> 1
 				            and sr.sale_channel_flag = 1 
 				            ) E on e.SKU = s.style_code
@@ -4171,7 +4171,7 @@ namespace TorreControl.Controllers
 				            where p.item_status_id = 1			
 				            --and isnull(p.is_medicine_id,2) = 2
 				            --and Subst.descripcion <> 'Reciente catalogación'
-				            and Subst.item_sub_status_id not in (4,7) --4 Obseq , 7 Rec Cat	Ver.8
+				            and Subst.item_sub_status_id not in (4) --4 Obseq , 7 Rec Cat	Ver.8
 				            and isnull(p.cofepris_fraction_id,9) <> 1
 				            and sr.sale_channel_flag = 1 
 				            ) E on e.SKU = s.style_code
@@ -4221,13 +4221,11 @@ namespace TorreControl.Controllers
                 {
                     using (var db = new gnc_product_systemEntities())
                     {
-                        // Convertir sku a int
                         if (!int.TryParse(sku, out int skuInt))
                         {
-                            return null; // El sku no es un número válido
+                            return null;
                         }
 
-                        // Buscar producto en ecommerce_product
                         var ecommerceProduct = db.ecommerce_product
                             .FirstOrDefault(p => p.product_id == skuInt);
 
@@ -4236,8 +4234,27 @@ namespace TorreControl.Controllers
                             return null;
                         }
 
-                        // ✅ Llamar directamente al SP desde el contexto
                         var result = db.getEcommerceProduct(ecommerceProduct.ecommerce_product_id).FirstOrDefault();
+                        if (result == null) return null;
+
+                        // 🔹 Mapear los campos extra con SKU - Nombre
+                        result.complementary_1_product_id_text = ObtenerProductoInfo(db, result.complementary_1_product_id);
+                        result.complementary_2_product_id_text = ObtenerProductoInfo(db, result.complementary_2_product_id);
+                        result.complementary_3_product_id_text = ObtenerProductoInfo(db, result.complementary_3_product_id);
+                        result.complementary_4_product_id_text = ObtenerProductoInfo(db, result.complementary_4_product_id);
+                        result.complementary_5_product_id_text = ObtenerProductoInfo(db, result.complementary_5_product_id);
+
+                        result.substitute_1_product_id_text = ObtenerProductoInfo(db, result.substitute_1_product_id);
+                        result.substitute_2_product_id_text = ObtenerProductoInfo(db, result.substitute_2_product_id);
+                        result.substitute_3_product_id_text = ObtenerProductoInfo(db, result.substitute_3_product_id);
+                        result.substitute_4_product_id_text = ObtenerProductoInfo(db, result.substitute_4_product_id);
+                        result.substitute_5_product_id_text = ObtenerProductoInfo(db, result.substitute_5_product_id);
+
+                        result.related_1_product_id_text = ObtenerProductoInfo(db, result.related_1_product_id);
+                        result.related_2_product_id_text = ObtenerProductoInfo(db, result.related_2_product_id);
+                        result.related_3_product_id_text = ObtenerProductoInfo(db, result.related_3_product_id);
+                        result.related_4_product_id_text = ObtenerProductoInfo(db, result.related_4_product_id);
+                        result.related_5_product_id_text = ObtenerProductoInfo(db, result.related_5_product_id);
 
                         return result;
                     }
@@ -4269,6 +4286,15 @@ namespace TorreControl.Controllers
             {
                 return Json(new { success = false, mensaje = "Error: " + ex.Message }, JsonRequestBehavior.AllowGet);
             }
+        }
+        private string ObtenerProductoInfo(gnc_product_systemEntities db, int? productId)
+        {
+            if (productId == null) return null;
+
+            var p = db.ecommerce_product.FirstOrDefault(x => x.product_id == productId.Value);
+            if (p == null) return null;
+
+            return $"{p.product_id} - {p.meta_title}";
         }
         public ActionResult ReporteMasivo()
         {
@@ -4381,7 +4407,7 @@ namespace TorreControl.Controllers
                                     ON iss.item_sub_status_id = ssr.sub_status_id
                             ) AS Subst ON Subst.product_id = p.product_id
                             WHERE p.item_status_id = 1
-                                AND Subst.item_sub_status_id NOT IN (4,7) -- 4 Obseq , 7 Rec Cat
+                                AND Subst.item_sub_status_id NOT IN (4) -- 4 Obseq , 7 Rec Cat
                                 AND ISNULL(p.cofepris_fraction_id,9) <> 1
                                 AND sr.sale_channel_flag = 1
                         ) E ON E.SKU = s.style_code
@@ -4572,7 +4598,7 @@ namespace TorreControl.Controllers
 				            where p.item_status_id = 1			
 				            --and isnull(p.is_medicine_id,2) = 2
 				            --and Subst.descripcion <> 'Reciente catalogación'
-				            and Subst.item_sub_status_id not in (4,7) --4 Obseq , 7 Rec Cat	Ver.8
+				            and Subst.item_sub_status_id not in (4) --4 Obseq , 7 Rec Cat	Ver.8
 				            and isnull(p.cofepris_fraction_id,9) <> 1
 				            and sr.sale_channel_flag = 1 
 				            ) E on e.SKU = s.style_code

@@ -17,7 +17,8 @@
     <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
     <MvcBuildViews>false</MvcBuildViews>
     <UseIISExpress>true</UseIISExpress>
-    <Use64BitIISExpress>false</Use64BitIISExpress>
+    <Use64BitIISExpress>
+    </Use64BitIISExpress>
     <IISExpressSSLPort>44396</IISExpressSSLPort>
     <IISExpressAnonymousAuthentication />
     <IISExpressWindowsAuthentication />
@@ -555,6 +556,7 @@
     <Compile Include="Models\MotivosReasignacion.cs" />
     <Compile Include="Models\OrderShip.cs" />
     <Compile Include="Models\PostalCodeAndStoreViewModel.cs" />
+    <Compile Include="Models\ProductosCRS.cs" />
     <Compile Include="Models\TipoInventario.cs" />
     <Compile Include="Models\ViewModelOrdenesCanceladas.cs" />
     <Compile Include="Models\ViewModelOrdenCarriers.cs" />
