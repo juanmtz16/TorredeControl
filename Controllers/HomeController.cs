@@ -3559,6 +3559,7 @@ namespace TorreControl.Controllers
         {
             var detalle = new VMOrdRec { Productos = new List<VMdetprod>() };
 
+            using (var iPick = new iPickEntities())
             using (var db = new EOMNotifyEntities())
             {
                 // Obtener el pedido más reciente
@@ -3567,56 +3568,67 @@ namespace TorreControl.Controllers
                     .OrderByDescending(w => w.order_date)
                     .FirstOrDefault();
 
-                if (pedido == null)
+                if (pedido != null)
                 {
-                    detalle.No_pedido = "Pedido no encontrado";
+                    detalle.No_pedido = No_pedido;
+                    detalle.OrderStatus = pedido.OrderStatus;
+                    detalle.Order_date = pedido.order_date;
+                    detalle.Order_type = pedido.order_type;
+                    detalle.Email = pedido.customer_email;
+                    detalle.Nombres = pedido.customer_firstname;
+                    detalle.Apellidos = pedido.customer_lastname;
+                    detalle.Total = Convert.ToDecimal(pedido.order_total);
+
+                    // Obtener productos únicos por SKU y más recientes por fecha
+                    var productos = db.EOMNotification_Detail
+                        .Where(w => w.order_number == No_pedido)
+                        .OrderByDescending(p => p.fecha_creacion)
+                        //.GroupBy(p => p.sku)
+                        //.Select(g => g.OrderByDescending(p => p.fecha_creacion).FirstOrDefault())
+                        .ToList();
+
+                    // Obtener todos los SKUs para evitar N+1
+                    var skus = productos.Select(p => p.sku).ToList();
+
+                    using (var dbProductos = new iRouteEntities())
+                    {
+                        var descripciones = dbProductos.Producto
+                            .Where(p => skus.Contains(p.sku))
+                            .ToDictionary(p => p.sku, p => p.description);
+
+                        foreach (var producto in productos)
+                        {
+                            var prodVM = new VMdetprod
+                            {
+                                SKU = producto.sku,
+                                Descripcion = descripciones.TryGetValue(producto.sku, out var desc) ? desc : "Sin descripción",
+                                Estatus = producto.item_status_description,
+                                Cantidad = producto.quantity,
+                                Precio = Convert.ToDecimal(producto.item_price),
+                                TotalProducto = Convert.ToDecimal(producto.item_total)
+                            };
+
+                            detalle.Productos.Add(prodVM);
+                        }
+                    }
+
                     return View(detalle);
                 }
 
-                detalle.No_pedido = No_pedido;
-                detalle.OrderStatus = pedido.OrderStatus;
-                detalle.Order_date = pedido.order_date;
-                detalle.Order_type = pedido.order_type;
-                detalle.Email = pedido.customer_email;
-                detalle.Nombres = pedido.customer_firstname;
-                detalle.Apellidos = pedido.customer_lastname;
-                detalle.Total = Convert.ToDecimal(pedido.order_total);
+                //var pedidoSO = iPick.SupplyOrder
+                //    .Where(w => w.ExternalOrderId == No_pedido)
+                //    .OrderByDescending(w => w.CreatedDate)
+                //    .FirstOrDefault();
 
-                // Obtener productos únicos por SKU y más recientes por fecha
-                var productos = db.EOMNotification_Detail
-                    .Where(w => w.order_number == No_pedido)
-                    .OrderByDescending(p => p.fecha_creacion)
-                    //.GroupBy(p => p.sku)
-                    //.Select(g => g.OrderByDescending(p => p.fecha_creacion).FirstOrDefault())
-                    .ToList();
+                //if (pedidoSO != null)
+                //{
 
-                // Obtener todos los SKUs para evitar N+1
-                var skus = productos.Select(p => p.sku).ToList();
+                //}
 
-                using (var dbProductos = new iRouteEntities())
-                {
-                    var descripciones = dbProductos.Producto
-                        .Where(p => skus.Contains(p.sku))
-                        .ToDictionary(p => p.sku, p => p.description);
-
-                    foreach (var producto in productos)
-                    {
-                        var prodVM = new VMdetprod
-                        {
-                            SKU = producto.sku,
-                            Descripcion = descripciones.TryGetValue(producto.sku, out var desc) ? desc : "Sin descripción",
-                            Estatus = producto.item_status_description,
-                            Cantidad = producto.quantity,
-                            Precio = Convert.ToDecimal(producto.item_price),
-                            TotalProducto = Convert.ToDecimal(producto.item_total)
-                        };
-
-                        detalle.Productos.Add(prodVM);
-                    }
-                }
+                detalle.No_pedido = "Pedido no encontrado";
+                return View(detalle);
             }
 
-            return View(detalle);
         }
 
         public ActionResult DetalleCanceladasOrden(string No_pedido)

@@ -645,13 +645,14 @@ namespace TorreControl.Controllers
             System.Net.ServicePointManager.SecurityProtocol = System.Net.SecurityProtocolType.Tls12;
 
             var client = new HttpClient();
-            var token = "1cqdpw6sgnd51tkmeucgngf1da0ogj8j";
+            var token = WebConfigurationManager.AppSettings["GNC_REST_Token"].ToString();
 
             client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
             try
             {
-                var url = $"https://gnc.com.mx/rest/default/V2/orders/{pedido}";
+                var urlOrder = WebConfigurationManager.AppSettings["GNC_REST"].ToString();
+                var url = $"{urlOrder}/{pedido}";
                 var response = await client.GetAsync(url);
 
                 var jsonResponse = await response.Content.ReadAsStringAsync();
@@ -729,10 +730,11 @@ namespace TorreControl.Controllers
         public async Task<ActionResult> ConsultaPedidosMag(string pedido)
         {
             var client = new HttpClient();
-            var token = "1cqdpw6sgnd51tkmeucgngf1da0ogj8j";
+            var token = WebConfigurationManager.AppSettings["GNC_REST_Token"].ToString();
             client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
-            var response = await client.GetAsync($"https://gnc.com.mx/rest/default/V2/orders/{pedido}");
+            var urlOrder = WebConfigurationManager.AppSettings["GNC_REST"].ToString();
+            var response = await client.GetAsync($"{urlOrder}/{pedido}");
 
             if (!response.IsSuccessStatusCode)
             {
