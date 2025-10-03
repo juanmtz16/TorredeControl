@@ -1333,41 +1333,37 @@ namespace TorreControl.Controllers
                         //}
 
                         using (var db = new iRouteEntities())
+                        using (var dbEOM = new EOMNotifyEntities())
                         {
-                            using (var dbEOM = new EOMNotifyEntities())
+                            var id_tienda = Int32.Parse(modelo.id_tienda_surtido);
+                            var productos = (
+                            from pd in db.PedidoDetail
+                            join inv in db.Inventario on pd.sku equals inv.sku
+                            where (pd.no_pedido == modelo.orden && inv.store == id_tienda)
+                            select new ViewModelOrdenProduct
                             {
+                                sku = pd.sku,
+                                descripcion = db.Producto.Where(w => w.sku == pd.sku).Select(s => s.description).FirstOrDefault(),
+                                qttyOrdered = (int)pd.cantidad,
+                                // qttySupply = (dbEOM.EOMNotification_Detail.Where(w=> w.order_number == modelo.orden && w.item_status_id == "15" && w.sku==pd.sku ).ToList()).Sum(x => x.quantity),
+                                es_UTF = "0",
+                                inventario_disponible = (int)inv.balance
+                            }).ToList();
 
-                                var id_tienda = Int32.Parse(modelo.id_tienda_surtido);
-                                var productos = (
-                                from pd in db.PedidoDetail
-                                join inv in db.Inventario on pd.sku equals inv.sku
-                                where (pd.no_pedido == modelo.orden && inv.store == id_tienda)
-                                select new ViewModelOrdenProduct
+                            if (productos != null)
+                            {
+                                foreach (var item in productos)
                                 {
-                                    sku = pd.sku,
-                                    descripcion = db.Producto.Where(w => w.sku == pd.sku).Select(s => s.description).FirstOrDefault(),
-                                    qttyOrdered = (int)pd.cantidad,
-                                    // qttySupply = (dbEOM.EOMNotification_Detail.Where(w=> w.order_number == modelo.orden && w.item_status_id == "15" && w.sku==pd.sku ).ToList()).Sum(x => x.quantity),
-                                    es_UTF = "0",
-                                    inventario_disponible = (int)inv.balance
-                                }).ToList();
-
-                                if (productos != null)
-                                {
-                                    foreach (var item in productos)
-                                    {
-                                        modelo.products = new List<ViewModelOrdenProduct>();
-                                        ViewModelOrdenProduct vmprod = new ViewModelOrdenProduct();
-                                        vmprod.sku = item.sku;
-                                        vmprod.descripcion = item.descripcion;
-                                        vmprod.qttyOrdered = item.qttyOrdered;
-                                        vmprod.qttySupply = (dbEOM.EOMNotification_Detail.Where(w => w.order_number == modelo.orden && w.item_status_id == "15" && w.sku == item.sku).ToList()).Sum(x => x.quantity);
-                                        vmprod.es_UTF = item.es_UTF;
-                                        vmprod.inventario_disponible = item.inventario_disponible;
-                                        modelo.products.Add(vmprod);
-                                    }
+                                    modelo.products = new List<ViewModelOrdenProduct>();
+                                    ViewModelOrdenProduct vmprod = new ViewModelOrdenProduct();
+                                    vmprod.sku = item.sku;
+                                    vmprod.descripcion = item.descripcion;
+                                    vmprod.qttyOrdered = item.qttyOrdered;
+                                    vmprod.qttySupply = (dbEOM.EOMNotification_Detail.Where(w => w.order_number == modelo.orden && w.item_status_id == "15" && w.sku == item.sku).ToList()).Sum(x => x.quantity);
+                                    vmprod.es_UTF = item.es_UTF;
+                                    vmprod.inventario_disponible = item.inventario_disponible;
+                                    modelo.products.Add(vmprod);
                                 }
-
                             }
                         }
 
@@ -2366,7 +2362,7 @@ namespace TorreControl.Controllers
                             metodo_entrega = item.metodo_entrega.ToString(),
                             numero_guia = item.numero_guia is null ? string.Empty : item.numero_guia.ToString(),
                             fecha_entrega = String.IsNullOrEmpty(item.fecha_entrega.ToString()) ? null : (DateTime?)item.fecha_entrega,
-                            estatus = item.estatus_gnc.ToString(),
+                            estatus = item.estatus_gnc,
                             total_orden = (decimal?)Convert.ToDecimal(String.Format("{0:0.00}", item.total_orden)),
                             tienda_origen = item.tienda_origen.ToString(),
                             tienda_surtido = item.tienda_surtido.ToString(),
@@ -2532,9 +2528,16 @@ namespace TorreControl.Controllers
 
                 var resultadosBase = (
                     from t1 in db.EOMNotification_HeaderPickUp.Where(w =>
-                        (w.OrderDate.HasValue && w.OrderDate >= fechaIniDate && w.OrderDate <= fechaFinDate) &&
-                        w.MetodoEntrega == "pickup" &&
-                        (string.IsNullOrEmpty(orden) || w.OrderNumber == orden))
+                            (!string.IsNullOrEmpty(orden) && w.OrderNumber == orden)
+                            ||
+                            (string.IsNullOrEmpty(orden) &&
+                                w.OrderDate.HasValue &&
+                                w.OrderDate >= fechaIniDate &&
+                                w.OrderDate <= fechaFinDate
+                            )
+                            &&
+                            w.MetodoEntrega == "pickup"
+                        )
                     from t2 in db.EOMNotification_Detail.Where(o => t1.OrderNumber == o.order_number && (o.supplier_name != "")).OrderByDescending(o => o.fecha_creacion).Take(1).DefaultIfEmpty()
                     from t2Ready in db.EOMNotification_Detail.Where(o => t1.OrderNumber == o.order_number && o.item_status_description == "Processed - Ready for Pickup").OrderByDescending(o => o.fecha_creacion).Take(1).DefaultIfEmpty()
                     from t2Fullfilled in db.EOMNotification_Detail.Where(o => t1.OrderNumber == o.order_number && o.item_status_description == "Fulfilled").OrderByDescending(o => o.fecha_creacion).Take(1).DefaultIfEmpty()
@@ -2705,8 +2708,12 @@ namespace TorreControl.Controllers
                     // PASO 1: Obtener los headers únicos por orden (último registro)
                     var headersQuery = db.EOMNotification_Header
                         .Where(header => header.order_date.HasValue &&
+                                       (
+                                       (!string.IsNullOrEmpty(orden) && header.orden_number == orden)
+                                        ||
+                                       (string.IsNullOrEmpty(orden) &&
                                        header.order_date >= fechaIniDate &&
-                                       header.order_date <= fechaFinDate &&
+                                       header.order_date <= fechaFinDate)) &&
                                        header.OrderStatus == "Ordered")
                         .AsEnumerable() // Traer a memoria para hacer el GroupBy
                         .GroupBy(header => header.orden_number)
@@ -2721,11 +2728,15 @@ namespace TorreControl.Controllers
                     // PASO 3: Filtrar por detalles que cumplen las condiciones
                     var detallesValidos = db.EOMNotification_Detail
                         .Where(d => ordenesNumeros.Contains(d.order_number) &&
-                                   d.item_status_id == "40" &&
-                                   //d.fecha_creacion.HasValue &&
-                                   d.fecha_creacion >= fechaIniDate &&
-                                   d.fecha_creacion <= fechaFinDate &&
-                                   (string.IsNullOrEmpty(orden) || d.order_number == orden))
+                                d.item_status_id == "40" &&
+                                (
+                                (!string.IsNullOrEmpty(orden) && d.order_number == orden)
+                                ||
+                                (string.IsNullOrEmpty(orden) &&
+                                    d.fecha_creacion.HasValue &&
+                                    d.fecha_creacion >= fechaIniDate &&
+                                    d.fecha_creacion <= fechaFinDate)
+                            ))
                         .ToList();
 
                     // Filtrar headers que tienen detalles válidos

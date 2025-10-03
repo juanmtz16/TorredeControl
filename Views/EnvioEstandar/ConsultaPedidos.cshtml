@@ -1,10 +1,4 @@
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
-    <link rel="stylesheet" type="text/css" href="~/Content/loader.css">
-</head>
+
 <div class="cont">
     <div class="container">
         <!-- Título centrado -->
@@ -29,54 +23,32 @@
         </div>
     </div>
 </div>
-<br />
-<br />
-<!-- Loader (spinner) que se muestra hasta que el iframe cargue -->
-<div id="overlay" class="overlay">
-    <i class="fas fa-spinner fa-spin" style="margin:4px;"></i> Cargando...
-</div>
 
 <!-- Script para capturar el número de pedido y redirigir -->
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script>
     document.getElementById('btnPedidos').addEventListener('click', function () {
-        // Obtener el valor ingresado en el input
+        $("#overlay").show();
         var pedido = document.getElementById('inputPedidos').value;
-        // Limpiar mensaje de error previamente mostrado
         document.getElementById('errorMessage').style.display = 'none';
 
         if (pedido) {
-            // Mostrar el overlay (loader flotante)
-            document.getElementById('overlay').style.display = 'flex';
             // Realizamos la validación del pedido
-            $.ajax({
-                url: '@Url.Action("ValidarOrden", "EnvioEstandar")',
-                type: 'GET',
-                data: { no_pedido: pedido },
-                success: function (response) {
-                    console.log("Respuesta del servidor:", response);
-                    if (response.result) {
-                        // Si la respuesta es positiva, redirigimos
+            var fecha = new Date();
+            var fechaFormateada = fecha.toISOString().split('T')[0];
+            var url = `ConsultaOrdenDetalle?orden=${pedido}&metodo_entrega=all&fecha_orden=${fechaFormateada}`;
+            window.location.href = url;
+            setTimeout(() => {
+                $("#overlay").hide();
+            }, 25000)
 
-                        var url = 'ConsultaPedidosUrl?pedido=' + pedido;
-                        window.location.href = url; // Redirigir a la nueva vista
-                        document.getElementById('overlay').style.display = 'none';
-                    } else {
-                        consultarOrdenGNC(pedido);
-                    }
-                },
-                error: function () {
-                    // Ocultar el overlay
-                    document.getElementById('overlay').style.display = 'none';
-                    // Mostrar el mensaje de error
-                    document.getElementById('errorMessage').textContent = 'Hubo un error al validar el orden. Intentalo de nuevo.';
-                    document.getElementById('errorMessage').style.display = 'block';
-                }
-            });
         } else {
             // Si no se ingresa un número de pedido, mostrar el mensaje de error
             document.getElementById('errorMessage').textContent = 'Por favor, ingresa un numero de orden.';
             document.getElementById('errorMessage').style.display = 'block';
+            setTimeout(() => {
+                $("#overlay").hide();
+            }, 300)
         }
     });
 
@@ -139,6 +111,7 @@
         height: 100vh;
         width: 100%;
     }
+
         body::after {
             content: '';
             position: absolute;
@@ -200,9 +173,9 @@
         transition: background-color 0.3s, transform 0.2s; /* Efecto de transición para el hover */
     }
 
-    .custom-btn:hover {
-        background-color: #ea1d2d; /* Cambio de color de fondo al pasar el mouse */
-        color: white;
-        transform: scale(1.02); /* Efecto de agrandado al pasar el mouse */
-    }
+        .custom-btn:hover {
+            background-color: #ea1d2d; /* Cambio de color de fondo al pasar el mouse */
+            color: white;
+            transform: scale(1.02); /* Efecto de agrandado al pasar el mouse */
+        }
 </style>
