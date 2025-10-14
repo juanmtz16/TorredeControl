@@ -5976,12 +5976,12 @@ namespace TorreControl.Controllers
 
             if (vgFechaIni2.Date.ToString("d") != "01/01/0001" && vgFechaIni2 != null)
             {
-                fechaFin = DateTime.Today;
+                fechaFin = DateTime.Today.AddDays(1);
                 fechaIni = DateTime.Today.AddDays(-7);
             }
             else
             {
-                fechaFin = DateTime.Today;
+                fechaFin = DateTime.Today.AddDays(1);
                 fechaIni = DateTime.Today.AddDays(-7);
             }
 
@@ -6032,40 +6032,34 @@ namespace TorreControl.Controllers
             {
                 using (var db = new iRouteEntities())
                 {
-                    //db.Database.CommandTimeout = 600; // 10 minutos
-
                     string baseQuery = @"
-                        SELECT
-                            ph.rappi_order_id AS rappi_order_id,
-                            ph.no_pedido AS NumeroOrden,
-	                        --ph.externalAff_id AS TiendaVende,
-	                        ph.id_tienda_origen AS TiendaSurte,
-                            ph.cantidad_articulos AS Articulos,
-	                        ph.total_pedido AS Monto,
-                            ph.create_date AS FechaCreacion,
-                            ph.last_update AS FechaSurtido,
-                            lc.motivo AS MotivoCancelacion,
-                            lc.fecha AS FechaCancelacion,
-	                        ph.DevolucionPOS AS Devuelto
-                        FROM PedidoHeader ph
-                        JOIN HistoricoEstatusRappi her 
-                            ON ph.no_pedido = her.no_pedido 
-                            AND her.estatus_rappi = '9'
-                        LEFT JOIN (
-                            SELECT no_pedido, MAX(fecha) AS MaxFecha
-                            FROM LogCancelacion
-                            WHERE motivo <> 'Cancelacion total por tienda'
-                            GROUP BY no_pedido
-                        ) lc_max ON ph.no_pedido = lc_max.no_pedido
-                        LEFT JOIN LogCancelacion lc 
-                            ON ph.no_pedido = lc.no_pedido 
-                            AND lc.fecha = lc_max.MaxFecha
-                        JOIN EstatusPedido ep ON ph.status_id = ep.id
-                        WHERE
-                            ph.status_id IN (9, 12, 7, 10)
-                        ";
+                SELECT
+                    ph.rappi_order_id AS rappi_order_id,
+                    ph.no_pedido AS NumeroOrden,
+                    ph.id_tienda_origen AS TiendaSurte,
+                    ph.cantidad_articulos AS Articulos,
+                    ph.total_pedido AS Monto,
+                    ph.create_date AS FechaCreacion,
+                    ph.last_update AS FechaSurtido,
+                    lc.motivo AS MotivoCancelacion,
+                    lc.fecha AS FechaCancelacion,
+                    ph.DevolucionPOS AS Devuelto
+                FROM PedidoHeader ph
+                JOIN HistoricoEstatusRappi her 
+                    ON ph.no_pedido = her.no_pedido 
+                    AND her.estatus_rappi = '9'
+                LEFT JOIN (
+                    SELECT no_pedido, MAX(fecha) AS MaxFecha
+                    FROM LogCancelacion
+                    WHERE motivo <> 'Cancelacion total por tienda'
+                    GROUP BY no_pedido
+                ) lc_max ON ph.no_pedido = lc_max.no_pedido
+                LEFT JOIN LogCancelacion lc 
+                    ON ph.no_pedido = lc.no_pedido 
+                    AND lc.fecha = lc_max.MaxFecha
+                JOIN EstatusPedido ep ON ph.status_id = ep.id
+                WHERE ph.status_id IN (9, 12, 7, 10)";
 
-                    // Aplicar filtros dinámicos
                     if (filtros.Tiendas?.Any() == true)
                         baseQuery += $" AND ph.id_tienda_origen IN ({string.Join(",", filtros.Tiendas)})";
 
@@ -6073,36 +6067,32 @@ namespace TorreControl.Controllers
                     {
                         DateTime fechaIni = DateTime.Parse(filtros.FechaDesde);
                         DateTime fechaFin = DateTime.Parse(filtros.FechaHasta);
-
                         baseQuery += $" AND ph.create_date BETWEEN '{fechaIni:yyyy-MM-dd}' AND '{fechaFin:yyyy-MM-dd}'";
                     }
-                    // Ejecutar consulta principal de manera asíncrona
+
                     var resultado = await db.Database.SqlQuery<OrdenesAdeudo>(baseQuery).ToListAsync();
 
-                    // Procesar validación SOAP en paralelo
-                    var tareas = resultado.Select(async orden =>
-                    {
-                        try
+                    // Procesar SOAP async solo para Devuelto == null
+                    var tareas = resultado
+                        .Where(orden => orden.Devuelto == null)
+                        .Select(async orden =>
                         {
-                            var soapOrden = ObtenerOrdenSOAP(orden.NumeroOrden);
-                            var primerOrder = soapOrden?.order;
-                            var items = primerOrder?.orderItems?.item;
-
-                            if (items != null && items.All(i =>
-                                    i.ItemStatus.Equals("Item Return Received", StringComparison.OrdinalIgnoreCase)))
+                            try
                             {
-                                orden.Devuelto = true;
+                                var soapOrden = await ObtenerOrdenSOAPAsync(orden.NumeroOrden);
+                                var items = soapOrden?.order?.orderItems?.item;
+
+                                orden.Devuelto = items != null && items.All(i =>
+                                    i.ItemStatus.Equals("Item Return Received", StringComparison.OrdinalIgnoreCase));
                             }
-                        }
-                        catch (Exception ex)
-                        {
-                            System.Diagnostics.Debug.WriteLine($"Error SOAP para orden {orden.NumeroOrden}: {ex.Message}");
-                        }
-                    });
+                            catch (Exception ex)
+                            {
+                                System.Diagnostics.Debug.WriteLine($"Error SOAP para orden {orden.NumeroOrden}: {ex.Message}");
+                            }
+                        });
 
-                    await Task.WhenAll(tareas); // Esperar que todas las tareas SOAP terminen
+                    await Task.WhenAll(tareas);
 
-                    // Totales
                     var totalOrdenes = resultado.Count;
                     var totalLiberadas = resultado.Count(x => x.Devuelto == true);
                     var totalAdeudo = resultado.Count(x => x.Devuelto != true);
@@ -6123,7 +6113,8 @@ namespace TorreControl.Controllers
             }
         }
 
-        private OrderServ.Orders ObtenerOrdenSOAP(string no_pedido)
+        // SOAP asincrónico
+        private async Task<OrderServ.Orders> ObtenerOrdenSOAPAsync(string no_pedido)
         {
             try
             {
@@ -6131,25 +6122,20 @@ namespace TorreControl.Controllers
                 var client_name = conf.GetClientName_EOM();
                 var guid_soap = conf.GetGUID_EOM();
 
-                OrderServ.Orders result = null;
                 OrderServiceSoapClient client = new OrderServiceSoapClient();
-
-                var exist = client.GetOrderByOrderNumber(client_name, guid_soap, no_pedido, "");
+                var exist = await client.GetOrderByOrderNumberAsync(client_name, guid_soap, no_pedido, ""); // async
                 string xml = exist.OuterXml;
 
                 var serializer = new XmlSerializer(typeof(OrderServ.Orders));
                 using (TextReader reader = new StringReader(xml))
                 {
-                    result = (OrderServ.Orders)serializer.Deserialize(reader);
+                    return (OrderServ.Orders)serializer.Deserialize(reader);
                 }
-
-                return result;
             }
             catch
             {
                 return null;
             }
         }
-
     }
 }
