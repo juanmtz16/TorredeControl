@@ -34,13 +34,37 @@
 
         if (pedido) {
             // Realizamos la validación del pedido
-            var fecha = new Date();
-            var fechaFormateada = fecha.toISOString().split('T')[0];
-            var url = `ConsultaOrdenDetalle?orden=${pedido}&metodo_entrega=all&fecha_orden=${fechaFormateada}`;
-            window.location.href = url;
-            setTimeout(() => {
-                $("#overlay").hide();
-            }, 25000)
+            //var fecha = new Date();
+            //var fechaFormateada = fecha.toISOString().split('T')[0];
+            //var url = `ConsultaOrdenDetalle?orden=${pedido}&metodo_entrega=all&fecha_orden=${fechaFormateada}`;
+            //window.location.href = url;
+            //setTimeout(() => {
+            //    $("#overlay").hide();
+            //}, 25000)
+            $.ajax({
+                url: '@Url.Action("ValidarOrden", "EnvioEstandar")',
+                type: 'GET',
+                data: { no_pedido: pedido },
+                success: function (response) {
+                    console.log("Respuesta del servidor:", response);
+                    if (response.result) {
+                        // Si la respuesta es positiva, redirigimos
+
+                        var url = 'ConsultaPedidosUrl?pedido=' + pedido;
+                        window.location.href = url; // Redirigir a la nueva vista
+                        document.getElementById('overlay').style.display = 'none';
+                    } else {
+                        consultarOrdenGNC(pedido);
+                    }
+                },
+                error: function () {
+                    // Ocultar el overlay
+                    document.getElementById('overlay').style.display = 'none';
+                    // Mostrar el mensaje de error
+                    document.getElementById('errorMessage').textContent = 'Hubo un error al validar el orden. Intentalo de nuevo.';
+                    document.getElementById('errorMessage').style.display = 'block';
+                }
+            });
 
         } else {
             // Si no se ingresa un número de pedido, mostrar el mensaje de error

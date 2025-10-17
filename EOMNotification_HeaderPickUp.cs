@@ -34,5 +34,7 @@ namespace TorreControl
         public Nullable<int> TotalPiezas { get; set; }
         public string Estatus { get; set; }
         public Nullable<decimal> TotalOrden { get; set; }
+        public Nullable<int> canal_venta { get; set; }
+        public Nullable<int> MetodoPagoId { get; set; }
     }
 }

@@ -2523,7 +2523,7 @@ namespace TorreControl.Controllers
 
                 var lista_limite_tiempo_recoleccion = dbIroute.Carrier_Pickup_SLA_Limit.Where(e => e.serviceId == 3 && e.carrierId == 0 && e.active == 1).Take(1).DefaultIfEmpty().ToList();
                 var lista_SLA_status = dbIroute.SLA_Status.Where(e => e.active == 1).DefaultIfEmpty().ToList();
-                var relCanalVentaTienda = dbIroute.Rel_CanalVentaTienda.ToList();
+                //var relCanalVentaTienda = dbIroute.Rel_CanalVentaTienda.ToList();
                 var CanalVentaCatalogo = dbIroute.CanalVentaCatalogo.ToList();
 
                 var resultadosBase = (
@@ -2638,12 +2638,12 @@ namespace TorreControl.Controllers
                     else
                         statusTextEntreg = lista_SLA_status[3].textContent; // Cumplio
 
-                    var canalVentaId = relCanalVentaTienda
-                        .Where(w => w.tienda_id == Convert.ToInt32(x.t1.TiendaId))
-                        .Select(w => (int?)w.canal_venta_id) // lo hago nullable para manejar FirstOrDefault
-                        .FirstOrDefault() ?? 4;
+                    //var canalVentaId = relCanalVentaTienda
+                    //    .Where(w => w.tienda_id == Convert.ToInt32(x.t1.TiendaId))
+                    //    .Select(w => (int?)w.canal_venta_id) // lo hago nullable para manejar FirstOrDefault
+                    //    .FirstOrDefault() ?? 4;
                     var canalVenta = CanalVentaCatalogo
-                        .Where(w => w.id == canalVentaId)
+                        .Where(w => w.id == x.t1.canal_venta)
                         .Select(w => w.nombreCanal)
                         .FirstOrDefault();
                     return new ViewModelOrdenes
