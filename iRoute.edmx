@@ -230,6 +230,14 @@
           <Property Name="no_pedido" Type="nvarchar" MaxLength="255" />
           <Property Name="store_no" Type="int" />
         </EntityType>
+        <EntityType Name="MetodoPagoCatalogo">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="int" Nullable="false" />
+          <Property Name="descripcion_EOM" Type="varchar" MaxLength="40" Nullable="false" />
+          <Property Name="decripcion_tc" Type="varchar" MaxLength="80" Nullable="false" />
+        </EntityType>
         <EntityType Name="MotivosRechazos">
           <Key>
             <PropertyRef Name="id" />
@@ -292,6 +300,9 @@
           <Property Name="iConvert_auto" Type="bit" />
           <Property Name="DevolucionPOS" Type="bit" />
           <Property Name="externalAff_id" Type="int" Nullable="false" />
+          <Property Name="sales_channel" Type="int" Nullable="false" />
+          <Property Name="payment_type" Type="varchar" MaxLength="50" Nullable="false" />
+          <Property Name="payment_type_id" Type="int" />
         </EntityType>
         <EntityType Name="PedidoHeader_Alterno">
           <Key>
@@ -313,6 +324,9 @@
           <Property Name="distancia" Type="varchar" MaxLength="50" />
           <Property Name="distancia_lineal" Type="varchar" MaxLength="50" />
           <Property Name="externalAff_id" Type="int" Nullable="false" />
+          <Property Name="sales_channel" Type="int" Nullable="false" />
+          <Property Name="payment_type" Type="varchar" MaxLength="50" Nullable="false" />
+          <Property Name="payment_type_id" Type="int" />
         </EntityType>
         <EntityType Name="PedidoHeader_ExternalDestination">
           <Key>
@@ -418,6 +432,30 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
           <Property Name="Password" Type="varchar(max)" />
           <Property Name="Perfil_ID" Type="int" />
         </EntityType>
+        <Association Name="FK_PedidoHeader_Alterno_sales_channel">
+          <End Role="CanalVentaCatalogo" Type="Self.CanalVentaCatalogo" Multiplicity="1" />
+          <End Role="PedidoHeader_Alterno" Type="Self.PedidoHeader_Alterno" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="CanalVentaCatalogo">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="PedidoHeader_Alterno">
+              <PropertyRef Name="sales_channel" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_PedidoHeader_sales_channel">
+          <End Role="CanalVentaCatalogo" Type="Self.CanalVentaCatalogo" Multiplicity="1" />
+          <End Role="PedidoHeader" Type="Self.PedidoHeader" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="CanalVentaCatalogo">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="PedidoHeader">
+              <PropertyRef Name="sales_channel" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
         <Association Name="FK_Rel_CanalVentaTienda_canal_venta_id">
           <End Role="CanalVentaCatalogo" Type="Self.CanalVentaCatalogo" Multiplicity="1" />
           <End Role="Rel_CanalVentaTienda" Type="Self.Rel_CanalVentaTienda" Multiplicity="*" />
@@ -486,6 +524,7 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
           <EntitySet Name="LogEstatusTienda" EntityType="Self.LogEstatusTienda" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="LogEstatusTienda_Alterno" EntityType="Self.LogEstatusTienda_Alterno" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="LogEventosRappi" EntityType="Self.LogEventosRappi" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="MetodoPagoCatalogo" EntityType="Self.MetodoPagoCatalogo" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="MotivosRechazos" EntityType="Self.MotivosRechazos" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="PedidoDetail" EntityType="Self.PedidoDetail" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="PedidoDetail_Alterno" EntityType="Self.PedidoDetail_Alterno" Schema="dbo" store:Type="Tables" />
@@ -507,6 +546,14 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
     [Usuarios].[Perfil_ID] AS [Perfil_ID]
     FROM [dbo].[Usuarios] AS [Usuarios]</DefiningQuery>
           </EntitySet>
+          <AssociationSet Name="FK_PedidoHeader_Alterno_sales_channel" Association="Self.FK_PedidoHeader_Alterno_sales_channel">
+            <End Role="CanalVentaCatalogo" EntitySet="CanalVentaCatalogo" />
+            <End Role="PedidoHeader_Alterno" EntitySet="PedidoHeader_Alterno" />
+          </AssociationSet>
+          <AssociationSet Name="FK_PedidoHeader_sales_channel" Association="Self.FK_PedidoHeader_sales_channel">
+            <End Role="CanalVentaCatalogo" EntitySet="CanalVentaCatalogo" />
+            <End Role="PedidoHeader" EntitySet="PedidoHeader" />
+          </AssociationSet>
           <AssociationSet Name="FK_Rel_CanalVentaTienda_canal_venta_id" Association="Self.FK_Rel_CanalVentaTienda_canal_venta_id">
             <End Role="CanalVentaCatalogo" EntitySet="CanalVentaCatalogo" />
             <End Role="Rel_CanalVentaTienda" EntitySet="Rel_CanalVentaTienda" />
@@ -759,6 +806,10 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
           <Property Name="iConvert_auto" Type="Boolean" />
           <Property Name="DevolucionPOS" Type="Boolean" />
           <Property Name="externalAff_id" Type="Int32" Nullable="false" />
+          <Property Name="sales_channel" Type="Int32" Nullable="false" />
+          <Property Name="payment_type" Type="String" Nullable="false" MaxLength="50" FixedLength="false" Unicode="false" />
+          <Property Name="payment_type_id" Type="Int32" />
+          <NavigationProperty Name="CanalVentaCatalogo" Relationship="iRouteModel.FK_PedidoHeader_sales_channel" FromRole="PedidoHeader" ToRole="CanalVentaCatalogo" />
         </EntityType>
         <EntityType Name="PedidoHeader_Alterno">
           <Key>
@@ -780,6 +831,10 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
           <Property Name="distancia" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
           <Property Name="distancia_lineal" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
           <Property Name="externalAff_id" Type="Int32" Nullable="false" />
+          <Property Name="sales_channel" Type="Int32" Nullable="false" />
+          <Property Name="payment_type" Type="String" Nullable="false" MaxLength="50" FixedLength="false" Unicode="false" />
+          <Property Name="payment_type_id" Type="Int32" />
+          <NavigationProperty Name="CanalVentaCatalogo" Relationship="iRouteModel.FK_PedidoHeader_Alterno_sales_channel" FromRole="PedidoHeader_Alterno" ToRole="CanalVentaCatalogo" />
         </EntityType>
         <EntityType Name="PedidoHeader_ExternalDestination">
           <Key>
@@ -941,6 +996,15 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
             <End Role="CanalVentaCatalogo" EntitySet="CanalVentaCatalogo" />
             <End Role="Rel_CanalVentaTienda" EntitySet="Rel_CanalVentaTienda" />
           </AssociationSet>
+          <EntitySet Name="MetodoPagoCatalogo" EntityType="iRouteModel.MetodoPagoCatalogo" />
+          <AssociationSet Name="FK_PedidoHeader_Alterno_sales_channel" Association="iRouteModel.FK_PedidoHeader_Alterno_sales_channel">
+            <End Role="CanalVentaCatalogo" EntitySet="CanalVentaCatalogo" />
+            <End Role="PedidoHeader_Alterno" EntitySet="PedidoHeader_Alterno" />
+          </AssociationSet>
+          <AssociationSet Name="FK_PedidoHeader_sales_channel" Association="iRouteModel.FK_PedidoHeader_sales_channel">
+            <End Role="CanalVentaCatalogo" EntitySet="CanalVentaCatalogo" />
+            <End Role="PedidoHeader" EntitySet="PedidoHeader" />
+          </AssociationSet>
         </EntityContainer>
         <ComplexType Name="GetStoreDistanceList_Result">
           <Property Type="String" Name="description" Nullable="true" MaxLength="255" />
@@ -1094,6 +1158,8 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
           <Property Name="id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
           <Property Name="nombreCanal" Type="String" Nullable="false" MaxLength="25" FixedLength="false" Unicode="false" />
           <NavigationProperty Name="Rel_CanalVentaTienda" Relationship="iRouteModel.FK_Rel_CanalVentaTienda_canal_venta_id" FromRole="CanalVentaCatalogo" ToRole="Rel_CanalVentaTienda" />
+          <NavigationProperty Name="PedidoHeader_Alterno" Relationship="iRouteModel.FK_PedidoHeader_Alterno_sales_channel" FromRole="CanalVentaCatalogo" ToRole="PedidoHeader_Alterno" />
+          <NavigationProperty Name="PedidoHeader" Relationship="iRouteModel.FK_PedidoHeader_sales_channel" FromRole="CanalVentaCatalogo" ToRole="PedidoHeader" />
         </EntityType>
         <EntityType Name="Rel_CanalVentaTienda">
           <Key>
@@ -1113,6 +1179,38 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
             </Principal>
             <Dependent Role="Rel_CanalVentaTienda">
               <PropertyRef Name="canal_venta_id" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityType Name="MetodoPagoCatalogo">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="Int32" Nullable="false" />
+          <Property Name="descripcion_EOM" Type="String" Nullable="false" MaxLength="40" FixedLength="false" Unicode="false" />
+          <Property Name="decripcion_tc" Type="String" Nullable="false" MaxLength="80" FixedLength="false" Unicode="false" />
+        </EntityType>
+        <Association Name="FK_PedidoHeader_Alterno_sales_channel">
+          <End Type="iRouteModel.CanalVentaCatalogo" Role="CanalVentaCatalogo" Multiplicity="1" />
+          <End Type="iRouteModel.PedidoHeader_Alterno" Role="PedidoHeader_Alterno" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="CanalVentaCatalogo">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="PedidoHeader_Alterno">
+              <PropertyRef Name="sales_channel" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_PedidoHeader_sales_channel">
+          <End Type="iRouteModel.CanalVentaCatalogo" Role="CanalVentaCatalogo" Multiplicity="1" />
+          <End Type="iRouteModel.PedidoHeader" Role="PedidoHeader" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="CanalVentaCatalogo">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="PedidoHeader">
+              <PropertyRef Name="sales_channel" />
             </Dependent>
           </ReferentialConstraint>
         </Association>
@@ -1349,6 +1447,9 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
           <EntitySetMapping Name="PedidoHeader">
             <EntityTypeMapping TypeName="iRouteModel.PedidoHeader">
               <MappingFragment StoreEntitySet="PedidoHeader">
+                <ScalarProperty Name="payment_type_id" ColumnName="payment_type_id" />
+                <ScalarProperty Name="payment_type" ColumnName="payment_type" />
+                <ScalarProperty Name="sales_channel" ColumnName="sales_channel" />
                 <ScalarProperty Name="externalAff_id" ColumnName="externalAff_id" />
                 <ScalarProperty Name="DevolucionPOS" ColumnName="DevolucionPOS" />
                 <ScalarProperty Name="iConvert_auto" ColumnName="iConvert_auto" />
@@ -1384,6 +1485,9 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
           <EntitySetMapping Name="PedidoHeader_Alterno">
             <EntityTypeMapping TypeName="iRouteModel.PedidoHeader_Alterno">
               <MappingFragment StoreEntitySet="PedidoHeader_Alterno">
+                <ScalarProperty Name="payment_type_id" ColumnName="payment_type_id" />
+                <ScalarProperty Name="payment_type" ColumnName="payment_type" />
+                <ScalarProperty Name="sales_channel" ColumnName="sales_channel" />
                 <ScalarProperty Name="externalAff_id" ColumnName="externalAff_id" />
                 <ScalarProperty Name="distancia_lineal" ColumnName="distancia_lineal" />
                 <ScalarProperty Name="distancia" ColumnName="distancia" />
@@ -1661,6 +1765,15 @@ advertencia 6002: La tabla o vista 'iRoute.dbo.Usuarios' no tiene definida ningu
               <MappingFragment StoreEntitySet="Rel_CanalVentaTienda">
                 <ScalarProperty Name="canal_venta_id" ColumnName="canal_venta_id" />
                 <ScalarProperty Name="tienda_id" ColumnName="tienda_id" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="MetodoPagoCatalogo">
+            <EntityTypeMapping TypeName="iRouteModel.MetodoPagoCatalogo">
+              <MappingFragment StoreEntitySet="MetodoPagoCatalogo">
+                <ScalarProperty Name="decripcion_tc" ColumnName="decripcion_tc" />
+                <ScalarProperty Name="descripcion_EOM" ColumnName="descripcion_EOM" />
+                <ScalarProperty Name="id" ColumnName="id" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>

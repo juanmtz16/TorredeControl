@@ -41,6 +41,9 @@
         <EntityTypeShape EntityType="iRouteModel.CanalVentaCatalogo" Width="1.5" PointX="15.375" PointY="10.875" />
         <EntityTypeShape EntityType="iRouteModel.Rel_CanalVentaTienda" Width="1.5" PointX="17.625" PointY="10.875" />
         <AssociationConnector Association="iRouteModel.FK_Rel_CanalVentaTienda_canal_venta_id" />
+        <EntityTypeShape EntityType="iRouteModel.MetodoPagoCatalogo" Width="1.5" PointX="15.375" PointY="13.75" />
+        <AssociationConnector Association="iRouteModel.FK_PedidoHeader_Alterno_sales_channel" />
+        <AssociationConnector Association="iRouteModel.FK_PedidoHeader_sales_channel" />
       </Diagram>
     </edmx:Diagrams>
   </edmx:Designer>

@@ -30,5 +30,10 @@ namespace TorreControl
         public string distancia { get; set; }
         public string distancia_lineal { get; set; }
         public int externalAff_id { get; set; }
+        public int sales_channel { get; set; }
+        public string payment_type { get; set; }
+        public Nullable<int> payment_type_id { get; set; }
+    
+        public virtual CanalVentaCatalogo CanalVentaCatalogo { get; set; }
     }
 }

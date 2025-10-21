@@ -61,6 +61,7 @@ namespace TorreControl
         public virtual DbSet<Carrier_By_Store> Carrier_By_Store { get; set; }
         public virtual DbSet<CanalVentaCatalogo> CanalVentaCatalogo { get; set; }
         public virtual DbSet<Rel_CanalVentaTienda> Rel_CanalVentaTienda { get; set; }
+        public virtual DbSet<MetodoPagoCatalogo> MetodoPagoCatalogo { get; set; }
     
         public virtual ObjectResult<GetStoreDistanceList_Result> GetStoreDistanceList(Nullable<double> lAT, Nullable<double> lNG, string customer_zipcode)
         {

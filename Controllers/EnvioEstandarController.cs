@@ -2525,6 +2525,7 @@ namespace TorreControl.Controllers
                 var lista_SLA_status = dbIroute.SLA_Status.Where(e => e.active == 1).DefaultIfEmpty().ToList();
                 //var relCanalVentaTienda = dbIroute.Rel_CanalVentaTienda.ToList();
                 var CanalVentaCatalogo = dbIroute.CanalVentaCatalogo.ToList();
+                var MetodoPagoCatalogo = dbIroute.MetodoPagoCatalogo.ToList();
 
                 var resultadosBase = (
                     from t1 in db.EOMNotification_HeaderPickUp.Where(w =>
@@ -2646,6 +2647,7 @@ namespace TorreControl.Controllers
                         .Where(w => w.id == x.t1.canal_venta)
                         .Select(w => w.nombreCanal)
                         .FirstOrDefault();
+                    var metodoPagoString = MetodoPagoCatalogo.Where(w => w.id == x.t1.MetodoPagoId).Select(w => w.decripcion_tc).FirstOrDefault() ?? "Método no identificado";
                     return new ViewModelOrdenes
                     {
                         orden = x.t1.OrderNumber,
@@ -2660,7 +2662,7 @@ namespace TorreControl.Controllers
                         cliente_nombre = x.t1.NombreCliente + " " + x.t1.ApellidoCliente,
                         cliente_telefono = x.t1.TelefonoCliente,
                         cliente_correo = x.t1.CorreoCliente,
-                        metodo_pago = x.t1.MetodoPago,
+                        metodo_pago = metodoPagoString,
                         metodo_entrega = x.t1.MetodoEntrega,
                         piezas = x.t1.TotalPiezas,
                         estatus_id = x.t2?.item_status_id,

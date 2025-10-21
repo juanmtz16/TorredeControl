@@ -43,5 +43,10 @@ namespace TorreControl
         public Nullable<bool> iConvert_auto { get; set; }
         public Nullable<bool> DevolucionPOS { get; set; }
         public int externalAff_id { get; set; }
+        public int sales_channel { get; set; }
+        public string payment_type { get; set; }
+        public Nullable<int> payment_type_id { get; set; }
+    
+        public virtual CanalVentaCatalogo CanalVentaCatalogo { get; set; }
     }
 }

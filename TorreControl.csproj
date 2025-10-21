@@ -345,6 +345,9 @@
       <DesignTime>True</DesignTime>
       <DependentUpon>GNCProductos.edmx</DependentUpon>
     </Compile>
+    <Compile Include="MetodoPagoCatalogo.cs">
+      <DependentUpon>iRoute.tt</DependentUpon>
+    </Compile>
     <Compile Include="Models\InventarioFiltro.cs" />
     <Compile Include="Controllers\RecogerTiendaController.cs" />
     <Compile Include="Controllers\Serializer.cs" />
