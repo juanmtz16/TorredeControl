@@ -236,6 +236,8 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.PostalCode' no tiene definida n
           <Property Name="IVA" Type="decimal" Precision="10" Scale="2" />
           <Property Name="Total" Type="decimal" Precision="10" Scale="2" />
           <Property Name="CreatedDate" Type="datetime" />
+          <Property Name="SalesChannel" Type="int" />
+          <Property Name="PayMethodId" Type="int" />
         </EntityType>
         <EntityType Name="PRESupplyOrder">
           <Key>
@@ -327,6 +329,8 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.PostalCode' no tiene definida n
           <Property Name="IVA" Type="decimal" Precision="10" Scale="2" />
           <Property Name="Total" Type="decimal" Precision="10" Scale="2" />
           <Property Name="CreatedDate" Type="datetime" />
+          <Property Name="SalesChannel" Type="int" />
+          <Property Name="PayMethodId" Type="int" />
         </EntityType>
         <EntityType Name="SupplyOrder">
           <Key>
@@ -491,7 +495,7 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__PREExtern__Suppl__4B0D20AB">
+        <Association Name="FK__PREExtern__Suppl__0F824689">
           <End Role="PRESupplyOrder" Type="Self.PRESupplyOrder" Multiplicity="1" />
           <End Role="PREExternalDestination" Type="Self.PREExternalDestination" Multiplicity="*" />
           <ReferentialConstraint>
@@ -503,7 +507,7 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__PREReques__Desti__37FA4C37">
+        <Association Name="FK__PREReques__Desti__7C6F7215">
           <End Role="DestinationType" Type="Self.DestinationType" Multiplicity="1" />
           <End Role="PRERequest" Type="Self.PRERequest" Multiplicity="*" />
           <ReferentialConstraint>
@@ -515,7 +519,7 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__PREReques__Order__38EE7070">
+        <Association Name="FK__PREReques__Order__7D63964E">
           <End Role="InventorySource" Type="Self.InventorySource" Multiplicity="0..1" />
           <End Role="PRERequest" Type="Self.PRERequest" Multiplicity="*" />
           <ReferentialConstraint>
@@ -527,7 +531,7 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__PRESuppli__Reque__4EDDB18F">
+        <Association Name="FK__PRESuppli__Reque__1352D76D">
           <End Role="PRERequest" Type="Self.PRERequest" Multiplicity="1" />
           <End Role="PRESuppliedSheet" Type="Self.PRESuppliedSheet" Multiplicity="*" />
           <ReferentialConstraint>
@@ -539,7 +543,7 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__PRESuppli__Reque__4FD1D5C8">
+        <Association Name="FK__PRESuppli__Reque__1446FBA6">
           <End Role="PRERequest" Type="Self.PRERequest" Multiplicity="1" />
           <End Role="PRESuppliedSheet" Type="Self.PRESuppliedSheet" Multiplicity="*" />
           <ReferentialConstraint>
@@ -551,7 +555,7 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__PRESupply__Group__3DB3258D">
+        <Association Name="FK__PRESupply__Group__02284B6B">
           <End Role="GroupingReference" Type="Self.GroupingReference" Multiplicity="1" />
           <End Role="PRESupplyOrder" Type="Self.PRESupplyOrder" Multiplicity="*" />
           <ReferentialConstraint>
@@ -563,7 +567,7 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__PRESupply__Reque__3EA749C6">
+        <Association Name="FK__PRESupply__Reque__031C6FA4">
           <End Role="PRERequest" Type="Self.PRERequest" Multiplicity="1" />
           <End Role="PRESupplyOrder" Type="Self.PRESupplyOrder" Multiplicity="*" />
           <ReferentialConstraint>
@@ -575,7 +579,7 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__PRESupply__Suppl__473C8FC7">
+        <Association Name="FK__PRESupply__Suppl__0BB1B5A5">
           <End Role="PRESupplyOrder" Type="Self.PRESupplyOrder" Multiplicity="1" />
           <End Role="PRESupplyOrderDetail" Type="Self.PRESupplyOrderDetail" Multiplicity="*" />
           <ReferentialConstraint>
@@ -584,6 +588,30 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
             </Principal>
             <Dependent Role="PRESupplyOrderDetail">
               <PropertyRef Name="SupplyOrderId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__Request__Destina__39AD8A7F">
+          <End Role="DestinationType" Type="Self.DestinationType" Multiplicity="1" />
+          <End Role="Request" Type="Self.Request" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="DestinationType">
+              <PropertyRef Name="DestinationId" />
+            </Principal>
+            <Dependent Role="Request">
+              <PropertyRef Name="DestinationId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__Request__Destina__3E723F9C">
+          <End Role="DestinationType" Type="Self.DestinationType" Multiplicity="1" />
+          <End Role="Request" Type="Self.Request" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="DestinationType">
+              <PropertyRef Name="DestinationId" />
+            </Principal>
+            <Dependent Role="Request">
+              <PropertyRef Name="DestinationId" />
             </Dependent>
           </ReferentialConstraint>
         </Association>
@@ -611,6 +639,54 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
             </Dependent>
           </ReferentialConstraint>
         </Association>
+        <Association Name="FK__Request__OrderSo__3AA1AEB8">
+          <End Role="InventorySource" Type="Self.InventorySource" Multiplicity="0..1" />
+          <End Role="Request" Type="Self.Request" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="InventorySource">
+              <PropertyRef Name="SourceId" />
+            </Principal>
+            <Dependent Role="Request">
+              <PropertyRef Name="OrderSourceId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__Request__OrderSo__3F6663D5">
+          <End Role="InventorySource" Type="Self.InventorySource" Multiplicity="0..1" />
+          <End Role="Request" Type="Self.Request" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="InventorySource">
+              <PropertyRef Name="SourceId" />
+            </Principal>
+            <Dependent Role="Request">
+              <PropertyRef Name="OrderSourceId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__Request__SourceI__3B95D2F1">
+          <End Role="InventorySource" Type="Self.InventorySource" Multiplicity="1" />
+          <End Role="Request" Type="Self.Request" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="InventorySource">
+              <PropertyRef Name="SourceId" />
+            </Principal>
+            <Dependent Role="Request">
+              <PropertyRef Name="SourceId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__Request__SourceI__405A880E">
+          <End Role="InventorySource" Type="Self.InventorySource" Multiplicity="1" />
+          <End Role="Request" Type="Self.Request" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="InventorySource">
+              <PropertyRef Name="SourceId" />
+            </Principal>
+            <Dependent Role="Request">
+              <PropertyRef Name="SourceId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
         <Association Name="FK__Request__SourceI__4A8310C6">
           <End Role="InventorySource" Type="Self.InventorySource" Multiplicity="1" />
           <End Role="Request" Type="Self.Request" Multiplicity="*" />
@@ -620,6 +696,18 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
             </Principal>
             <Dependent Role="Request">
               <PropertyRef Name="SourceId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__SuppliedS__Reque__442B18F2">
+          <End Role="Request" Type="Self.Request" Multiplicity="1" />
+          <End Role="SuppliedSheet" Type="Self.SuppliedSheet" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Request">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="SuppliedSheet">
+              <PropertyRef Name="RequestId" />
             </Dependent>
           </ReferentialConstraint>
         </Association>
@@ -996,37 +1084,45 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
             <End Role="InventorySource" EntitySet="InventorySource" />
             <End Role="GroupingReference" EntitySet="GroupingReference" />
           </AssociationSet>
-          <AssociationSet Name="FK__PREExtern__Suppl__4B0D20AB" Association="Self.FK__PREExtern__Suppl__4B0D20AB">
+          <AssociationSet Name="FK__PREExtern__Suppl__0F824689" Association="Self.FK__PREExtern__Suppl__0F824689">
             <End Role="PRESupplyOrder" EntitySet="PRESupplyOrder" />
             <End Role="PREExternalDestination" EntitySet="PREExternalDestination" />
           </AssociationSet>
-          <AssociationSet Name="FK__PREReques__Desti__37FA4C37" Association="Self.FK__PREReques__Desti__37FA4C37">
+          <AssociationSet Name="FK__PREReques__Desti__7C6F7215" Association="Self.FK__PREReques__Desti__7C6F7215">
             <End Role="DestinationType" EntitySet="DestinationType" />
             <End Role="PRERequest" EntitySet="PRERequest" />
           </AssociationSet>
-          <AssociationSet Name="FK__PREReques__Order__38EE7070" Association="Self.FK__PREReques__Order__38EE7070">
+          <AssociationSet Name="FK__PREReques__Order__7D63964E" Association="Self.FK__PREReques__Order__7D63964E">
             <End Role="InventorySource" EntitySet="InventorySource" />
             <End Role="PRERequest" EntitySet="PRERequest" />
           </AssociationSet>
-          <AssociationSet Name="FK__PRESuppli__Reque__4EDDB18F" Association="Self.FK__PRESuppli__Reque__4EDDB18F">
+          <AssociationSet Name="FK__PRESuppli__Reque__1352D76D" Association="Self.FK__PRESuppli__Reque__1352D76D">
             <End Role="PRERequest" EntitySet="PRERequest" />
             <End Role="PRESuppliedSheet" EntitySet="PRESuppliedSheet" />
           </AssociationSet>
-          <AssociationSet Name="FK__PRESuppli__Reque__4FD1D5C8" Association="Self.FK__PRESuppli__Reque__4FD1D5C8">
+          <AssociationSet Name="FK__PRESuppli__Reque__1446FBA6" Association="Self.FK__PRESuppli__Reque__1446FBA6">
             <End Role="PRERequest" EntitySet="PRERequest" />
             <End Role="PRESuppliedSheet" EntitySet="PRESuppliedSheet" />
           </AssociationSet>
-          <AssociationSet Name="FK__PRESupply__Group__3DB3258D" Association="Self.FK__PRESupply__Group__3DB3258D">
+          <AssociationSet Name="FK__PRESupply__Group__02284B6B" Association="Self.FK__PRESupply__Group__02284B6B">
             <End Role="GroupingReference" EntitySet="GroupingReference" />
             <End Role="PRESupplyOrder" EntitySet="PRESupplyOrder" />
           </AssociationSet>
-          <AssociationSet Name="FK__PRESupply__Reque__3EA749C6" Association="Self.FK__PRESupply__Reque__3EA749C6">
+          <AssociationSet Name="FK__PRESupply__Reque__031C6FA4" Association="Self.FK__PRESupply__Reque__031C6FA4">
             <End Role="PRERequest" EntitySet="PRERequest" />
             <End Role="PRESupplyOrder" EntitySet="PRESupplyOrder" />
           </AssociationSet>
-          <AssociationSet Name="FK__PRESupply__Suppl__473C8FC7" Association="Self.FK__PRESupply__Suppl__473C8FC7">
+          <AssociationSet Name="FK__PRESupply__Suppl__0BB1B5A5" Association="Self.FK__PRESupply__Suppl__0BB1B5A5">
             <End Role="PRESupplyOrder" EntitySet="PRESupplyOrder" />
             <End Role="PRESupplyOrderDetail" EntitySet="PRESupplyOrderDetail" />
+          </AssociationSet>
+          <AssociationSet Name="FK__Request__Destina__39AD8A7F" Association="Self.FK__Request__Destina__39AD8A7F">
+            <End Role="DestinationType" EntitySet="DestinationType" />
+            <End Role="Request" EntitySet="Request" />
+          </AssociationSet>
+          <AssociationSet Name="FK__Request__Destina__3E723F9C" Association="Self.FK__Request__Destina__3E723F9C">
+            <End Role="DestinationType" EntitySet="DestinationType" />
+            <End Role="Request" EntitySet="Request" />
           </AssociationSet>
           <AssociationSet Name="FK__Request__Destina__498EEC8D" Association="Self.FK__Request__Destina__498EEC8D">
             <End Role="DestinationType" EntitySet="DestinationType" />
@@ -1036,9 +1132,29 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
             <End Role="InventorySource" EntitySet="InventorySource" />
             <End Role="Request" EntitySet="Request" />
           </AssociationSet>
+          <AssociationSet Name="FK__Request__OrderSo__3AA1AEB8" Association="Self.FK__Request__OrderSo__3AA1AEB8">
+            <End Role="InventorySource" EntitySet="InventorySource" />
+            <End Role="Request" EntitySet="Request" />
+          </AssociationSet>
+          <AssociationSet Name="FK__Request__OrderSo__3F6663D5" Association="Self.FK__Request__OrderSo__3F6663D5">
+            <End Role="InventorySource" EntitySet="InventorySource" />
+            <End Role="Request" EntitySet="Request" />
+          </AssociationSet>
+          <AssociationSet Name="FK__Request__SourceI__3B95D2F1" Association="Self.FK__Request__SourceI__3B95D2F1">
+            <End Role="InventorySource" EntitySet="InventorySource" />
+            <End Role="Request" EntitySet="Request" />
+          </AssociationSet>
+          <AssociationSet Name="FK__Request__SourceI__405A880E" Association="Self.FK__Request__SourceI__405A880E">
+            <End Role="InventorySource" EntitySet="InventorySource" />
+            <End Role="Request" EntitySet="Request" />
+          </AssociationSet>
           <AssociationSet Name="FK__Request__SourceI__4A8310C6" Association="Self.FK__Request__SourceI__4A8310C6">
             <End Role="InventorySource" EntitySet="InventorySource" />
             <End Role="Request" EntitySet="Request" />
+          </AssociationSet>
+          <AssociationSet Name="FK__SuppliedS__Reque__442B18F2" Association="Self.FK__SuppliedS__Reque__442B18F2">
+            <End Role="Request" EntitySet="Request" />
+            <End Role="SuppliedSheet" EntitySet="SuppliedSheet" />
           </AssociationSet>
           <AssociationSet Name="FK__SuppliedS__Reque__4E53A1AA" Association="Self.FK__SuppliedS__Reque__4E53A1AA">
             <End Role="Request" EntitySet="Request" />
@@ -1952,6 +2068,8 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
           <Property Name="CreatedDate" Type="DateTime" Precision="3" />
           <NavigationProperty Name="PRERequest" Relationship="GNCiPickModel.FK__PRESuppli__Reque__1352D76D" FromRole="PRESuppliedSheet" ToRole="PRERequest" />
           <NavigationProperty Name="PRERequest1" Relationship="GNCiPickModel.FK__PRESuppli__Reque__1446FBA6" FromRole="PRESuppliedSheet" ToRole="PRERequest" />
+          <Property Name="SalesChannel" Type="Int32" />
+          <Property Name="PayMethodId" Type="Int32" />
         </EntityType>
         <EntityType Name="PRESupplyOrder">
           <Key>
@@ -2415,6 +2533,8 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
           <Property Name="Total" Type="Decimal" Precision="10" Scale="2" />
           <Property Name="CreatedDate" Type="DateTime" Precision="3" />
           <NavigationProperty Name="Request" Relationship="GNCiPickModel.FK__SuppliedS__Reque__4E53A1AA" FromRole="SuppliedSheet" ToRole="Request" />
+          <Property Name="SalesChannel" Type="Int32" />
+          <Property Name="PayMethodId" Type="Int32" />
         </EntityType>
         <Association Name="FK__SuppliedS__Reque__4E53A1AA">
           <End Type="GNCiPickModel.Request" Role="Request" Multiplicity="1" />
@@ -2865,6 +2985,8 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
           <EntitySetMapping Name="PRESuppliedSheet">
             <EntityTypeMapping TypeName="GNCiPickModel.PRESuppliedSheet">
               <MappingFragment StoreEntitySet="PRESuppliedSheet">
+                <ScalarProperty Name="PayMethodId" ColumnName="PayMethodId" />
+                <ScalarProperty Name="SalesChannel" ColumnName="SalesChannel" />
                 <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
                 <ScalarProperty Name="Total" ColumnName="Total" />
                 <ScalarProperty Name="IVA" ColumnName="IVA" />
@@ -3019,6 +3141,8 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
           <EntitySetMapping Name="SuppliedSheet">
             <EntityTypeMapping TypeName="GNCiPickModel.SuppliedSheet">
               <MappingFragment StoreEntitySet="SuppliedSheet">
+                <ScalarProperty Name="PayMethodId" ColumnName="PayMethodId" />
+                <ScalarProperty Name="SalesChannel" ColumnName="SalesChannel" />
                 <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
                 <ScalarProperty Name="Total" ColumnName="Total" />
                 <ScalarProperty Name="IVA" ColumnName="IVA" />

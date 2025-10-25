@@ -221,6 +221,7 @@ namespace TorreControl.Controllers
                             orderData.OrderDetails.OrderType = result.order.OrderType;
                             orderData.OrderDetails.OrderSalesPerson = canalVenta;
                             orderData.OrderDetails.OrderStatus = result.order.OrderStatusId == "4" ? "Ordered" : string.Empty;
+                            //orderData.OrderDetails.PayMethod = 
 
                             // 🔹 Asignamos el nombre de la tienda
                             orderData.OrderDetails.SupplierName = tiendaDisplay ?? "N/A";
@@ -449,12 +450,12 @@ namespace TorreControl.Controllers
                     var relCanalVentaTienda = dbiroute.Rel_CanalVentaTienda.ToList();
                     var CanalVentaCatalogo = dbiroute.CanalVentaCatalogo.ToList();
 
-                    var canalVentaId = relCanalVentaTienda
-                        .Where(w => w.tienda_id == Convert.ToInt32(pedidoreq.OrderSourceId))
-                        .Select(w => (int?)w.canal_venta_id) // lo hago nullable para manejar FirstOrDefault
-                        .FirstOrDefault() ?? 4;
+                    //var canalVentaId = relCanalVentaTienda
+                    //    .Where(w => w.tienda_id == Convert.ToInt32(pedidoreq.OrderSourceId))
+                    //    .Select(w => (int?)w.canal_venta_id) // lo hago nullable para manejar FirstOrDefault
+                    //    .FirstOrDefault() ?? 4;
                     var canalVenta = CanalVentaCatalogo
-                        .Where(w => w.id == canalVentaId)
+                        .Where(w => w.id == totales.SalesChannel)
                         .Select(w => w.nombreCanal)
                         .FirstOrDefault();
 
@@ -579,9 +580,9 @@ namespace TorreControl.Controllers
 
                 if (!_httpClient.DefaultRequestHeaders.Contains("Authorization"))
                 {
-                    var byteArray = Encoding.ASCII.GetBytes($"{basicUser}:{basicPassword}");
+                    var byteArray = Convert.ToBase64String(ASCIIEncoding.ASCII.GetBytes(string.Format("{0}:{1}", basicUser, basicPassword)));
                     _httpClient.DefaultRequestHeaders.Authorization =
-                        new AuthenticationHeaderValue("Basic", Convert.ToBase64String(byteArray));
+                        new AuthenticationHeaderValue("Basic", byteArray);
                 }
 
                 try
@@ -1306,31 +1307,6 @@ namespace TorreControl.Controllers
                     //UpdateModel(modelo);
                     if (modelo.metodo_entrega == "express" || modelo.metodo_entrega == "Next day")
                     {
-                        // Agregar productos de pedido express
-                        //if (clickandcollectResponse.OrderItems != null)
-                        //{
-
-                        //    var arr = clickandcollectResponse.OrderItems.Select(s => s.ProductPartNo).ToArray();
-                        //    using (var db = new iRouteEntities())
-                        //    {
-                        //        var tienda = Int32.Parse(modelo.id_tienda_surtido);
-                        //        var productos = db.Inventario.Where(w => w.store == tienda && arr.Contains(w.sku)).ToList();
-
-                        //        if (productos != null)
-                        //        {
-                        //            foreach (var item in productos)
-                        //            {
-                        //                modelo.products = new List<ViewModelOrdenProduct>();
-                        //                ViewModelOrdenProduct vmprod = new ViewModelOrdenProduct();
-                        //                vmprod.sku = item.sku;
-                        //                vmprod.descripcion = clickandcollectResponse.OrderItems.Where(w => w.ProductPartNo == item.sku).Select(s => s.ProductCode).FirstOrDefault();
-                        //                vmprod.qttyOrdered = Int32.Parse(clickandcollectResponse.OrderItems.Where(w => w.ProductPartNo == item.sku).Select(s => s.ItemQuantity).FirstOrDefault());
-                        //                vmprod.inventario_disponible = item.balance;
-                        //                modelo.products.Add(vmprod);
-                        //            }
-                        //        }
-                        //    }
-                        //}
 
                         using (var db = new iRouteEntities())
                         using (var dbEOM = new EOMNotifyEntities())
@@ -1347,7 +1323,9 @@ namespace TorreControl.Controllers
                                 qttyOrdered = (int)pd.cantidad,
                                 // qttySupply = (dbEOM.EOMNotification_Detail.Where(w=> w.order_number == modelo.orden && w.item_status_id == "15" && w.sku==pd.sku ).ToList()).Sum(x => x.quantity),
                                 es_UTF = "0",
-                                inventario_disponible = (int)inv.balance
+                                inventario_disponible = (int)inv.balance,
+                                item_price = (Decimal)pd.precio,
+                                item_total = (Decimal)pd.precio * (int)pd.cantidad
                             }).ToList();
 
                             if (productos != null)
@@ -1362,6 +1340,8 @@ namespace TorreControl.Controllers
                                     vmprod.qttySupply = (dbEOM.EOMNotification_Detail.Where(w => w.order_number == modelo.orden && w.item_status_id == "15" && w.sku == item.sku).ToList()).Sum(x => x.quantity);
                                     vmprod.es_UTF = item.es_UTF;
                                     vmprod.inventario_disponible = item.inventario_disponible;
+                                    vmprod.item_price = Math.Round(item.item_price, 2);
+                                    vmprod.item_total = Math.Round(item.item_total, 2);
                                     modelo.products.Add(vmprod);
                                 }
                             }
@@ -1375,6 +1355,15 @@ namespace TorreControl.Controllers
                             if (lista_track != null)
                             {
                                 modelo.tracking = new List<ViewModelOrdenTracking>();
+
+                                if (modelo.recuperado)
+                                {
+                                    modelo.tracking.Add(new ViewModelOrdenTracking()
+                                    {
+                                        no_pedido = modelo.orden,
+                                        descripcion_evento = "Orden Recuperada",
+                                    });
+                                }
 
                                 foreach (var item in lista_track)
                                 {
@@ -1398,14 +1387,18 @@ namespace TorreControl.Controllers
                         {
                             // Consultar productos
                             modelo.products = new List<ViewModelOrdenProduct>();
-                            string query = String.Format(@"	SELECT so.ID, SOD.sku,VI.descripcion,SO.RequestQtty,SO.SuppliedQtty,INV.balance FROM SupplyOrderDetail SOD
-    INNER JOIN SupplyOrder SO ON SO.Id=SOD.SupplyOrderId
-    INNER JOIN VIEW_IPICK_PRODUCTOS VI ON VI.sku=SOD.sku
-    INNER JOIN Request R ON R.Id = SO.RequestId
-    INNER JOIN [BDPROSCSQL01\MSSQLINTERNA].[iRoute].dbo.Inventario INV on INV.sku=SOD.sku
-    WHERE SUBSTRING(SO.ExternalOrderId,CHARINDEX('|', SO.ExternalOrderId) + 1,100) = '{0}' and inv.store='{1}'
-    GROUP BY so.ID, SOD.sku,VI.descripcion,SO.RequestQtty,SO.SuppliedQtty,INV.balance 
-    ", modelo.orden, modelo.id_tienda_surtido, null, null);
+                            string query = String.Format(@"
+                                SELECT
+                                    so.ID, SOD.sku, VI.descripcion, SOD.ToSendQtty AS RequestQtty, SOD.SuppliedQtty AS SuppliedQtty,
+                                    INV.balance, SOD.Price AS item_price, (SOD.Price * SOD.ToSendQtty) AS item_total
+                                FROM SupplyOrderDetail SOD
+                                INNER JOIN SupplyOrder SO ON SO.Id=SOD.SupplyOrderId
+                                INNER JOIN VIEW_IPICK_PRODUCTOS VI ON VI.sku=SOD.sku
+                                INNER JOIN Request R ON R.Id = SO.RequestId
+                                INNER JOIN [BDPROSCSQL01\MSSQLINTERNA].[iRoute].dbo.Inventario INV on INV.sku=SOD.sku
+                                WHERE SUBSTRING(SO.ExternalOrderId,CHARINDEX('|', SO.ExternalOrderId) + 1,100) = '{0}' and inv.store='{1}'
+                                GROUP BY so.ID, SOD.sku,VI.descripcion,SOD.ToSendQtty,SOD.SuppliedQtty,INV.balance, SOD.Price
+                                ", modelo.orden, modelo.id_tienda_surtido, null, null);
                             conn = new SqlConnection(ConfigurationManager.ConnectionStrings["IPickConnection"].ConnectionString);
                             DataTable dt = new DataTable();
                             SqlDataAdapter cmd = null;
@@ -1432,7 +1425,9 @@ namespace TorreControl.Controllers
                                             qttyOrdered = (int?)dr.GetValue(3),
                                             qttySupply = (int?)dr.GetValue(4),
                                             es_UTF = db.EOMNotification_Detail.Where(w => w.order_number == modelo.orden && w.item_status_id == "40" && w.sku == valor_sku).Select(s => s.item_status_id).FirstOrDefault(),
-                                            inventario_disponible = (int?)dr.GetValue(5)
+                                            inventario_disponible = (int?)dr.GetValue(5),
+                                            item_price = (Decimal)dr.GetValue(6),
+                                            item_total = (Decimal)dr.GetValue(7)
                                         });
                                     }
 
@@ -1469,6 +1464,15 @@ namespace TorreControl.Controllers
                             if (lista_track != null)
                             {
                                 modelo.tracking = new List<ViewModelOrdenTracking>();
+
+                                if (modelo.recuperado)
+                                {
+                                    modelo.tracking.Add(new ViewModelOrdenTracking()
+                                    {
+                                        no_pedido = modelo.orden,
+                                        descripcion_evento = "Orden Recuperada",
+                                    });
+                                }
 
                                 foreach (var item in lista_track)
                                 {
@@ -1574,7 +1578,10 @@ namespace TorreControl.Controllers
                                                 vmprod.sku = item.sku;
                                                 vmprod.descripcion = clickandcollectResponse.OrderItems.Where(w => w.ProductPartNo == item.sku).Select(s => s.ProductCode).FirstOrDefault();
                                                 vmprod.qttyOrdered = Int32.Parse(clickandcollectResponse.OrderItems.Where(w => w.ProductPartNo == item.sku).Select(s => s.ItemQuantity).FirstOrDefault());
+                                                vmprod.qttySupply = Int32.Parse(clickandcollectResponse.OrderItems.Where(w => w.ProductPartNo == item.sku).Select(s => s.ItemQuantity).FirstOrDefault());
                                                 vmprod.inventario_disponible = item.balance;
+                                                vmprod.item_price = Decimal.Parse(clickandcollectResponse.OrderItems.Where(w => w.ProductPartNo == item.sku).Select(s => s.ItemPrice).FirstOrDefault());
+                                                vmprod.item_total = Decimal.Parse(clickandcollectResponse.OrderItems.Where(w => w.ProductPartNo == item.sku).Select(s => s.ItemTotal).FirstOrDefault());
                                                 modelo.products.Add(vmprod);
                                             }
                                         }
@@ -1604,6 +1611,49 @@ namespace TorreControl.Controllers
 
 
                     }
+                    else if (modelo.estatus == "Unable to Fulfill")
+                    {
+                        using (var dbEOM = new EOMNotifyEntities())
+                        using (var db = new iRouteEntities())
+                        {
+                            modelo.products = new List<ViewModelOrdenProduct>();
+
+                            var products = dbEOM.EOMNotification_Detail.Where(x => x.order_number == modelo.orden).ToList();
+                            if (products != null)
+                            {
+                                foreach (var item in products)
+                                {
+                                    var description = db.Producto.Where(w => w.sku == item.sku).Select(s => s.description).FirstOrDefault();
+                                    modelo.products.Add(new ViewModelOrdenProduct()
+                                    {
+                                        sku = item.sku,
+                                        descripcion = description,
+                                        qttyOrdered = item.quantity,
+                                        qttySupply = 0,
+                                        inventario_disponible = 0,
+                                        item_price = (Decimal)item.item_price,
+                                        item_total = (Decimal)item.item_price * (int)item.quantity
+                                    });
+                                }
+                            }
+                        }
+
+                        modelo.tracking = new List<ViewModelOrdenTracking>();
+                        modelo.tracking.Add(new ViewModelOrdenTracking()
+                        {
+                            no_pedido = modelo.orden,
+                            descripcion_evento = "Orden Creada",
+                            fecha_reg = modelo.fecha_orden
+                        });
+
+                    }
+
+                    // Integrar los totales y notificaciones dependiendo la ruta
+                    if (Result.origin == "individual")
+                    {
+                        modelo.origin = Result.origin;
+                        modelo = await IntegracionDataTotalesNotificaciones(modelo);
+                    }
                 }
 
                 using (var db = new iRouteEntities())
@@ -1623,6 +1673,76 @@ namespace TorreControl.Controllers
             {
                 ViewBag.ErrorMessage = "Error al procesar la consulta: " + ex.Message;
                 return View(new ViewModelOrdenes());
+            }
+        }
+
+        private async Task<ViewModelOrdenes> IntegracionDataTotalesNotificaciones(ViewModelOrdenes modelo)
+        {
+            VMapi orderData = new VMapi();
+
+            if (modelo.OrderTotals == null)
+            {
+                modelo.OrderTotals = new OrderTotals();
+            }
+
+            if (modelo.metodo_entrega == "express" || modelo.metodo_entrega == "Next day")
+            {
+                var client = new HttpClient();
+                var token = WebConfigurationManager.AppSettings["GNC_REST_Token"].ToString();
+                client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
+                var urlOrder = WebConfigurationManager.AppSettings["GNC_REST"].ToString();
+                var response = await client.GetAsync($"{urlOrder}/{modelo.orden}");
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    return modelo;
+                }
+
+                var jsonResponse = await response.Content.ReadAsStringAsync();
+                var model = JsonConvert.DeserializeObject<VMOrderMagento>(jsonResponse);
+                modelo.OrderTotals.OrderAmountSubTotal = model?.base_subtotal ?? 0;
+                modelo.OrderTotals.OrderAmountTax = model?.base_tax_amount ?? 0;
+                modelo.OrderTotals.OrderAmountShipping = model?.base_shipping_amount ?? 0;
+                modelo.OrderTotals.OrderDiscountDetailsTotal = (model?.base_subtotal_incl_tax ?? 0) - (model?.base_grand_total ?? 0);
+                modelo.OrderTotals.OrderAmountTotal = model?.base_grand_total ?? 0;
+
+                return modelo;
+            }
+            else
+            {
+                var url = $"{fuseApiHost}/cxf/clickandcollect/orders/api/v1/order?orderNumber={modelo.orden}&email={modelo.cliente_correo}";
+
+                if (!_httpClient.DefaultRequestHeaders.Contains("Authorization"))
+                {
+                    var byteArray = Convert.ToBase64String(ASCIIEncoding.ASCII.GetBytes(string.Format("{0}:{1}", basicUser, basicPassword)));
+                    _httpClient.DefaultRequestHeaders.Authorization =
+                        new AuthenticationHeaderValue("Basic", byteArray);
+                }
+
+                try
+                {
+                    var response = await _httpClient.GetAsync(url);
+
+                    if (!response.IsSuccessStatusCode)
+                    {
+                        ViewBag.Error = "Error al obtener los datos de la API.";
+                        return modelo;
+                    }
+
+                    var jsonResponse = await response.Content.ReadAsStringAsync();
+                    orderData = JsonConvert.DeserializeObject<VMapi>(jsonResponse);
+
+                    modelo.OrderTotals = orderData.OrderTotals;
+                    modelo.OrderNotificationsEvents = orderData.OrderNotificationsEvents;
+
+                    return modelo;
+                }
+                catch (Exception ex)
+                {
+                    ViewBag.Error = $"Excepción al consumir la API clickandcollect: {ex.Message}";
+                    return modelo;
+                }
             }
         }
 
@@ -2434,6 +2554,7 @@ namespace TorreControl.Controllers
                             else
                                 statusTextEntreg = lista_SLA_status[3].textContent; // Cumplio
 
+                            var esRecuperado = item.orden.ToString().StartsWith("9");
                             return new ViewModelOrdenes
                             {
                                 orden = item.orden.ToString(),
@@ -2467,6 +2588,8 @@ namespace TorreControl.Controllers
 
                                 tracking_url = item.tracking_url,
                                 id_tienda_surtido = item.id_tienda_surtido.ToString(),
+
+                                recuperado = esRecuperado
                             };
                         }).ToList();
                     }
