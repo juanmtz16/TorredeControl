@@ -34,14 +34,14 @@
 
         if (pedido) {
             // Realizamos la validación del pedido
-            //var fecha = new Date();
-            //var fechaFormateada = fecha.toISOString().split('T')[0];
-            //var url = `ConsultaOrdenDetalle?orden=${pedido}&metodo_entrega=all&fecha_orden=${fechaFormateada}`;
-            //window.location.href = url;
-            //setTimeout(() => {
-            //    $("#overlay").hide();
-            //}, 25000)
-            $.ajax({
+            var fecha = new Date();
+            var fechaFormateada = fecha.toISOString().split('T')[0];
+            var url = `ConsultaOrdenDetalle?orden=${pedido}&metodo_entrega=all&fecha_orden=${fechaFormateada}&origin=individual`;
+            window.location.href = url;
+            setTimeout(() => {
+                $("#overlay").hide();
+            }, 25000)
+            @*$.ajax({
                 url: '@Url.Action("ValidarOrden", "EnvioEstandar")',
                 type: 'GET',
                 data: { no_pedido: pedido },
@@ -64,7 +64,7 @@
                     document.getElementById('errorMessage').textContent = 'Hubo un error al validar el orden. Intentalo de nuevo.';
                     document.getElementById('errorMessage').style.display = 'block';
                 }
-            });
+            });*@
 
         } else {
             // Si no se ingresa un número de pedido, mostrar el mensaje de error
