@@ -19,7 +19,7 @@
         if (Model.metodo_entrega == "pickup")
         {
             var fechaEntre = Model?.tracking?.FirstOrDefault(t => t.descripcion_evento == "Pedido Entregado");
-            fechaEntregaFormateada = fechaEntre.fecha_reg.ToString() ?? "Aún no se entrega";
+            fechaEntregaFormateada = fechaEntre?.fecha_reg.ToString() ?? "Aún no se entrega";
         }
         else if (Model.fecha_entrega.HasValue)
         {
@@ -32,27 +32,60 @@
 
     if (Model.metodo_entrega == "express" || Model.metodo_entrega == "Next day")
     {
-        estadosSeguimiento = new List<string>
+        if (Model.recuperado)
+        {
+            estadosSeguimiento = new List<string>
 {
-        "Pendiente",
-        "Con Guia",
-        "Surtida",
-        "Entregado a repartidor",
-        "Recolectado",
-        "Entregado al cliente"
-        };
+            "Orden Recuperada",
+            "Pendiente",
+            "Con Guia",
+            "Surtida",
+            "Entregado a repartidor",
+            "Recolectado",
+            "Entregado al cliente"
+            };
+        }
+        else
+        {
+            estadosSeguimiento = new List<string>
+{
+            "Pendiente",
+            "Con Guia",
+            "Surtida",
+            "Entregado a repartidor",
+            "Recolectado",
+            "Entregado al cliente"
+            };
+        }
     }
     else if (Model.metodo_entrega == "shipping")
     {
-        estadosSeguimiento = new List<string>
+        if (Model.recuperado)
+        {
+            estadosSeguimiento = new List<string>
 {
-        "Pendiente",
-        "Con Guia",
-        "Surtida",
-        //"Entregado a repartidor",
-        "Recolectado",
-        "Entregado al cliente"
-        };
+            "Orden Recuperada",
+            "Pendiente",
+            "Con Guia",
+            "Surtida",
+            //"Entregado a repartidor",
+            "Recolectado",
+            "Entregado al cliente"
+            };
+        }
+        else
+        {
+
+            estadosSeguimiento = new List<string>
+{
+            "Pendiente",
+            "Con Guia",
+            "Surtida",
+            //"Entregado a repartidor",
+            "Recolectado",
+            "Entregado al cliente"
+            };
+        }
     }
     else
     {
@@ -255,7 +288,7 @@
             <div class="modal-body" style="position:relative">
                 <div id="confirmationMessage">
                 </div>
-                
+
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
@@ -301,7 +334,7 @@
                     <i class='bx  bx-truck'></i> Reasignar carrier
                 </button>
             }
-            <button class="btn btn-info icon-center" type="button" onclick="showCustomModal('AddStore')"  style="display: none;">
+            <button class="btn btn-info icon-center" type="button" onclick="showCustomModal('AddStore')" style="display: none;">
                 <i class='bx  bx-list-square'></i> Inventario
             </button>
             <button class="btn btn-default icon-center" type="button" onclick="backToPage()">
@@ -310,7 +343,7 @@
         </div>
     </div>
 
-    <div class="container-fluid parent cont">
+    <div class="container-fluid parent cont" style="padding-bottom: 4rem;">
         <div class="div1 custom_container">
             <div class="titulo">
                 <i class="bx bx-user"></i>
@@ -331,9 +364,9 @@
                         <span class="detail-value">@Model.cliente_telefono</span>
                     </div>
                     @* <div class="detail-row">
-                            <span class="detail-label">Membresía:</span>
-                            <span class="detail-value">@Model.membresia</span>
-                        </div> *@
+                        <span class="detail-label">Membresía:</span>
+                        <span class="detail-value">@Model.membresia</span>
+                    </div> *@
                 </div>
             </div>
         </div>
@@ -469,9 +502,9 @@
                     }
 
                     @* @if (Model.metodo_entrega != "pickup")
-                        {
-                            <p><strong>ubicacion:</strong> @Model.tienda_ubicacion</p>
-                        } *@
+                    {
+                        <p><strong>ubicacion:</strong> @Model.tienda_ubicacion</p>
+                    } *@
                 </div>
                 <div class="column" style="gap: 18px; display: grid; padding-right: 5%;">
                     <div class="detail-row">
@@ -589,27 +622,7 @@
                 <div id="exTab2" class="">
                     <div class="row row-cols-md-6">
                         <div class="col col-sm-4">
-                            <ul class="nav nav-tabs">
-                                <li class="active">
-                                    <a href="#1" data-toggle="tab">Todos los productos</a>
-                                </li>
-                                @*@if (Model.metodo_entrega != "pickup")
-                                    {
-                                        <li>
-                                            <a href="#2" data-toggle="tab">UTF</a>
-                                        </li>
-                                    }
-                                    @if (Model.metodo_entrega != "pickup")
-                                    {
-                                        <li>
-                                            <a href="#3" data-toggle="tab">Surtidos</a>
-                                        </li>
-                                    }*@
-                            </ul>
-                        </div>
-                        <div class="col col-sm-4">
-                            <h4 style="border-bottom: 1px solid #F5F5F5; padding-bottom: 0px;"
-                                class="justify-content-center">
+                            <h4 class="justify-content-center">
                                 Tienda @Model.tienda_surtido
                             </h4>
                         </div>
@@ -635,6 +648,8 @@
                                         <td>Ordenado</td>
                                         <td>Surtido</td>
                                         <td>Inventario Disponible</td>
+                                        <td>Precio unitario</td>
+                                        <td>Monto</td>
                                     </tr>
                                 </thead>
                                 <tbody class="" role="rowgroup">
@@ -663,11 +678,19 @@
                                                 </td>
                                                 <!-- Cantidad surtido-->
                                                 <td>
-                                                    <p>@productos.qttyOrdered</p>
+                                                    <p>@productos.qttySupply</p>
                                                 </td>
                                                 <!-- Inventario -->
                                                 <td>
                                                     <p>@productos.inventario_disponible</p>
+                                                </td>
+                                                <!-- precio unitario -->
+                                                <td>
+                                                    <p>$@productos.item_price</p>
+                                                </td>
+                                                <!-- monto -->
+                                                <td>
+                                                    <p>$@productos.item_total</p>
                                                 </td>
                                             </tr>
                                         }
@@ -679,6 +702,81 @@
                 </div>
             </div>
         </div>
+
+        @if (Model.origin == "individual")
+        {
+        <div class="div5 custom_container">
+            <div class="titulo">
+                <i class='bx bx-scroll'></i>
+                <span>Totales</span>
+            </div>
+            <div class="body-card">
+                <div class="total-item">
+                    <span class="detail-label">Subtotal:</span>
+                    <span class="detail-value">$@((Model?.OrderTotals?.OrderAmountSubTotal ?? 0).ToString(new System.Globalization.CultureInfo("es-MX")))</span>
+                </div>
+                <div class="total-item">
+                    <span class="detail-label">Impuestos:</span>
+                    <span class="detail-value">$@((Model?.OrderTotals?.OrderAmountTax ?? 0).ToString(new System.Globalization.CultureInfo("es-MX")))</span>
+                </div>
+                <div class="total-item">
+                    <span class="detail-label">Envío:</span>
+                    <span class="detail-value">$@((Model?.OrderTotals?.OrderAmountShipping ?? 0).ToString(new System.Globalization.CultureInfo("es-MX")))</span>
+                </div>
+                <div class="total-item">
+                    <span class="detail-label">Descuentos:</span>
+                    <span class="detail-value">$@((Model?.OrderTotals?.OrderDiscountDetailsTotal ?? 0).ToString(new System.Globalization.CultureInfo("es-MX")))</span>
+                </div>
+                <hr style="margin-top: 10px; margin-bottom: 10px;" />
+                <div class="total-item total-final">
+                    <strong class="detail-label">Total:</strong>
+                    <strong class="detail-label">$@((Model?.OrderTotals?.OrderAmountTotal ?? 0).ToString(new System.Globalization.CultureInfo("es-MX")))</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="div6 custom_container">
+            <div class="titulo">
+                <i class='bx bx-message-exclamation'></i>
+                <span>Notificaciones</span>
+            </div>
+            <div class="body-card">
+                <div class="noti-container">
+                    <div class="noti-header">
+                        <div><h5>Fecha</h5></div>
+                        <div><h5>Asunto</h5></div>
+                        <div><h5>Estado</h5></div>
+                    </div>
+
+                    <div class="noti-body">
+                        @if (Model?.OrderNotificationsEvents != null && Model.OrderNotificationsEvents.Any())
+                        {
+                            foreach (var reg in Model.OrderNotificationsEvents)
+                            {
+                                <div class="noti-row">
+                                    <div>
+                                        <p class="pnoti">
+                                            @((reg?.ParsedOrderNotificationDate.HasValue == true) ? reg.ParsedOrderNotificationDate.Value.ToString("yyyy-MM-dd HH:mm") : "N/A")
+                                        </p>
+                                    </div>
+                                    <div><p class="pnoti">@((reg?.OrderNotificationEventSubject) ?? "N/A")</p></div>
+                                    <div><p class="pnoti">@((reg?.OrderNotificationEventType) ?? "N/A")</p></div>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <div class="noti-row empty-row">
+                                <div></div>
+                                <div><p class="pnoti">Sin notificaciones</p></div>
+                                <div></div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+        }
     </div>
 </div>
 
@@ -800,6 +898,14 @@
         grid-area: 4 / 1 / 4 / 9;
     }
 
+    .div5 {
+        grid-area: 5 / 1 / 5 / 4;
+    }
+
+    .div6 {
+        grid-area: 5 / 4 / 5 / 9;
+    }
+
     @@media screen and (min-width:480px) {
         .div1 {
             grid-area: 1 / 1 / 2 / 9;
@@ -823,6 +929,14 @@
 
         .div4 {
             grid-area: 6 / 1 / 6 / 9;
+        }
+
+        .div5 {
+            grid-area: 7 / 1 / 7 / 9;
+        }
+
+        .div6 {
+            grid-area: 8 / 1 / 8 / 9;
         }
     }
 
@@ -901,6 +1015,14 @@
 
         .div4 {
             grid-area: 4 / 1 / 4 / 9;
+        }
+
+        .div5 {
+            grid-area: 5 / 1 / 5 / 4;
+        }
+
+        .div6 {
+            grid-area: 5 / 4 / 5 / 9;
         }
     }
 
@@ -1075,6 +1197,84 @@
             position: relative;
             margin: 1rem
         }
+
+    /* Contenedor Notificaciones */
+    .noti-container {
+        margin: 20px auto;
+        text-align: center;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .noti-header,
+    .noti-row {
+        display: grid;
+        grid-template-columns: 1fr 2fr 1fr;
+        padding: 12px 20px;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .noti-header {
+        font-weight: bold;
+        color: #333;
+    }
+
+    .noti-row:nth-child(even) {
+        background-color: #fafafa;
+    }
+
+    .noti-row p.pnoti {
+        margin: 0;
+        color: #444;
+        font-size: 14px;
+    }
+
+    .empty-row p.pnoti {
+        text-align: center;
+        color: #888;
+        font-style: italic;
+    }
+
+    /* Contenedor Totales */
+    .totales {
+        display: flex;
+        justify-content: center;
+        margin: 30px 0;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .totalesdet {
+        background: #ffffff;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        padding: 30px;
+        max-width: 400px;
+        width: 100%;
+    }
+
+        .totalesdet h5 {
+            margin-bottom: 20px;
+            color: #333;
+            font-size: 18px;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 10px;
+        }
+
+    .total-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 0;
+        color: #444;
+        font-size: 15px;
+    }
+
+    .total-final {
+        margin-top: 15px;
+        font-size: 16px;
+        color: #222;
+        font-weight: bold;
+    }
 
     @@media only screen and (min-width:768px) {
         .timeline-steps .timeline-step:not(:last-child):after {
@@ -1992,7 +2192,7 @@
         confirmBtn.disabled = true;
         confirmBtn.style.opacity = '0.5';
         confirmBtn.style.cursor = 'not-allowed';
-       
+
         //document.getElementById('processing-message_RTienda').style.display = 'block';
         showProcessingMessage('processing-message_RTienda');
         $.ajax({
@@ -2001,8 +2201,8 @@
             data: data,
             success: function (response) {
                 if (response.success) {
-                    alert(response.Message);  
-                    //hideProcessingMessage('processing-message_RTienda'); 
+                    alert(response.Message);
+                    //hideProcessingMessage('processing-message_RTienda');
                     window.location.href = '/EnvioEstandar/ConsultaOrdenes';
 
                 } else {

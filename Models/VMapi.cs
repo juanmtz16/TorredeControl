@@ -28,6 +28,7 @@ namespace TorreControl.Models
         public string OrderPurchaseModel { get; set; }
         public string OrderShippingModel { get; set; }
         public string SupplierName { get; set; }
+        public string PayMethod { get; set; }
     }
 
     public class OrderCustomer2

@@ -18,6 +18,8 @@ namespace TorreControl
         public CanalVentaCatalogo()
         {
             this.Rel_CanalVentaTienda = new HashSet<Rel_CanalVentaTienda>();
+            this.PedidoHeader_Alterno = new HashSet<PedidoHeader_Alterno>();
+            this.PedidoHeader = new HashSet<PedidoHeader>();
         }
     
         public int id { get; set; }
@@ -25,5 +27,9 @@ namespace TorreControl
     
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<Rel_CanalVentaTienda> Rel_CanalVentaTienda { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<PedidoHeader_Alterno> PedidoHeader_Alterno { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<PedidoHeader> PedidoHeader { get; set; }
     }
 }

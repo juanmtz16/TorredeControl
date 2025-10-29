@@ -1,68 +1,64 @@
-﻿using DocumentFormat.OpenXml.Wordprocessing;
+﻿using DocumentFormat.OpenXml.Drawing;
+using DocumentFormat.OpenXml.Drawing.Charts;
+using DocumentFormat.OpenXml.Drawing.Diagrams;
+using DocumentFormat.OpenXml.EMMA;
+using DocumentFormat.OpenXml.Math;
+using DocumentFormat.OpenXml.Office2016.Drawing.ChartDrawing;
+using DocumentFormat.OpenXml.Spreadsheet;
+using DocumentFormat.OpenXml.Wordprocessing;
+using Irony.Parsing;
+using Microsoft.Ajax.Utilities;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+using Renci.SshNet.Common;
 using System;
 using System.Collections.Generic;
-using System.Globalization;
+using System.Configuration;
+using System.Data;
+using System.Data.Entity;
+using System.Data.SqlClient;
+using System.Diagnostics;
 using System.Drawing;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Net;
+using System.Net.Http;
+using System.Net.Http.Headers;
+using System.Net.NetworkInformation;
 using System.Security.Policy;
+using System.Text;
+//using Microsoft.AspNetCore.Mvc;
+using System.Text.Json;
+using System.Text.RegularExpressions;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Web;
+using System.Web.Configuration;
+using System.Web.Helpers;
 using System.Web.Mvc;
 using System.Web.Services.Protocols;
 using System.Xml.Serialization;
 using TorreControl.Models;
-using TorreControl.OrderServiceWS;
-using OrderServ = TorreControl.Services;
-using Orders = TorreControl.Models.Orders;
-using System.Data.SqlClient;
-using System.Configuration;
-using System.Data;
-using DocumentFormat.OpenXml.Drawing;
-using Newtonsoft.Json;
-using DocumentFormat.OpenXml.EMMA;
-using DocumentFormat.OpenXml.Spreadsheet;
-using DocumentFormat.OpenXml.Drawing.Diagrams;
-using System.Net.Http.Headers;
-using System.Net.Http;
-using System.Text;
-using System.Web.Helpers;
-using DocumentFormat.OpenXml.Math;
-using TorreControl.Services;
-using System.Threading.Tasks;
-//using Microsoft.AspNetCore.Mvc;
-using System.Text.Json;
-using JsonSerializer = System.Text.Json.JsonSerializer;
-using System.Net.NetworkInformation;
-using DocumentFormat.OpenXml.Drawing.Charts;
-using DataTable = System.Data.DataTable;
-using System.Data.Entity;
-using TorreControl.Services.Carriers;
-using Microsoft.Ajax.Utilities;
-using Newtonsoft.Json.Linq;
-using Renci.SshNet.Common;
-using TorreControl.Services.EOM;
-using System.Diagnostics;
-using System.Text.RegularExpressions;
-using DocumentFormat.OpenXml.Office2016.Drawing.ChartDrawing;
-using TorreControl.Models.EOM;
-using Irony.Parsing;
 using TorreControl.Models.Carrier;
+using TorreControl.Models.EOM;
+using TorreControl.OrderServiceWS;
+using TorreControl.Services;
+using TorreControl.Services.Carriers;
+using TorreControl.Services.EOM;
+using DataTable = System.Data.DataTable;
+using JsonSerializer = System.Text.Json.JsonSerializer;
+using Orders = TorreControl.Models.Orders;
+using OrderServ = TorreControl.Services;
 
 namespace TorreControl.Controllers
 {
     public class EnvioEstandarController : Controller
     {
         public SqlConnection conn = null;
-        // Las credenciales de Test No funcionan
-        //private readonly string fuseApiHost = "http://servicestest.gnc.mx:81/ws/";
-        //private readonly string basicUser = "srvlealtad"; // Usuario
-        //private readonly string basicPassword = "2018hmvxrs"; // Contraseña
-
-        private readonly string fuseApiHost = "https://services.axera.com:9000/";
-        private readonly string basicUser = "srvgncops"; // Usuario
-        private readonly string basicPassword = "j16pLfqk23pk"; // Contraseña
+        private readonly string fuseApiHost = WebConfigurationManager.AppSettings["FuseApiHost"].ToString();
+        private readonly string basicUser = WebConfigurationManager.AppSettings["BasicUser"].ToString(); // Usuario
+        private readonly string basicPassword = WebConfigurationManager.AppSettings["BasicPassword"].ToString(); // Contraseña
         private readonly CRMEntities _contextCRM;
         private readonly iPickEntities _contextiPick;
         private readonly EnvioEstandarService _envioEstandarService;
@@ -225,6 +221,7 @@ namespace TorreControl.Controllers
                             orderData.OrderDetails.OrderType = result.order.OrderType;
                             orderData.OrderDetails.OrderSalesPerson = canalVenta;
                             orderData.OrderDetails.OrderStatus = result.order.OrderStatusId == "4" ? "Ordered" : string.Empty;
+                            //orderData.OrderDetails.PayMethod = 
 
                             // 🔹 Asignamos el nombre de la tienda
                             orderData.OrderDetails.SupplierName = tiendaDisplay ?? "N/A";
@@ -453,12 +450,12 @@ namespace TorreControl.Controllers
                     var relCanalVentaTienda = dbiroute.Rel_CanalVentaTienda.ToList();
                     var CanalVentaCatalogo = dbiroute.CanalVentaCatalogo.ToList();
 
-                    var canalVentaId = relCanalVentaTienda
-                        .Where(w => w.tienda_id == Convert.ToInt32(pedidoreq.OrderSourceId))
-                        .Select(w => (int?)w.canal_venta_id) // lo hago nullable para manejar FirstOrDefault
-                        .FirstOrDefault() ?? 4;
+                    //var canalVentaId = relCanalVentaTienda
+                    //    .Where(w => w.tienda_id == Convert.ToInt32(pedidoreq.OrderSourceId))
+                    //    .Select(w => (int?)w.canal_venta_id) // lo hago nullable para manejar FirstOrDefault
+                    //    .FirstOrDefault() ?? 4;
                     var canalVenta = CanalVentaCatalogo
-                        .Where(w => w.id == canalVentaId)
+                        .Where(w => w.id == totales.SalesChannel)
                         .Select(w => w.nombreCanal)
                         .FirstOrDefault();
 
@@ -583,9 +580,9 @@ namespace TorreControl.Controllers
 
                 if (!_httpClient.DefaultRequestHeaders.Contains("Authorization"))
                 {
-                    var byteArray = Encoding.ASCII.GetBytes($"{basicUser}:{basicPassword}");
+                    var byteArray = Convert.ToBase64String(ASCIIEncoding.ASCII.GetBytes(string.Format("{0}:{1}", basicUser, basicPassword)));
                     _httpClient.DefaultRequestHeaders.Authorization =
-                        new AuthenticationHeaderValue("Basic", Convert.ToBase64String(byteArray));
+                        new AuthenticationHeaderValue("Basic", byteArray);
                 }
 
                 try
@@ -649,13 +646,14 @@ namespace TorreControl.Controllers
             System.Net.ServicePointManager.SecurityProtocol = System.Net.SecurityProtocolType.Tls12;
 
             var client = new HttpClient();
-            var token = "1cqdpw6sgnd51tkmeucgngf1da0ogj8j";
+            var token = WebConfigurationManager.AppSettings["GNC_REST_Token"].ToString();
 
             client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
             try
             {
-                var url = $"https://gnc.com.mx/rest/default/V2/orders/{pedido}";
+                var urlOrder = WebConfigurationManager.AppSettings["GNC_REST"].ToString();
+                var url = $"{urlOrder}/{pedido}";
                 var response = await client.GetAsync(url);
 
                 var jsonResponse = await response.Content.ReadAsStringAsync();
@@ -733,10 +731,11 @@ namespace TorreControl.Controllers
         public async Task<ActionResult> ConsultaPedidosMag(string pedido)
         {
             var client = new HttpClient();
-            var token = "1cqdpw6sgnd51tkmeucgngf1da0ogj8j";
+            var token = WebConfigurationManager.AppSettings["GNC_REST_Token"].ToString();
             client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
-            var response = await client.GetAsync($"https://gnc.com.mx/rest/default/V2/orders/{pedido}");
+            var urlOrder = WebConfigurationManager.AppSettings["GNC_REST"].ToString();
+            var response = await client.GetAsync($"{urlOrder}/{pedido}");
 
             if (!response.IsSuccessStatusCode)
             {
@@ -1308,68 +1307,43 @@ namespace TorreControl.Controllers
                     //UpdateModel(modelo);
                     if (modelo.metodo_entrega == "express" || modelo.metodo_entrega == "Next day")
                     {
-                        // Agregar productos de pedido express
-                        //if (clickandcollectResponse.OrderItems != null)
-                        //{
-
-                        //    var arr = clickandcollectResponse.OrderItems.Select(s => s.ProductPartNo).ToArray();
-                        //    using (var db = new iRouteEntities())
-                        //    {
-                        //        var tienda = Int32.Parse(modelo.id_tienda_surtido);
-                        //        var productos = db.Inventario.Where(w => w.store == tienda && arr.Contains(w.sku)).ToList();
-
-                        //        if (productos != null)
-                        //        {
-                        //            foreach (var item in productos)
-                        //            {
-                        //                modelo.products = new List<ViewModelOrdenProduct>();
-                        //                ViewModelOrdenProduct vmprod = new ViewModelOrdenProduct();
-                        //                vmprod.sku = item.sku;
-                        //                vmprod.descripcion = clickandcollectResponse.OrderItems.Where(w => w.ProductPartNo == item.sku).Select(s => s.ProductCode).FirstOrDefault();
-                        //                vmprod.qttyOrdered = Int32.Parse(clickandcollectResponse.OrderItems.Where(w => w.ProductPartNo == item.sku).Select(s => s.ItemQuantity).FirstOrDefault());
-                        //                vmprod.inventario_disponible = item.balance;
-                        //                modelo.products.Add(vmprod);
-                        //            }
-                        //        }
-                        //    }
-                        //}
 
                         using (var db = new iRouteEntities())
+                        using (var dbEOM = new EOMNotifyEntities())
                         {
-                            using (var dbEOM = new EOMNotifyEntities())
+                            var id_tienda = Int32.Parse(modelo.id_tienda_surtido);
+                            var productos = (
+                            from pd in db.PedidoDetail
+                            join inv in db.Inventario on pd.sku equals inv.sku
+                            where (pd.no_pedido == modelo.orden && inv.store == id_tienda)
+                            select new ViewModelOrdenProduct
                             {
+                                sku = pd.sku,
+                                descripcion = db.Producto.Where(w => w.sku == pd.sku).Select(s => s.description).FirstOrDefault(),
+                                qttyOrdered = (int)pd.cantidad,
+                                // qttySupply = (dbEOM.EOMNotification_Detail.Where(w=> w.order_number == modelo.orden && w.item_status_id == "15" && w.sku==pd.sku ).ToList()).Sum(x => x.quantity),
+                                es_UTF = "0",
+                                inventario_disponible = (int)inv.balance,
+                                item_price = (Decimal)pd.precio,
+                                item_total = (Decimal)pd.precio * (int)pd.cantidad
+                            }).ToList();
 
-                                var id_tienda = Int32.Parse(modelo.id_tienda_surtido);
-                                var productos = (
-                                from pd in db.PedidoDetail
-                                join inv in db.Inventario on pd.sku equals inv.sku
-                                where (pd.no_pedido == modelo.orden && inv.store == id_tienda)
-                                select new ViewModelOrdenProduct
+                            if (productos != null)
+                            {
+                                foreach (var item in productos)
                                 {
-                                    sku = pd.sku,
-                                    descripcion = db.Producto.Where(w => w.sku == pd.sku).Select(s => s.description).FirstOrDefault(),
-                                    qttyOrdered = (int)pd.cantidad,
-                                    // qttySupply = (dbEOM.EOMNotification_Detail.Where(w=> w.order_number == modelo.orden && w.item_status_id == "15" && w.sku==pd.sku ).ToList()).Sum(x => x.quantity),
-                                    es_UTF = "0",
-                                    inventario_disponible = (int)inv.balance
-                                }).ToList();
-
-                                if (productos != null)
-                                {
-                                    foreach (var item in productos)
-                                    {
-                                        modelo.products = new List<ViewModelOrdenProduct>();
-                                        ViewModelOrdenProduct vmprod = new ViewModelOrdenProduct();
-                                        vmprod.sku = item.sku;
-                                        vmprod.descripcion = item.descripcion;
-                                        vmprod.qttyOrdered = item.qttyOrdered;
-                                        vmprod.qttySupply = (dbEOM.EOMNotification_Detail.Where(w => w.order_number == modelo.orden && w.item_status_id == "15" && w.sku == item.sku).ToList()).Sum(x => x.quantity);
-                                        vmprod.es_UTF = item.es_UTF;
-                                        vmprod.inventario_disponible = item.inventario_disponible;
-                                        modelo.products.Add(vmprod);
-                                    }
+                                    modelo.products = new List<ViewModelOrdenProduct>();
+                                    ViewModelOrdenProduct vmprod = new ViewModelOrdenProduct();
+                                    vmprod.sku = item.sku;
+                                    vmprod.descripcion = item.descripcion;
+                                    vmprod.qttyOrdered = item.qttyOrdered;
+                                    vmprod.qttySupply = (dbEOM.EOMNotification_Detail.Where(w => w.order_number == modelo.orden && w.item_status_id == "15" && w.sku == item.sku).ToList()).Sum(x => x.quantity);
+                                    vmprod.es_UTF = item.es_UTF;
+                                    vmprod.inventario_disponible = item.inventario_disponible;
+                                    vmprod.item_price = Math.Round(item.item_price, 2);
+                                    vmprod.item_total = Math.Round(item.item_total, 2);
+                                    modelo.products.Add(vmprod);
                                 }
-
                             }
                         }
 
@@ -1381,6 +1355,15 @@ namespace TorreControl.Controllers
                             if (lista_track != null)
                             {
                                 modelo.tracking = new List<ViewModelOrdenTracking>();
+
+                                if (modelo.recuperado)
+                                {
+                                    modelo.tracking.Add(new ViewModelOrdenTracking()
+                                    {
+                                        no_pedido = modelo.orden,
+                                        descripcion_evento = "Orden Recuperada",
+                                    });
+                                }
 
                                 foreach (var item in lista_track)
                                 {
@@ -1404,14 +1387,18 @@ namespace TorreControl.Controllers
                         {
                             // Consultar productos
                             modelo.products = new List<ViewModelOrdenProduct>();
-                            string query = String.Format(@"	SELECT so.ID, SOD.sku,VI.descripcion,SO.RequestQtty,SO.SuppliedQtty,INV.balance FROM SupplyOrderDetail SOD
-    INNER JOIN SupplyOrder SO ON SO.Id=SOD.SupplyOrderId
-    INNER JOIN VIEW_IPICK_PRODUCTOS VI ON VI.sku=SOD.sku
-    INNER JOIN Request R ON R.Id = SO.RequestId
-    INNER JOIN [BDPROSCSQL01\MSSQLINTERNA].[iRoute].dbo.Inventario INV on INV.sku=SOD.sku
-    WHERE SUBSTRING(SO.ExternalOrderId,CHARINDEX('|', SO.ExternalOrderId) + 1,100) = '{0}' and inv.store='{1}'
-    GROUP BY so.ID, SOD.sku,VI.descripcion,SO.RequestQtty,SO.SuppliedQtty,INV.balance 
-    ", modelo.orden, modelo.id_tienda_surtido, null, null);
+                            string query = String.Format(@"
+                                SELECT
+                                    so.ID, SOD.sku, VI.descripcion, SOD.ToSendQtty AS RequestQtty, SOD.SuppliedQtty AS SuppliedQtty,
+                                    INV.balance, SOD.Price AS item_price, (SOD.Price * SOD.ToSendQtty) AS item_total
+                                FROM SupplyOrderDetail SOD
+                                INNER JOIN SupplyOrder SO ON SO.Id=SOD.SupplyOrderId
+                                INNER JOIN VIEW_IPICK_PRODUCTOS VI ON VI.sku=SOD.sku
+                                INNER JOIN Request R ON R.Id = SO.RequestId
+                                INNER JOIN [BDPROSCSQL01\MSSQLINTERNA].[iRoute].dbo.Inventario INV on INV.sku=SOD.sku
+                                WHERE SUBSTRING(SO.ExternalOrderId,CHARINDEX('|', SO.ExternalOrderId) + 1,100) = '{0}' and inv.store='{1}'
+                                GROUP BY so.ID, SOD.sku,VI.descripcion,SOD.ToSendQtty,SOD.SuppliedQtty,INV.balance, SOD.Price
+                                ", modelo.orden, modelo.id_tienda_surtido, null, null);
                             conn = new SqlConnection(ConfigurationManager.ConnectionStrings["IPickConnection"].ConnectionString);
                             DataTable dt = new DataTable();
                             SqlDataAdapter cmd = null;
@@ -1438,7 +1425,9 @@ namespace TorreControl.Controllers
                                             qttyOrdered = (int?)dr.GetValue(3),
                                             qttySupply = (int?)dr.GetValue(4),
                                             es_UTF = db.EOMNotification_Detail.Where(w => w.order_number == modelo.orden && w.item_status_id == "40" && w.sku == valor_sku).Select(s => s.item_status_id).FirstOrDefault(),
-                                            inventario_disponible = (int?)dr.GetValue(5)
+                                            inventario_disponible = (int?)dr.GetValue(5),
+                                            item_price = (Decimal)dr.GetValue(6),
+                                            item_total = (Decimal)dr.GetValue(7)
                                         });
                                     }
 
@@ -1475,6 +1464,15 @@ namespace TorreControl.Controllers
                             if (lista_track != null)
                             {
                                 modelo.tracking = new List<ViewModelOrdenTracking>();
+
+                                if (modelo.recuperado)
+                                {
+                                    modelo.tracking.Add(new ViewModelOrdenTracking()
+                                    {
+                                        no_pedido = modelo.orden,
+                                        descripcion_evento = "Orden Recuperada",
+                                    });
+                                }
 
                                 foreach (var item in lista_track)
                                 {
@@ -1523,10 +1521,10 @@ namespace TorreControl.Controllers
                     else if (modelo.metodo_entrega == "pickup")
                     {
                         //llamada json
-                        string URLBase = "https://services.axera.com:9000";
+                        string URLBase = fuseApiHost;
                         string endpoint = "/cxf/clickandcollect/orders/api/v1/order?orderNumber=";
-                        string user = "srvgncops";
-                        string password = "j16pLfqk23pk";
+                        string user = basicUser;
+                        string password = basicPassword;
                         ClickAndCollectOrderResult clickandcollectResponse = new ClickAndCollectOrderResult();
 
                         using (var client = new HttpClient())
@@ -1580,7 +1578,10 @@ namespace TorreControl.Controllers
                                                 vmprod.sku = item.sku;
                                                 vmprod.descripcion = clickandcollectResponse.OrderItems.Where(w => w.ProductPartNo == item.sku).Select(s => s.ProductCode).FirstOrDefault();
                                                 vmprod.qttyOrdered = Int32.Parse(clickandcollectResponse.OrderItems.Where(w => w.ProductPartNo == item.sku).Select(s => s.ItemQuantity).FirstOrDefault());
+                                                vmprod.qttySupply = Int32.Parse(clickandcollectResponse.OrderItems.Where(w => w.ProductPartNo == item.sku).Select(s => s.ItemQuantity).FirstOrDefault());
                                                 vmprod.inventario_disponible = item.balance;
+                                                vmprod.item_price = Decimal.Parse(clickandcollectResponse.OrderItems.Where(w => w.ProductPartNo == item.sku).Select(s => s.ItemPrice).FirstOrDefault());
+                                                vmprod.item_total = Decimal.Parse(clickandcollectResponse.OrderItems.Where(w => w.ProductPartNo == item.sku).Select(s => s.ItemTotal).FirstOrDefault());
                                                 modelo.products.Add(vmprod);
                                             }
                                         }
@@ -1610,6 +1611,49 @@ namespace TorreControl.Controllers
 
 
                     }
+                    else if (modelo.estatus == "Unable to Fulfill")
+                    {
+                        using (var dbEOM = new EOMNotifyEntities())
+                        using (var db = new iRouteEntities())
+                        {
+                            modelo.products = new List<ViewModelOrdenProduct>();
+
+                            var products = dbEOM.EOMNotification_Detail.Where(x => x.order_number == modelo.orden).ToList();
+                            if (products != null)
+                            {
+                                foreach (var item in products)
+                                {
+                                    var description = db.Producto.Where(w => w.sku == item.sku).Select(s => s.description).FirstOrDefault();
+                                    modelo.products.Add(new ViewModelOrdenProduct()
+                                    {
+                                        sku = item.sku,
+                                        descripcion = description,
+                                        qttyOrdered = item.quantity,
+                                        qttySupply = 0,
+                                        inventario_disponible = 0,
+                                        item_price = (Decimal)item.item_price,
+                                        item_total = (Decimal)item.item_price * (int)item.quantity
+                                    });
+                                }
+                            }
+                        }
+
+                        modelo.tracking = new List<ViewModelOrdenTracking>();
+                        modelo.tracking.Add(new ViewModelOrdenTracking()
+                        {
+                            no_pedido = modelo.orden,
+                            descripcion_evento = "Orden Creada",
+                            fecha_reg = modelo.fecha_orden
+                        });
+
+                    }
+
+                    // Integrar los totales y notificaciones dependiendo la ruta
+                    if (Result.origin == "individual")
+                    {
+                        modelo.origin = Result.origin;
+                        modelo = await IntegracionDataTotalesNotificaciones(modelo);
+                    }
                 }
 
                 using (var db = new iRouteEntities())
@@ -1629,6 +1673,76 @@ namespace TorreControl.Controllers
             {
                 ViewBag.ErrorMessage = "Error al procesar la consulta: " + ex.Message;
                 return View(new ViewModelOrdenes());
+            }
+        }
+
+        private async Task<ViewModelOrdenes> IntegracionDataTotalesNotificaciones(ViewModelOrdenes modelo)
+        {
+            VMapi orderData = new VMapi();
+
+            if (modelo.OrderTotals == null)
+            {
+                modelo.OrderTotals = new OrderTotals();
+            }
+
+            if (modelo.metodo_entrega == "express" || modelo.metodo_entrega == "Next day")
+            {
+                var client = new HttpClient();
+                var token = WebConfigurationManager.AppSettings["GNC_REST_Token"].ToString();
+                client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
+                var urlOrder = WebConfigurationManager.AppSettings["GNC_REST"].ToString();
+                var response = await client.GetAsync($"{urlOrder}/{modelo.orden}");
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    return modelo;
+                }
+
+                var jsonResponse = await response.Content.ReadAsStringAsync();
+                var model = JsonConvert.DeserializeObject<VMOrderMagento>(jsonResponse);
+                modelo.OrderTotals.OrderAmountSubTotal = model?.base_subtotal ?? 0;
+                modelo.OrderTotals.OrderAmountTax = model?.base_tax_amount ?? 0;
+                modelo.OrderTotals.OrderAmountShipping = model?.base_shipping_amount ?? 0;
+                modelo.OrderTotals.OrderDiscountDetailsTotal = (model?.base_subtotal_incl_tax ?? 0) - (model?.base_grand_total ?? 0);
+                modelo.OrderTotals.OrderAmountTotal = model?.base_grand_total ?? 0;
+
+                return modelo;
+            }
+            else
+            {
+                var url = $"{fuseApiHost}/cxf/clickandcollect/orders/api/v1/order?orderNumber={modelo.orden}&email={modelo.cliente_correo}";
+
+                if (!_httpClient.DefaultRequestHeaders.Contains("Authorization"))
+                {
+                    var byteArray = Convert.ToBase64String(ASCIIEncoding.ASCII.GetBytes(string.Format("{0}:{1}", basicUser, basicPassword)));
+                    _httpClient.DefaultRequestHeaders.Authorization =
+                        new AuthenticationHeaderValue("Basic", byteArray);
+                }
+
+                try
+                {
+                    var response = await _httpClient.GetAsync(url);
+
+                    if (!response.IsSuccessStatusCode)
+                    {
+                        ViewBag.Error = "Error al obtener los datos de la API.";
+                        return modelo;
+                    }
+
+                    var jsonResponse = await response.Content.ReadAsStringAsync();
+                    orderData = JsonConvert.DeserializeObject<VMapi>(jsonResponse);
+
+                    modelo.OrderTotals = orderData.OrderTotals;
+                    modelo.OrderNotificationsEvents = orderData.OrderNotificationsEvents;
+
+                    return modelo;
+                }
+                catch (Exception ex)
+                {
+                    ViewBag.Error = $"Excepción al consumir la API clickandcollect: {ex.Message}";
+                    return modelo;
+                }
             }
         }
 
@@ -2368,7 +2482,7 @@ namespace TorreControl.Controllers
                             metodo_entrega = item.metodo_entrega.ToString(),
                             numero_guia = item.numero_guia is null ? string.Empty : item.numero_guia.ToString(),
                             fecha_entrega = String.IsNullOrEmpty(item.fecha_entrega.ToString()) ? null : (DateTime?)item.fecha_entrega,
-                            estatus = item.estatus_gnc.ToString(),
+                            estatus = item.estatus_gnc,
                             total_orden = (decimal?)Convert.ToDecimal(String.Format("{0:0.00}", item.total_orden)),
                             tienda_origen = item.tienda_origen.ToString(),
                             tienda_surtido = item.tienda_surtido.ToString(),
@@ -2440,6 +2554,7 @@ namespace TorreControl.Controllers
                             else
                                 statusTextEntreg = lista_SLA_status[3].textContent; // Cumplio
 
+                            var esRecuperado = item.orden.ToString().StartsWith("9");
                             return new ViewModelOrdenes
                             {
                                 orden = item.orden.ToString(),
@@ -2473,6 +2588,8 @@ namespace TorreControl.Controllers
 
                                 tracking_url = item.tracking_url,
                                 id_tienda_surtido = item.id_tienda_surtido.ToString(),
+
+                                recuperado = esRecuperado
                             };
                         }).ToList();
                     }
@@ -2529,14 +2646,22 @@ namespace TorreControl.Controllers
 
                 var lista_limite_tiempo_recoleccion = dbIroute.Carrier_Pickup_SLA_Limit.Where(e => e.serviceId == 3 && e.carrierId == 0 && e.active == 1).Take(1).DefaultIfEmpty().ToList();
                 var lista_SLA_status = dbIroute.SLA_Status.Where(e => e.active == 1).DefaultIfEmpty().ToList();
-                var relCanalVentaTienda = dbIroute.Rel_CanalVentaTienda.ToList();
+                //var relCanalVentaTienda = dbIroute.Rel_CanalVentaTienda.ToList();
                 var CanalVentaCatalogo = dbIroute.CanalVentaCatalogo.ToList();
+                var MetodoPagoCatalogo = dbIroute.MetodoPagoCatalogo.ToList();
 
                 var resultadosBase = (
                     from t1 in db.EOMNotification_HeaderPickUp.Where(w =>
-                        (w.OrderDate.HasValue && w.OrderDate >= fechaIniDate && w.OrderDate <= fechaFinDate) &&
-                        w.MetodoEntrega == "pickup" &&
-                        (string.IsNullOrEmpty(orden) || w.OrderNumber == orden))
+                            (!string.IsNullOrEmpty(orden) && w.OrderNumber == orden)
+                            ||
+                            (string.IsNullOrEmpty(orden) &&
+                                w.OrderDate.HasValue &&
+                                w.OrderDate >= fechaIniDate &&
+                                w.OrderDate <= fechaFinDate
+                            )
+                            &&
+                            w.MetodoEntrega == "pickup"
+                        )
                     from t2 in db.EOMNotification_Detail.Where(o => t1.OrderNumber == o.order_number && (o.supplier_name != "")).OrderByDescending(o => o.fecha_creacion).Take(1).DefaultIfEmpty()
                     from t2Ready in db.EOMNotification_Detail.Where(o => t1.OrderNumber == o.order_number && o.item_status_description == "Processed - Ready for Pickup").OrderByDescending(o => o.fecha_creacion).Take(1).DefaultIfEmpty()
                     from t2Fullfilled in db.EOMNotification_Detail.Where(o => t1.OrderNumber == o.order_number && o.item_status_description == "Fulfilled").OrderByDescending(o => o.fecha_creacion).Take(1).DefaultIfEmpty()
@@ -2637,14 +2762,15 @@ namespace TorreControl.Controllers
                     else
                         statusTextEntreg = lista_SLA_status[3].textContent; // Cumplio
 
-                    var canalVentaId = relCanalVentaTienda
-                        .Where(w => w.tienda_id == Convert.ToInt32(x.t1.TiendaId))
-                        .Select(w => (int?)w.canal_venta_id) // lo hago nullable para manejar FirstOrDefault
-                        .FirstOrDefault() ?? 4;
+                    //var canalVentaId = relCanalVentaTienda
+                    //    .Where(w => w.tienda_id == Convert.ToInt32(x.t1.TiendaId))
+                    //    .Select(w => (int?)w.canal_venta_id) // lo hago nullable para manejar FirstOrDefault
+                    //    .FirstOrDefault() ?? 4;
                     var canalVenta = CanalVentaCatalogo
-                        .Where(w => w.id == canalVentaId)
+                        .Where(w => w.id == x.t1.canal_venta)
                         .Select(w => w.nombreCanal)
                         .FirstOrDefault();
+                    var metodoPagoString = MetodoPagoCatalogo.Where(w => w.id == x.t1.MetodoPagoId).Select(w => w.decripcion_tc).FirstOrDefault() ?? "Método no identificado";
                     return new ViewModelOrdenes
                     {
                         orden = x.t1.OrderNumber,
@@ -2659,7 +2785,7 @@ namespace TorreControl.Controllers
                         cliente_nombre = x.t1.NombreCliente + " " + x.t1.ApellidoCliente,
                         cliente_telefono = x.t1.TelefonoCliente,
                         cliente_correo = x.t1.CorreoCliente,
-                        metodo_pago = x.t1.MetodoPago,
+                        metodo_pago = metodoPagoString,
                         metodo_entrega = x.t1.MetodoEntrega,
                         piezas = x.t1.TotalPiezas,
                         estatus_id = x.t2?.item_status_id,
@@ -2707,8 +2833,12 @@ namespace TorreControl.Controllers
                     // PASO 1: Obtener los headers únicos por orden (último registro)
                     var headersQuery = db.EOMNotification_Header
                         .Where(header => header.order_date.HasValue &&
+                                       (
+                                       (!string.IsNullOrEmpty(orden) && header.orden_number == orden)
+                                        ||
+                                       (string.IsNullOrEmpty(orden) &&
                                        header.order_date >= fechaIniDate &&
-                                       header.order_date <= fechaFinDate &&
+                                       header.order_date <= fechaFinDate)) &&
                                        header.OrderStatus == "Ordered")
                         .AsEnumerable() // Traer a memoria para hacer el GroupBy
                         .GroupBy(header => header.orden_number)
@@ -2723,11 +2853,15 @@ namespace TorreControl.Controllers
                     // PASO 3: Filtrar por detalles que cumplen las condiciones
                     var detallesValidos = db.EOMNotification_Detail
                         .Where(d => ordenesNumeros.Contains(d.order_number) &&
-                                   d.item_status_id == "40" &&
-                                   //d.fecha_creacion.HasValue &&
-                                   d.fecha_creacion >= fechaIniDate &&
-                                   d.fecha_creacion <= fechaFinDate &&
-                                   (string.IsNullOrEmpty(orden) || d.order_number == orden))
+                                d.item_status_id == "40" &&
+                                (
+                                (!string.IsNullOrEmpty(orden) && d.order_number == orden)
+                                ||
+                                (string.IsNullOrEmpty(orden) &&
+                                    d.fecha_creacion.HasValue &&
+                                    d.fecha_creacion >= fechaIniDate &&
+                                    d.fecha_creacion <= fechaFinDate)
+                            ))
                         .ToList();
 
                     // Filtrar headers que tienen detalles válidos

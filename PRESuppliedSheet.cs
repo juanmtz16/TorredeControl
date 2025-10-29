@@ -25,6 +25,8 @@ namespace TorreControl
         public Nullable<decimal> IVA { get; set; }
         public Nullable<decimal> Total { get; set; }
         public Nullable<System.DateTime> CreatedDate { get; set; }
+        public Nullable<int> SalesChannel { get; set; }
+        public Nullable<int> PayMethodId { get; set; }
     
         public virtual PRERequest PRERequest { get; set; }
         public virtual PRERequest PRERequest1 { get; set; }

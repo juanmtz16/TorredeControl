@@ -15,5 +15,7 @@ namespace TorreControl.Models
 
         public string es_UTF { get; set; }
 
+        public Decimal item_price { get; set; }
+        public Decimal item_total { get; set; }
     }
 }

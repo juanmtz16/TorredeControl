@@ -68,5 +68,14 @@ namespace TorreControl.Models
 
         /*listado carries disponibles*/
         public List<ViewModelOrdenCarriers> carriers { get; set; }
+
+        /* Estos datos solo se mostrará para consulta individual */
+        public OrderTotals OrderTotals { get; set; }
+        public List<OrderNotificationEvent> OrderNotificationsEvents { get; set; }
+
+
+        /* Indicador de origen de ruta, si viene de la ruta del visor o de individual 
+         * (solo se toma en cuenta si viene de individual se mostrará tablas de totales) */
+        public string origin { get; set; }
     }
 }
