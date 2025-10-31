@@ -37,6 +37,11 @@ using Microsoft.AspNetCore.Mvc;
 using Antlr.Runtime.Tree;
 using Newtonsoft.Json;
 using System.Net;
+using DocumentFormat.OpenXml.Office2013.Excel;
+using Renci.SshNet.Common;
+using System.Net.Http.Headers;
+using System.Net.Http;
+using System.Text;
 
 namespace TorreControl.Controllers
 {
@@ -47,6 +52,11 @@ namespace TorreControl.Controllers
         private static DateTime vgFechaIni = vgFechaFin.AddDays(-1);
         private static DateTime vgFechaFin2 = DateTime.Today;
         private static DateTime vgFechaIni2 = DateTime.Today;
+
+        private static readonly HttpClient _httpClient = new HttpClient();
+        private readonly string fuseApiHost = "https://services.axera.com:9000/";
+        private readonly string basicUser = "srvgncops"; // Usuario
+        private readonly string basicPassword = "j16pLfqk23pk"; // Contraseña
 
         [HttpGet]
         [OutputCache(NoStore = true, Duration = 0)]
@@ -5935,6 +5945,175 @@ namespace TorreControl.Controllers
         public ActionResult ReporteNegados()
         {
             return View();
+        }
+
+        public ActionResult ReporteAdeudo()
+        {
+            DateTime fechaIni = new DateTime();
+            DateTime fechaFin = new DateTime();
+
+            if (vgFechaIni2.Date.ToString("d") != "01/01/0001" && vgFechaIni2 != null)
+            {
+                fechaFin = DateTime.Today.AddDays(1);
+                fechaIni = DateTime.Today.AddDays(-7);
+            }
+            else
+            {
+                fechaFin = DateTime.Today.AddDays(1);
+                fechaIni = DateTime.Today.AddDays(-7);
+            }
+
+            List<ATARI_LOCATION_REGION_ZONE_V> tiendas = new List<ATARI_LOCATION_REGION_ZONE_V>();
+            List<ATARI_LOCATION_REGION_ZONE_V> zonas = new List<ATARI_LOCATION_REGION_ZONE_V>();
+            List<ATARI_LOCATION_REGION_ZONE_V> regiones = new List<ATARI_LOCATION_REGION_ZONE_V>();
+
+            try
+            {
+                using (var db2 = new me_xpr_01Entities())
+                {
+                    tiendas = db2.ATARI_LOCATION_REGION_ZONE_V
+                        .GroupBy(z => z.location_code)
+                        .Select(g => g.FirstOrDefault())
+                        .OrderBy(z => z.location_code)
+                        .ToList();
+
+                    zonas = db2.ATARI_LOCATION_REGION_ZONE_V
+                        .GroupBy(z => z.Zona)
+                        .Select(g => g.FirstOrDefault())
+                        .OrderBy(z => z.Zona)
+                        .ToList();
+
+                    regiones = db2.ATARI_LOCATION_REGION_ZONE_V
+                          .GroupBy(r => r.Region)
+                          .Select(g => g.FirstOrDefault())
+                          .OrderBy(r => r.Region)
+                          .ToList();
+                }
+
+                ViewBag.FechaIni = "" + fechaIni.Year.ToString() + "-" + fechaIni.Month.ToString("D2") + "-" + fechaIni.Day.ToString("D2");
+                ViewBag.FechaFin = "" + fechaFin.Year.ToString() + "-" + fechaFin.Month.ToString("D2") + "-" + fechaFin.Day.ToString("D2");
+                ViewBag.Tiendas = tiendas;
+                ViewBag.Zonas = zonas;
+                ViewBag.Regiones = regiones;
+            }
+            catch (Exception ex)
+            {
+                throw new Exception(ex.Message);
+            }
+            return View();
+        }
+
+        [HttpPost]
+        public async Task<JsonResult> BuscarOrdenesAdeudo(InventarioFiltro filtros)
+        {
+            try
+            {
+                using (var db = new iRouteEntities())
+                {
+                    string baseQuery = @"
+                SELECT
+                    ph.rappi_order_id AS rappi_order_id,
+                    ph.no_pedido AS NumeroOrden,
+                    ph.id_tienda_origen AS TiendaSurte,
+                    ph.cantidad_articulos AS Articulos,
+                    ph.total_pedido AS Monto,
+                    ph.create_date AS FechaCreacion,
+                    ph.last_update AS FechaSurtido,
+                    lc.motivo AS MotivoCancelacion,
+                    lc.fecha AS FechaCancelacion,
+                    ph.DevolucionPOS AS Devuelto
+                FROM PedidoHeader ph
+                JOIN HistoricoEstatusRappi her 
+                    ON ph.no_pedido = her.no_pedido 
+                    AND her.estatus_rappi = '9'
+                LEFT JOIN (
+                    SELECT no_pedido, MAX(fecha) AS MaxFecha
+                    FROM LogCancelacion
+                    WHERE motivo <> 'Cancelacion total por tienda'
+                    GROUP BY no_pedido
+                ) lc_max ON ph.no_pedido = lc_max.no_pedido
+                LEFT JOIN LogCancelacion lc 
+                    ON ph.no_pedido = lc.no_pedido 
+                    AND lc.fecha = lc_max.MaxFecha
+                JOIN EstatusPedido ep ON ph.status_id = ep.id
+                WHERE ph.status_id IN (9, 12, 7, 10)";
+
+                    if (filtros.Tiendas?.Any() == true)
+                        baseQuery += $" AND ph.id_tienda_origen IN ({string.Join(",", filtros.Tiendas)})";
+
+                    if (!string.IsNullOrEmpty(filtros.FechaDesde) && !string.IsNullOrEmpty(filtros.FechaHasta))
+                    {
+                        DateTime fechaIni = DateTime.Parse(filtros.FechaDesde);
+                        DateTime fechaFin = DateTime.Parse(filtros.FechaHasta);
+                        baseQuery += $" AND ph.create_date BETWEEN '{fechaIni:yyyy-MM-dd}' AND '{fechaFin:yyyy-MM-dd}'";
+                    }
+
+                    var resultado = await db.Database.SqlQuery<OrdenesAdeudo>(baseQuery).ToListAsync();
+
+                    // Procesar SOAP async solo para Devuelto == null
+                    var tareas = resultado
+                        .Where(orden => orden.Devuelto == null)
+                        .Select(async orden =>
+                        {
+                            try
+                            {
+                                var soapOrden = await ObtenerOrdenSOAPAsync(orden.NumeroOrden);
+                                var items = soapOrden?.order?.orderItems?.item;
+
+                                orden.Devuelto = items != null && items.All(i =>
+                                    i.ItemStatus.Equals("Item Return Received", StringComparison.OrdinalIgnoreCase));
+                            }
+                            catch (Exception ex)
+                            {
+                                System.Diagnostics.Debug.WriteLine($"Error SOAP para orden {orden.NumeroOrden}: {ex.Message}");
+                            }
+                        });
+
+                    await Task.WhenAll(tareas);
+
+                    var totalOrdenes = resultado.Count;
+                    var totalLiberadas = resultado.Count(x => x.Devuelto == true);
+                    var totalAdeudo = resultado.Count(x => x.Devuelto != true);
+
+                    return JsonLarge(new
+                    {
+                        success = true,
+                        res = resultado,
+                        TotalOrdenes = totalOrdenes,
+                        TotalLiberadas = totalLiberadas,
+                        TotalAdeudo = totalAdeudo
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, mensaje = "Error: " + ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        // SOAP asincrónico
+        private async Task<OrderServ.Orders> ObtenerOrdenSOAPAsync(string no_pedido)
+        {
+            try
+            {
+                OrderServ.GetConfiguration conf = new OrderServ.GetConfiguration();
+                var client_name = conf.GetClientName_EOM();
+                var guid_soap = conf.GetGUID_EOM();
+
+                OrderServiceSoapClient client = new OrderServiceSoapClient();
+                var exist = await client.GetOrderByOrderNumberAsync(client_name, guid_soap, no_pedido, ""); // async
+                string xml = exist.OuterXml;
+
+                var serializer = new XmlSerializer(typeof(OrderServ.Orders));
+                using (TextReader reader = new StringReader(xml))
+                {
+                    return (OrderServ.Orders)serializer.Deserialize(reader);
+                }
+            }
+            catch
+            {
+                return null;
+            }
         }
     }
 }

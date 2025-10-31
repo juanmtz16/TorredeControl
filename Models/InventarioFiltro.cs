@@ -12,5 +12,7 @@ namespace TorreControl.Models
         public List<string> Categorias { get; set; }
         public int Page { get; set; } = 1;
         public int PageSize { get; set; } = 10000;
+        public string FechaDesde { get; set; }
+        public string FechaHasta { get; set; }
     }
 }

@@ -561,6 +561,7 @@
     <Compile Include="Models\ExternalServiceResponse.cs" />
     <Compile Include="Models\InventarioProducto.cs" />
     <Compile Include="Models\MotivosReasignacion.cs" />
+    <Compile Include="Models\OrdenesAdeudo.cs" />
     <Compile Include="Models\OrderShip.cs" />
     <Compile Include="Models\PostalCodeAndStoreViewModel.cs" />
     <Compile Include="Models\ProductosCRS.cs" />
