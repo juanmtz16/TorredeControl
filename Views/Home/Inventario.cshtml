@@ -243,23 +243,24 @@
                         setTextoSiExiste('line_6', data.prodEcom.line_6, "");
 
                         // Productos relacionados, complementarios y sustitutos
-                        setTextoSiExiste('productosRelacionados1', data.prodEcom.related_1_product_id);
-                        setTextoSiExiste('productosRelacionados2', data.prodEcom.related_2_product_id);
-                        setTextoSiExiste('productosRelacionados3', data.prodEcom.related_3_product_id);
-                        setTextoSiExiste('productosRelacionados4', data.prodEcom.related_4_product_id);
-                        setTextoSiExiste('productosRelacionados5', data.prodEcom.related_5_product_id);
+                        setTextoSiExiste('productosRelacionados1', data.prodEcom.related_1_product_id_text);
+                        setTextoSiExiste('productosRelacionados2', data.prodEcom.related_2_product_id_text);
+                        setTextoSiExiste('productosRelacionados3', data.prodEcom.related_3_product_id_text);
+                        setTextoSiExiste('productosRelacionados4', data.prodEcom.related_4_product_id_text);
+                        setTextoSiExiste('productosRelacionados5', data.prodEcom.related_5_product_id_text);
 
-                        setTextoSiExiste('productosComplementarios1', data.prodEcom.complementary_1_product_id);
-                        setTextoSiExiste('productosComplementarios2', data.prodEcom.complementary_2_product_id);
-                        setTextoSiExiste('productosComplementarios3', data.prodEcom.complementary_3_product_id);
-                        setTextoSiExiste('productosComplementarios4', data.prodEcom.complementary_4_product_id);
-                        setTextoSiExiste('productosComplementarios5', data.prodEcom.complementary_5_product_id);
+                        setTextoSiExiste('productosComplementarios1', data.prodEcom.complementary_1_product_id_text);
+                        setTextoSiExiste('productosComplementarios2', data.prodEcom.complementary_2_product_id_text);
+                        setTextoSiExiste('productosComplementarios3', data.prodEcom.complementary_3_product_id_text);
+                        setTextoSiExiste('productosComplementarios4', data.prodEcom.complementary_4_product_id_text);
+                        setTextoSiExiste('productosComplementarios5', data.prodEcom.complementary_5_product_id_text);
 
-                        setTextoSiExiste('productosSustitutos1', data.prodEcom.substitute_1_product_id);
-                        setTextoSiExiste('productosSustitutos2', data.prodEcom.substitute_2_product_id);
-                        setTextoSiExiste('productosSustitutos3', data.prodEcom.substitute_3_product_id);
-                        setTextoSiExiste('productosSustitutos4', data.prodEcom.substitute_4_product_id);
-                        setTextoSiExiste('productosSustitutos5', data.prodEcom.substitute_5_product_id);
+                        setTextoSiExiste('productosSustitutos1', data.prodEcom.substitute_1_product_id_text);
+                        setTextoSiExiste('productosSustitutos2', data.prodEcom.substitute_2_product_id_text);
+                        setTextoSiExiste('productosSustitutos3', data.prodEcom.substitute_3_product_id_text);
+                        setTextoSiExiste('productosSustitutos4', data.prodEcom.substitute_4_product_id_text);
+                        setTextoSiExiste('productosSustitutos5', data.prodEcom.substitute_5_product_id_text);
+
                     }
                     // ----------------- Hacer clickeables los SKUs -----------------
                     const allProductIds = [
@@ -280,9 +281,12 @@
 
                         if (elem.innerText.trim() !== "") {
                             elem.style.cursor = "pointer";
-                            elem.style.textDecoration = "underline";
+                            //elem.style.textDecoration = "underline";
+
                             elem.onclick = function () {
-                                document.getElementById('buscador').value = elem.innerText.trim();
+                                // Extraer solo el SKU (antes del primer guion)
+                                const sku = elem.innerText.split(" - ")[0].trim();
+                                document.getElementById('buscador').value = sku;
                                 buscarProducto();
                             };
                         }
@@ -740,8 +744,8 @@
         display: none;
         height: 90%;
         overflow-y: auto;
-        font-family: 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
-        color: #343a40;
+        /*font-family: 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;*/
+        /*color: #343a40;*/
         padding: 20px;
         background-color: #ffffff;
     }
@@ -933,7 +937,7 @@
             }
 
             /* Estilos para las secciones de productos (relacionados, complementarios, sustitutos) */
-            /* Los contenedores de productos ahora se apilan verticalmente, como si fueran una sola columna */
+            /* Los contenedores de productos se apilan verticalmente, como si fueran una sola columna */
             .rel, .com, .sus h2 {
                 text-align: center;
                 margin-left: 10px;
@@ -948,17 +952,17 @@
               background-color: #ffffff;
               border: 1px solid #e9ecef;
               border-radius: 8px;
-              padding: 5px;
+              padding: 10px;
               text-align: center;
               box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
               transition: transform 0.3s ease, box-shadow 0.3s ease;
               cursor: pointer;
             }
 
-            .product-item:hover {
-              transform: translateY(-5px);
-              box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
-            }
+                .product-item:hover {
+                    transform: translateY(-5px);
+                    box-shadow: 0 2px 10px rgba(255, 0, 0, 0.5);
+                }
 
                 .product-item p {
                     margin: 0;

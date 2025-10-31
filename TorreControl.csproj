@@ -563,6 +563,7 @@
     <Compile Include="Models\MotivosReasignacion.cs" />
     <Compile Include="Models\OrderShip.cs" />
     <Compile Include="Models\PostalCodeAndStoreViewModel.cs" />
+    <Compile Include="Models\ProductosCRS.cs" />
     <Compile Include="Models\TipoInventario.cs" />
     <Compile Include="Models\ViewModelOrdenesCanceladas.cs" />
     <Compile Include="Models\ViewModelOrdenCarriers.cs" />
@@ -5153,7 +5154,7 @@
     <Content Include="Views\Home\DashboardTransito.cshtml" />
     <Content Include="Views\Home\CanceladosExpress.cshtml" />
     <Content Include="Views\Home\CanceladosExpressRefresh.cshtml" />
-    <Content Include="Views\Home\_ConfirmationModal.cshtml" />
+    <Content Include="Views\Shared\_ConfirmationModal.cshtml" />
     <Content Include="Views\Home\Inventario.cshtml" />
     <Content Include="Views\Home\ReporteMasivo.cshtml" />
     <Content Include="Views\Home\InventarioGrupal.cshtml" />

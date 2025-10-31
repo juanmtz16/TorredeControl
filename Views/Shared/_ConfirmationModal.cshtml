@@ -1,0 +1,65 @@
+﻿<!-- _ConfirmationModal.cshtml -->
+<div id="confirmationModal" class="modal fade" tabindex="-1" role="dialog" style="width:100%;height:100%;left:auto;right:auto;top:revert">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content" style="width:80%;">
+            <div class="modal-header">
+                <h5 class="modal-title" id="warningModalLabel">
+                    @*<i class="fas fa-exclamation-triangle warning-icon"></i>*@
+                    <!--titulo personalizado-->
+                    <span id="modalTitle"></span>
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+                <br />
+            </div>
+            <div class="modal-body">
+                <br />
+                <!-- mensaje de advertencia / confirmacion personalizado -->
+                <p id="modalMessage" class="mb-0">Mensaje de advertencia aquí...</p>
+            </div>
+            <div class="modal-footer">
+                @*<button type="button" class="btn btn-success" id="GralconfirmButton">Aceptar</button>*@
+                <button type="button" class="btn" data-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-success" id="confirmButton" onclick="processConfirmAction()">
+                    <i class="fas fa-check"></i> Aceptar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- JavaScript específico del modal -->
+<script>
+// Variable global para almacenar la acción actual
+let currentAction = null;
+
+// Instancias de modales
+let warningModal = null;
+
+// Función que se ejecuta cuando se hace clic en "Aceptar"
+function processConfirmAction() {
+        // Cerrar el modal de advertencia
+        hideCustomModal("confirmationModal")
+
+        // Procesar la acción según el tipo
+        setTimeout(() => {
+            // Disparar evento personalizado para que la página principal lo maneje
+            const event = new CustomEvent('warningModalConfirmed', {
+                detail: { action: currentAction }
+            });
+            document.dispatchEvent(event);
+        }, 500);
+}
+
+
+// Función para simular llamada al servidor (utilidad)
+function simulateServerCall(callback, delay = 1500) {
+        setTimeout(() => {
+            if (loadingModal) {
+                loadingModal.hide();
+            }
+            callback();
+        }, delay);
+}
+</script>

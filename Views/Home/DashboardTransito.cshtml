@@ -465,6 +465,7 @@
                     dataFiltrada.forEach(function (item) {
                         var horas = getHoursDifference(item.FechaRecoleccion, item.FechaFinal);
                         var limiteHoras = limitesPorCarrier[item.Carrier] || limitesPorCarrier['default'];
+                        let tiendaVendeTexto = item.TiendaVende === '1198' ? 'En Línea' : 'En tienda';
                         let colorClass = horas > limiteHoras ? 'rojo-tiempo' : '';
                         let tiempoFormateado = formatearHorasDecimal(horas);
                         let estatusMostrado = item.EventCodeIPick === 'Entregado' ? 'Entregado a Carrier' : item.EventCodeIPick;
@@ -481,7 +482,7 @@
                         >`;
                         html += `<td class="link"><a onclick="btnDetalleRecuperadasDetail('${item.NumeroOrden}')">${item.NumeroOrden}</a></td>`;
 
-                        html += '<td>' + item.MetodoCompra + '</td>';
+                        html += '<td>' + tiendaVendeTexto + '</td>';
                         html += '<td>' + item.TiendaSurte + '</td>';
                         html += '<td>' + item.Carrier + '</td>';
                         html += '<td>' + parseDotNetDate(item.FechaCreacion) + '</td>';
@@ -560,6 +561,7 @@
         data.forEach(function (item) {
             var horas = getHoursDifference(item.FechaRecoleccion, item.FechaFinal);
             var limiteHoras = limitesPorCarrier[item.Carrier] || limitesPorCarrier['default'];
+            let tiendaVendeTexto = item.TiendaVende === '1198' ? 'En Línea' : 'En tienda';
             let colorClass = horas > limiteHoras ? 'rojo-tiempo' : '';
             let tiempoFormateado = formatearHorasDecimal(horas);
             let estatusMostrado = item.EventCodeIPick === 'Entregado' ? 'Entregado a Carrier' : item.EventCodeIPick;
@@ -576,7 +578,7 @@
         >`;
 
             html += `<td class="link"><a onclick="btnDetalleRecuperadasDetail('${item.NumeroOrden}')">${item.NumeroOrden}</a></td>`;
-            html += `<td>${item.MetodoCompra}</td>`;
+            html += `<td>${tiendaVendeTexto}</td>`;
             html += `<td>${item.TiendaSurte}</td>`;
             html += `<td>${item.Carrier}</td>`;
             html += `<td>${item.FechaCreacion ? parseDotNetDate(item.FechaCreacion) : ''}</td>`;

@@ -6,8 +6,8 @@
     <edmx:Diagrams>
       <Diagram DiagramId="d57a32efe62e453c92432811c9f76316" Name="Diagram1" ZoomLevel="74">
         <EntityTypeShape EntityType="EOMNotifyModel.EOMNotification_Detail" Width="1.5" PointX="0.75" PointY="0.75" IsExpanded="true" />
-        <EntityTypeShape EntityType="EOMNotifyModel.EOMNotification_Header" Width="1.5" PointX="2.75" PointY="0.75" IsExpanded="true" />
-        <EntityTypeShape EntityType="EOMNotifyModel.EOMNotification_HeaderPickUp" Width="1.5" PointX="5.375" PointY="0.75" />
+        <EntityTypeShape EntityType="EOMNotifyModel.EOMNotification_Header" Width="2" PointX="2.75" PointY="0.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="EOMNotifyModel.EOMNotification_HeaderPickUp" Width="2.625" PointX="5.375" PointY="0.75" />
       </Diagram>
     </edmx:Diagrams>
   </edmx:Designer>

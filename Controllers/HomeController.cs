@@ -4253,8 +4253,27 @@ namespace TorreControl.Controllers
                             return null;
                         }
 
-                        // ✅ Llamar directamente al SP desde el contexto
                         var result = db.getEcommerceProduct(ecommerceProduct.ecommerce_product_id).FirstOrDefault();
+                        if (result == null) return null;
+
+                        // 🔹 Mapear los campos extra con SKU - Nombre
+                        result.complementary_1_product_id_text = ObtenerProductoInfo(db, result.complementary_1_product_id);
+                        result.complementary_2_product_id_text = ObtenerProductoInfo(db, result.complementary_2_product_id);
+                        result.complementary_3_product_id_text = ObtenerProductoInfo(db, result.complementary_3_product_id);
+                        result.complementary_4_product_id_text = ObtenerProductoInfo(db, result.complementary_4_product_id);
+                        result.complementary_5_product_id_text = ObtenerProductoInfo(db, result.complementary_5_product_id);
+
+                        result.substitute_1_product_id_text = ObtenerProductoInfo(db, result.substitute_1_product_id);
+                        result.substitute_2_product_id_text = ObtenerProductoInfo(db, result.substitute_2_product_id);
+                        result.substitute_3_product_id_text = ObtenerProductoInfo(db, result.substitute_3_product_id);
+                        result.substitute_4_product_id_text = ObtenerProductoInfo(db, result.substitute_4_product_id);
+                        result.substitute_5_product_id_text = ObtenerProductoInfo(db, result.substitute_5_product_id);
+
+                        result.related_1_product_id_text = ObtenerProductoInfo(db, result.related_1_product_id);
+                        result.related_2_product_id_text = ObtenerProductoInfo(db, result.related_2_product_id);
+                        result.related_3_product_id_text = ObtenerProductoInfo(db, result.related_3_product_id);
+                        result.related_4_product_id_text = ObtenerProductoInfo(db, result.related_4_product_id);
+                        result.related_5_product_id_text = ObtenerProductoInfo(db, result.related_5_product_id);
 
                         return result;
                     }
@@ -4286,6 +4305,15 @@ namespace TorreControl.Controllers
             {
                 return Json(new { success = false, mensaje = "Error: " + ex.Message }, JsonRequestBehavior.AllowGet);
             }
+        }
+        private string ObtenerProductoInfo(gnc_product_systemEntities db, int? productId)
+        {
+            if (productId == null) return null;
+
+            var p = db.ecommerce_product.FirstOrDefault(x => x.product_id == productId.Value);
+            if (p == null) return null;
+
+            return $"{p.product_id} - {p.meta_title}";
         }
         public ActionResult ReporteMasivo()
         {
@@ -5198,7 +5226,7 @@ namespace TorreControl.Controllers
                 {
                     client.Headers[HttpRequestHeader.ContentType] = "application/json";
                     string jsonString = JsonConvert.SerializeObject(jsonData);
-                    string url = "http://172.21.1.217/ipick/Service/NewRequest";
+                    string url = "http://ipick.axera.com/ipick/Service/NewRequest";
 
                     string response = client.UploadString(url, "POST", jsonString);
 

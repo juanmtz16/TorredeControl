@@ -101,7 +101,6 @@ function showCustomModal(modalId) {
 
     // 6. Agregar eventos para cerrar el modal
     addModalCloseEvents(modalId);
-
 }
 
 // Función para ocultar el modal manualmente
@@ -211,4 +210,68 @@ function addModalCloseEvents(modalId) {
     }
 }
 
+function showCustomConfirmModal(modalId, title, message) {
+    const modal = document.getElementById(modalId);
+   
+    showModalOnTop(modalId);
+
+    if (!modal) {
+        console.error(`Modal con ID '${modalId}' no encontrado`);
+        return;
+    }
+    !title ? "" : document.getElementById('modalTitle').textContent = title;
+    !message ? "" : document.getElementById('modalMessage').textContent = message;
+
+
+    // 1. Agregar la clase "modal-open" al body
+    document.body.classList.add('modal-open');
+
+    // 2. Crear y agregar el backdrop primero
+    createModalBackdrop();
+
+    // 3. Mostrar el modal inicialmente (sin transición)
+    modal.style.display = 'block';
+    modal.setAttribute('aria-hidden', 'false');
+
+    // 4. Forzar un reflow para que las transiciones funcionen
+    modal.offsetHeight;
+
+    // 5. Agregar las clases para las transiciones con un pequeño delay
+    setTimeout(() => {
+        modal.classList.add('in');
+        const backdrop = document.querySelector('.modal-backdrop');
+        if (backdrop) {
+            backdrop.classList.add('in');
+        }
+    }, 10);
+
+    // 6. Agregar eventos para cerrar el modal
+    addModalCloseEvents(modalId);
+}
+
+function showModalOnTop(modalId) {
+    //const modal = new bootstrap.Modal(document.getElementById(modalId));
+    //modal.show();
+
+    // Encontrar el z-index más alto de los modales existentes
+    const existingModals = document.querySelectorAll('.modal.show');
+    let maxZIndex = 1050;
+
+    existingModals.forEach(m => {
+        const zIndex = parseInt(window.getComputedStyle(m).zIndex) || 1050;
+        if (zIndex > maxZIndex) maxZIndex = zIndex;
+    });
+
+    // Aplicar z-index más alto
+    document.getElementById(modalId).style.zIndex = maxZIndex + 10;
+
+    setTimeout(() => {
+        const backdrop = document.querySelector('.modal-backdrop:last-child');
+        if (backdrop) {
+            backdrop.style.zIndex = maxZIndex + 5;
+        }
+    }, 100);
+
+   /* return modal;*/
+}
 // ============ FIN FUNCIONES MODAL ============

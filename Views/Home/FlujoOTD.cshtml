@@ -1244,7 +1244,7 @@
             </thead>
             <tbody>`;
             datosFiltrados.forEach(item => {
-                let fecha = parseDotNetDate(item.fecha_orden);
+                let fecha = parseDotNetDate(item.fecha_creacion);
                 let estatusEOM = '';
                 switch (item.OrderStatus) {
                     case 'Ordered':

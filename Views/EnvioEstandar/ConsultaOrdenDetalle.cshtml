@@ -1,5 +1,5 @@
 ﻿@model TorreControl.Models.ViewModelOrdenes
-
+@Html.Partial("_ConfirmationModal")
 @{
     var orden = Request.QueryString["orden"];
     var tipo = Request.QueryString["tipo"];
@@ -172,7 +172,6 @@
 
 }
 <header>
-
     <link href="@Url.Content("~/Content/2nd_datatable_style.css")" rel="stylesheet" type="text/css" />
 </header>
 
@@ -216,7 +215,7 @@
                     <h3>Seleccionar Paquetería</h3>
                     <div class="carrier-buttons">
                         @if (Model.metodo_entrega == "estándar" || Model.metodo_entrega == "shipping")
-                        {
+                         {
                             foreach (var item in Model.carriers)
                             {
                                 <button type="button" class="btn-carrier" data-carrier-id="@item.CarrierId" onclick="generarGuiaCarrierEspecifico(@Model.requestId,@item.CarrierId)">
@@ -224,7 +223,7 @@
                                     <span>@item.Description</span>
                                 </button>
                             }
-                        }
+                         }
                     </div>
                 </div>
             </div>
@@ -264,11 +263,11 @@
                     <i class="fa fa-spinner fa-spin"></i> Procesando solicitud, espera porfavor
                 </div>
             </div>
-            <div class="modal-body" style="position:relative" id="modalcontent_RTienda">
-            </div>
+            <div class="modal-body" style="position:relative" id="modalcontent_RTienda"></div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
-                <button type="button" class="btn btn-danger" id="confirm_utf_btn" onclick="reasignarTiendaUTF('@Model.cliente_correo','@Model.orden')">Reasignar Tienda</button>
+                @*<button type="button" class="btn btn-danger" id="confirm_utf_btn" onclick="reasignarTiendaUTF('@Model.cliente_correo','@Model.orden')">Reasignar Tienda</button>*@
+                <button type="button" class="btn btn-danger" id="confirm_utf_btn" onclick="reasignarTiendaUTFWarning('utf','⚠️ ¿Estás seguro?','Por favor, asegurate que los productos tengan inventario disponible antes de asignar')">Reasignar Tienda</button>
             </div>
         </div>
     </div>
@@ -2166,6 +2165,21 @@
 
 
 <script>
+    // Escuchar el evento personalizado del modal
+    document.addEventListener('warningModalConfirmed', function (event) {
+        const action = event.detail.action;
+
+        // Procesar la acción según el tipo
+        switch (action) {
+            case 'utf':
+                reasignarTiendaUTF('@Model.cliente_correo', '@Model.orden');
+                break;
+            default:
+                hideCustomModal("confirmationModal");
+                alert('Acción no reconocida: ' + action);
+        }
+    });
+
     // Funciones reasignacion de tienda
     function btnDetalleUTF(orden, email) {
         $.ajax({
@@ -2230,7 +2244,14 @@
         });
     }
 
+    function reasignarTiendaUTFWarning(action, title, message) {
+        currentAction = action;
+        //document.getElementById('modalTitle').textContent = title;
+        //document.getElementById('modalMessage').textContent = message;
 
+        //showCustomModal("confirmationModal");
+        showCustomConfirmModal("confirmationModal",title,message,action);
+    }
 
 </script>
 
