@@ -1,13 +1,18 @@
-﻿using ClosedXML.Excel;
+﻿using Antlr.Runtime.Tree;
+using ClosedXML.Excel;
 using DocumentFormat.OpenXml.Drawing.Charts;
 using DocumentFormat.OpenXml.Drawing.Diagrams;
 using DocumentFormat.OpenXml.EMMA;
+using DocumentFormat.OpenXml.Office2013.Excel;
 using DocumentFormat.OpenXml.Spreadsheet;
-using DocumentFormat.OpenXml.Wordprocessing;
 using DocumentFormat.OpenXml.Vml;
+using DocumentFormat.OpenXml.Wordprocessing;
 using Irony.Parsing;
 using Microsoft.Ajax.Utilities;
+using Microsoft.AspNetCore.Mvc;
+using Newtonsoft.Json;
 using Renci.SshNet;
+using Renci.SshNet.Common;
 using System;
 using System.Collections.Generic;
 using System.Configuration;
@@ -17,31 +22,27 @@ using System.Data.Entity.Core.Metadata.Edm;
 using System.Data.SqlClient;
 using System.DirectoryServices;
 using System.Globalization;
+using System.IO;
 using System.Linq;
+using System.Net;
+using System.Net.Http;
+using System.Net.Http.Headers;
 using System.Runtime;
 using System.Runtime.Remoting.Messaging;
+using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Web;
+using System.Web.Configuration;
 using System.Web.Mvc;
-using System.Web.UI.WebControls;
-using TorreControl.Models;
-using TorreControl.Services;
-using System.IO;
 using System.Web.Services.Protocols;
+using System.Web.UI.WebControls;
 using System.Xml.Serialization;
+using TorreControl.Models;
 using TorreControl.OrderServiceWS;
+using TorreControl.Services;
 using OrderServ = TorreControl.Services;
-using Microsoft.AspNetCore.Mvc;
-using Antlr.Runtime.Tree;
-using Newtonsoft.Json;
-using System.Net;
-using DocumentFormat.OpenXml.Office2013.Excel;
-using Renci.SshNet.Common;
-using System.Net.Http.Headers;
-using System.Net.Http;
-using System.Text;
 
 namespace TorreControl.Controllers
 {
@@ -52,11 +53,6 @@ namespace TorreControl.Controllers
         private static DateTime vgFechaIni = vgFechaFin.AddDays(-1);
         private static DateTime vgFechaFin2 = DateTime.Today;
         private static DateTime vgFechaIni2 = DateTime.Today;
-
-        private static readonly HttpClient _httpClient = new HttpClient();
-        private readonly string fuseApiHost = "https://services.axera.com:9000/";
-        private readonly string basicUser = "srvgncops"; // Usuario
-        private readonly string basicPassword = "j16pLfqk23pk"; // Contraseña
 
         [HttpGet]
         [OutputCache(NoStore = true, Duration = 0)]
@@ -5236,7 +5232,7 @@ namespace TorreControl.Controllers
                 {
                     client.Headers[HttpRequestHeader.ContentType] = "application/json";
                     string jsonString = JsonConvert.SerializeObject(jsonData);
-                    string url = "http://ipick.axera.com/ipick/Service/NewRequest";
+                    string url = WebConfigurationManager.AppSettings["API_IPICK_AXERA"].ToString();
 
                     string response = client.UploadString(url, "POST", jsonString);
 
