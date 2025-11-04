@@ -241,7 +241,7 @@
                             html += '<tr>';
                             html += `<td class="link"><a onclick="btnDetalleRecuperadasDetail('${item.NumeroOrden}')">${item.NumeroOrden}</a></td>`;
                             html += '<td>' + parseDotNetDate(item.FechaCreacion) + '</td>';
-                            let metodoCompra = item.TiendaVende === "1198" ? "En Línea" : "En Tienda";
+                            let metodoCompra = item.MetodoCompra;
                             html += '<td>' + metodoCompra + '</td>';
                             html += '<td>' + "Entrega Estándar" + '</td>';
                             html += '<td>' + item.Street + '</td>';
@@ -276,7 +276,7 @@
                             html += '<tr>';
                             html += `<td class="link"><a onclick="btnDetalleRecuperadasDetail('${item.NumeroOrden}')">${item.NumeroOrden}</a></td>`;
                             html += '<td>' + parseDotNetDate(item.FechaCreacion) + '</td>';
-                            let metodoCompra = item.TiendaVende === "1198" ? "En Línea" : "En Tienda";
+                            let metodoCompra = item.MetodoCompra;
                             html += '<td>' + metodoCompra + '</td>';
                             html += '<td>' + item.MetodoEnvio + '</td>';
                             html += '<td>' + item.Street + '</td>';
@@ -299,7 +299,7 @@
                             html += '<tr>';
                             html += `<td class="link"><a onclick="btnDetalleRecuperadasDetail('${item.NumeroOrden}')">${item.NumeroOrden}</a></td>`;
                             html += '<td>' + parseDotNetDate(item.FechaCreacion) + '</td>';
-                            let metodoCompra = item.TiendaVende === "1198" ? "En Línea" : "En Tienda";
+                            let metodoCompra = item.MetodoCompra;
                             html += '<td>' + metodoCompra + '</td>';
                             html += '<td>' + "Entrega Estándar" + '</td>';
                             html += '<td>' + item.Street + '</td>';
@@ -322,7 +322,7 @@
                             html += '<tr>';
                             html += `<td class="link"><a onclick="btnDetalleRecuperadasDetail('${item.NumeroOrden}')">${item.NumeroOrden}</a></td>`;
                             html += '<td>' + parseDotNetDate(item.FechaCreacion) + '</td>';
-                            let metodoCompra = item.TiendaVende === "1198" ? "En Línea" : "En Tienda";
+                            let metodoCompra = item.MetodoCompra;
                             html += '<td>' + metodoCompra + '</td>';
                             html += '<td>' + item.Tipo_Servicio + '</td>';
                             html += '<td>' + item.Calle + '</td>';
@@ -358,7 +358,7 @@
                             html += '<tr>';
                             html += `<td class="link"><a onclick="btnDetalleRecuperadasDetail('${item.NumeroOrden}')">${item.NumeroOrden}</a></td>`;
                             html += '<td>' + parseDotNetDate(item.FechaCreacion) + '</td>';
-                            let metodoCompra = item.TiendaVende === "1198" ? "En Línea" : "En Tienda";
+                            let metodoCompra = item.MetodoCompra;
                             html += '<td>' + metodoCompra + '</td>';
                             html += '<td>' + item.MetodoEnvio + '</td>';
                             html += '<td>' + item.Street + '</td>';
@@ -411,7 +411,7 @@
                             html2 += '<tr>';
                             html2 += `<td class="link"><a onclick="btnDetalleRecuperadasDetail('${item.NumeroOrden}')">${item.NumeroOrden}</a></td>`;
                             html2 += '<td>' + parseDotNetDate(item.FechaCreacion) + '</td>';
-                            let metodoCompra = item.TiendaVende === "1198" ? "En Línea" : "En Tienda";
+                            let metodoCompra = item.MetodoCompra;
                             html2 += '<td>' + metodoCompra + '</td>';
                             html2 += '<td>' + item.Tipo_Servicio + '</td>';
                             html2 += '<td>' + item.Calle + '</td>';

@@ -482,7 +482,7 @@
                         >`;
                         html += `<td class="link"><a onclick="btnDetalleRecuperadasDetail('${item.NumeroOrden}')">${item.NumeroOrden}</a></td>`;
 
-                        html += '<td>' + tiendaVendeTexto + '</td>';
+                        html += '<td>' + item.MetodoCompra + '</td>';
                         html += '<td>' + item.TiendaSurte + '</td>';
                         html += '<td>' + item.Carrier + '</td>';
                         html += '<td>' + parseDotNetDate(item.FechaCreacion) + '</td>';
@@ -578,7 +578,7 @@
         >`;
 
             html += `<td class="link"><a onclick="btnDetalleRecuperadasDetail('${item.NumeroOrden}')">${item.NumeroOrden}</a></td>`;
-            html += `<td>${tiendaVendeTexto}</td>`;
+            html += `<td>${item.MetodoCompra}</td>`;
             html += `<td>${item.TiendaSurte}</td>`;
             html += `<td>${item.Carrier}</td>`;
             html += `<td>${item.FechaCreacion ? parseDotNetDate(item.FechaCreacion) : ''}</td>`;

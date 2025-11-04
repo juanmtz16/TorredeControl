@@ -4421,7 +4421,7 @@ namespace TorreControl.Controllers
                         INNER JOIN inventory_status st ON st.inventory_status_id = ib.inventory_status_id
                         INNER JOIN ATARI_LOCATION_REGION_ZONE_V al ON al.location_code = l.location_code
                         INNER JOIN (
-                            SELECT p.product_id AS SKU
+                            SELECT CONVERT(NVARCHAR(50), p.product_id) AS SKU
                             FROM [BDPROSCSQL01\MSSQLINTERNA].[gnc_product_system].[dbo].[product] p
                             LEFT JOIN [BDPROSCSQL01\MSSQLINTERNA].[gnc_product_system].[dbo].[sale_channel_rel] sr
                                 ON sr.product_id = p.product_id AND sr.sale_channel_id = 3
@@ -5481,6 +5481,7 @@ namespace TorreControl.Controllers
                     FROM HistoricoEstatusRappi
                 )
                 select 
+                DISTINCT
                 ph.no_pedido as NumeroOrden,
                 ph.create_date as FechaCreacion,
                 ph.acepted_date as FechaInicio,
