@@ -29,6 +29,5 @@ namespace TorreControl
         public Nullable<System.DateTime> fecha_creacion { get; set; }
         public Nullable<System.DateTime> fecha_modificacion { get; set; }
         public Nullable<decimal> item_id { get; set; }
-        public Nullable<System.DateTime> row_creationdate { get; set; }
     }
 }
