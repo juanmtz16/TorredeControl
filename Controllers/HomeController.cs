@@ -3851,7 +3851,11 @@ namespace TorreControl.Controllers
                                     ELSE 4
                                 END
                         ) AS StatusGNC_estatus_gnc,
-                        CVC.nombreCanal AS MetodoCompra,
+                        CASE
+                            WHEN CVC.nombreCanal IS NULL
+                            THEN 'Método no identificado'
+                            ELSE CVC.nombreCanal
+                        END AS MetodoCompra,
 	                    req.SourceId as Request_TiendaVende,
 	                    req.OrderSourceId as Request_TiendaSurte,
                         ss.OrderDate as SupplyOrder_FechaCreacion,
@@ -3954,7 +3958,11 @@ namespace TorreControl.Controllers
                         ph.rappi_order_id AS RappiOrder_Id,
                         lm.description AS Carrier,
                         ep.descripcion AS EstatusOrden,
-                        CVC.nombreCanal AS MetodoCompra,
+                        CASE
+                            WHEN CVC.nombreCanal IS NULL
+                            THEN 'Método no identificado'
+                            ELSE CVC.nombreCanal
+                        END AS MetodoCompra,
                         CAST(ph.externalAff_id AS VARCHAR) AS Tienda_Vende,
                         ph.id_tienda_origen AS Tienda_Surte,
                         ph.handshake_code AS No_Guia,
@@ -4798,7 +4806,11 @@ namespace TorreControl.Controllers
                                 END
                         ) AS EstatusGNC,
                         REPLACE(req.Description, 'PEDIDO ', '') AS Correo,
-                        CVC.nombreCanal AS MetodoCompra,
+                        CASE
+                            WHEN CVC.nombreCanal IS NULL
+                            THEN 'Método no identificado'
+                            ELSE CVC.nombreCanal
+                        END AS MetodoCompra,
                         ss.PayMethod AS MetodoPago,
 	                    ed.ExternalId as Correo,
 	                    ed.Name as Cliente,
@@ -4858,7 +4870,11 @@ namespace TorreControl.Controllers
 	                     sosc.ShortName as EstatusSupplyOrder,
                          prereq.OrderSourceId as TiendaVende,
                          prereq.SourceId as TiendaSurte,
-                         CVC.nombreCanal AS MetodoCompra,
+                         CASE
+                            WHEN CVC.nombreCanal IS NULL
+                            THEN 'Método no identificado'
+                            ELSE CVC.nombreCanal
+                        END AS MetodoCompra,
 	                     press.PayMethod AS MetodoPago,
                          preed.ExternalId as Correo,
                          preed.Name as Cliente,
@@ -4891,7 +4907,11 @@ namespace TorreControl.Controllers
                         ph.no_pedido as NumeroOrden,
                         ph.create_date as FechaCreacion,
                         ph.last_update as FechaFinal,
-                        CVC.nombreCanal AS MetodoCompra,
+                        CASE
+                            WHEN CVC.nombreCanal IS NULL
+                            THEN 'Método no identificado'
+                            ELSE CVC.nombreCanal
+                        END AS MetodoCompra,
                         CAST(ph.externalAff_id AS VARCHAR) AS TiendaVende,
                         ph.id_tienda_origen AS TiendaSurte,
                         lm.description AS Carrier,
