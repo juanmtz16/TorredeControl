@@ -1678,71 +1678,122 @@ namespace TorreControl.Controllers
 
         private async Task<ViewModelOrdenes> IntegracionDataTotalesNotificaciones(ViewModelOrdenes modelo)
         {
-            VMapi orderData = new VMapi();
+            VMapi orderData = null;
 
-            if (modelo.OrderTotals == null)
+            if (modelo == null)
+                return null;
+
+            try
             {
-                modelo.OrderTotals = new OrderTotals();
-            }
+                if (modelo.OrderTotals == null)
+                    modelo.OrderTotals = new OrderTotals();
 
-            if (modelo.metodo_entrega == "express" || modelo.metodo_entrega == "Next day")
-            {
-                var client = new HttpClient();
-                var token = WebConfigurationManager.AppSettings["GNC_REST_Token"].ToString();
-                client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
-
-                var urlOrder = WebConfigurationManager.AppSettings["GNC_REST"].ToString();
-                var response = await client.GetAsync($"{urlOrder}/{modelo.orden}");
-
-                if (!response.IsSuccessStatusCode)
+                // Branch Express / Next day
+                if (string.Equals(modelo.metodo_entrega, "express", StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(modelo.metodo_entrega, "Next day", StringComparison.OrdinalIgnoreCase))
                 {
+                    var client = new HttpClient();
+                    var token = WebConfigurationManager.AppSettings["GNC_REST_Token"]?.ToString();
+                    if (!string.IsNullOrEmpty(token))
+                        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
+                    var urlOrder = WebConfigurationManager.AppSettings["GNC_REST"]?.ToString();
+                    if (string.IsNullOrEmpty(urlOrder))
+                        return modelo;
+
+                    HttpResponseMessage response;
+                    try
+                    {
+                        response = await client.GetAsync($"{urlOrder}/{modelo.orden}");
+                    }
+                    catch
+                    {
+                        // No interrumpir flujo; devolver modelo original si falla la llamada
+                        return modelo;
+                    }
+
+                    if (!response.IsSuccessStatusCode)
+                        return modelo;
+
+                    var jsonResponse = await response.Content.ReadAsStringAsync();
+                    VMOrderMagento remoteModel = null;
+                    try
+                    {
+                        remoteModel = JsonConvert.DeserializeObject<VMOrderMagento>(jsonResponse);
+                    }
+                    catch
+                    {
+                        return modelo;
+                    }
+
+                    if (remoteModel != null)
+                    {
+                        modelo.OrderTotals.OrderAmountSubTotal = remoteModel?.base_subtotal ?? 0;
+                        modelo.OrderTotals.OrderAmountTax = remoteModel?.base_tax_amount ?? 0;
+                        modelo.OrderTotals.OrderAmountShipping = remoteModel?.base_shipping_amount ?? 0;
+                        modelo.OrderTotals.OrderDiscountDetailsTotal = (remoteModel?.base_subtotal_incl_tax ?? 0) - (remoteModel?.base_grand_total ?? 0);
+                        modelo.OrderTotals.OrderAmountTotal = remoteModel?.base_grand_total ?? 0;
+                    }
+
                     return modelo;
                 }
-
-                var jsonResponse = await response.Content.ReadAsStringAsync();
-                var model = JsonConvert.DeserializeObject<VMOrderMagento>(jsonResponse);
-                modelo.OrderTotals.OrderAmountSubTotal = model?.base_subtotal ?? 0;
-                modelo.OrderTotals.OrderAmountTax = model?.base_tax_amount ?? 0;
-                modelo.OrderTotals.OrderAmountShipping = model?.base_shipping_amount ?? 0;
-                modelo.OrderTotals.OrderDiscountDetailsTotal = (model?.base_subtotal_incl_tax ?? 0) - (model?.base_grand_total ?? 0);
-                modelo.OrderTotals.OrderAmountTotal = model?.base_grand_total ?? 0;
-
-                return modelo;
-            }
-            else
-            {
-                var url = $"{fuseApiHost}/cxf/clickandcollect/orders/api/v1/order?orderNumber={modelo.orden}&email={modelo.cliente_correo}";
-
-                if (!_httpClient.DefaultRequestHeaders.Contains("Authorization"))
+                // Branch ClickAndCollect / other
+                else
                 {
-                    var byteArray = Convert.ToBase64String(ASCIIEncoding.ASCII.GetBytes(string.Format("{0}:{1}", basicUser, basicPassword)));
-                    _httpClient.DefaultRequestHeaders.Authorization =
-                        new AuthenticationHeaderValue("Basic", byteArray);
-                }
+                    var url = $"{fuseApiHost}/cxf/clickandcollect/orders/api/v1/order?orderNumber={modelo.orden}&email={modelo.cliente_correo}";
 
-                try
-                {
-                    var response = await _httpClient.GetAsync(url);
+                    if (!_httpClient.DefaultRequestHeaders.Contains("Authorization"))
+                    {
+                        var byteArray = Convert.ToBase64String(ASCIIEncoding.ASCII.GetBytes(string.Format("{0}:{1}", basicUser, basicPassword)));
+                        _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Basic", byteArray);
+                    }
+
+                    HttpResponseMessage response;
+                    try
+                    {
+                        response = await _httpClient.GetAsync(url);
+                    }
+                    catch
+                    {
+                        // Devolver el modelo original si falla la llamada HTTP
+                        return modelo;
+                    }
 
                     if (!response.IsSuccessStatusCode)
                     {
+                        // No romper el flujo; devolver el modelo tal cual
                         ViewBag.Error = "Error al obtener los datos de la API.";
                         return modelo;
                     }
 
                     var jsonResponse = await response.Content.ReadAsStringAsync();
-                    orderData = JsonConvert.DeserializeObject<VMapi>(jsonResponse);
+                    try
+                    {
+                        orderData = JsonConvert.DeserializeObject<VMapi>(jsonResponse);
+                    }
+                    catch
+                    {
+                        // Deserialización fallida => devolver modelo original
+                        return modelo;
+                    }
 
-                    modelo.OrderTotals = orderData.OrderTotals;
-                    modelo.OrderNotificationsEvents = orderData.OrderNotificationsEvents;
+                    if (orderData != null)
+                    {
+                        if (orderData.OrderTotals != null)
+                            modelo.OrderTotals = orderData.OrderTotals;
+
+                        if (orderData.OrderNotificationsEvents != null)
+                            modelo.OrderNotificationsEvents = orderData.OrderNotificationsEvents;
+                    }
 
                     return modelo;
                 }
-                catch (Exception ex)
-                {
-                    ViewBag.Error = $"Excepción al consumir la API clickandcollect: {ex.Message}";
-                    return modelo;
-                }
+            }
+            catch (Exception ex)
+            {
+                // Registrar/loggear si existe infraestructura de logging; como fallback usar ViewBag
+                ViewBag.Error = ViewBag.Error ?? $"Excepción IntegracionDataTotalesNotificaciones: {ex.Message}";
+                return modelo;
             }
         }
 
@@ -2646,7 +2697,7 @@ namespace TorreControl.Controllers
 
                 var lista_limite_tiempo_recoleccion = dbIroute.Carrier_Pickup_SLA_Limit.Where(e => e.serviceId == 3 && e.carrierId == 0 && e.active == 1).Take(1).DefaultIfEmpty().ToList();
                 var lista_SLA_status = dbIroute.SLA_Status.Where(e => e.active == 1).DefaultIfEmpty().ToList();
-                //var relCanalVentaTienda = dbIroute.Rel_CanalVentaTienda.ToList();
+                var relCanalVentaTienda = dbIroute.Rel_CanalVentaTienda.ToList();
                 var CanalVentaCatalogo = dbIroute.CanalVentaCatalogo.ToList();
                 var MetodoPagoCatalogo = dbIroute.MetodoPagoCatalogo.ToList();
 
@@ -2762,12 +2813,14 @@ namespace TorreControl.Controllers
                     else
                         statusTextEntreg = lista_SLA_status[3].textContent; // Cumplio
 
-                    //var canalVentaId = relCanalVentaTienda
-                    //    .Where(w => w.tienda_id == Convert.ToInt32(x.t1.TiendaId))
-                    //    .Select(w => (int?)w.canal_venta_id) // lo hago nullable para manejar FirstOrDefault
-                    //    .FirstOrDefault() ?? 4;
+                    var canalVentaId = x.t1.canal_venta == 0
+                        ? relCanalVentaTienda
+                            .Where(w => w.tienda_id == Convert.ToInt32(x.t1.TiendaId))
+                            .Select(w => (int?)w.canal_venta_id) // lo hago nullable para manejar FirstOrDefault
+                            .FirstOrDefault() ?? 4
+                        : x.t1.canal_venta;
                     var canalVenta = CanalVentaCatalogo
-                        .Where(w => w.id == x.t1.canal_venta)
+                        .Where(w => w.id == canalVentaId)
                         .Select(w => w.nombreCanal)
                         .FirstOrDefault();
                     var metodoPagoString = MetodoPagoCatalogo.Where(w => w.id == x.t1.MetodoPagoId).Select(w => w.decripcion_tc).FirstOrDefault() ?? "Método no identificado";
@@ -2829,7 +2882,8 @@ namespace TorreControl.Controllers
              La recuperación de pedidos UTF solo aplica para ordenes con fecha de orden anterior a la fecha actual.
              De esta forma se asegura que se haya ejecutado la actualizacion de inventario en EOM.
             */
-            if (fechaFinDate >= DateTime.Now) { 
+            if (fechaFinDate >= DateTime.Now)
+            {
                 fechaFinDate = DateTime.Now.AddDays(-1);
             }
             using (var db = new EOMNotifyEntities())

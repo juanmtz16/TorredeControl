@@ -252,7 +252,7 @@ function refreshCarrierContent() {
                 <div class="d_flex flex-column">
                     ${carriersSinAsignar.map((data, index) => `
                     <button class="button-item btn-blue-sky text-white add-carrier-btn" data-carrier-id="${data.Id}" data-carrier-name="${data.ShortName}">
-                        <i class='bx bxs-plus'></i>
+                        <i class='bx bx-plus'></i>
                     </button>
                     `).join('')}
                 </div>
