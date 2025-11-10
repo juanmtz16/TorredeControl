@@ -2404,7 +2404,7 @@ namespace TorreControl.Controllers
                 {
                     await Task.Run(() =>
                     {
-                        headers = headers.Where(h => h.metodo_compra.Contains(sel_metodo_compra)).ToList();
+                        headers = headers.Where(h => h.metodo_compra != null && h.metodo_compra.Contains(sel_metodo_compra)).ToList();
                     });
                 }
 
