@@ -106,8 +106,8 @@ namespace TorreControl.Controllers
 
             if (login != null)
             {
-                //if (ActiveDirectoryValidation(vlUsername, vlPassword))
-                if (login != null)
+                if (ActiveDirectoryValidation(vlUsername, vlPassword))
+                //if (login != null)
                 {
                     int rol = db.Perfil_Usuarios
                                 .Where(w => w.Perfil_ID == login.Perfil_ID)
