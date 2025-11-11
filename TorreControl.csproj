@@ -1605,6 +1605,7 @@
     <Content Include="Views\Configuration\Carriers.cshtml" />
     <Content Include="Views\Inventario\ReporteSinInventario.cshtml" />
     <Content Include="Views\Home\ReporteNegados.cshtml" />
+    <Content Include="Views\Home\ReporteAdeudo.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
