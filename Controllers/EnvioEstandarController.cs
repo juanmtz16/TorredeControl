@@ -1338,6 +1338,11 @@ namespace TorreControl.Controllers
                                     vmprod.descripcion = item.descripcion;
                                     vmprod.qttyOrdered = item.qttyOrdered;
                                     vmprod.qttySupply = (dbEOM.EOMNotification_Detail.Where(w => w.order_number == modelo.orden && w.item_status_id == "15" && w.sku == item.sku).ToList()).Sum(x => x.quantity);
+                                    vmprod.item_status = dbEOM.EOMNotification_Detail
+                                                            .Where(w => w.order_number == modelo.orden && w.sku == item.sku)
+                                                            .OrderByDescending(x => x.fecha_creacion)
+                                                            .Select(x => x.item_status_description)
+                                                            .FirstOrDefault();
                                     vmprod.es_UTF = item.es_UTF;
                                     vmprod.inventario_disponible = item.inventario_disponible;
                                     vmprod.item_price = Math.Round(item.item_price, 2);
@@ -1417,7 +1422,7 @@ namespace TorreControl.Controllers
                                     using (var db = new EOMNotifyEntities())
                                     {
                                         var valor_sku = dr.GetValue(1).ToString();
-                                        //var valor = db.EOMNotification_Detail.Where(w => w.order_number == modelo.orden && w.item_status_id == "40" && w.sku == dr.GetValue(1).ToString()).Select(s => s.item_status_id).FirstOrDefault();
+
                                         modelo.products.Add(new ViewModelOrdenProduct()
                                         {
                                             sku = dr.GetValue(1).ToString(),
@@ -1425,6 +1430,10 @@ namespace TorreControl.Controllers
                                             qttyOrdered = (int?)dr.GetValue(3),
                                             qttySupply = (int?)dr.GetValue(4),
                                             es_UTF = db.EOMNotification_Detail.Where(w => w.order_number == modelo.orden && w.item_status_id == "40" && w.sku == valor_sku).Select(s => s.item_status_id).FirstOrDefault(),
+                                            item_status = db.EOMNotification_Detail
+                                                            .Where(w => w.order_number == modelo.orden && w.sku == valor_sku)
+                                                            .OrderByDescending(x => x.fecha_creacion)
+                                                            .Select(x => x.item_status_description).FirstOrDefault(),
                                             inventario_disponible = (int?)dr.GetValue(5),
                                             item_price = (Decimal)dr.GetValue(6),
                                             item_total = (Decimal)dr.GetValue(7)
@@ -1579,6 +1588,7 @@ namespace TorreControl.Controllers
                                                 vmprod.descripcion = clickandcollectResponse.OrderItems.Where(w => w.ProductPartNo == item.sku).Select(s => s.ProductCode).FirstOrDefault();
                                                 vmprod.qttyOrdered = Int32.Parse(clickandcollectResponse.OrderItems.Where(w => w.ProductPartNo == item.sku).Select(s => s.ItemQuantity).FirstOrDefault());
                                                 vmprod.qttySupply = Int32.Parse(clickandcollectResponse.OrderItems.Where(w => w.ProductPartNo == item.sku).Select(s => s.ItemQuantity).FirstOrDefault());
+                                                vmprod.item_status = clickandcollectResponse.OrderItems.Where(w => w.ProductPartNo == item.sku).Select(s => s.ItemStatus).FirstOrDefault();
                                                 vmprod.inventario_disponible = item.balance;
                                                 vmprod.item_price = Decimal.Parse(clickandcollectResponse.OrderItems.Where(w => w.ProductPartNo == item.sku).Select(s => s.ItemPrice).FirstOrDefault());
                                                 vmprod.item_total = Decimal.Parse(clickandcollectResponse.OrderItems.Where(w => w.ProductPartNo == item.sku).Select(s => s.ItemTotal).FirstOrDefault());
@@ -1630,6 +1640,7 @@ namespace TorreControl.Controllers
                                         descripcion = description,
                                         qttyOrdered = item.quantity,
                                         qttySupply = 0,
+                                        item_status = item.item_status_description,
                                         inventario_disponible = 0,
                                         item_price = (Decimal)item.item_price,
                                         item_total = (Decimal)item.item_price * (int)item.quantity
@@ -2393,7 +2404,7 @@ namespace TorreControl.Controllers
                 {
                     await Task.Run(() =>
                     {
-                        headers = headers.Where(h => h.metodo_compra.Contains(sel_metodo_compra)).ToList();
+                        headers = headers.Where(h => h.metodo_compra != null && h.metodo_compra.Contains(sel_metodo_compra)).ToList();
                     });
                 }
 
