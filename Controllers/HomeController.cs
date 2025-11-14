@@ -5539,6 +5539,12 @@ namespace TorreControl.Controllers
                            MIN(fecha_creacion) OVER (PARTITION BY orden_number) AS fecha_orden
                     FROM EOMNotification_Header
                     WHERE order_type = 'pickup'
+                    AND orden_number NOT IN (
+		                SELECT
+			                no_pedido
+		                FROM [iRoute].[dbo].[PedidoHeader]
+		                WHERE CAST(create_date AS DATE) BETWEEN @FechaIni AND @FechaFin
+	                )
                 )
                 SELECT a.*, hpu.canal_venta
                 FROM UltimoEstatusEOM a
