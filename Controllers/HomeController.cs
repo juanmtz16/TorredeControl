@@ -3588,9 +3588,9 @@ namespace TorreControl.Controllers
                     // Obtener productos únicos por SKU y más recientes por fecha
                     var productos = db.EOMNotification_Detail
                         .Where(w => w.order_number == No_pedido)
-                        .OrderByDescending(p => p.fecha_creacion)
-                        //.GroupBy(p => p.sku)
-                        //.Select(g => g.OrderByDescending(p => p.fecha_creacion).FirstOrDefault())
+                        //.OrderByDescending(p => p.fecha_creacion)
+                        .GroupBy(p => p.sku)
+                        .Select(g => g.OrderByDescending(p => p.fecha_creacion).FirstOrDefault())
                         .ToList();
 
                     // Obtener todos los SKUs para evitar N+1
