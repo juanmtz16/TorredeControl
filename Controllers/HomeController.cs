@@ -6446,22 +6446,30 @@ namespace TorreControl.Controllers
                 // FILTRADO Y AGRUPACIÓN EOM
                 // =======================
                 var detalleEOMRaw = db3.EOMNotification_Detail
-                    .Where(d => ordenesValidas.Contains(d.order_number)
-                        && d.fecha_creacion >= fechaInicio
-                        && d.fecha_creacion <= fechaFinal)
+                    .Where(d => ordenesValidas.Contains(d.order_number))
                     .ToList(); // Traemos a memoria primero
 
-                // Eliminamos duplicados exactos por order_number + sku + quantity
-                var detalleEOMFiltrado = detalleEOMRaw
-                    .GroupBy(d => new { d.order_number, d.sku, d.quantity, d.item_price, d.item_total })
-                    .Select(g => g.First())
+                // 1) Eliminamos duplicados exactos por order_number + sku + quantity
+                var sinDuplicados = detalleEOMRaw
+                    .GroupBy(d => new { d.order_number, d.sku, d.quantity })
+                    .Select(g => g.OrderByDescending(x => x.fecha_creacion).First())
+                    .ToList();
+
+                // 2) Agrupamos por SKU
+                var detalleEOMFiltrado = sinDuplicados
                     .GroupBy(d => d.sku)
-                    .Select(g => new
+                    .Select(g =>
                     {
-                        SKU = g.Key,
-                        Cantidad = g.Sum(x => x.quantity),
-                        ItemTotal = g.Sum(x => x.item_total != 0 ? x.item_total : x.item_price * x.quantity),
-                        ItemPrice = g.First().item_price
+                        var precioReciente = g.OrderByDescending(x => x.fecha_creacion).First().item_price;
+                        var cantidadTotal = g.Sum(x => x.quantity);
+
+                        return new
+                        {
+                            SKU = g.Key,
+                            Cantidad = cantidadTotal,
+                            ItemPrice = precioReciente,
+                            ItemTotal = precioReciente * cantidadTotal
+                        };
                     })
                     .ToList();
 
@@ -6469,6 +6477,7 @@ namespace TorreControl.Controllers
                 // PRODUCTOS Y CATEGORIAS
                 // =======================
                 var skus = detalleEOMFiltrado.Select(x => x.SKU).ToList();
+
                 var productos = db2.Producto
                     .Where(p => skus.Contains(p.sku))
                     .Select(p => new
@@ -6479,51 +6488,51 @@ namespace TorreControl.Controllers
                     })
                     .ToList();
 
-                // Productos más vendidos (top 5) con total por producto
-                var productosMasVendidos = (from d in detalleEOMFiltrado
-                                            join p in productos on d.SKU equals p.sku into prodJoin
-                                            from p in prodJoin.DefaultIfEmpty()
-                                            let precioUnitario = d.ItemPrice
-                                            let totalMonto = d.ItemTotal != 0 ? d.ItemTotal : precioUnitario * d.Cantidad
-                                            orderby d.Cantidad descending
-                                            select new
-                                            {
-                                                SKU = d.SKU,
-                                                Descripcion = p?.description ?? "SIN DESCRIPCIÓN",
-                                                Categoria = p?.category_id ?? "SIN CATEGORIA",
-                                                Cantidad = d.Cantidad,
-                                                TotalMonto = totalMonto
-                                            })
-                                            .Take(5)
-                                            .ToList();
+                // Productos más vendidos (top 5)
+                var productosMasVendidos =
+                    (from d in detalleEOMFiltrado
+                     join p in productos on d.SKU equals p.sku into prodJoin
+                     from p in prodJoin.DefaultIfEmpty()
+                     orderby d.Cantidad descending
+                     select new
+                     {
+                         SKU = d.SKU,
+                         Descripcion = p?.description ?? "SIN DESCRIPCIÓN",
+                         Categoria = p?.category_id ?? "SIN CATEGORIA",
+                         Cantidad = d.Cantidad,
+                         TotalMonto = d.ItemTotal   // SIEMPRE consistente
+                     })
+                    .Take(5)
+                    .ToList();
 
-                // Categorías más vendidas con total por categoría
+                // Categorías más vendidas (top 5)
                 var categoriasMasVendidas = detalleEOMFiltrado
                     .Join(productos,
-                          d => d.SKU,
-                          p => p.sku,
-                          (d, p) => new
-                          {
-                              p.category_id,
-                              d.Cantidad,
-                              TotalMonto = d.ItemTotal != 0 ? d.ItemTotal : d.ItemPrice * d.Cantidad
-                          })
+                         d => d.SKU,
+                         p => p.sku,
+                         (d, p) => new
+                         {
+                             p.category_id,
+                             d.Cantidad,
+                             d.ItemTotal  // YA CONSISTENTE
+                         })
                     .GroupBy(x => x.category_id)
                     .Select(g => new
                     {
                         Categoria = g.Key ?? "SIN CATEGORIA",
                         Unidades = g.Sum(x => x.Cantidad),
-                        TotalMonto = g.Sum(x => x.TotalMonto)
+                        TotalMonto = g.Sum(x => x.ItemTotal)
                     })
                     .OrderByDescending(x => x.Unidades)
                     .Take(5)
                     .ToList();
 
+
                 // =======================
                 // ITEMS POR ORDEN Y PROMEDIO
                 // =======================
                 var productosPorOrden = detalleEOMRaw
-                .GroupBy(d => new { d.order_number, d.sku, d.quantity }) // eliminamos duplicados exactos
+                .GroupBy(d => new { d.order_number, d.sku, d.quantity })
                 .Select(g => g.First())
                 .GroupBy(d => new { d.order_number, d.sku })
                 .Select(g => new

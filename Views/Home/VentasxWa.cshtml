@@ -74,7 +74,7 @@
         border-radius: 10px;
         box-shadow: 0 0 8px rgba(0,0,0,0.1);
     ">
-                <h3 style="margin-bottom: 15px; text-align: center; color: #009966;">Categorías más vendidas</h3>
+                <h3 style="margin-bottom: 15px; text-align: center; color: #128C7E; ">Categorías más vendidas</h3>
 
                 <table style="width:100%; border-collapse: collapse;">
                     <thead>
@@ -98,7 +98,7 @@
         border-radius: 10px;
         box-shadow: 0 0 8px rgba(0,0,0,0.1);
     ">
-                <h3 style="margin-bottom: 15px; text-align: center; color: #009966;">Productos más vendidos</h3>
+                <h3 style="margin-bottom: 15px; text-align: center; color: #128C7E; ">Productos más vendidos</h3>
 
                 <table style="width:100%; border-collapse: collapse;">
                     <thead>
@@ -242,7 +242,7 @@
                 datasets: [{
                     label: "Ventas por día",
                     data: valores,
-                    backgroundColor: "rgba(0, 153, 102, 0.7)"
+                    backgroundColor: "rgba(18, 140, 126, 0.8)"
                 }]
             },
             options: {
@@ -446,7 +446,7 @@
     function crearFilaPickup(o) {
         return `
         <tr>
-            <td>${formatearFechaDotNet(o.fecha_creacion)}</td>
+            <td>${formatearFechaDotNet(o.fecha_orden)}</td>
             <td><a class="link" onclick="btnDetalleRecuperadasDetail('${o.orden_number}')">${o.orden_number}</a></td>
             <td>Pickup</td>
             <td>$${o.order_total}</td>
@@ -480,13 +480,17 @@
     function formatearFechaDotNet(fechaDotNet) {
         if (!fechaDotNet) return "-";
 
-        // Extraer el número del formato /Date(1763444122000)/
-        const timestamp = parseInt(fechaDotNet.replace(/\D/g, ""));
-
+        const timestamp = parseInt(fechaDotNet.replace(/\D/g, ""), 10);
         const fecha = new Date(timestamp);
 
-        // Ajustar a fecha y hora local y formatear
-        return fecha.toISOString().replace("T", " ").substring(0, 19);
+        const año = fecha.getFullYear();
+        const mes = String(fecha.getMonth() + 1).padStart(2, "0");
+        const dia = String(fecha.getDate()).padStart(2, "0");
+        const hora = String(fecha.getHours()).padStart(2, "0");
+        const min = String(fecha.getMinutes()).padStart(2, "0");
+        const seg = String(fecha.getSeconds()).padStart(2, "0");
+
+        return `${año}-${mes}-${dia} ${hora}:${min}:${seg}`;
     }
 
     // DATOS DE CADA ORDEN
@@ -528,7 +532,7 @@
 <style>
     /* Paleta de Colores y Tipografía */
     :root {
-        --primary-color: #009966;
+        --primary-color: #25D366;
         --secondary-color: #F44336;
         --tertiary-color: #4CAF50;
         --background-color: #f4f7f9; /* Gris claro de fondo */
@@ -539,13 +543,13 @@
         --font-family: 'Helvetica Neue', Arial, sans-serif;
     }
     .link {
-        color: #00a1b7;
+        color: #128C7E;
         text-decoration: none;
         font-weight: bold;
         cursor: pointer;
     }
         .link:hover {
-            color: #007BFF;
+            color: #075E54;
         }
     body {
         font-family: var(--font-family);
@@ -566,8 +570,8 @@
     .section-title {
         font-size: 1.8rem;
         color: var(--primary-color);
-        border-bottom: 2px solid var(--border-color);
-        padding: 0;
+        border-bottom: 2px solid #25D366;
+        padding-bottom: 5px;
         margin: 0;
     }
 
@@ -639,7 +643,7 @@
 
     /* Fondos con gradiente para cada tarjeta */
     .total-orders {
-        background: linear-gradient(135deg, #008005, #12dc43);
+        background: linear-gradient(135deg, #128C7E, #25D366);
     }
 
     .outstanding-orders {
@@ -809,7 +813,7 @@
 
     .buscar {
         padding: 8px 16px;
-        background-color: #009966;
+        background-color: #25D366;
         border: none;
         border-radius: 4px;
         color: white;
@@ -819,7 +823,7 @@
     }
 
         .buscar:hover {
-            background-color: #2980b9;
+            background-color: #128C7E;
             transform: scale(1.02);
         }
 
