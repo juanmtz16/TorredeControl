@@ -1606,6 +1606,7 @@
     <Content Include="Views\Inventario\ReporteSinInventario.cshtml" />
     <Content Include="Views\Home\ReporteNegados.cshtml" />
     <Content Include="Views\Home\ReporteAdeudo.cshtml" />
+    <Content Include="Views\Home\VentasxWa.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

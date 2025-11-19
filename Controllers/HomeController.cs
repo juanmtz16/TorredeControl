@@ -3585,16 +3585,17 @@ namespace TorreControl.Controllers
                     detalle.Apellidos = pedido.customer_lastname;
                     detalle.Total = Convert.ToDecimal(pedido.order_total);
 
-                    // Obtener productos únicos por SKU y más recientes por fecha
                     var productos = db.EOMNotification_Detail
-                        .Where(w => w.order_number == No_pedido)
-                        .OrderByDescending(p => p.fecha_creacion)
-                        //.GroupBy(p => p.sku)
-                        //.Select(g => g.OrderByDescending(p => p.fecha_creacion).FirstOrDefault())
-                        .ToList();
+                    .Where(w => w.order_number == No_pedido)
+                    // Agrupamos por SKU para obtener solo un registro por SKU
+                    .GroupBy(p => p.sku)
+                    // Tomamos el más reciente por fecha_creacion en cada grupo
+                    .Select(g => g.OrderByDescending(p => p.fecha_creacion).FirstOrDefault())
+                    .ToList();
 
-                    // Obtener todos los SKUs para evitar N+1
+                    // Obtener todos los SKUs de los productos únicos
                     var skus = productos.Select(p => p.sku).ToList();
+
 
                     using (var dbProductos = new iRouteEntities())
                     {
@@ -6132,5 +6133,453 @@ namespace TorreControl.Controllers
                 return null;
             }
         }
+
+        public ActionResult VentasxWa()
+        {
+            DateTime fechaIni = new DateTime();
+            DateTime fechaFin = new DateTime();
+
+            if (vgFechaIni2.Date.ToString("d") != "01/01/0001" && vgFechaIni2 != null)
+            {
+                fechaFin = DateTime.Today.AddDays(1);
+                fechaIni = DateTime.Today.AddDays(-7);
+            }
+            else
+            {
+                fechaFin = DateTime.Today.AddDays(1);
+                fechaIni = DateTime.Today.AddDays(-7);
+            }
+
+            try
+            {
+                ViewBag.FechaIni = "" + fechaIni.Year.ToString() + "-" + fechaIni.Month.ToString("D2") + "-" + fechaIni.Day.ToString("D2");
+                ViewBag.FechaFin = "" + fechaFin.Year.ToString() + "-" + fechaFin.Month.ToString("D2") + "-" + fechaFin.Day.ToString("D2");
+            }
+            catch (Exception ex)
+            {
+                throw new Exception(ex.Message);
+            }
+            return View();
+        }
+
+        [HttpPost]
+        public async Task<JsonResult> OrdenesWhatsApp(string fechaIni, string fechaFin)
+        {
+            try
+            {
+                // Convertir strings YYYY-MM-DD a DateTime
+                DateTime fechaInicio = DateTime.ParseExact(fechaIni, "yyyy-MM-dd", CultureInfo.InvariantCulture);
+                DateTime fechaFinal = DateTime.ParseExact(fechaFin, "yyyy-MM-dd", CultureInfo.InvariantCulture);
+
+
+                var db = new iPickEntities();
+                var db2 = new iRouteEntities();
+                var db3 = new EOMNotifyEntities();
+
+                // =============== CONSULTA IPICK SOLO WHATSAPP ===============
+                var queryIPick = @"
+                    WITH UltimoTSC AS (
+                        SELECT *
+                        FROM (
+                            SELECT *, ROW_NUMBER() OVER (PARTITION BY RequestId ORDER BY CreatedDate DESC) AS rn
+                            FROM TrackShipmentCarrier
+                        ) t
+                        WHERE rn = 1
+                    ),
+                    UltimoTSDHL AS (
+                        SELECT *
+                        FROM (
+                            SELECT *, ROW_NUMBER() OVER (PARTITION BY RequestId ORDER BY CretedDate DESC) AS rn
+                            FROM TrackShipmentDHL
+                        ) d
+                        WHERE rn = 1
+                    ),
+                    ContadorOrdenes AS (
+                        SELECT 
+                            so.ExternalOrderId,
+                            COUNT(*) AS total_registros
+                        FROM SupplyOrder so
+                        GROUP BY so.ExternalOrderId
+                    ),
+                    GuiasAgrupadas AS (
+                        SELECT 
+                            st.RequestId,
+                            STRING_AGG(st.ShipmentIdentificationNumber, ', ') AS GuiasConcatenadas
+                        FROM ShipmentTracking st
+                        GROUP BY st.RequestId
+                    )
+                    SELECT 
+                        so.ExternalOrderId as ExternalOrderId,
+                        SUBSTRING(SO.ExternalOrderId, CHARINDEX('|', SO.ExternalOrderId) + 1, 100) AS NumeroOrden,
+                        ss.OrderDate as FechaCreacion,
+                        so.StartDateSupply as FechaInicio,
+                        so.EndDateSupplied as FechaFinal,
+                        sosc.ShortName as EstatusSupplyOrder,
+                        req.SourceId as TiendaSurte,
+                        req.OrderSourceId as TiendaVende,
+                        reqec.ShortName as EstatusSurtido,
+                        (
+                            SELECT TOP 1 g.estatus_gnc
+                            FROM RelServicioEstatusGNC rsg
+                            JOIN EstatusGNC g ON g.Id = rsg.id_estatus_gnc
+                            WHERE rsg.id_servicio = 1 AND (
+                                rsg.id_estatus_servicio = rec2.EventCodeIPick
+                                OR (rec2.EventCodeIPick IS NULL AND rsg.id_estatus_servicio = rec.EventCodeIPick)
+                                OR (
+                                    rec2.EventCodeIPick IS NULL AND rec.EventCodeIPick IS NULL 
+                                    AND ga.GuiasConcatenadas IS NOT NULL 
+                                    AND rsg.id_estatus_servicio = 'Guia generada'
+                                )
+                                OR (
+                                    rec2.EventCodeIPick IS NULL AND rec.EventCodeIPick IS NULL 
+                                    AND ga.GuiasConcatenadas IS NULL
+                                    AND TRY_CAST(rsg.id_estatus_servicio AS INT) = so.StatusId
+                                )
+                            )
+                            ORDER BY 
+                                CASE 
+                                    WHEN rsg.id_estatus_servicio = rec2.EventCodeIPick THEN 1
+                                    WHEN rsg.id_estatus_servicio = rec.EventCodeIPick THEN 2
+                                    WHEN rsg.id_estatus_servicio = 'Guia generada' THEN 3
+                                    ELSE 4
+                                END
+                        ) AS EstatusGNC,
+                        REPLACE(req.Description, 'PEDIDO ', '') AS Correo,
+                        ss.PayMethod AS MetodoPago,
+                        ss.Subtotal as Subtotal,
+                        ss.Discount as Descuento,
+                        ss.ShippingCosts as Envio,
+                        ss.IVA as Iva,
+                        ss.Total as Total,
+                        ga.GuiasConcatenadas as Guia,
+                        csla.carrier_name as Carrier,
+                        rec.EventCodeIPick as EventCodeIPick,
+                        rec2.EventCodeIPick as EventCodeIPickDHL
+                    FROM SupplyOrder SO
+                        LEFT JOIN Request req ON req.Id = so.RequestId
+                        LEFT JOIN RequestStatusCatalog reqec ON reqec.Id = req.StatusId
+                        LEFT JOIN EstatusGNC egnc ON egnc.Id = so.StatusId
+                        LEFT JOIN RelServicioEstatusGNC rsegnc ON rsegnc.id = egnc.Id and id_servicio = 1
+                        LEFT JOIN SupplyOrderStatusCatalog sosc ON so.StatusId = sosc.Id
+                        LEFT JOIN SuppliedSheet ss ON ss.RequestId = so.RequestId
+                        LEFT JOIN GuiasAgrupadas ga ON ga.RequestId = so.RequestId
+                        -- Eliminado LEFT JOIN directo a ShipmentTracking para evitar duplicados
+                        LEFT JOIN CarrierSLA csla ON csla.carrier_id = (
+                            SELECT TOP 1 CarrierId 
+                            FROM ShipmentTracking st2 
+                            WHERE st2.RequestId = so.RequestId 
+                            ORDER BY st2.CreatedDate DESC
+                        ) AND csla.service_id = 1
+                        LEFT JOIN UltimoTSC tsc ON tsc.RequestId = so.RequestId
+                        LEFT JOIN UltimoTSDHL tsdhl ON tsdhl.RequestId = so.RequestId
+                        LEFT JOIN RelEventCode rec ON rec.EventCode = tsc.EventCode
+                        LEFT JOIN RelEventCode rec2 ON rec2.EventCode = tsdhl.EventCode
+                        LEFT JOIN ContadorOrdenes contador_ordenes ON contador_ordenes.ExternalOrderId = so.ExternalOrderId
+                    WHERE 
+                        so.OrderTypeId = 1 
+                        AND (
+                            (contador_ordenes.total_registros > 1 AND so.RequestQtty = so.SuppliedQtty)
+                            OR contador_ordenes.total_registros = 1
+                        )
+	                AND CAST(ss.OrderDate AS DATE) BETWEEN @FechaIni AND @FechaFin
+                    AND req.OrderSourceId = 2874
+                    ORDER BY FechaCreacion DESC
+                ";
+
+                // =============== CONSULTA RAPPI SOLO WHATSAPP ===============
+                var queryRappi = @"
+                WITH UltimoEventoRappi AS (
+                    SELECT *,
+                           ROW_NUMBER() OVER (PARTITION BY no_pedido ORDER BY create_date DESC) AS rn
+                    FROM HistoricoEstatusRappi
+                )
+                select 
+                DISTINCT
+                ph.no_pedido as NumeroOrden,
+                ph.create_date as FechaCreacion,
+                ph.acepted_date as FechaInicio,
+                ph.last_update as FechaFinal,
+                '1198' AS TiendaVende,
+                ph.id_tienda_origen AS TiendaSurte,
+                lm.description AS Carrier,
+                ph.handshake_code AS Guia,
+                'Pedido Express' AS Tipo_Servicio,
+                ed.email as Correo,
+                ph.total_pedido as Total,
+                ep.descripcion as Estatus,
+                ph.iConvert_auto as DiaSiguiente,
+                epr.status_rappi as EstatusRappi
+                from PedidoHeader ph
+                LEFT JOIN EstatusPedido ep ON ep.id = ph.status_id
+                LEFT JOIN (SELECT * FROM UltimoEventoRappi WHERE rn = 1) uer ON uer.no_pedido = ph.no_pedido
+                LEFT JOIN EstatusPedidoRappi epr ON epr.id = uer.estatus_rappi
+                LEFT JOIN ExternalDestination ed ON ed.no_pedido = ph.no_pedido
+                LEFT JOIN LastMiller lm ON lm.id = 1
+                WHERE ph.status_id NOT IN (7,8)
+                AND ph.sales_channel = 2
+                AND CAST(ph.create_date AS DATE) BETWEEN @FechaIni AND @FechaFin
+                ORDER BY ph.create_date DESC
+                ";
+
+                // =============== CONSULTA EOM SOLO WHATSAPP ===============
+                var queryEOM = @"
+                WITH UltimoEstatusEOM AS (
+                    SELECT *,
+                           ROW_NUMBER() OVER (
+                               PARTITION BY orden_number
+                               ORDER BY
+                                   CASE 
+                                       WHEN OrderStatus IN ('Order Complete') THEN 1
+                                       ELSE 2
+                                   END,
+                                   fecha_creacion DESC
+                           ) AS rn,
+                           MIN(fecha_creacion) OVER (PARTITION BY orden_number) AS fecha_orden
+                    FROM EOMNotification_Header
+                    WHERE order_type = 'pickup'
+                )
+                SELECT a.*, hpu.canal_venta
+                FROM UltimoEstatusEOM a
+                INNER JOIN [dbo].[EOMNotification_HeaderPickUp] hpu ON hpu.OrderNumber = a.orden_number
+                WHERE a.rn = 1
+                AND a.affiliate_externalid = 2874
+                AND CAST(a.fecha_orden AS DATE) BETWEEN @FechaIni AND @FechaFin
+                ORDER BY a.fecha_orden DESC
+                ";
+
+                // Ejecutar consultas
+                var ipickTask = db.Database.SqlQuery<VMPickPack>(queryIPick,
+                    new SqlParameter("@FechaIni", fechaIni),
+                    new SqlParameter("@FechaFin", fechaFin)
+                ).ToListAsync();
+
+                var rappiTask = db2.Database.SqlQuery<VMRappi>(queryRappi,
+                    new SqlParameter("@FechaIni", fechaIni),
+                    new SqlParameter("@FechaFin", fechaFin)
+                ).ToListAsync();
+
+                var eomTask = db3.Database.SqlQuery<VMeom>(queryEOM,
+                    new SqlParameter("@FechaIni", fechaIni),
+                    new SqlParameter("@FechaFin", fechaFin)
+                ).ToListAsync();
+
+                await Task.WhenAll(ipickTask, rappiTask, eomTask);
+
+                var totalGeneral =
+                    ipickTask.Result.Count +
+                    rappiTask.Result.Count +
+                    eomTask.Result.Count;
+
+                decimal totalVentas =
+                    ipickTask.Result.Sum(x => (decimal)(x.Total ?? 0))
+                    + rappiTask.Result.Sum(x => (decimal)(x.Total ?? 0))
+                    + eomTask.Result.Sum(x => (decimal)x.order_total);
+
+                decimal promedioVentas = totalGeneral > 0
+                    ? totalVentas / totalGeneral
+                    : 0;
+
+                decimal totalIPick = ipickTask.Result.Sum(x => (decimal)(x.Total ?? 0));
+                decimal totalRappi = rappiTask.Result.Sum(x => (decimal)(x.Total ?? 0));
+                decimal totalEOM = eomTask.Result.Sum(x => (decimal)x.order_total);
+
+
+                // =======================
+                // VENTAS POR DÍA (para gráfica)
+                // =======================
+                var ventasPorDia = new List<object>();
+
+                // ipick
+                var porDiaIPick = ipickTask.Result
+                    .GroupBy(x => x.FechaCreacion.Date)
+                    .Select(g => new
+                    {
+                        fecha = g.Key.ToString("yyyy-MM-dd"),
+                        total = g.Sum(x => (decimal)(x.Total ?? 0))
+                    });
+
+                // rappi
+                var porDiaRappi = rappiTask.Result
+                    .GroupBy(x => x.FechaCreacion.Value.Date)
+                    .Select(g => new
+                    {
+                        fecha = g.Key.ToString("yyyy-MM-dd"),
+                        total = g.Sum(x => (decimal)(x.Total ?? 0))
+                    });
+
+                // eom
+                var porDiaEOM = eomTask.Result
+                    .Where(x => x.fecha_orden != null)
+                    .GroupBy(x => x.fecha_orden.Value.Date)
+                    .Select(g => new
+                    {
+                        fecha = g.Key.ToString("yyyy-MM-dd"),
+                        total = g.Sum(z => (decimal)z.order_total)
+                    });
+
+                // unir todo
+                ventasPorDia = porDiaIPick
+                .Concat(porDiaRappi)
+                .Concat(porDiaEOM)
+                .GroupBy(x => x.fecha)
+                .Select(g => new
+                {
+                    fecha = g.Key,
+                    total = g.Sum(z => z.total)
+                })
+                .OrderBy(x => x.fecha)
+                .ToList<object>();
+
+                //Obtener todos los números de orden de los 3 procesos
+                var ordenesIPick = ipickTask.Result.Select(x => x.NumeroOrden).ToList();
+                var ordenesRappi = rappiTask.Result.Select(x => x.NumeroOrden).ToList();
+                var ordenesEOM = eomTask.Result.Select(x => x.orden_number).ToList();
+
+                // Lista combinada de todas las órdenes válidas
+                var ordenesValidas = ordenesIPick
+                    .Concat(ordenesRappi)
+                    .Concat(ordenesEOM)
+                    .Distinct()
+                    .ToList();
+
+                // =======================
+                // FILTRADO Y AGRUPACIÓN EOM
+                // =======================
+                var detalleEOMRaw = db3.EOMNotification_Detail
+                    .Where(d => ordenesValidas.Contains(d.order_number)
+                        && d.fecha_creacion >= fechaInicio
+                        && d.fecha_creacion <= fechaFinal)
+                    .ToList(); // Traemos a memoria primero
+
+                // Eliminamos duplicados exactos por order_number + sku + quantity
+                var detalleEOMFiltrado = detalleEOMRaw
+                    .GroupBy(d => new { d.order_number, d.sku, d.quantity, d.item_price, d.item_total })
+                    .Select(g => g.First())
+                    .GroupBy(d => d.sku)
+                    .Select(g => new
+                    {
+                        SKU = g.Key,
+                        Cantidad = g.Sum(x => x.quantity),
+                        ItemTotal = g.Sum(x => x.item_total != 0 ? x.item_total : x.item_price * x.quantity),
+                        ItemPrice = g.First().item_price
+                    })
+                    .ToList();
+
+                // =======================
+                // PRODUCTOS Y CATEGORIAS
+                // =======================
+                var skus = detalleEOMFiltrado.Select(x => x.SKU).ToList();
+                var productos = db2.Producto
+                    .Where(p => skus.Contains(p.sku))
+                    .Select(p => new
+                    {
+                        p.sku,
+                        p.description,
+                        p.category_id
+                    })
+                    .ToList();
+
+                // Productos más vendidos (top 5) con total por producto
+                var productosMasVendidos = (from d in detalleEOMFiltrado
+                                            join p in productos on d.SKU equals p.sku into prodJoin
+                                            from p in prodJoin.DefaultIfEmpty()
+                                            let precioUnitario = d.ItemPrice
+                                            let totalMonto = d.ItemTotal != 0 ? d.ItemTotal : precioUnitario * d.Cantidad
+                                            orderby d.Cantidad descending
+                                            select new
+                                            {
+                                                SKU = d.SKU,
+                                                Descripcion = p?.description ?? "SIN DESCRIPCIÓN",
+                                                Categoria = p?.category_id ?? "SIN CATEGORIA",
+                                                Cantidad = d.Cantidad,
+                                                TotalMonto = totalMonto
+                                            })
+                                            .Take(5)
+                                            .ToList();
+
+                // Categorías más vendidas con total por categoría
+                var categoriasMasVendidas = detalleEOMFiltrado
+                    .Join(productos,
+                          d => d.SKU,
+                          p => p.sku,
+                          (d, p) => new
+                          {
+                              p.category_id,
+                              d.Cantidad,
+                              TotalMonto = d.ItemTotal != 0 ? d.ItemTotal : d.ItemPrice * d.Cantidad
+                          })
+                    .GroupBy(x => x.category_id)
+                    .Select(g => new
+                    {
+                        Categoria = g.Key ?? "SIN CATEGORIA",
+                        Unidades = g.Sum(x => x.Cantidad),
+                        TotalMonto = g.Sum(x => x.TotalMonto)
+                    })
+                    .OrderByDescending(x => x.Unidades)
+                    .Take(5)
+                    .ToList();
+
+                // =======================
+                // ITEMS POR ORDEN Y PROMEDIO
+                // =======================
+                var productosPorOrden = detalleEOMRaw
+                .GroupBy(d => new { d.order_number, d.sku, d.quantity }) // eliminamos duplicados exactos
+                .Select(g => g.First())
+                .GroupBy(d => new { d.order_number, d.sku })
+                .Select(g => new
+                {
+                    Orden = g.Key.order_number,
+                    SKU = g.Key.sku,
+                    TotalSKU = g.Sum(x => x.quantity)
+                })
+                .ToList();
+
+                // Sumar items por orden
+                var totalItemsPorOrden = productosPorOrden
+                .GroupBy(x => x.Orden)
+                .Select(g => new
+                {
+                    Orden = g.Key,
+                    TotalProductos = g.Sum(x => x.TotalSKU)
+                })
+                .ToList();
+
+                // Promedio de items por ticket
+                decimal itemsPorTicket = totalItemsPorOrden.Count > 0
+                ? (decimal)totalItemsPorOrden.Average(x => x.TotalProductos)
+                : 0;
+
+
+
+                // =======================
+                // RESPUESTA JSON
+                // =======================
+                return Json(new
+                {
+                    totalGeneral = totalGeneral,
+                    totalVentas = totalVentas,
+                    promedioVentas = promedioVentas,
+
+                    totalIPick = totalIPick,
+                    totalRappi = totalRappi,
+                    totalEOM = totalEOM,
+
+                    productosMasVendidos = productosMasVendidos,
+                    categoriasMasVendidas = categoriasMasVendidas,
+                    itemsPorTicket = itemsPorTicket,
+
+                    data = ipickTask.Result,
+                    dataRappi = rappiTask.Result,
+                    dataEOM = eomTask.Result,
+                    ventasPorDia = ventasPorDia
+                }, JsonRequestBehavior.AllowGet);
+
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
     }
 }

@@ -1,0 +1,842 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard de ventas por Whatsapp</title>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <main class="report-container">
+
+        <section class="filters-section">
+
+            <div class="filter-group">
+                <div class="dropdown">
+                    <h2 class="section-title">
+                        Dashboard de ventas por Whatsapp
+                        <i class="fa-brands fa-whatsapp" style="color:#25D366; margin-right:8px;"></i>
+
+                    </h2>
+                </div>
+                <div class="dropdown">
+                    <label class="col-form-label">Inicio:</label>
+                    <input class="calendario" type="date" id="FechaDesde" value="@ViewBag.FechaIni" />
+                </div>
+                <div class="dropdown">
+                    <label class="col-form-label">Final:</label>
+                    <input class="calendario" type="date" id="FechaHasta" value="@ViewBag.FechaFin" />
+                </div>
+                <div class="buscador-container">
+                    <button class="buscar" onclick="ReporteWhatsapp()">Buscar</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="summary-section">
+            <div class="summary-card total-orders">
+                <h3>Total de Órdenes</h3>
+                <p id="totalOrdenes">-</p>
+            </div>
+            <div class="summary-card total-orders">
+                <h3>Ventas</h3>
+                <p id="totalVentas">-</p>
+            </div>
+            <div class="summary-card total-orders">
+                <h3>Ticket promedio</h3>
+                <p id="promedioVentas">-</p>
+            </div>
+            <div class="summary-card total-orders">
+                <h3>Items por ticket</h3>
+                <p id="itemsticket">-</p>
+            </div>
+        </section>
+
+        <!-- Sección de gráfica -->
+        <section class="chart-section" style="width: 100%; margin: 20px 0;">
+            <h3 style="text-align:center;">Ventas por Día</h3>
+
+            <!-- Gráfica: altura controlada -->
+            <div style="width:100%; height:220px;">
+                <canvas id="graficaBarras"></canvas>
+            </div>
+        </section>
+
+        <!-- Sección de tablas resumen -->
+        <section class="top-lists-section" style="width: 100%; margin: 30px 0; display: flex; gap: 20px;">
+
+            <!-- Categorías más vendidas -->
+            <div style="
+        flex: 1;
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 0 8px rgba(0,0,0,0.1);
+    ">
+                <h3 style="margin-bottom: 15px; text-align: center; color: #009966;">Categorías más vendidas</h3>
+
+                <table style="width:100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="text-align:left; border-bottom: 2px solid #ddd;">
+                            <th>Categoria</th>
+                            <th>Unidades</th>
+                            <th>Venta</th>
+                        </tr>
+                    </thead>
+                    <tbody id="topCategorias">
+                        
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Productos más vendidos -->
+            <div style="
+        flex: 1;
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 0 8px rgba(0,0,0,0.1);
+    ">
+                <h3 style="margin-bottom: 15px; text-align: center; color: #009966;">Productos más vendidos</h3>
+
+                <table style="width:100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="text-align:left; border-bottom: 2px solid #ddd;">
+                            <th>SKU</th>
+                            <th>Descripción</th>
+                            <th>Unidades</th>
+                            <th>Venta</th>
+                        </tr>
+                    </thead>
+                    <tbody id="topProductos">
+                       
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+        <section class="data-table-section">
+            <div class="tabs-container">
+                <button class="tab-button active" data-tab="shipping">Shipping</button>
+                <button class="tab-button" data-tab="express">Express</button>
+                <button class="tab-button" data-tab="pickup">Pickup</button>
+            </div>
+
+            <div id="shipping-orders-table" class="table-container tab-content active">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Fecha de orden</th>
+                            <th>Orden</th>
+                            <th>Metodo Entrega</th>
+                            <th>Tienda Surte</th>
+                            <th>Carrier</th>
+                            <th>Guia</th>
+                            <th>Monto</th>
+                            <th>Estatus</th>
+
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="express-orders-table" class="table-container tab-content hidden">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Fecha de orden</th>
+                            <th>Orden</th>
+                            <th>Metodo Entrega</th>
+                            <th>Tienda Surte</th>
+                            <th>Carrier</th>
+                            <th>Guia</th>
+                            <th>Monto</th>
+                            <th>Estatus</th>
+
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="pickup-orders-table" class="table-container tab-content hidden">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Fecha de orden</th>
+                            <th>Orden</th>
+                            <th>Metodo Entrega</th>
+                            <th>Monto</th>
+                            <th>Estatus</th>
+
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+    </main>
+    <div id="overlay" class="overlay">
+        <i class="fas fa-spinner fa-spin" style="margin:4px;"></i> Cargando...
+    </div>
+    <div id="windowForAssign3">
+    </div>
+</body>
+</html>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+
+        const tabButtons = document.querySelectorAll('.tab-button');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        tabButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                // Elimina la clase 'active' de todos los botones
+                tabButtons.forEach(btn => btn.classList.remove('active'));
+
+                // Oculta todas las tablas
+                tabContents.forEach(content => content.classList.add('hidden'));
+
+                // Agrega la clase 'active' al botón clickeado
+                button.classList.add('active');
+
+                // Muestra la tabla correspondiente al botón
+                const targetTab = button.getAttribute('data-tab');
+                const targetTable = document.getElementById(`${targetTab}-orders-table`);
+                if (targetTable) {
+                    targetTable.classList.remove('hidden');
+                }
+            });
+        });
+        ReporteWhatsapp(true);
+    });
+
+    function actualizarGrafica(ventasPorDia) {
+        const labels = ventasPorDia.map(v => v.fecha);
+        const valores = ventasPorDia.map(v => v.total);
+
+        if (grafica) {
+            // Si ya existe, actualizamos los datos
+            grafica.data.labels = labels;
+            grafica.data.datasets[0].data = valores;
+            grafica.update();
+            return;
+        }
+
+        // Si no existe, la creamos
+        const ctx = document.getElementById('graficaBarras').getContext('2d');
+
+        grafica = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: "Ventas por día",
+                    data: valores,
+                    backgroundColor: "rgba(0, 153, 102, 0.7)"
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: {
+                        ticks: { autoSkip: true, maxRotation: 0 }
+                    },
+                    y: { beginAtZero: true }
+                }
+            }
+        });
+    }
+    let grafica;
+
+    function ReporteWhatsapp(soloFechas = false) {
+
+        const fechaDesde = document.getElementById('FechaDesde').value;
+        const fechaHasta = document.getElementById('FechaHasta').value;
+
+        if (!fechaDesde || !fechaHasta) {
+            Swal.fire({
+                icon: 'warning',
+                title: '¡Fechas!',
+                text: 'Selecciona las fechas de inicio y fin',
+                toast: true,
+                position: 'top-end',
+                showConfirmButton: false,
+                timer: 2500,
+                timerProgressBar: true
+            });
+            return;
+        }
+
+        if (new Date(fechaDesde) > new Date(fechaHasta)) {
+            Swal.fire({
+                icon: 'warning',
+                title: '¡Fechas!',
+                text: 'La fecha de inicio no puede ser mayor a la final',
+                toast: true,
+                position: 'top-end',
+                showConfirmButton: false,
+                timer: 2500,
+                timerProgressBar: true
+            });
+            return;
+        }
+
+        document.getElementById('overlay').style.display = 'block';
+
+        const formData = new URLSearchParams();
+        formData.append("fechaIni", fechaDesde);
+        formData.append("fechaFin", fechaHasta);
+
+        fetch('/Home/OrdenesWhatsApp', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+                'Accept': 'application/json'
+            },
+            body: formData.toString()
+        })
+            .then(response => response.json())
+            .then(data => {
+
+                document.getElementById('overlay').style.display = 'none';
+
+                // Limpiar tablas
+                document.querySelector('#shipping-orders-table tbody').innerHTML = "";
+                document.querySelector('#express-orders-table tbody').innerHTML = "";
+                document.querySelector('#pickup-orders-table tbody').innerHTML = "";
+
+                // Totales
+                document.getElementById("totalOrdenes").innerHTML = data.totalGeneral ?? 0;
+                document.getElementById("totalVentas").innerHTML = formatMoney(data.totalVentas ?? 0);
+                document.getElementById("promedioVentas").innerHTML = formatMoney(data.promedioVentas ?? 0);
+                document.getElementById("itemsticket").innerHTML = (data.itemsPorTicket ?? 0).toFixed(0);
+
+                if (data.ventasPorDia) {
+                    actualizarGrafica(data.ventasPorDia);
+                }
+
+                // =======================
+                //   SHIPPING
+                // =======================
+                if (data.data) {
+                    data.data.forEach(o => {
+                        document
+                            .querySelector('#shipping-orders-table tbody')
+                            .insertAdjacentHTML('beforeend', crearFilaShipping(o));
+                    });
+                }
+
+                // =======================
+                //   EXPRESS
+                // =======================
+                if (data.dataRappi) {
+                    data.dataRappi.forEach(o => {
+                        document
+                            .querySelector('#express-orders-table tbody')
+                            .insertAdjacentHTML('beforeend', crearFilaExpress(o));
+                    });
+                }
+
+                // =======================
+                //   PICKUP
+                // =======================
+                if (data.dataEOM) {
+                    data.dataEOM.forEach(o => {
+                        document
+                            .querySelector('#pickup-orders-table tbody')
+                            .insertAdjacentHTML('beforeend', crearFilaPickup(o));
+                    });
+                }
+
+                // =====================================================
+                //  TABLA DE CATEGORÍAS MÁS VENDIDAS
+                // =====================================================
+                const contenedorCategorias = document.getElementById("topCategorias");
+                contenedorCategorias.innerHTML = "";
+
+                if (data.categoriasMasVendidas && data.categoriasMasVendidas.length > 0) {
+                    data.categoriasMasVendidas.forEach(c => {
+                        contenedorCategorias.insertAdjacentHTML("beforeend", `
+            <tr>
+                <td>${c.Categoria}</td>
+                <td>${c.Unidades}</td>
+                <td>${formatMoney(c.TotalMonto)}</td>
+            </tr>
+        `);
+                    });
+                } else {
+                    contenedorCategorias.innerHTML = `<tr><td colspan="2">No hay datos</td></tr>`;
+                }
+
+                // =====================================================
+                //  TABLA DE PRODUCTOS MÁS VENDIDOS
+                // =====================================================
+                const contenedorTopProductos = document.getElementById("topProductos");
+                contenedorTopProductos.innerHTML = "";
+
+                if (data.productosMasVendidos && data.productosMasVendidos.length > 0) {
+                    data.productosMasVendidos.forEach(p => {
+                        contenedorTopProductos.insertAdjacentHTML("beforeend", `
+            <tr>
+                <td>${p.SKU}</td>
+                <td>${p.Descripcion}</td>
+                <td>${p.Cantidad}</td>
+                <td>${formatMoney(p.TotalMonto)}</td>
+            </tr>
+        `);
+                    });
+                } else {
+                    contenedorTopProductos.innerHTML = `<tr><td colspan="4">No hay datos</td></tr>`;
+                }
+            })
+            .catch(err => {
+                document.getElementById('overlay').style.display = 'none';
+                console.error("Error:", err);
+            });
+    }
+
+    function formatMoney(value) {
+        return value.toLocaleString("es-MX", {
+            style: "currency",
+            currency: "MXN",
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+    }
+
+    function crearFilaShipping(o) {
+        return `
+        <tr>
+            <td>${formatearFechaDotNet(o.FechaCreacion)}</td>
+            <td><a class="link" onclick="btnDetalleRecuperadasDetail('${o.NumeroOrden}')">${o.NumeroOrden}</a></td>
+            <td>Shipping</td>
+            <td>${o.TiendaSurte}</td>
+            <td>${o.Carrier}</td>
+            <td>${o.Guia}</td>
+            <td>$${o.Total}</td>
+            <td>${o.EstatusGNC}</td>
+        </tr>`;
+    }
+
+    function crearFilaExpress(o) {
+        return `
+        <tr>
+            <td>${formatearFechaDotNet(o.FechaCreacion)}</td>
+            <td><a class="link" onclick="btnDetalleRecuperadasDetail('${o.NumeroOrden}')">${o.NumeroOrden}</a></td>
+            <td>Express</td>
+            <td>${o.TiendaSurte}</td>
+            <td>${o.Carrier}</td>
+            <td>${o.Guia}</td>
+            <td>$${o.Total}</td>
+            <td>${o.Estatus}</td>
+        </tr>`;
+    }
+
+    function crearFilaPickup(o) {
+        return `
+        <tr>
+            <td>${formatearFechaDotNet(o.fecha_creacion)}</td>
+            <td><a class="link" onclick="btnDetalleRecuperadasDetail('${o.orden_number}')">${o.orden_number}</a></td>
+            <td>Pickup</td>
+            <td>$${o.order_total}</td>
+            <td>${o.OrderStatus}</td>
+        </tr>`;
+    }
+    function parseDotNetDate(dotNetDateStr) {
+        if (!dotNetDateStr || typeof dotNetDateStr !== 'string') {
+            return null;
+        }
+
+        var match = dotNetDateStr.match(/\/Date\((\d+)\)\//);
+        if (!match || !match[1]) {
+            return null;
+        }
+
+        var timestamp = parseInt(match[1]);
+        if (isNaN(timestamp)) {
+            return null;
+        }
+
+        var date = new Date(timestamp);
+
+        return date.getFullYear() + '-' +
+            ('0' + (date.getMonth() + 1)).slice(-2) + '-' +
+            ('0' + date.getDate()).slice(-2) + ' ' +
+            ('0' + date.getHours()).slice(-2) + ':' +
+            ('0' + date.getMinutes()).slice(-2) + ':' +
+            ('0' + date.getSeconds()).slice(-2);
+    }
+    function formatearFechaDotNet(fechaDotNet) {
+        if (!fechaDotNet) return "-";
+
+        // Extraer el número del formato /Date(1763444122000)/
+        const timestamp = parseInt(fechaDotNet.replace(/\D/g, ""));
+
+        const fecha = new Date(timestamp);
+
+        // Ajustar a fecha y hora local y formatear
+        return fecha.toISOString().replace("T", " ").substring(0, 19);
+    }
+
+    // DATOS DE CADA ORDEN
+    function btnDetalleRecuperadasDetail(orden) {
+    $("#windowForAssign3").empty();
+    //var vlorden = Orden;
+
+    $.ajax({
+        url: '@Url.Action("DetalleRecuperadasOrden", "Home")',
+        cache: false,
+        type: 'GET',
+        dataType: 'html',
+        data: { No_pedido: orden },
+        contentType: "application/x-www-form-urlencoded",
+        success: function (response) {
+            $("#windowForAssign3").html(response);
+        }
+    })
+
+    createAndShowPopup3();
+    }
+
+    function createAndShowPopup3() {
+        $("#windowForAssign3").kendoWindow({
+            width: "70%",
+            height: "80%",
+            modal: true,
+            iframe: true,
+            resizable: false,
+            title: "Detalle",
+            visible: false
+        });
+
+        var popup = $("#windowForAssign3").data('kendoWindow');
+        popup.open();
+        popup.center();
+    }
+</script>
+<style>
+    /* Paleta de Colores y Tipografía */
+    :root {
+        --primary-color: #009966;
+        --secondary-color: #F44336;
+        --tertiary-color: #4CAF50;
+        --background-color: #f4f7f9; /* Gris claro de fondo */
+        --card-background: #ffffff; /* Blanco para tarjetas y contenedores */
+        --text-color: #333; /* Negro para el texto principal */
+        --light-text-color: #666; /* Gris oscuro para texto secundario */
+        --border-color: #e0e0e0;
+        --font-family: 'Helvetica Neue', Arial, sans-serif;
+    }
+    .link {
+        color: #00a1b7;
+        text-decoration: none;
+        font-weight: bold;
+        cursor: pointer;
+    }
+        .link:hover {
+            color: #007BFF;
+        }
+    body {
+        font-family: var(--font-family);
+        margin: 0;
+        padding: 0;
+        background-color: var(--background-color);
+        color: var(--text-color);
+        line-height: 1.6;
+    }
+
+    .report-container {
+        padding: 20px;
+        width: 100%;
+        /*        max-width: 1200px;*/
+        margin: 0 auto;
+    }
+
+    .section-title {
+        font-size: 1.8rem;
+        color: var(--primary-color);
+        border-bottom: 2px solid var(--border-color);
+        padding: 0;
+        margin: 0;
+    }
+
+    /* Sección de Filtros */
+    .filters-section {
+        background-color: var(--card-background);
+        border-radius: 10px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        margin-bottom: 2rem;
+    }
+
+    .filter-group {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding-top: 0px;
+    }
+
+    .filter-select {
+        padding: 0.75rem 1rem;
+        border-radius: 5px;
+        border: 1px solid var(--border-color);
+        font-size: 1rem;
+        cursor: pointer;
+    }
+
+
+
+    /* Sección de Resumen (Tarjetas) */
+    .summary-section {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 2rem;
+        margin-bottom: 2rem;
+    }
+
+    /* Estilos de las tarjetas */
+    .summary-card {
+        background-color: var(--card-background);
+        border-radius: 15px;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.1); /* Sombra más pronunciada */
+        text-align: center;
+        color: white; /* Color de texto blanco para los fondos coloridos */
+        transition: transform 0.3s ease, box-shadow 0.3s ease; /* Transición para el hover */
+    }
+
+        /* Efecto al pasar el cursor */
+        .summary-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+        }
+
+        .summary-card h3 {
+            margin: 0;
+            padding: 0;
+            padding-top: 10px;
+            font-size: 1.5rem;
+            font-weight: 300; /* Texto más delgado */
+            opacity: 0.9;
+        }
+
+        .summary-card p {
+            font-size: 3.5rem; /* Número más grande */
+            font-weight: 700;
+            margin: 0;
+            padding: 0;
+        }
+
+    /* Fondos con gradiente para cada tarjeta */
+    .total-orders {
+        background: linear-gradient(135deg, #008005, #12dc43);
+    }
+
+    .outstanding-orders {
+        background: linear-gradient(135deg, #b91c1c, #f75959); /* Rojo a rojo más claro */
+    }
+
+    .released-orders {
+        background: linear-gradient(135deg, #065f46, #10b981); /* Verde oscuro a verde claro */
+    }
+
+    /* Sección de Tabla */
+    .data-table-section {
+        background-color: var(--card-background);
+        border-radius: 10px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+
+    .tabs-container {
+        display: flex;
+        margin-bottom: 1rem;
+        border-bottom: 2px solid var(--border-color);
+    }
+
+    .tab-button {
+        background-color: transparent;
+        border: none;
+        padding: 1rem 1.5rem;
+        font-size: 1.5rem;
+        cursor: pointer;
+        color: var(--light-text-color);
+        border-bottom: 2px solid transparent;
+        transition: all 0.3s ease;
+    }
+
+        .tab-button.active {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+            font-weight: bold;
+        }
+
+        .tab-button:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+    .table-container {
+        overflow-x: auto; /* Para tablas que no caben en la pantalla */
+    }
+
+    /* Ocultar las tablas */
+    .hidden {
+        display: none;
+    }
+
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+        .data-table th, .data-table td {
+            text-align: center;
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .data-table th {
+            background-color: #fafafa;
+            font-weight: bold;
+            color: var(--light-text-color);
+        }
+
+    .status-outstanding {
+        color: var(--secondary-color);
+        font-weight: bold;
+    }
+
+    .status-released {
+        color: var(--tertiary-color);
+        font-weight: bold;
+    }
+
+    /* ESTILO PARA LOS DROPDOWN */
+    .dropdown {
+        width: 100%;
+    }
+
+    .ddTienda {
+        border-radius: 10px;
+        border: 1px solid #666;
+        padding: 0px;
+    }
+
+        .ddTienda:hover {
+            transform: scale(1.02); /* Agranda el icono ligeramente */
+        }
+
+    .calendario {
+        border-radius: 10px;
+        border: 1px solid #666;
+        padding: 6px;
+        width: 70%;
+    }
+
+        .calendario:hover {
+            transform: scale(1.02); /* Agranda el icono ligeramente */
+        }
+
+    /* Estilo para el contenido del dropdown */
+    .dropdown-content {
+        display: none;
+        position: absolute;
+        color: #333;
+        background-color: #ffffff;
+        height: auto;
+        max-height: 380px;
+        width: 230px;
+        min-width: 250px;
+        box-shadow: 0px 8px 16px rgba(0, 0, 0, 0.5);
+        z-index: 1000;
+        /*border: 1px solid #ccc;*/
+        overflow-y: auto;
+        resize: both; /* Permite cambiar el tamaño */
+        overflow: auto; /* Asegura que el contenido se ajuste al tamaño */
+    }
+
+
+        .dropdown-content label {
+            display: block;
+            font-size: 16px;
+            font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+            padding: 5px 0 0 10px;
+            cursor: pointer;
+        }
+
+            .dropdown-content label:hover {
+                background-color: #2980b9;
+                color: white;
+            }
+
+    .dropdown button {
+        width: 100%;
+        padding: 7px;
+        text-align: left;
+        display: flex;
+        justify-content: space-between;
+    }
+
+    .show {
+        display: block;
+    }
+    /* Estilo para el ícono de flecha */
+    .arrow {
+        font-size: 16px;
+    }
+
+    /* Estilo para el ícono de flecha */
+    .arrow2, .arrow3, .arrow4 {
+        font-size: 16px;
+    }
+
+    .buscador-container {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+    }
+
+    .buscar {
+        padding: 8px 16px;
+        background-color: #009966;
+        border: none;
+        border-radius: 4px;
+        color: white;
+        cursor: pointer;
+        font-size: 14px;
+        transition: background-color 0.3s ease;
+    }
+
+        .buscar:hover {
+            background-color: #2980b9;
+            transform: scale(1.02);
+        }
+
+    /***************Swalfire******************/
+    .swal2-container {
+        z-index: 99999 !important; /* Muy por encima del modal, overlays, etc. */
+    }
+
+    .swal2-popup {
+        font-size: 1.5rem !important; /* Hace más grande el texto del popup */
+        width: 40em !important; /* Ajusta el tamaño del cuadro */
+        padding: 0.5em 2em !important;
+    }
+
+    /* Para los toasts específicamente */
+    .swal2-toast {
+        z-index: 99999 !important;
+        font-size: 1.5rem !important;
+    }
+</style>
