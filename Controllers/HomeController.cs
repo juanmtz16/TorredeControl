@@ -4146,7 +4146,7 @@ namespace TorreControl.Controllers
 				            where p.item_status_id = 1			
 				            --and isnull(p.is_medicine_id,2) = 2
 				            --and Subst.descripcion <> 'Reciente catalogación'
-				            and Subst.item_sub_status_id not in (4,7) --4 Obseq , 7 Rec Cat	Ver.8
+				            and Subst.item_sub_status_id not in (4) --4 Obseq , 7 Rec Cat	Ver.8
 				            and isnull(p.cofepris_fraction_id,9) <> 1
 				            and sr.sale_channel_flag = 1 
 				            ) E on e.SKU = s.style_code
@@ -4203,7 +4203,7 @@ namespace TorreControl.Controllers
 				            where p.item_status_id = 1			
 				            --and isnull(p.is_medicine_id,2) = 2
 				            --and Subst.descripcion <> 'Reciente catalogación'
-				            and Subst.item_sub_status_id not in (4,7) --4 Obseq , 7 Rec Cat	Ver.8
+				            and Subst.item_sub_status_id not in (4) --4 Obseq , 7 Rec Cat	Ver.8
 				            and isnull(p.cofepris_fraction_id,9) <> 1
 				            and sr.sale_channel_flag = 1 
 				            ) E on e.SKU = s.style_code
@@ -4441,7 +4441,7 @@ namespace TorreControl.Controllers
                                     ON iss.item_sub_status_id = ssr.sub_status_id
                             ) AS Subst ON Subst.product_id = p.product_id
                             WHERE p.item_status_id = 1
-                                AND Subst.item_sub_status_id NOT IN (4,7) -- 4 Obseq , 7 Rec Cat
+                                AND Subst.item_sub_status_id NOT IN (4) -- 4 Obseq , 7 Rec Cat
                                 AND ISNULL(p.cofepris_fraction_id,9) <> 1
                                 AND sr.sale_channel_flag = 1
                         ) E ON E.SKU = s.style_code
@@ -4632,7 +4632,7 @@ namespace TorreControl.Controllers
 				            where p.item_status_id = 1			
 				            --and isnull(p.is_medicine_id,2) = 2
 				            --and Subst.descripcion <> 'Reciente catalogación'
-				            and Subst.item_sub_status_id not in (4,7) --4 Obseq , 7 Rec Cat	Ver.8
+				            and Subst.item_sub_status_id not in (4) --4 Obseq , 7 Rec Cat	Ver.8
 				            and isnull(p.cofepris_fraction_id,9) <> 1
 				            and sr.sale_channel_flag = 1 
 				            ) E on e.SKU = s.style_code
