@@ -6452,15 +6452,13 @@ namespace TorreControl.Controllers
                 // =======================
                 var detalleEOMRaw = db3.EOMNotification_Detail
                     .Where(d => ordenesValidas.Contains(d.order_number))
-                    .ToList(); // Traemos a memoria primero
+                    .ToList();
 
-                // 1) Eliminamos duplicados exactos por order_number + sku + quantity
                 var sinDuplicados = detalleEOMRaw
                     .GroupBy(d => new { d.order_number, d.sku, d.quantity })
                     .Select(g => g.OrderByDescending(x => x.fecha_creacion).First())
                     .ToList();
 
-                // 2) Agrupamos por SKU
                 var detalleEOMFiltrado = sinDuplicados
                     .GroupBy(d => d.sku)
                     .Select(g =>
@@ -6505,7 +6503,7 @@ namespace TorreControl.Controllers
                          Descripcion = p?.description ?? "SIN DESCRIPCIÓN",
                          Categoria = p?.category_id ?? "SIN CATEGORIA",
                          Cantidad = d.Cantidad,
-                         TotalMonto = d.ItemTotal   // SIEMPRE consistente
+                         TotalMonto = d.ItemTotal  
                      })
                     .Take(5)
                     .ToList();
@@ -6519,7 +6517,7 @@ namespace TorreControl.Controllers
                          {
                              p.category_id,
                              d.Cantidad,
-                             d.ItemTotal  // YA CONSISTENTE
+                             d.ItemTotal 
                          })
                     .GroupBy(x => x.category_id)
                     .Select(g => new
