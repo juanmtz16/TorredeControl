@@ -47,15 +47,33 @@
         }
         else
         {
-            estadosSeguimiento = new List<string>
-{
-            "Pendiente",
-            "Con Guia",
-            "Surtida",
-            "Entregado a repartidor",
-            "Recolectado",
-            "Entregado al cliente"
-            };
+            if (Model.metodo_entrega == "Next day" && Model.estatus == "Espera next day")
+            {
+                estadosSeguimiento = new List<string>
+                {
+                    "Orden Creada",
+                    "Espera next day",
+                    "Pendiente",
+                    "Con Guia",
+                    "Surtida",
+                    "Entregado a repartidor",
+                    "Recolectado",
+                    "Entregado al cliente"
+                };
+            }
+            else
+            {
+
+                estadosSeguimiento = new List<string>
+                {
+                    "Pendiente",
+                    "Con Guia",
+                    "Surtida",
+                    "Entregado a repartidor",
+                    "Recolectado",
+                    "Entregado al cliente"
+                };
+            }
         }
     }
     else if (Model.metodo_entrega == "shipping")

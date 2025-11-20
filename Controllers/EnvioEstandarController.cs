@@ -1315,7 +1315,7 @@ namespace TorreControl.Controllers
                         using (var dbEOM = new EOMNotifyEntities())
                         {
                             var id_tienda = Int32.Parse(modelo.id_tienda_surtido);
-                            if (modelo.estatus == "Espera de conversión" && modelo.metodo_entrega == "Next day")
+                            if (modelo.estatus == "Espera next day" && modelo.metodo_entrega == "Next day")
                             {
                                 var productos = (
                                 from pd in db.PedidoDetail_Alterno
@@ -1402,33 +1402,51 @@ namespace TorreControl.Controllers
                         }
 
                         //Consultar tracking
-                        using (var db = new iPickEntities())
+                        if (modelo.estatus == "Espera next day" && modelo.metodo_entrega == "Next day")
                         {
-                            var lista_track = db.getEOMSupplyHistory(modelo.orden).ToList();
+                            modelo.tracking = new List<ViewModelOrdenTracking>();
 
-                            if (lista_track != null)
+                            modelo.tracking.Add(new ViewModelOrdenTracking()
                             {
-                                modelo.tracking = new List<ViewModelOrdenTracking>();
+                                no_pedido = modelo.orden,
+                                descripcion_evento = "Orden Creada",
+                            });
+                            modelo.tracking.Add(new ViewModelOrdenTracking()
+                            {
+                                no_pedido = modelo.orden,
+                                descripcion_evento = "Espera next day",
+                            });
+                        }
+                        else
+                        {
+                            using (var db = new iPickEntities())
+                            {
+                                var lista_track = db.getEOMSupplyHistory(modelo.orden).ToList();
 
-                                if (modelo.recuperado)
+                                if (lista_track != null)
                                 {
-                                    modelo.tracking.Add(new ViewModelOrdenTracking()
-                                    {
-                                        no_pedido = modelo.orden,
-                                        descripcion_evento = "Orden Recuperada",
-                                    });
-                                }
+                                    modelo.tracking = new List<ViewModelOrdenTracking>();
 
-                                foreach (var item in lista_track)
-                                {
-                                    modelo.tracking.Add(new ViewModelOrdenTracking()
+                                    if (modelo.recuperado)
                                     {
-                                        no_pedido = item.pedido,
-                                        fecha_reg = item.fecha_reg,
-                                        CodeEvent = item.CodeEvent,
-                                        descripcion_evento = item.EventDesc,
-                                        extra = item.EventDesc2
-                                    });
+                                        modelo.tracking.Add(new ViewModelOrdenTracking()
+                                        {
+                                            no_pedido = modelo.orden,
+                                            descripcion_evento = "Orden Recuperada",
+                                        });
+                                    }
+
+                                    foreach (var item in lista_track)
+                                    {
+                                        modelo.tracking.Add(new ViewModelOrdenTracking()
+                                        {
+                                            no_pedido = item.pedido,
+                                            fecha_reg = item.fecha_reg,
+                                            CodeEvent = item.CodeEvent,
+                                            descripcion_evento = item.EventDesc,
+                                            extra = item.EventDesc2
+                                        });
+                                    }
                                 }
                             }
                         }
@@ -3178,7 +3196,7 @@ namespace TorreControl.Controllers
                                 metodo_entrega = "Next day",
                                 numero_guia = string.Empty,
                                 fecha_entrega = null,
-                                estatus = "Espera de conversión",
+                                estatus = "Espera next day",
                                 total_orden = item.ph.total_pedido,
                                 tienda_origen = (item.ti?.store_code.ToString() ?? "") + " - " + (item.ti?.description ?? ""),
                                 tienda_surtido = (item.tio?.store_code.ToString() ?? "") + " - " + (item.tio?.description ?? ""),
