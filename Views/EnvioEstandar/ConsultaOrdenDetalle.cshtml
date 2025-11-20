@@ -50,7 +50,7 @@
             if (Model.metodo_entrega == "Next day" && Model.estatus == "Espera next day")
             {
                 estadosSeguimiento = new List<string>
-                {
+{
                     "Orden Creada",
                     "Espera next day",
                     "Pendiente",
@@ -65,7 +65,7 @@
             {
 
                 estadosSeguimiento = new List<string>
-                {
+{
                     "Pendiente",
                     "Con Guia",
                     "Surtida",
@@ -182,9 +182,23 @@
     {
         var request = HttpContext.Current.Request;
         var hostname = $"{request.Url.Scheme}://{request.Url.Authority}";
-        var orden_original = !string.IsNullOrEmpty(orden) && orden.Length > 0
-            ? "0" + orden.Substring(1)
-            : orden;
+        var orden_original = "0";
+        if (!string.IsNullOrEmpty(orden) && orden.Length > 0)
+        {
+            // Si el canal de venta es whatsapp, volver a poner el 2 del id que esta conformado por ese tipo de ordenes
+            if (Model.metodo_compra == "WhatsApp")
+            {
+                orden_original = "2" + orden.Substring(1);
+            }
+            else
+            {
+                orden_original = "0" + orden.Substring(1);
+            }
+        }
+        else
+        {
+            orden_original = orden;
+        }
         urlOrdenOriginal = $"{hostname}/EnvioEstandar/ConsultaOrdenDetalle?requestId=null&orden={orden_original}&metodo_entrega=express&fecha_orden={fecha_orden_url}";
     }
 
@@ -233,7 +247,7 @@
                     <h3>Seleccionar Paquetería</h3>
                     <div class="carrier-buttons">
                         @if (Model.metodo_entrega == "estándar" || Model.metodo_entrega == "shipping")
-                         {
+                        {
                             foreach (var item in Model.carriers)
                             {
                                 <button type="button" class="btn-carrier" data-carrier-id="@item.CarrierId" onclick="generarGuiaCarrierEspecifico(@Model.requestId,@item.CarrierId)">
@@ -241,7 +255,7 @@
                                     <span>@item.Description</span>
                                 </button>
                             }
-                         }
+                        }
                     </div>
                 </div>
             </div>
@@ -381,9 +395,9 @@
                         <span class="detail-value">@Model.cliente_telefono</span>
                     </div>
                     @* <div class="detail-row">
-                        <span class="detail-label">Membresía:</span>
-                        <span class="detail-value">@Model.membresia</span>
-                    </div> *@
+                            <span class="detail-label">Membresía:</span>
+                            <span class="detail-value">@Model.membresia</span>
+                        </div> *@
                 </div>
             </div>
         </div>
@@ -519,9 +533,9 @@
                     }
 
                     @* @if (Model.metodo_entrega != "pickup")
-                    {
-                        <p><strong>ubicacion:</strong> @Model.tienda_ubicacion</p>
-                    } *@
+                        {
+                            <p><strong>ubicacion:</strong> @Model.tienda_ubicacion</p>
+                        } *@
                 </div>
                 <div class="column" style="gap: 18px; display: grid; padding-right: 5%;">
                     <div class="detail-row">
@@ -727,77 +741,77 @@
 
         @if (Model.origin == "individual")
         {
-        <div class="div5 custom_container">
-            <div class="titulo">
-                <i class='bx bx-scroll'></i>
-                <span>Totales</span>
-            </div>
-            <div class="body-card">
-                <div class="total-item">
-                    <span class="detail-label">Subtotal:</span>
-                    <span class="detail-value">$@((Model?.OrderTotals?.OrderAmountSubTotal ?? 0).ToString(new System.Globalization.CultureInfo("es-MX")))</span>
+            <div class="div5 custom_container">
+                <div class="titulo">
+                    <i class='bx bx-scroll'></i>
+                    <span>Totales</span>
                 </div>
-                <div class="total-item">
-                    <span class="detail-label">Impuestos:</span>
-                    <span class="detail-value">$@((Model?.OrderTotals?.OrderAmountTax ?? 0).ToString(new System.Globalization.CultureInfo("es-MX")))</span>
-                </div>
-                <div class="total-item">
-                    <span class="detail-label">Envío:</span>
-                    <span class="detail-value">$@((Model?.OrderTotals?.OrderAmountShipping ?? 0).ToString(new System.Globalization.CultureInfo("es-MX")))</span>
-                </div>
-                <div class="total-item">
-                    <span class="detail-label">Descuentos:</span>
-                    <span class="detail-value">$@((Model?.OrderTotals?.OrderDiscountDetailsTotal ?? 0).ToString(new System.Globalization.CultureInfo("es-MX")))</span>
-                </div>
-                <hr style="margin-top: 10px; margin-bottom: 10px;" />
-                <div class="total-item total-final">
-                    <strong class="detail-label">Total:</strong>
-                    <strong class="detail-label">$@((Model?.OrderTotals?.OrderAmountTotal ?? 0).ToString(new System.Globalization.CultureInfo("es-MX")))</strong>
-                </div>
-            </div>
-        </div>
-
-        <div class="div6 custom_container">
-            <div class="titulo">
-                <i class='bx bx-message-exclamation'></i>
-                <span>Notificaciones</span>
-            </div>
-            <div class="body-card">
-                <div class="noti-container">
-                    <div class="noti-header">
-                        <div><h5>Fecha</h5></div>
-                        <div><h5>Asunto</h5></div>
-                        <div><h5>Estado</h5></div>
+                <div class="body-card">
+                    <div class="total-item">
+                        <span class="detail-label">Subtotal:</span>
+                        <span class="detail-value">$@((Model?.OrderTotals?.OrderAmountSubTotal ?? 0).ToString(new System.Globalization.CultureInfo("es-MX")))</span>
                     </div>
+                    <div class="total-item">
+                        <span class="detail-label">Impuestos:</span>
+                        <span class="detail-value">$@((Model?.OrderTotals?.OrderAmountTax ?? 0).ToString(new System.Globalization.CultureInfo("es-MX")))</span>
+                    </div>
+                    <div class="total-item">
+                        <span class="detail-label">Envío:</span>
+                        <span class="detail-value">$@((Model?.OrderTotals?.OrderAmountShipping ?? 0).ToString(new System.Globalization.CultureInfo("es-MX")))</span>
+                    </div>
+                    <div class="total-item">
+                        <span class="detail-label">Descuentos:</span>
+                        <span class="detail-value">$@((Model?.OrderTotals?.OrderDiscountDetailsTotal ?? 0).ToString(new System.Globalization.CultureInfo("es-MX")))</span>
+                    </div>
+                    <hr style="margin-top: 10px; margin-bottom: 10px;" />
+                    <div class="total-item total-final">
+                        <strong class="detail-label">Total:</strong>
+                        <strong class="detail-label">$@((Model?.OrderTotals?.OrderAmountTotal ?? 0).ToString(new System.Globalization.CultureInfo("es-MX")))</strong>
+                    </div>
+                </div>
+            </div>
 
-                    <div class="noti-body">
-                        @if (Model?.OrderNotificationsEvents != null && Model.OrderNotificationsEvents.Any())
-                        {
-                            foreach (var reg in Model.OrderNotificationsEvents)
+            <div class="div6 custom_container">
+                <div class="titulo">
+                    <i class='bx bx-message-exclamation'></i>
+                    <span>Notificaciones</span>
+                </div>
+                <div class="body-card">
+                    <div class="noti-container">
+                        <div class="noti-header">
+                            <div><h5>Fecha</h5></div>
+                            <div><h5>Asunto</h5></div>
+                            <div><h5>Estado</h5></div>
+                        </div>
+
+                        <div class="noti-body">
+                            @if (Model?.OrderNotificationsEvents != null && Model.OrderNotificationsEvents.Any())
                             {
-                                <div class="noti-row">
-                                    <div>
-                                        <p class="pnoti">
-                                            @((reg?.ParsedOrderNotificationDate.HasValue == true) ? reg.ParsedOrderNotificationDate.Value.ToString("yyyy-MM-dd HH:mm") : "N/A")
-                                        </p>
+                                foreach (var reg in Model.OrderNotificationsEvents)
+                                {
+                                    <div class="noti-row">
+                                        <div>
+                                            <p class="pnoti">
+                                                @((reg?.ParsedOrderNotificationDate.HasValue == true) ? reg.ParsedOrderNotificationDate.Value.ToString("yyyy-MM-dd HH:mm") : "N/A")
+                                            </p>
+                                        </div>
+                                        <div><p class="pnoti">@((reg?.OrderNotificationEventSubject) ?? "N/A")</p></div>
+                                        <div><p class="pnoti">@((reg?.OrderNotificationEventType) ?? "N/A")</p></div>
                                     </div>
-                                    <div><p class="pnoti">@((reg?.OrderNotificationEventSubject) ?? "N/A")</p></div>
-                                    <div><p class="pnoti">@((reg?.OrderNotificationEventType) ?? "N/A")</p></div>
+                                }
+                            }
+                            else
+                            {
+                                <div class="noti-row empty-row">
+                                    <div></div>
+                                    <div><p class="pnoti">Sin notificaciones</p></div>
+                                    <div></div>
                                 </div>
                             }
-                        }
-                        else
-                        {
-                            <div class="noti-row empty-row">
-                                <div></div>
-                                <div><p class="pnoti">Sin notificaciones</p></div>
-                                <div></div>
-                            </div>
-                        }
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
         }
     </div>
 </div>
