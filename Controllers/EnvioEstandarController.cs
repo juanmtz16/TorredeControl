@@ -1304,445 +1304,224 @@ namespace TorreControl.Controllers
                     }
                 }
 
-                // Call UpdateModel and let it do it's magic.
                 if (modelo != null)
                 {
+                    var dataClickAndCoollect = await getDataClickAndCollect(modelo);
+
                     //UpdateModel(modelo);
                     if (modelo.metodo_entrega == "express" || modelo.metodo_entrega == "Next day")
                     {
-
-                        using (var db = new iRouteEntities())
-                        using (var dbEOM = new EOMNotifyEntities())
+                        if (modelo.estatus == "Pendiente" || modelo.estatus == "Espera next day")
                         {
-                            var id_tienda = Int32.Parse(modelo.id_tienda_surtido);
-                            if (modelo.estatus == "Espera next day" && modelo.metodo_entrega == "Next day")
+                            using (var db = new iRouteEntities())
+                            using (var dbEOM = new EOMNotifyEntities())
                             {
-                                var productos = (
-                                from pd in db.PedidoDetail_Alterno
-                                join inv in db.Inventario on pd.sku equals inv.sku
-                                where (pd.no_pedido == modelo.orden && inv.store == id_tienda)
-                                select new ViewModelOrdenProduct
+                                var id_tienda = Int32.Parse(modelo.id_tienda_surtido);
+                                if (modelo.estatus == "Espera next day")
                                 {
-                                    sku = pd.sku,
-                                    descripcion = db.Producto.Where(w => w.sku == pd.sku).Select(s => s.description).FirstOrDefault(),
-                                    qttyOrdered = (int)pd.cantidad,
-                                    // qttySupply = (dbEOM.EOMNotification_Detail.Where(w=> w.order_number == modelo.orden && w.item_status_id == "15" && w.sku==pd.sku ).ToList()).Sum(x => x.quantity),
-                                    es_UTF = "0",
-                                    inventario_disponible = (int)inv.balance,
-                                    item_price = (Decimal)pd.precio,
-                                    item_total = (Decimal)pd.precio * (int)pd.cantidad
-                                }).ToList();
-
-                                if (productos != null)
-                                {
-                                    foreach (var item in productos)
+                                    var productos = (
+                                    from pd in db.PedidoDetail_Alterno
+                                    join inv in db.Inventario on pd.sku equals inv.sku
+                                    where (pd.no_pedido == modelo.orden && inv.store == id_tienda)
+                                    select new ViewModelOrdenProduct
                                     {
-                                        modelo.products = new List<ViewModelOrdenProduct>();
-                                        ViewModelOrdenProduct vmprod = new ViewModelOrdenProduct();
-                                        vmprod.sku = item.sku;
-                                        vmprod.descripcion = item.descripcion;
-                                        vmprod.qttyOrdered = item.qttyOrdered;
-                                        vmprod.qttySupply = (dbEOM.EOMNotification_Detail.Where(w => w.order_number == modelo.orden && w.item_status_id == "15" && w.sku == item.sku).ToList()).Sum(x => x.quantity);
-                                        vmprod.item_status = dbEOM.EOMNotification_Detail
-                                                                .Where(w => w.order_number == modelo.orden && w.sku == item.sku)
-                                                                .OrderByDescending(x => x.fecha_creacion)
-                                                                .Select(x => x.item_status_description)
-                                                                .FirstOrDefault();
-                                        vmprod.es_UTF = item.es_UTF;
-                                        vmprod.inventario_disponible = item.inventario_disponible;
-                                        vmprod.item_price = Math.Round(item.item_price, 2);
-                                        vmprod.item_total = Math.Round(item.item_total, 2);
-                                        modelo.products.Add(vmprod);
+                                        sku = pd.sku,
+                                        descripcion = db.Producto.Where(w => w.sku == pd.sku).Select(s => s.description).FirstOrDefault(),
+                                        qttyOrdered = (int)pd.cantidad,
+                                        // qttySupply = (dbEOM.EOMNotification_Detail.Where(w=> w.order_number == modelo.orden && w.item_status_id == "15" && w.sku==pd.sku ).ToList()).Sum(x => x.quantity),
+                                        es_UTF = "0",
+                                        inventario_disponible = (int)inv.balance,
+                                        item_price = (Decimal)pd.precio,
+                                        item_total = (Decimal)pd.precio * (int)pd.cantidad
+                                    }).ToList();
+
+                                    if (productos != null)
+                                    {
+                                        foreach (var item in productos)
+                                        {
+                                            modelo.products = new List<ViewModelOrdenProduct>();
+                                            ViewModelOrdenProduct vmprod = new ViewModelOrdenProduct();
+                                            vmprod.sku = item.sku;
+                                            vmprod.descripcion = item.descripcion;
+                                            vmprod.qttyOrdered = item.qttyOrdered;
+                                            vmprod.qttySupply = (dbEOM.EOMNotification_Detail.Where(w => w.order_number == modelo.orden && w.item_status_id == "15" && w.sku == item.sku).ToList()).Sum(x => x.quantity);
+                                            vmprod.item_status = dbEOM.EOMNotification_Detail
+                                                                    .Where(w => w.order_number == modelo.orden && w.sku == item.sku)
+                                                                    .OrderByDescending(x => x.fecha_creacion)
+                                                                    .Select(x => x.item_status_description)
+                                                                    .FirstOrDefault();
+                                            vmprod.es_UTF = item.es_UTF;
+                                            vmprod.inventario_disponible = item.inventario_disponible;
+                                            vmprod.item_price = Math.Round(item.item_price, 2);
+                                            vmprod.item_total = Math.Round(item.item_total, 2);
+                                            modelo.products.Add(vmprod);
+                                        }
                                     }
                                 }
+                                else
+                                {
+                                    var productos = (
+                                    from pd in db.PedidoDetail
+                                    join inv in db.Inventario on pd.sku equals inv.sku
+                                    where (pd.no_pedido == modelo.orden && inv.store == id_tienda)
+                                    select new ViewModelOrdenProduct
+                                    {
+                                        sku = pd.sku,
+                                        descripcion = db.Producto.Where(w => w.sku == pd.sku).Select(s => s.description).FirstOrDefault(),
+                                        qttyOrdered = (int)pd.cantidad,
+                                        // qttySupply = (dbEOM.EOMNotification_Detail.Where(w=> w.order_number == modelo.orden && w.item_status_id == "15" && w.sku==pd.sku ).ToList()).Sum(x => x.quantity),
+                                        es_UTF = "0",
+                                        inventario_disponible = (int)inv.balance,
+                                        item_price = (Decimal)pd.precio,
+                                        item_total = (Decimal)pd.precio * (int)pd.cantidad
+                                    }).ToList();
+
+                                    if (productos != null)
+                                    {
+                                        foreach (var item in productos)
+                                        {
+                                            modelo.products = new List<ViewModelOrdenProduct>();
+                                            ViewModelOrdenProduct vmprod = new ViewModelOrdenProduct();
+                                            vmprod.sku = item.sku;
+                                            vmprod.descripcion = item.descripcion;
+                                            vmprod.qttyOrdered = item.qttyOrdered;
+                                            vmprod.qttySupply = (dbEOM.EOMNotification_Detail.Where(w => w.order_number == modelo.orden && w.item_status_id == "15" && w.sku == item.sku).ToList()).Sum(x => x.quantity);
+                                            vmprod.item_status = dbEOM.EOMNotification_Detail
+                                                                    .Where(w => w.order_number == modelo.orden && w.sku == item.sku)
+                                                                    .OrderByDescending(x => x.fecha_creacion)
+                                                                    .Select(x => x.item_status_description)
+                                                                    .FirstOrDefault();
+                                            vmprod.es_UTF = item.es_UTF;
+                                            vmprod.inventario_disponible = item.inventario_disponible;
+                                            vmprod.item_price = Math.Round(item.item_price, 2);
+                                            vmprod.item_total = Math.Round(item.item_total, 2);
+                                            modelo.products.Add(vmprod);
+                                        }
+                                    }
+
+                                }
+
+                            }
+
+                            //Consultar tracking
+                            if (modelo.estatus == "Espera next day" && modelo.metodo_entrega == "Next day")
+                            {
+                                modelo.tracking = new List<ViewModelOrdenTracking>();
+
+                                modelo.tracking.Add(new ViewModelOrdenTracking()
+                                {
+                                    no_pedido = modelo.orden,
+                                    descripcion_evento = "Orden Creada",
+                                });
+                                modelo.tracking.Add(new ViewModelOrdenTracking()
+                                {
+                                    no_pedido = modelo.orden,
+                                    descripcion_evento = "Espera next day",
+                                });
                             }
                             else
                             {
-                                var productos = (
-                                from pd in db.PedidoDetail
-                                join inv in db.Inventario on pd.sku equals inv.sku
-                                where (pd.no_pedido == modelo.orden && inv.store == id_tienda)
-                                select new ViewModelOrdenProduct
+                                using (var db = new iPickEntities())
                                 {
-                                    sku = pd.sku,
-                                    descripcion = db.Producto.Where(w => w.sku == pd.sku).Select(s => s.description).FirstOrDefault(),
-                                    qttyOrdered = (int)pd.cantidad,
-                                    // qttySupply = (dbEOM.EOMNotification_Detail.Where(w=> w.order_number == modelo.orden && w.item_status_id == "15" && w.sku==pd.sku ).ToList()).Sum(x => x.quantity),
-                                    es_UTF = "0",
-                                    inventario_disponible = (int)inv.balance,
-                                    item_price = (Decimal)pd.precio,
-                                    item_total = (Decimal)pd.precio * (int)pd.cantidad
-                                }).ToList();
+                                    var lista_track = db.getEOMSupplyHistory(modelo.orden).ToList();
 
-                                if (productos != null)
-                                {
-                                    foreach (var item in productos)
+                                    if (lista_track != null)
                                     {
-                                        modelo.products = new List<ViewModelOrdenProduct>();
-                                        ViewModelOrdenProduct vmprod = new ViewModelOrdenProduct();
-                                        vmprod.sku = item.sku;
-                                        vmprod.descripcion = item.descripcion;
-                                        vmprod.qttyOrdered = item.qttyOrdered;
-                                        vmprod.qttySupply = (dbEOM.EOMNotification_Detail.Where(w => w.order_number == modelo.orden && w.item_status_id == "15" && w.sku == item.sku).ToList()).Sum(x => x.quantity);
-                                        vmprod.item_status = dbEOM.EOMNotification_Detail
-                                                                .Where(w => w.order_number == modelo.orden && w.sku == item.sku)
-                                                                .OrderByDescending(x => x.fecha_creacion)
-                                                                .Select(x => x.item_status_description)
-                                                                .FirstOrDefault();
-                                        vmprod.es_UTF = item.es_UTF;
-                                        vmprod.inventario_disponible = item.inventario_disponible;
-                                        vmprod.item_price = Math.Round(item.item_price, 2);
-                                        vmprod.item_total = Math.Round(item.item_total, 2);
-                                        modelo.products.Add(vmprod);
+                                        modelo.tracking = new List<ViewModelOrdenTracking>();
+
+                                        if (modelo.recuperado)
+                                        {
+                                            modelo.tracking.Add(new ViewModelOrdenTracking()
+                                            {
+                                                no_pedido = modelo.orden,
+                                                descripcion_evento = "Orden Recuperada",
+                                            });
+                                        }
+
+                                        foreach (var item in lista_track)
+                                        {
+                                            modelo.tracking.Add(new ViewModelOrdenTracking()
+                                            {
+                                                no_pedido = item.pedido,
+                                                fecha_reg = item.fecha_reg,
+                                                CodeEvent = item.CodeEvent,
+                                                descripcion_evento = item.EventDesc,
+                                                extra = item.EventDesc2
+                                            });
+                                        }
                                     }
                                 }
-
                             }
-
+                        }
+                        else
+                        {
+                            await AsignarProductos(modelo, dataClickAndCoollect);
+                            AsignarTracking(modelo, dataClickAndCoollect);
                         }
 
-                        //Consultar tracking
-                        if (modelo.estatus == "Espera next day" && modelo.metodo_entrega == "Next day")
+                    }
+                    if (modelo.metodo_entrega == "shipping" ||
+                        modelo.metodo_entrega == "pickup" ||
+                        modelo.estatus == "Unable to Fulfill")
+                    {
+                        await AsignarProductos(modelo, dataClickAndCoollect);
+                        AsignarTracking(modelo, dataClickAndCoollect);
+                        if (modelo.metodo_entrega == "shipping")
+                        {
+                            //Consulta Carriers disponibles 
+                            using (var db = new iPickEntities())
+                            {
+                                var supplyid = db.SupplyOrder.Where(w => w.RequestId == modelo.requestId).Select(s => s.Id).FirstOrDefault();
+                                var lista_carriers = CarrierService.GetAllCarrierPriority(supplyid, (int)modelo.requestId);
+
+                                if (lista_carriers != null)
+                                {
+                                    modelo.carriers = new List<ViewModelOrdenCarriers>();
+
+                                    foreach (var item in lista_carriers)
+                                    {
+                                        var data_carrier = db.CarriersCatalog.Where(w => w.Id == item.CarrierId).FirstOrDefault();
+                                        if (data_carrier != null)
+                                        {
+                                            modelo.carriers.Add(new ViewModelOrdenCarriers()
+                                            {
+                                                CarrierId = item.CarrierId,
+                                                Description = data_carrier.ShortName,
+                                                Logo = $"logo_{data_carrier.ShortName}"
+
+                                            });
+                                        }
+
+                                    }
+                                }
+                            }
+                        }
+                        if (modelo.estatus == "Unable to Fulfill")
                         {
                             modelo.tracking = new List<ViewModelOrdenTracking>();
-
                             modelo.tracking.Add(new ViewModelOrdenTracking()
                             {
                                 no_pedido = modelo.orden,
                                 descripcion_evento = "Orden Creada",
-                            });
-                            modelo.tracking.Add(new ViewModelOrdenTracking()
-                            {
-                                no_pedido = modelo.orden,
-                                descripcion_evento = "Espera next day",
+                                fecha_reg = modelo.fecha_orden
                             });
                         }
-                        else
-                        {
-                            using (var db = new iPickEntities())
-                            {
-                                var lista_track = db.getEOMSupplyHistory(modelo.orden).ToList();
-
-                                if (lista_track != null)
-                                {
-                                    modelo.tracking = new List<ViewModelOrdenTracking>();
-
-                                    if (modelo.recuperado)
-                                    {
-                                        modelo.tracking.Add(new ViewModelOrdenTracking()
-                                        {
-                                            no_pedido = modelo.orden,
-                                            descripcion_evento = "Orden Recuperada",
-                                        });
-                                    }
-
-                                    foreach (var item in lista_track)
-                                    {
-                                        modelo.tracking.Add(new ViewModelOrdenTracking()
-                                        {
-                                            no_pedido = item.pedido,
-                                            fecha_reg = item.fecha_reg,
-                                            CodeEvent = item.CodeEvent,
-                                            descripcion_evento = item.EventDesc,
-                                            extra = item.EventDesc2
-                                        });
-                                    }
-                                }
-                            }
-                        }
-
-
-                    }
-                    else if (modelo.metodo_entrega == "shipping")
-                    {
-                        try
-                        {
-                            // Consultar productos
-                            modelo.products = new List<ViewModelOrdenProduct>();
-                            string query = String.Format(@"
-                                SELECT
-                                    so.ID, SOD.sku, VI.descripcion, SOD.ToSendQtty AS RequestQtty, SOD.SuppliedQtty AS SuppliedQtty,
-                                    INV.balance, SOD.Price AS item_price, (SOD.Price * SOD.ToSendQtty) AS item_total
-                                FROM SupplyOrderDetail SOD
-                                INNER JOIN SupplyOrder SO ON SO.Id=SOD.SupplyOrderId
-                                INNER JOIN VIEW_IPICK_PRODUCTOS VI ON VI.sku=SOD.sku
-                                INNER JOIN Request R ON R.Id = SO.RequestId
-                                INNER JOIN [BDPROSCSQL01\MSSQLINTERNA].[iRoute].dbo.Inventario INV on INV.sku=SOD.sku
-                                WHERE SUBSTRING(SO.ExternalOrderId,CHARINDEX('|', SO.ExternalOrderId) + 1,100) = '{0}' and inv.store='{1}'
-                                GROUP BY so.ID, SOD.sku,VI.descripcion,SOD.ToSendQtty,SOD.SuppliedQtty,INV.balance, SOD.Price
-                                ", modelo.orden, modelo.id_tienda_surtido, null, null);
-                            conn = new SqlConnection(ConfigurationManager.ConnectionStrings["IPickConnection"].ConnectionString);
-                            DataTable dt = new DataTable();
-                            SqlDataAdapter cmd = null;
-                            SqlDataReader dr = null;
-                            try
-                            {
-
-                                cmd = new SqlDataAdapter(query, conn);
-                                cmd.SelectCommand.CommandType = CommandType.Text;
-                                cmd.SelectCommand.CommandTimeout = 120;
-                                conn.Open();
-                                dr = cmd.SelectCommand.ExecuteReader();
-                                while (dr.Read())
-                                {
-
-                                    using (var db = new EOMNotifyEntities())
-                                    {
-                                        var valor_sku = dr.GetValue(1).ToString();
-
-                                        modelo.products.Add(new ViewModelOrdenProduct()
-                                        {
-                                            sku = dr.GetValue(1).ToString(),
-                                            descripcion = dr.GetValue(2).ToString(),
-                                            qttyOrdered = (int?)dr.GetValue(3),
-                                            qttySupply = (int?)dr.GetValue(4),
-                                            es_UTF = db.EOMNotification_Detail.Where(w => w.order_number == modelo.orden && w.item_status_id == "40" && w.sku == valor_sku).Select(s => s.item_status_id).FirstOrDefault(),
-                                            item_status = db.EOMNotification_Detail
-                                                            .Where(w => w.order_number == modelo.orden && w.sku == valor_sku)
-                                                            .OrderByDescending(x => x.fecha_creacion)
-                                                            .Select(x => x.item_status_description).FirstOrDefault(),
-                                            inventario_disponible = (int?)dr.GetValue(5),
-                                            item_price = (Decimal)dr.GetValue(6),
-                                            item_total = (Decimal)dr.GetValue(7)
-                                        });
-                                    }
-
-                                    //ViewModelOrdenProduct producto = new ViewModelOrdenProduct();
-                                    //producto.sku = dr.GetValue(1).ToString();
-                                    //producto.descripcion = dr.GetValue(2).ToString();
-                                    //producto.qttyOrdered = (int?)dr.GetValue(4);
-                                    //producto.inventario_disponible = (int?)dr.GetValue(5);
-
-                                    //modelo.products.Add(producto);
-                                }
-                            }
-                            catch (Exception ex)
-                            {
-                                throw ex;
-                            }
-                            finally
-                            {
-                                conn.Close();
-                                conn.Dispose();
-                                cmd.Dispose();
-                            }
-                        }
-                        catch (Exception ex)
-                        {
-                            System.Diagnostics.Debug.WriteLine("Error " + ex);
-                        }
-
-                        //Consultar tracking
-                        using (var db = new iPickEntities())
-                        {
-                            var lista_track = db.getEOMSupplyHistory(modelo.orden).ToList();
-
-                            if (lista_track != null)
-                            {
-                                modelo.tracking = new List<ViewModelOrdenTracking>();
-
-                                if (modelo.recuperado)
-                                {
-                                    modelo.tracking.Add(new ViewModelOrdenTracking()
-                                    {
-                                        no_pedido = modelo.orden,
-                                        descripcion_evento = "Orden Recuperada",
-                                    });
-                                }
-
-                                foreach (var item in lista_track)
-                                {
-                                    modelo.tracking.Add(new ViewModelOrdenTracking()
-                                    {
-                                        no_pedido = item.pedido,
-                                        fecha_reg = item.fecha_reg,
-                                        CodeEvent = item.CodeEvent,
-                                        descripcion_evento = item.EventDesc,
-                                        extra = item.EventDesc2
-                                    });
-                                }
-                            }
-                        }
-
-
-                        //Consulta Carriers disponibles 
-                        using (var db = new iPickEntities())
-                        {
-                            var supplyid = db.SupplyOrder.Where(w => w.RequestId == modelo.requestId).Select(s => s.Id).FirstOrDefault();
-                            var lista_carriers = CarrierService.GetAllCarrierPriority(supplyid, (int)modelo.requestId);
-
-                            if (lista_carriers != null)
-                            {
-                                modelo.carriers = new List<ViewModelOrdenCarriers>();
-
-                                foreach (var item in lista_carriers)
-                                {
-                                    var data_carrier = db.CarriersCatalog.Where(w => w.Id == item.CarrierId).FirstOrDefault();
-                                    if (data_carrier != null)
-                                    {
-                                        modelo.carriers.Add(new ViewModelOrdenCarriers()
-                                        {
-                                            CarrierId = item.CarrierId,
-                                            Description = data_carrier.ShortName,
-                                            Logo = $"logo_{data_carrier.ShortName}"
-
-                                        });
-                                    }
-
-                                }
-                            }
-                        }
-
-                    }
-                    else if (modelo.metodo_entrega == "pickup")
-                    {
-                        //llamada json
-                        string URLBase = fuseApiHost;
-                        string endpoint = "/cxf/clickandcollect/orders/api/v1/order?orderNumber=";
-                        string user = basicUser;
-                        string password = basicPassword;
-                        ClickAndCollectOrderResult clickandcollectResponse = new ClickAndCollectOrderResult();
-
-                        using (var client = new HttpClient())
-                        {
-                            client.BaseAddress = new Uri(URLBase);
-                            client.DefaultRequestHeaders.Clear();
-                            client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-                            //client.DefaultRequestHeaders.Add("Authorization", password);
-                            // Encode the username and password
-                            string authInfo = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{user}:{password}"));
-
-                            // Add the Authorization header
-                            client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Basic", authInfo);
-
-                            //client.DefaultRequestHeaders.Authorization = new BasicAuthenticationHeaderValue("username", "password");
-                            var contenidoRequest = new StringContent("", Encoding.UTF8, "application/json");
-
-                            HttpResponseMessage Res = client.GetAsync(URLBase + endpoint + modelo.orden + "&email=" + modelo.cliente_correo).GetAwaiter().GetResult();
-                            string d = Res.Content.ReadAsStringAsync().Result;
-                            string response = string.Empty;
-
-                            if (Res.IsSuccessStatusCode)
-                            {
-                                response = Res.Content.ReadAsStringAsync().Result;
-                                clickandcollectResponse = JsonConvert.DeserializeObject<ClickAndCollectOrderResult>(response);
-                            }
-                            else
-                            {
-                                //lognet.Error(String.Format("No fue posible obetner el seguimiento de guias Moova - request: \"{1}\"  - response: \"{2}\" - statusCode: \"{3}\" ", URLBase + endpoint + itemOrder.ShipmentIdentificationNumber + "?appId=" + appId, d, Res.StatusCode));
-                                //var result = email.SendErrorLogNotification(email.ErrorLogNotificationTemplate(string.Empty, this.GetType().Name, "- statusCode: " + Res.StatusCode.ToString(), "- request: " + URLBase + endpoint + itemOrder.ShipmentIdentificationNumber + "?appId=" + appId + " - response: " + d));
-                            }
-
-                            if (clickandcollectResponse.OrderDetails.OrderExternalOrderID != null)
-                            {
-                                //productos
-                                if (clickandcollectResponse.OrderItems != null)
-                                {
-
-                                    var arr = clickandcollectResponse.OrderItems.Select(s => s.ProductPartNo).ToArray();
-                                    using (var db = new iRouteEntities())
-                                    {
-                                        var tienda = Int32.Parse(modelo.id_tienda_surtido);
-                                        var productos = db.Inventario.Where(w => w.store == tienda && arr.Contains(w.sku)).ToList();
-
-                                        if (productos != null && productos.Count > 0)
-                                        {
-                                            modelo.products = new List<ViewModelOrdenProduct>();
-                                            foreach (var item in productos)
-                                            {
-                                                ViewModelOrdenProduct vmprod = new ViewModelOrdenProduct();
-                                                vmprod.sku = item.sku;
-                                                vmprod.descripcion = clickandcollectResponse.OrderItems.Where(w => w.ProductPartNo == item.sku).Select(s => s.ProductCode).FirstOrDefault();
-                                                vmprod.qttyOrdered = Int32.Parse(clickandcollectResponse.OrderItems.Where(w => w.ProductPartNo == item.sku).Select(s => s.ItemQuantity).FirstOrDefault());
-                                                vmprod.qttySupply = Int32.Parse(clickandcollectResponse.OrderItems.Where(w => w.ProductPartNo == item.sku).Select(s => s.ItemQuantity).FirstOrDefault());
-                                                vmprod.item_status = clickandcollectResponse.OrderItems.Where(w => w.ProductPartNo == item.sku).Select(s => s.ItemStatus).FirstOrDefault();
-                                                vmprod.inventario_disponible = item.balance;
-                                                vmprod.item_price = Decimal.Parse(clickandcollectResponse.OrderItems.Where(w => w.ProductPartNo == item.sku).Select(s => s.ItemPrice).FirstOrDefault());
-                                                vmprod.item_total = Decimal.Parse(clickandcollectResponse.OrderItems.Where(w => w.ProductPartNo == item.sku).Select(s => s.ItemTotal).FirstOrDefault());
-                                                modelo.products.Add(vmprod);
-                                            }
-                                        }
-                                    }
-                                }
-
-                                //tracking
-                                if (clickandcollectResponse.OrderSupplierEvents != null)
-                                {
-                                    modelo.tracking = new List<ViewModelOrdenTracking>();
-                                    foreach (var item in clickandcollectResponse.OrderSupplierEvents)
-                                    {
-                                        modelo.tracking.Add(new ViewModelOrdenTracking()
-                                        {
-                                            no_pedido = item.OrderID,
-                                            fecha_reg = DateTime.Parse(item.EventDate),
-                                            CodeEvent = item.EventCode,
-                                            descripcion_evento = item.EventDesc1,
-                                            extra = item.EventDesc2
-                                        });
-                                    }
-
-                                }
-
-                            }
-                        }
-
-
-                    }
-                    else if (modelo.estatus == "Unable to Fulfill")
-                    {
-                        using (var dbEOM = new EOMNotifyEntities())
-                        using (var db = new iRouteEntities())
-                        {
-                            modelo.products = new List<ViewModelOrdenProduct>();
-
-                            var products = dbEOM.EOMNotification_Detail.Where(x => x.order_number == modelo.orden).ToList();
-                            if (products != null)
-                            {
-                                foreach (var item in products)
-                                {
-                                    var description = db.Producto.Where(w => w.sku == item.sku).Select(s => s.description).FirstOrDefault();
-                                    modelo.products.Add(new ViewModelOrdenProduct()
-                                    {
-                                        sku = item.sku,
-                                        descripcion = description,
-                                        qttyOrdered = item.quantity,
-                                        qttySupply = 0,
-                                        item_status = item.item_status_description,
-                                        inventario_disponible = 0,
-                                        item_price = (Decimal)item.item_price,
-                                        item_total = (Decimal)item.item_price * (int)item.quantity
-                                    });
-                                }
-                            }
-                        }
-
-                        modelo.tracking = new List<ViewModelOrdenTracking>();
-                        modelo.tracking.Add(new ViewModelOrdenTracking()
-                        {
-                            no_pedido = modelo.orden,
-                            descripcion_evento = "Orden Creada",
-                            fecha_reg = modelo.fecha_orden
-                        });
-
                     }
 
                     // Integrar los totales y notificaciones dependiendo la ruta
                     if (Result.origin == "individual")
                     {
                         modelo.origin = Result.origin;
-                        modelo = await IntegracionDataTotalesNotificaciones(modelo);
+                        modelo = await IntegracionDataTotalesNotificaciones(modelo, dataClickAndCoollect);
                     }
                 }
-
-                using (var db = new iRouteEntities())
+                else
                 {
-                    var procesStatus = new List<SelectListItem>();
-                    var lista_estatus = db.SLA_Status.Where(e => e.active == 1).DefaultIfEmpty().ToList();
-                    foreach (var item in lista_estatus)
+                    var dataMagento = await getDataMagento(Result.orden);
+                    if (dataMagento != null)
                     {
-                        procesStatus.Add(new SelectListItem { Value = item.id.ToString(), Text = item.textContent });
+                        modelo = await MapearDatosMagentoAOrdenes(dataMagento);
                     }
-                    ViewData["procesStatus"] = procesStatus;
                 }
 
                 return View(modelo);
@@ -1754,9 +1533,202 @@ namespace TorreControl.Controllers
             }
         }
 
-        private async Task<ViewModelOrdenes> IntegracionDataTotalesNotificaciones(ViewModelOrdenes modelo)
+        // Obtiene datos de la API clickandcollect
+        private async Task<VMapi> getDataClickAndCollect(ViewModelOrdenes modelo)
         {
-            VMapi orderData = null;
+            try
+            {
+                VMapi orderData = null;
+
+                var url = $"{fuseApiHost}/cxf/clickandcollect/orders/api/v1/order?orderNumber={modelo.orden}&email={modelo.cliente_correo}";
+
+                if (!_httpClient.DefaultRequestHeaders.Contains("Authorization"))
+                {
+                    var byteArray = Convert.ToBase64String(ASCIIEncoding.ASCII.GetBytes(string.Format("{0}:{1}", basicUser, basicPassword)));
+                    _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Basic", byteArray);
+                }
+
+                HttpResponseMessage response;
+                response = await _httpClient.GetAsync(url);
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    // No romper el flujo; devolver el modelo nulo
+                    ViewBag.Error = "Error al obtener los datos del API clickandcollect.";
+                    return orderData;
+                }
+
+                var jsonResponse = await response.Content.ReadAsStringAsync();
+                try
+                {
+                    orderData = JsonConvert.DeserializeObject<VMapi>(jsonResponse);
+                }
+                catch
+                {
+                    // Deserialización fallida => devolver modelo original
+                    return null;
+                }
+
+                return orderData;
+
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine("Error en getDataClickAndCollect: " + ex.Message);
+                throw;
+            }
+        }
+
+        // Obtiene datos de la API Magento
+        private async Task<VMOrderMagento> getDataMagento(string orden)
+        {
+            try
+            {
+                VMOrderMagento remoteModel = null;
+
+                var client = new HttpClient();
+                var token = WebConfigurationManager.AppSettings["GNC_REST_Token"]?.ToString();
+                if (!string.IsNullOrEmpty(token))
+                    client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
+                var urlOrder = WebConfigurationManager.AppSettings["GNC_REST"]?.ToString();
+                if (string.IsNullOrEmpty(urlOrder))
+                {
+                    System.Diagnostics.Debug.WriteLine("getDataMagento: URL de la API no configurada.");
+                    return null;
+                }
+
+                HttpResponseMessage response;
+                response = await client.GetAsync($"{urlOrder}/{orden}");
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    ViewBag.Error = "Error al obtener los datos del API clickandcollect.";
+                    return remoteModel;
+                }
+
+                var jsonResponse = await response.Content.ReadAsStringAsync();
+
+                try
+                {
+                    remoteModel = JsonConvert.DeserializeObject<VMOrderMagento>(jsonResponse);
+                }
+                catch
+                {
+                    return null;
+                }
+
+                return remoteModel;
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine("Error en getDataMagento: " + ex.Message);
+                throw;
+            }
+        }
+
+        private async Task AsignarProductos(ViewModelOrdenes modelo, VMapi orderData)
+        {
+            if (orderData?.OrderItems == null || !orderData.OrderItems.Any())
+                return;
+
+            int tienda = 0;
+            bool tiendaValida = false;
+
+            // Intentar parsear id_tienda_surtido de forma segura
+            if (!string.IsNullOrEmpty(modelo.id_tienda_surtido))
+            {
+                if (int.TryParse(modelo.id_tienda_surtido, out tienda))
+                {
+                    tiendaValida = true;
+                }
+            }
+
+            // Si no se pudo parsear id_tienda_surtido, intentar extraer desde tienda_surtido
+            if (!tiendaValida && !string.IsNullOrEmpty(modelo.tienda_surtido))
+            {
+                var parts = modelo.tienda_surtido.Split('-');
+                if (parts.Length > 0 && int.TryParse(parts[0].Trim(), out tienda))
+                {
+                    tiendaValida = true;
+                }
+            }
+
+            // Validar si tenemos una tienda válida para consultar inventario
+            if (!tiendaValida)
+            {
+                System.Diagnostics.Debug.WriteLine($"AsignarProductos: No se pudo obtener id_tienda válido. id_tienda_surtido: '{modelo.id_tienda_surtido}', tienda_surtido: '{modelo.tienda_surtido}'. Se listarán productos sin inventario.");
+            }
+
+            var skus = orderData.OrderItems.Select(s => s.ProductPartNo).ToArray();
+            List<dynamic> inventario = new List<dynamic>();
+
+            // Solo consultar inventario si tenemos una tienda válida
+            if (tiendaValida)
+            {
+                try
+                {
+                    using (var db = new iRouteEntities())
+                    {
+                        inventario = db.Inventario
+                            .Where(w => w.store == tienda && skus.Contains(w.sku))
+                            .ToList<dynamic>();
+                    }
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine($"AsignarProductos: Error al consultar inventario: {ex.Message}");
+                    // Continuar sin inventario
+                }
+            }
+
+            // Listar productos con o sin inventario
+            modelo.products = new List<ViewModelOrdenProduct>();
+
+            foreach (var item in orderData.OrderItems)
+            {
+                var inv = tiendaValida && inventario.Any()
+                    ? inventario.FirstOrDefault(i => i.sku == item.ProductPartNo)
+                    : null;
+
+                modelo.products.Add(new ViewModelOrdenProduct
+                {
+                    sku = item.ProductPartNo,
+                    descripcion = item.ProductCode,
+                    qttyOrdered = item.ItemQuantity,
+                    qttySupply = item.ItemQuantity,
+                    item_status = item.ItemStatus,
+                    inventario_disponible = inv?.balance ?? 0, // 0 si no hay inventario
+                    item_price = item.ItemPrice,
+                    item_total = item.ItemTotal
+                });
+            }
+
+            System.Diagnostics.Debug.WriteLine($"AsignarProductos: Se listaron {modelo.products.Count} productos. Inventario consultado: {tiendaValida}");
+        }
+
+        private void AsignarTracking(ViewModelOrdenes modelo, VMapi orderData)
+        {
+            if (orderData.OrderSupplierEvents == null || !orderData.OrderSupplierEvents.Any())
+                return;
+
+            modelo.tracking = new List<ViewModelOrdenTracking>();
+
+            foreach (var evt in orderData.OrderSupplierEvents)
+            {
+                modelo.tracking.Add(new ViewModelOrdenTracking
+                {
+                    no_pedido = evt.OrderID,
+                    fecha_reg = evt.ParsedEventDate,
+                    CodeEvent = evt.EventCode,
+                    descripcion_evento = evt.EventDesc1,
+                    extra = evt.EventDesc2
+                });
+            }
+        }
+
+        private async Task<ViewModelOrdenes> IntegracionDataTotalesNotificaciones(ViewModelOrdenes modelo, VMapi orderData)
+        {
 
             if (modelo == null)
                 return null;
@@ -1818,42 +1790,6 @@ namespace TorreControl.Controllers
                 // Branch ClickAndCollect / other
                 else
                 {
-                    var url = $"{fuseApiHost}/cxf/clickandcollect/orders/api/v1/order?orderNumber={modelo.orden}&email={modelo.cliente_correo}";
-
-                    if (!_httpClient.DefaultRequestHeaders.Contains("Authorization"))
-                    {
-                        var byteArray = Convert.ToBase64String(ASCIIEncoding.ASCII.GetBytes(string.Format("{0}:{1}", basicUser, basicPassword)));
-                        _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Basic", byteArray);
-                    }
-
-                    HttpResponseMessage response;
-                    try
-                    {
-                        response = await _httpClient.GetAsync(url);
-                    }
-                    catch
-                    {
-                        // Devolver el modelo original si falla la llamada HTTP
-                        return modelo;
-                    }
-
-                    if (!response.IsSuccessStatusCode)
-                    {
-                        // No romper el flujo; devolver el modelo tal cual
-                        ViewBag.Error = "Error al obtener los datos de la API.";
-                        return modelo;
-                    }
-
-                    var jsonResponse = await response.Content.ReadAsStringAsync();
-                    try
-                    {
-                        orderData = JsonConvert.DeserializeObject<VMapi>(jsonResponse);
-                    }
-                    catch
-                    {
-                        // Deserialización fallida => devolver modelo original
-                        return modelo;
-                    }
 
                     if (orderData != null)
                     {
@@ -1872,6 +1808,158 @@ namespace TorreControl.Controllers
                 // Registrar/loggear si existe infraestructura de logging; como fallback usar ViewBag
                 ViewBag.Error = ViewBag.Error ?? $"Excepción IntegracionDataTotalesNotificaciones: {ex.Message}";
                 return modelo;
+            }
+        }
+
+        private async Task<ViewModelOrdenes> MapearDatosMagentoAOrdenes(VMOrderMagento dataMagento)
+        {
+            if (dataMagento == null)
+                return null;
+
+            try
+            {
+                var modelo = new ViewModelOrdenes();
+
+                // Información básica de la orden
+                modelo.orden = dataMagento.increment_id;
+                modelo.estatus = dataMagento.status;
+
+                // Información del cliente
+                modelo.cliente_nombre = $"{dataMagento.customer_firstname} {dataMagento.customer_lastname}";
+                modelo.cliente_correo = dataMagento.customer_email;
+
+                // Dirección y datos de facturación
+                if (dataMagento.billing_address != null)
+                {
+                    modelo.cliente_telefono = dataMagento.billing_address.telephone;
+                    modelo.ciudad_compra = dataMagento.billing_address.city;
+
+                    // Construir dirección completa
+                    var direccionCompleta = string.Empty;
+                    if (dataMagento.billing_address.street != null && dataMagento.billing_address.street.Any())
+                    {
+                        direccionCompleta = string.Join(", ", dataMagento.billing_address.street);
+                    }
+                    direccionCompleta += $", {dataMagento.billing_address.city}, {dataMagento.billing_address.region}, CP: {dataMagento.billing_address.postcode}";
+                    modelo.cliente_direccion = direccionCompleta;
+                }
+
+                // Información de fechas
+                if (DateTime.TryParse(dataMagento.created_at, out DateTime fechaCreacion))
+                {
+                    modelo.fecha_orden = fechaCreacion;
+                }
+
+                if (DateTime.TryParse(dataMagento.updated_at, out DateTime fechaActualizacion))
+                {
+                    // Puedes usar esta fecha según tu lógica de negocio
+                    // Por ejemplo, si el estatus es "complete", podría ser fecha_entrega
+                    if (dataMagento.status?.ToLower() == "complete")
+                    {
+                        modelo.fecha_entrega = fechaActualizacion;
+                    }
+                }
+
+                // Método de entrega
+                modelo.metodo_entrega = dataMagento.shipping_description;
+
+                // Determinar tipo de entrega basado en la descripción
+                if (!string.IsNullOrEmpty(dataMagento.shipping_description))
+                {
+                    var shippingLower = dataMagento.shipping_description.ToLower();
+                    if (shippingLower.Contains("express"))
+                        modelo.metodo_compra = "express";
+                    else if (shippingLower.Contains("next day"))
+                        modelo.metodo_compra = "Next day";
+                    else if (shippingLower.Contains("domicilio") || shippingLower.Contains("estándar"))
+                        modelo.metodo_compra = "standard";
+                }
+
+                // Información de pago
+                if (dataMagento.payment != null)
+                {
+                    modelo.metodo_pago = dataMagento.payment.method;
+                    modelo.numero_guia = dataMagento.payment.last_trans_id;
+                }
+
+                // Totales de la orden
+                modelo.total_orden = dataMagento.base_grand_total;
+
+                modelo.OrderTotals = new OrderTotals
+                {
+                    OrderAmountSubTotal = dataMagento.base_subtotal,
+                    OrderAmountTax = dataMagento.base_tax_amount,
+                    OrderAmountShipping = dataMagento.base_shipping_amount,
+                    OrderDiscountDetailsTotal = Math.Abs(dataMagento.base_discount_amount),
+                    OrderAmountTotal = dataMagento.base_grand_total
+                };
+
+                // Productos
+                if (dataMagento.items != null && dataMagento.items.Any())
+                {
+                    modelo.products = new List<ViewModelOrdenProduct>();
+                    modelo.piezas = 0;
+
+                    foreach (var item in dataMagento.items)
+                    {
+                        modelo.products.Add(new ViewModelOrdenProduct
+                        {
+                            sku = item.sku,
+                            descripcion = item.name,
+                            qttyOrdered = item.qty_ordered,
+                            qttySupply = item.qty_ordered,
+                            item_status = dataMagento.status,
+                            inventario_disponible = 0, // No disponible desde Magento
+                            item_price = item.price,
+                            item_total = item.row_total
+                        });
+
+                        modelo.piezas += item.qty_ordered;
+                    }
+                }
+
+                // Tracking/Historial de estatus
+                if (dataMagento.status_histories != null && dataMagento.status_histories.Any())
+                {
+                    modelo.tracking = new List<ViewModelOrdenTracking>();
+
+                    foreach (var history in dataMagento.status_histories)
+                    {
+                        if (DateTime.TryParse(history.created_at, out DateTime fechaEvento))
+                        {
+                            modelo.tracking.Add(new ViewModelOrdenTracking
+                            {
+                                no_pedido = dataMagento.increment_id,
+                                fecha_reg = fechaEvento,
+                                CodeEvent = history.status,
+                                descripcion_evento = history.comment,
+                                extra = string.Empty
+                            });
+                        }
+                    }
+
+                    // Ordenar por fecha descendente (más reciente primero)
+                    modelo.tracking = modelo.tracking.OrderByDescending(t => t.fecha_reg).ToList();
+                }
+
+                // Información adicional de estatus según el historial más reciente
+                if (modelo.tracking != null && modelo.tracking.Any())
+                {
+                    var ultimoEstatus = modelo.tracking.First();
+                    modelo.estatus_id = ultimoEstatus.CodeEvent;
+                }
+
+                // Determinar si la orden está completada/entregada
+                //modelo.recuperado = dataMagento.status?.ToLower() == "complete";
+
+                System.Diagnostics.Debug.WriteLine($"MapearDatosMagentoAOrdenes: Orden {modelo.orden} mapeada exitosamente desde Magento.");
+
+                return modelo;
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error en MapearDatosMagentoAOrdenes: {ex.Message}");
+                throw;
             }
         }
 
@@ -3120,7 +3208,7 @@ namespace TorreControl.Controllers
                                     // Si se proporciona no_pedido, buscar solo por pedido
                                     (!string.IsNullOrEmpty(orden) && ph.no_pedido == orden)
                                     ||
-                                    // Si NO se proporciona no_pedido, buscar por rango de fechas
+                                       // Si NO se proporciona no_pedido, buscar por rango de fechas
                                        (string.IsNullOrEmpty(orden) &&
                                        ph.create_date >= fechaIniDate &&
                                        ph.create_date <= fechaFinDate)
