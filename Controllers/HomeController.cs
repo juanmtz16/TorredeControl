@@ -6558,7 +6558,95 @@ namespace TorreControl.Controllers
                 ? (decimal)totalItemsPorOrden.Average(x => x.TotalProductos)
                 : 0;
 
+                // =======================
+                // HEATMAP DÍA × HORA
+                // =======================
+                var heatmap = new List<object>();
 
+                // Crear matriz base
+                int[,] matriz = new int[7, 24]; // 7 días, 24 horas
+
+                // Función local para registrar una venta en día/hora
+                void Registrar(DateTime fecha)
+                {
+                    int dia = (int)fecha.DayOfWeek;
+                    if (dia == 0) dia = 6;
+                    else dia -= 1;
+
+                    matriz[dia, fecha.Hour]++;
+                }
+
+                // Registrar en cada fuente
+                foreach (var x in ipickTask.Result)
+                    Registrar(x.FechaCreacion);
+
+                foreach (var x in rappiTask.Result)
+                    if (x.FechaCreacion.HasValue)
+                        Registrar(x.FechaCreacion.Value);
+
+                foreach (var x in eomTask.Result)
+                    if (x.fecha_orden.HasValue)
+                        Registrar(x.fecha_orden.Value);
+
+                // Convertir matriz en lista para Chart.js
+                for (int d = 0; d < 7; d++)
+                {
+                    for (int h = 0; h < 24; h++)
+                    {
+                        heatmap.Add(new
+                        {
+                            x = d,        // DÍA → ahora va en eje X
+                            y = h,        // HORA → ahora va en eje Y
+                            v = matriz[d, h]
+                        });
+                    }
+                }
+
+                var countPickup = ipickTask.Result.Count;
+                var countExpress = rappiTask.Result.Count;
+                var countShipping = eomTask.Result.Count;
+
+                // =======================
+                // ESTATUS DE LA ORDEN (GRÁFICA)
+                // =======================
+
+                var estatusOrden = new List<object>();
+
+                // iPick
+                var estatusIPick = ipickTask.Result
+                    .GroupBy(x => x.EstatusGNC ?? "SIN ESTATUS")
+                    .Select(g => new {
+                        Estatus = g.Key,
+                        Cantidad = g.Count()
+                    });
+
+                // Rappi
+                var estatusRappi = rappiTask.Result
+                    .GroupBy(x => x.Estatus ?? "SIN ESTATUS")
+                    .Select(g => new {
+                        Estatus = g.Key,
+                        Cantidad = g.Count()
+                    });
+
+                // EOM
+                var estatusEOM = eomTask.Result
+                    .GroupBy(x => x.OrderStatus ?? "SIN ESTATUS")
+                    .Select(g => new {
+                        Estatus = g.Key,
+                        Cantidad = g.Count()
+                    });
+
+                // Unir todo
+                estatusOrden = estatusIPick
+                    .Concat(estatusRappi)
+                    .Concat(estatusEOM)
+                    .GroupBy(x => x.Estatus)
+                    .Select(g => new {
+                        Estatus = g.Key,
+                        Cantidad = g.Sum(z => z.Cantidad)
+                    })
+                    .OrderByDescending(x => x.Cantidad)
+                    .ToList<object>();
 
                 // =======================
                 // RESPUESTA JSON
@@ -6573,6 +6661,10 @@ namespace TorreControl.Controllers
                     totalRappi = totalRappi,
                     totalEOM = totalEOM,
 
+                    countPickup = countPickup,
+                    countExpress = countExpress,
+                    countShipping = countShipping,
+
                     productosMasVendidos = productosMasVendidos,
                     categoriasMasVendidas = categoriasMasVendidas,
                     itemsPorTicket = itemsPorTicket,
@@ -6580,7 +6672,9 @@ namespace TorreControl.Controllers
                     data = ipickTask.Result,
                     dataRappi = rappiTask.Result,
                     dataEOM = eomTask.Result,
-                    ventasPorDia = ventasPorDia
+                    ventasPorDia = ventasPorDia,
+                    heatmap = heatmap,
+                    estatusOrden = estatusOrden
                 }, JsonRequestBehavior.AllowGet);
 
             }
