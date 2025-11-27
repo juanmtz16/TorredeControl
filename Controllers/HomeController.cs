@@ -3586,12 +3586,11 @@ namespace TorreControl.Controllers
                     detalle.Total = Convert.ToDecimal(pedido.order_total);
 
                     var productos = db.EOMNotification_Detail
-                    .Where(w => w.order_number == No_pedido)
-                    // Agrupamos por SKU para obtener solo un registro por SKU
-                    .GroupBy(p => p.sku)
-                    // Tomamos el más reciente por fecha_creacion en cada grupo
-                    .Select(g => g.OrderByDescending(p => p.fecha_creacion).FirstOrDefault())
-                    .ToList();
+                        .Where(w => w.order_number == No_pedido)
+                        //.OrderByDescending(p => p.fecha_creacion)
+                        .GroupBy(p => p.sku)
+                        .Select(g => g.OrderByDescending(p => p.fecha_creacion).FirstOrDefault())
+                        .ToList();
 
                     // Obtener todos los SKUs de los productos únicos
                     var skus = productos.Select(p => p.sku).ToList();
@@ -5540,6 +5539,12 @@ namespace TorreControl.Controllers
                            MIN(fecha_creacion) OVER (PARTITION BY orden_number) AS fecha_orden
                     FROM EOMNotification_Header
                     WHERE order_type = 'pickup'
+                    AND orden_number NOT IN (
+		                SELECT
+			                no_pedido
+		                FROM [iRoute].[dbo].[PedidoHeader]
+		                WHERE CAST(create_date AS DATE) BETWEEN @FechaIni AND @FechaFin
+	                )
                 )
                 SELECT a.*, hpu.canal_venta
                 FROM UltimoEstatusEOM a
@@ -6486,7 +6491,7 @@ namespace TorreControl.Controllers
                          Descripcion = p?.description ?? "SIN DESCRIPCIÓN",
                          Categoria = p?.category_id ?? "SIN CATEGORIA",
                          Cantidad = d.Cantidad,
-                         TotalMonto = d.ItemTotal   // SIEMPRE consistente
+                         TotalMonto = d.ItemTotal  
                      })
                     .Take(5)
                     .ToList();
@@ -6500,7 +6505,7 @@ namespace TorreControl.Controllers
                          {
                              p.category_id,
                              d.Cantidad,
-                             d.ItemTotal  // YA CONSISTENTE
+                             d.ItemTotal 
                          })
                     .GroupBy(x => x.category_id)
                     .Select(g => new
