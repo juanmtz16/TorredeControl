@@ -6592,9 +6592,25 @@ namespace TorreControl.Controllers
 
                 var estatusOrden = new List<object>();
 
+                string JuntarEstatus(string estatus)
+                {
+                    if (string.IsNullOrWhiteSpace(estatus))
+                        return "SIN ESTATUS";
+
+                    estatus = estatus.Trim().ToUpper();
+
+                    // Mapeo de equivalencias
+                    if (estatus == "ENTREGADA" || estatus == "TERMINADO" || estatus == "ORDER COMPLETE")
+                        return "ENTREGADO";
+
+                    if (estatus == "CANCELADA" || estatus == "CANCELADO" || estatus == "ORDER CANCELLED")
+                        return "CANCELADO";
+
+                    return estatus;
+                }
                 // iPick
                 var estatusIPick = ipickTask.Result
-                    .GroupBy(x => x.EstatusGNC ?? "SIN ESTATUS")
+                    .GroupBy(x => JuntarEstatus(x.EstatusGNC))
                     .Select(g => new {
                         Estatus = g.Key,
                         Cantidad = g.Count()
@@ -6602,7 +6618,7 @@ namespace TorreControl.Controllers
 
                 // Rappi
                 var estatusRappi = rappiTask.Result
-                    .GroupBy(x => x.Estatus ?? "SIN ESTATUS")
+                    .GroupBy(x => JuntarEstatus(x.Estatus))
                     .Select(g => new {
                         Estatus = g.Key,
                         Cantidad = g.Count()
@@ -6610,7 +6626,7 @@ namespace TorreControl.Controllers
 
                 // EOM
                 var estatusEOM = eomTask.Result
-                    .GroupBy(x => x.OrderStatus ?? "SIN ESTATUS")
+                    .GroupBy(x => JuntarEstatus(x.OrderStatus))
                     .Select(g => new {
                         Estatus = g.Key,
                         Cantidad = g.Count()
