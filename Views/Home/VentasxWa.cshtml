@@ -184,7 +184,30 @@
             iconAnchor: [12, 41],
             popupAnchor: [1, -34],
             shadowSize: [41, 41]
-        });
+         });
+
+        // ====== LEYENDA DE COLORES ======
+        const legend = L.control({ position: "bottomright" });
+
+        legend.onAdd = function (mapa) {
+            const div = L.DomUtil.create("div", "info legend");
+
+            div.innerHTML = `
+                <h4>Métodos de envío</h4>
+                <div class="legend-item">
+                    <img src="https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-blue.png" class="legend-icon">
+                    <span>Pickup</span>
+                </div>
+                <div class="legend-item">
+                    <img src="https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-green.png" class="legend-icon">
+                    <span>Express / Shipping</span>
+                </div>
+            `;
+
+            return div;
+        };
+
+        legend.addTo(mapa);
         ReporteWhatsapp(true);
 
     });
@@ -965,6 +988,33 @@
     .leaflet-popup-content {
         max-width: 300px;
         font-size: 14px;
+    }
+    /* Legend box en Mapa */
+    .info.legend {
+        background: white;
+        padding: 10px 12px;
+        border-radius: 6px;
+        box-shadow: 0 0 10px rgba(0,0,0,0.3);
+        font-size: 14px;
+        line-height: 18px;
+    }
+
+        .info.legend h4 {
+            margin: 0 0 8px 0;
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+    .legend-item {
+        display: flex;
+        align-items: center;
+        margin-bottom: 6px;
+    }
+
+    .legend-icon {
+        width: 18px;
+        height: 30px;
+        margin-right: 6px;
     }
 
 </style>
