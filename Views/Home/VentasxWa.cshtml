@@ -61,16 +61,39 @@
             </div>
         </section>
 
-        <!-- Sección de gráfica -->
+        <!-- Sección de gráfica de barras -->
         <section class="chart-section" style="width: 100%; margin: 20px 0;">
             <h3 style="text-align:center;">Ventas por Día</h3>
-
-            <!-- Gráfica: altura controlada -->
             <div style="width:100%; height:300px;">
                 <canvas id="graficaBarras"></canvas>
             </div>
         </section>
 
+        <section style="width:100%; margin: 40px 0;">
+            <div style="display: flex; gap: 20px; width: 100%; min-height: 600px; height: 80vh;">
+                <!-- MAPA DE CALOR -->
+                <div class="green-card">
+                    <h3>Horarios de venta</h3>
+                    <div class="chart-container">
+                        <canvas id="heatmapVentas"></canvas>
+                    </div>
+                </div>
+                <!-- MÉTODOS DE ENTREGA -->
+                <div class="green-card">
+                    <h3>Métodos de entrega</h3>
+                    <div class="chart-container">
+                        <canvas id="graficatipos" style="width:100%; height:100%;"></canvas>
+                    </div>
+                </div>
+                <!-- ESTATUS DE ENTREGA -->
+                <div class="green-card">
+                    <h3>Estatus de entrega</h3>
+                    <div class="chart-container">
+                        <canvas id="graficaEstatus" style="width:100%; height:100%;"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
         <section class="top-lists-section">
 
             <!-- Categorías más vendidas -->
@@ -107,45 +130,13 @@
             </div>
         </section>
 
-        <section style="width:100%; margin: 40px 0;">
-            <div style="display: flex; gap: 20px; width: 100%; min-height: 600px; height: 80vh;">
-
-                <!-- HEATMAP -->
-                <div class="green-card">
-                    <h3>Horarios de venta</h3>
-                    <div class="chart-container">
-                        <canvas id="heatmapVentas"></canvas>
-                    </div>
-                </div>
-
-                <!-- MÉTODOS DE ENTREGA -->
-                <div class="green-card">
-                    <h3>Métodos de entrega</h3>
-                    <div class="chart-container">
-                        <canvas id="graficatipos" style="width:100%; height:100%;"></canvas>
-                    </div>
-                </div>
-
-                <!-- ESTATUS DE ENTREGA -->
-                <div class="green-card">
-                    <h3>Estatus de entrega</h3>
-                    <div class="chart-container">
-                        <canvas id="graficaEstatus" style="width:100%; height:100%;"></canvas>
-                    </div>
-                </div>
-
-            </div>
-        </section>
-
-
+        <!-- ´MAPA DE UBICACIONES DE ENTREGA -->
         <section style="width: 100%; margin: 20px 0;">
             <div class="green-map">
                 <h3>Mapa de ubicaciones de entrega</h3>
                 <div id="mapaEntregas" style="width:100%; height:800px; border-radius:10px;"></div>
             </div>
         </section>
-
-
     </main>
     <div id="overlay" class="overlay">
         <i class="fas fa-spinner fa-spin" style="margin:4px;"></i> Cargando...
@@ -154,10 +145,18 @@
 </html>
 
 <script>
+    var mapa;
+    var greenIcon;
+    var blueIcon;
+    let grafica;
+    let heatmapChart;
+    let graficaEstatus;
+    let graficaTipos;
+
     document.addEventListener('DOMContentLoaded', () => {
 
         // Mapa centrado en todo México
-        var mapa = L.map("mapaEntregas").setView([23.6345, -102.5528], 5);
+        mapa = L.map("mapaEntregas").setView([23.6345, -102.5528], 5);
 
         // Tiles OSM
         L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -165,12 +164,11 @@
             attribution: "© OpenStreetMap"
         }).addTo(mapa);
 
-        //// Íconos personalizados
-        //var greenIcon = L.divIcon({ className: 'icon-green', iconSize: [20, 20] });
-        //var blueIcon = L.divIcon({ className: 'icon-blue', iconSize: [20, 20] });
+        // Íconos personalizados
+        //greenIcon = L.divIcon({ className: 'icon-green', iconSize: [20, 20] });
+        //blueIcon = L.divIcon({ className: 'icon-blue', iconSize: [20, 20] });
 
-        // Íconos de marcador con colores diferentes
-        var greenIcon = L.icon({
+         greenIcon = L.icon({
             iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-green.png',
             shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',
             iconSize: [25, 41],
@@ -179,7 +177,7 @@
             shadowSize: [41, 41]
         });
 
-        var blueIcon = L.icon({
+         blueIcon = L.icon({
             iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-blue.png',
             shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',
             iconSize: [25, 41],
@@ -187,49 +185,9 @@
             popupAnchor: [1, -34],
             shadowSize: [41, 41]
         });
-
-        // Marcadores verdes (Ejemplo: CDMX, Guadalajara, Monterrey)
-        L.marker([19.4326, -99.1332], { icon: greenIcon }).addTo(mapa)
-            .bindPopup("Entrega verde - CDMX");
-
-        L.marker([20.6597, -103.3496], { icon: greenIcon }).addTo(mapa)
-            .bindPopup("Entrega verde - Guadalajara");
-
-        L.marker([25.6866, -100.3161], { icon: greenIcon }).addTo(mapa)
-            .bindPopup("Entrega verde - Monterrey");
-
-        // Marcadores azules (Ejemplo: Mérida, Tijuana, Puebla)
-        L.marker([21.1619, -86.8515], { icon: blueIcon }).addTo(mapa)
-            .bindPopup("Entrega azul - Cancún");
-
-        L.marker([32.5149, -117.0382], { icon: blueIcon }).addTo(mapa)
-            .bindPopup("Entrega azul - Tijuana");
-
-        L.marker([19.0433, -98.2019], { icon: blueIcon }).addTo(mapa)
-            .bindPopup("Entrega azul - Puebla");
-
-
         ReporteWhatsapp(true);
 
     });
-    function resizeCharts() {
-        if (heatmapChart) heatmapChart.resize();
-        if (graficaTipos) graficaTipos.resize();
-        if (graficaEstatus) graficaEstatus.resize();
-    }
-
-    // Escucha cambios de tamaño de ventana
-    window.addEventListener('resize', () => {
-        requestAnimationFrame(resizeCharts);
-    });
-
-    // Escucha cambios de zoom (en navegadores modernos)
-    const observer = new ResizeObserver(() => {
-        resizeCharts();
-    });
-
-    document.querySelectorAll('canvas').forEach(c => observer.observe(c));
-    let grafica;
 
     function actualizarGrafica(ventasPorDia) {
         const labels = ventasPorDia.map(v => v.fecha);
@@ -276,9 +234,6 @@
             }
         });
     }
-
-
-    let heatmapChart;
 
     function dibujarHeatmap(datos) {
         const ctx = document.getElementById('heatmapVentas').getContext('2d');
@@ -383,8 +338,6 @@
         });
     }
 
-    let graficaTipos;
-
     function dibujarGraficaTipos(countShipping, countPickup, countExpress) {
         const ctx = document.getElementById('graficatipos').getContext('2d');
 
@@ -432,7 +385,6 @@
             }
         });
     }
-    let graficaEstatus;
 
     function dibujarGraficaEstatus(estatusOrden) {
         const ctx = document.getElementById('graficaEstatus').getContext('2d');
@@ -445,16 +397,16 @@
         const valores = estatusOrden.map(x => x.Cantidad);
 
         const coloresPastel = [
-            "#25D366", // Verde WhatsApp clásico
-            "#128C7E", // Verde oscuro WhatsApp
-            "#4EF08C", // Verde menta brillante
-            "#76FFB3", // Verde menta suave
-            "#0EAC50", // Verde medio intenso
-            "#4CD27A", // Verde lima suave
-            "#7AE499", // Verde pastel pero distinguible
-            "#0C8F4A", // Verde bosque oscuro
-            "#A7F5C1", // Verde muy claro pastel
-            "#1FB55B"  // Verde vivo equilibrado
+            "#25D366",
+            "#128C7E",
+            "#4EF08C",
+            "#76FFB3",
+            "#0EAC50",
+            "#4CD27A",
+            "#7AE499",
+            "#0C8F4A",
+            "#A7F5C1",
+            "#1FB55B"
         ];
 
 
@@ -472,7 +424,7 @@
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                cutout: "50%", // grosor del doughnut
+                cutout: "50%",
                 plugins: {
                     legend: {
                         display: false
@@ -481,8 +433,6 @@
             }
         });
     }
-
-
 
     function ReporteWhatsapp(soloFechas = false) {
 
@@ -535,7 +485,7 @@
             .then(data => {
 
                 document.getElementById('overlay').style.display = 'none';
-
+                console.log(data);
                 // Totales
                 document.getElementById("totalOrdenes").innerHTML = data.totalGeneral ?? 0;
                 document.getElementById("totalVentas").innerHTML = formatMoney(data.totalVentas ?? 0);
@@ -599,6 +549,66 @@
                 } else {
                     contenedorTopProductos.innerHTML = `<tr><td colspan="4">No hay datos</td></tr>`;
                 }
+
+                // =====================================================
+                // MAPA COORDENADAS
+                // =====================================================
+                if (data.coordenadasTiendas && data.coordenadasTiendas.length > 0) {
+
+                    // Limpia marcadores previos (si usas la función)
+                    if (window.markersLayer) {
+                        mapa.removeLayer(window.markersLayer);
+                    }
+                    window.markersLayer = L.layerGroup().addTo(mapa);
+
+                    data.coordenadasTiendas.forEach(t => {
+
+                        if (t.lat && t.lng) {
+
+                            let iconoUsar = greenIcon;
+
+                            if (t.tipo === "pickup") {
+                                iconoUsar = blueIcon;
+                            } else if (t.tipo === "express" || t.tipo === "shipping") {
+                                iconoUsar = greenIcon;
+                            }
+
+                            let popupContenido = "";
+
+                            if (t.tipo === "pickup") {
+                                popupContenido = `
+                                <b>Pickup</b><br>
+                                Tienda: ${t.store_code} - ${t.descripcion}<br>
+                                Órdenes: ${t.total_ordenes || 0}
+                            `;
+                            }
+                            else if (t.tipo === "express") {
+                            popupContenido = `
+                                <b>Express</b><br>
+                                Coordenadas: ${t.lat} - ${t.lng}<br>
+                                Órdenes: ${t.total_ordenes || 0}
+                            `;
+                            }
+                            else if (t.tipo === "shipping") {
+                            popupContenido = `
+                                <b>Shipping</b><br>
+                                Coordenadas: ${t.lat} - ${t.lng}<br>
+                                Órdenes: ${t.total_ordenes || 0}
+                            `;
+                            }
+                            else {
+                            popupContenido = `
+                                Tipo: ${t.tipo}<br>
+                                Órdenes: ${t.total_ordenes || 0}
+                            `;
+                            }
+
+                            L.marker([t.lat, t.lng], { icon: iconoUsar })
+                                .bindPopup(popupContenido)
+                                .addTo(window.markersLayer);
+                        }
+                    });
+                }
             })
             .catch(err => {
                 document.getElementById('overlay').style.display = 'none';
@@ -619,10 +629,10 @@
 <style>
     .chart-container {
         flex: 1;
-        min-height: 500px; /* altura mínima */
-        height: 70vh; /* altura relativa a la ventana */
+        min-height: 500px;
+        height: 70vh; 
         width: 100%;
-        position: relative; /* necesario para Chart.js responsive */
+        position: relative;
         padding-bottom: 20px;
     }
 
@@ -869,7 +879,7 @@
                     text-align: right;
                 }
 
-    /* Tarjetas Verdes (heatmap, métodos, estatus) */
+    /* Tarjetas con bordes Verdes (heatmap, métodos, estatus) */
     .green-card {
         flex: 1;
         background-color: #ffffff;
