@@ -107,13 +107,27 @@
     }
     else
     {
-        // Para otros métodos de entrega pickup
-        estadosSeguimiento = new List<string>
+        if (Model.recuperado)
+        {
+            estadosSeguimiento = new List<string>
 {
-        "Orden Creada",
-        "Ready for Pickup",
-        "Pedido Entregado"
-        };
+            "Orden Recuperada",
+            "Orden Creada",
+            "Ready for Pickup",
+            "Pedido Entregado"
+            };
+        }
+        else
+        {
+
+            // Para otros métodos de entrega pickup
+            estadosSeguimiento = new List<string>
+{
+            "Orden Creada",
+            "Ready for Pickup",
+            "Pedido Entregado"
+            };
+        }
     }
 
     // Obtener los estados actuales del tracking del modelo
@@ -200,6 +214,15 @@
             orden_original = orden;
         }
         urlOrdenOriginal = $"{hostname}/EnvioEstandar/ConsultaOrdenDetalle?requestId=null&orden={orden_original}&metodo_entrega=express&fecha_orden={fecha_orden_url}";
+    }
+
+
+    // Verificar si todos los productos tienen estatus "Item Return Received"
+    bool todosDevueltos = false;
+
+    if (Model?.products?.Count > 0)
+    {
+        todosDevueltos = Model.products.All(p => p.item_status == "Item Return Received");
     }
 
 }
@@ -483,7 +506,13 @@
 
                     <div class="detail-row">
                         <span class="detail-label">Estatus:</span>
-                        @Html.Raw(CreateBadge("bx-package", Model.estatus, Model.estatus))
+                        <div style="display:flex;flex-direction:row;gap:4px;">
+                            @if (todosDevueltos)
+                            {
+                                @Html.Raw(CreateBadge("bx-package", "Devolución realizada", "Item Return Received"))
+                            }
+                            @Html.Raw(CreateBadge("bx-package", Model.estatus, Model.estatus))
+                        </div>
                     </div>
                     @if (Model.metodo_entrega != "pickup")
                     {
