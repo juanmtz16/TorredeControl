@@ -6176,12 +6176,11 @@ namespace TorreControl.Controllers
                 DateTime fechaInicio = DateTime.ParseExact(fechaIni, "yyyy-MM-dd", CultureInfo.InvariantCulture);
                 DateTime fechaFinal = DateTime.ParseExact(fechaFin, "yyyy-MM-dd", CultureInfo.InvariantCulture);
 
-
                 var db = new iPickEntities();
                 var db2 = new iRouteEntities();
                 var db3 = new EOMNotifyEntities();
 
-                // =============== CONSULTA IPICK SOLO WHATSAPP ===============
+                // =============== CONSULTA IPICK (Shipping) SOLO WHATSAPP ===============
                 var queryIPick = @"
                     WITH UltimoTSC AS (
                         SELECT *
@@ -6291,7 +6290,7 @@ namespace TorreControl.Controllers
                     ORDER BY FechaCreacion DESC
                 ";
 
-                // =============== CONSULTA RAPPI SOLO WHATSAPP ===============
+                // =============== CONSULTA RAPPI (Express) SOLO WHATSAPP ===============
                 var queryRappi = @"
                 WITH UltimoEventoRappi AS (
                     SELECT *,
@@ -6326,7 +6325,7 @@ namespace TorreControl.Controllers
                 ORDER BY ph.create_date DESC
                 ";
 
-                // =============== CONSULTA EOM SOLO WHATSAPP ===============
+                // =============== CONSULTA EOM (Pickup) SOLO WHATSAPP ===============
                 var queryEOM = @"
                 WITH UltimoEstatusEOM AS (
                     SELECT *,
@@ -6370,27 +6369,18 @@ namespace TorreControl.Controllers
 
                 await Task.WhenAll(ipickTask, rappiTask, eomTask);
 
-                var totalGeneral =
-                    ipickTask.Result.Count +
-                    rappiTask.Result.Count +
-                    eomTask.Result.Count;
-
-                decimal totalVentas =
-                    ipickTask.Result.Sum(x => (decimal)(x.Total ?? 0))
-                    + rappiTask.Result.Sum(x => (decimal)(x.Total ?? 0))
-                    + eomTask.Result.Sum(x => (decimal)x.order_total);
-
-                decimal promedioVentas = totalGeneral > 0
-                    ? totalVentas / totalGeneral
-                    : 0;
-
+                // =======================
+                // TOTALES
+                // =======================
+                var totalGeneral = ipickTask.Result.Count + rappiTask.Result.Count + eomTask.Result.Count;
+                decimal totalVentas = ipickTask.Result.Sum(x => (decimal)(x.Total ?? 0)) + rappiTask.Result.Sum(x => (decimal)(x.Total ?? 0)) + eomTask.Result.Sum(x => (decimal)x.order_total);
+                decimal promedioVentas = totalGeneral > 0 ? totalVentas / totalGeneral : 0;
                 decimal totalIPick = ipickTask.Result.Sum(x => (decimal)(x.Total ?? 0));
                 decimal totalRappi = rappiTask.Result.Sum(x => (decimal)(x.Total ?? 0));
                 decimal totalEOM = eomTask.Result.Sum(x => (decimal)x.order_total);
 
-
                 // =======================
-                // VENTAS POR DÍA (para gráfica)
+                // VENTAS POR DÍA (para gráfica de barras)
                 // =======================
                 var ventasPorDia = new List<object>();
 
@@ -6447,9 +6437,9 @@ namespace TorreControl.Controllers
                     .Distinct()
                     .ToList();
 
-                // =======================
-                // FILTRADO Y AGRUPACIÓN EOM
-                // =======================
+                // ============================================
+                // FILTRADO Y AGRUPACIÓN EOM DETAIL PARA CALCULOS
+                // ============================================
                 var detalleEOMRaw = db3.EOMNotification_Detail
                     .Where(d => ordenesValidas.Contains(d.order_number))
                     .ToList();
@@ -6476,9 +6466,7 @@ namespace TorreControl.Controllers
                     })
                     .ToList();
 
-                // =======================
                 // PRODUCTOS Y CATEGORIAS
-                // =======================
                 var skus = detalleEOMFiltrado.Select(x => x.SKU).ToList();
 
                 var productos = db2.Producto
@@ -6530,10 +6518,7 @@ namespace TorreControl.Controllers
                     .Take(5)
                     .ToList();
 
-
-                // =======================
                 // ITEMS POR ORDEN Y PROMEDIO
-                // =======================
                 var productosPorOrden = detalleEOMRaw
                 .GroupBy(d => new { d.order_number, d.sku, d.quantity })
                 .Select(g => g.First())
@@ -6561,7 +6546,324 @@ namespace TorreControl.Controllers
                 ? (decimal)totalItemsPorOrden.Average(x => x.TotalProductos)
                 : 0;
 
+                // =======================
+                // MAPA DE CALOR DÍA × HORA
+                // =======================
+                var heatmap = new List<object>();
+                int[,] matriz = new int[7, 24]; // 7 días, 24 horas
 
+                // Función local para registrar una venta en día/hora
+                void Registrar(DateTime fecha)
+                {
+                    int dia = (int)fecha.DayOfWeek;
+                    if (dia == 0) dia = 6;
+                    else dia -= 1;
+                    matriz[dia, fecha.Hour]++;
+                }
+
+                // Registrar en cada fuente
+                foreach (var x in ipickTask.Result)
+                    Registrar(x.FechaCreacion);
+
+                foreach (var x in rappiTask.Result)
+                    if (x.FechaCreacion.HasValue)
+                        Registrar(x.FechaCreacion.Value);
+
+                foreach (var x in eomTask.Result)
+                    if (x.fecha_orden.HasValue)
+                        Registrar(x.fecha_orden.Value);
+
+                // Convertir matriz en lista
+                for (int d = 0; d < 7; d++)
+                {
+                    for (int h = 0; h < 24; h++)
+                    {
+                        heatmap.Add(new
+                        {
+                            x = d,
+                            y = h,
+                            v = matriz[d, h]
+                        });
+                    }
+                }
+
+                var countShipping = ipickTask.Result.Count;
+                var countExpress = rappiTask.Result.Count;
+                var countPickup = eomTask.Result.Count;
+
+                // =======================
+                // ESTATUS DE LA ORDEN (GRÁFICA)
+                // =======================
+
+                var estatusOrden = new List<object>();
+
+                string JuntarEstatus(string estatus)
+                {
+                    if (string.IsNullOrWhiteSpace(estatus))
+                        return "SIN ESTATUS";
+
+                    estatus = estatus.Trim().ToUpper();
+
+                    // Mapeo de equivalencias
+                    if (estatus == "ENTREGADA" || estatus == "TERMINADO" || estatus == "ORDER COMPLETE")
+                        return "ENTREGADO";
+
+                    if (estatus == "CANCELADA" || estatus == "CANCELADO" || estatus == "ORDER CANCELLED")
+                        return "CANCELADO";
+
+                    return estatus;
+                }
+                // iPick
+                var estatusIPick = ipickTask.Result
+                    .GroupBy(x => JuntarEstatus(x.EstatusGNC))
+                    .Select(g => new {
+                        Estatus = g.Key,
+                        Cantidad = g.Count()
+                    });
+
+                // Rappi
+                var estatusRappi = rappiTask.Result
+                    .GroupBy(x => JuntarEstatus(x.Estatus))
+                    .Select(g => new {
+                        Estatus = g.Key,
+                        Cantidad = g.Count()
+                    });
+
+                // EOM
+                var estatusEOM = eomTask.Result
+                    .GroupBy(x => JuntarEstatus(x.OrderStatus))
+                    .Select(g => new {
+                        Estatus = g.Key,
+                        Cantidad = g.Count()
+                    });
+
+                // Unir todo
+                estatusOrden = estatusIPick
+                    .Concat(estatusRappi)
+                    .Concat(estatusEOM)
+                    .GroupBy(x => x.Estatus)
+                    .Select(g => new {
+                        Estatus = g.Key,
+                        Cantidad = g.Sum(z => z.Cantidad)
+                    })
+                    .OrderByDescending(x => x.Cantidad)
+                    .ToList<object>();
+
+                // =======================
+                // COORDENADAS PICKUP (EOM)
+                // =======================
+                // Solo órdenes pickup
+                var ordenesPickup = eomTask.Result
+                    .Select(x => x.orden_number)
+                    .Distinct()
+                    .ToList();
+
+                // Traer todos los detalles de EOM para las órdenes pickup
+                var detallesEOM = db3.EOMNotification_Detail
+                    .Where(x => ordenesPickup.Contains(x.order_number))
+                    .ToList();
+
+                var detallesConTienda = detallesEOM
+                    .Where(x => !string.IsNullOrEmpty(x.supplier_name))
+                    .GroupBy(x => x.order_number)
+                    .Select(g => g.First())
+                    .ToList();
+
+                // Convertir supplier_name (string) a int
+                var tiendasPickup = detallesConTienda
+                    .Select(x => new
+                    {
+                        Order = x.order_number,
+                        Store = int.TryParse(x.supplier_name, out int s) ? s : 0
+                    })
+                    .Where(x => x.Store > 0)
+                    .ToList();
+
+                // Agrupar por tienda y contar órdenes
+                var tiendasAgrupadas = tiendasPickup
+                    .GroupBy(x => x.Store)
+                    .Select(g => new
+                    {
+                        store_code = g.Key,
+                        total_ordenes = g.Count()
+                    })
+                    .ToList();
+
+                // Obtener info de tiendas desde iRoute
+                var storeCodes = tiendasAgrupadas.Select(x => x.store_code).ToList();
+
+                var tiendasIRoute = db2.Tienda
+                    .Where(t => storeCodes.Contains(t.store_code))
+                    .Select(t => new
+                    {
+                        t.store_code,
+                        t.description,
+                        t.latitude,
+                        t.longitude
+                    })
+                    .ToList();
+
+                // Unir datos finales
+                var coordenadasTiendas = tiendasAgrupadas
+                    .Join(tiendasIRoute,
+                        a => a.store_code,
+                        t => t.store_code,
+                        (a, t) => new
+                        {
+                            store_code = t.store_code,
+                            descripcion = t.description,
+                            lat = t.latitude,
+                            lng = t.longitude,
+                            total_ordenes = a.total_ordenes,
+                            tipo = "pickup"
+                        })
+                    .ToList();
+
+                // =======================
+                // COORDENADAS EXPRESS (IROUTE)
+                // =======================
+                var ordenesExpress = rappiTask.Result
+                    .Select(x => x.NumeroOrden)
+                    .Distinct()
+                    .ToList();
+
+                // Buscar coordenadas en ExternalDestination
+                var destinosExpress = db2.ExternalDestination
+                    .Where(ed => ordenesExpress.Contains(ed.no_pedido))
+                    .Select(ed => new
+                    {
+                        Order = ed.no_pedido,
+                        Lat = ed.latitud,
+                        Lng = ed.longitud
+                    })
+                    .ToList();
+
+                // Agrupar (si varias órdenes tienen misma lat/lng)
+                var agrupadoExpress = destinosExpress
+                    .GroupBy(e => new { e.Lat, e.Lng })
+                    .Select(g => new
+                    {
+                        lat = g.Key.Lat,
+                        lng = g.Key.Lng,
+                        total_ordenes = g.Count()
+                    })
+                    .ToList();
+
+                // Agregar express al mismo objeto
+                coordenadasTiendas.AddRange(
+                    agrupadoExpress.Select(e => new
+                    {
+                        store_code = 0,
+                        descripcion = "Entrega Express",
+                        lat = e.lat,
+                        lng = e.lng,
+                        total_ordenes = e.total_ordenes,
+                        tipo = "express"
+                    })
+                );
+
+                // =======================
+                // COORDENADAS SHIPPING (IPICK)
+                // =======================
+                var ordenesShipping = ipickTask.Result
+                    .Select(x => x.NumeroOrden)
+                    .Distinct()
+                    .ToList();
+
+                var destinosShipping = db2.ExternalDestination
+                    .Where(ed => ordenesShipping.Contains(ed.no_pedido))
+                    .Select(ed => new
+                    {
+                        Order = ed.no_pedido,
+                        Lat = ed.latitud,
+                        Lng = ed.longitud
+                    })
+                    .ToList();
+
+                var ordenesEncontradas = destinosShipping.Select(x => x.Order).ToList();
+                var ordenesFaltantes = ordenesShipping.Except(ordenesEncontradas).ToList();
+
+                var destinosShippingAlterno = db2.ExternalDestination_Alterno
+                    .Where(ed => ordenesFaltantes.Contains(ed.no_pedido))
+                    .Select(ed => new
+                    {
+                        Order = ed.no_pedido,
+                        Lat = ed.latitud,
+                        Lng = ed.longitud
+                    })
+                    .ToList();
+
+                var ordenesEncontradasAlterno = destinosShippingAlterno.Select(x => x.Order).ToList();
+                var ordenesAunFaltantes = ordenesFaltantes.Except(ordenesEncontradasAlterno).ToList();
+
+                var pedidosHeader = db2.PedidoHeader
+                    .Where(ph => ordenesAunFaltantes.Contains(ph.no_pedido_nuevo))
+                    .Select(ph => new
+                    {
+                        PedidoNuevo = ph.no_pedido_nuevo,
+                        PedidoOriginal = ph.no_pedido
+                    })
+                    .ToList();
+
+                var pedidosOriginales = pedidosHeader.Select(x => x.PedidoOriginal).ToList();
+
+                var destinosDesdeOriginal = db2.ExternalDestination
+                    .Where(ed => pedidosOriginales.Contains(ed.no_pedido))
+                    .Select(ed => new
+                    {
+                        Order = ed.no_pedido,
+                        Lat = ed.latitud,
+                        Lng = ed.longitud
+                    })
+                    .ToList();
+
+                var encontradosOriginal = destinosDesdeOriginal.Select(x => x.Order).ToList();
+                var originalesFaltantes = pedidosOriginales.Except(encontradosOriginal).ToList();
+
+                var destinosDesdeOriginalAlterno = db2.ExternalDestination_Alterno
+                    .Where(ed => originalesFaltantes.Contains(ed.no_pedido))
+                    .Select(ed => new
+                    {
+                        Order = ed.no_pedido,
+                        Lat = ed.latitud,
+                        Lng = ed.longitud
+                    })
+                    .ToList();
+
+                // =======================
+                // Combinar TODOS los destinos
+                // =======================
+                var destinosFinales = destinosShipping
+                    .Concat(destinosShippingAlterno)
+                    .Concat(destinosDesdeOriginal)
+                    .Concat(destinosDesdeOriginalAlterno)
+                    .ToList();
+
+                // =======================
+                // Agrupar por coordenadas
+                // =======================
+                var agrupadoShipping = destinosFinales
+                    .GroupBy(e => new { e.Lat, e.Lng })
+                    .Select(g => new
+                    {
+                        lat = g.Key.Lat,
+                        lng = g.Key.Lng,
+                        total_ordenes = g.Count()
+                    })
+                    .ToList();
+
+                // Agregar shipping al mismo objeto
+                coordenadasTiendas.AddRange(
+                    agrupadoShipping.Select(e => new
+                    {
+                        store_code = 0,
+                        descripcion = "Entrega Shipping",
+                        lat = e.lat,
+                        lng = e.lng,
+                        total_ordenes = e.total_ordenes,
+                        tipo = "shipping"
+                    })
+                );
 
                 // =======================
                 // RESPUESTA JSON
@@ -6576,6 +6878,10 @@ namespace TorreControl.Controllers
                     totalRappi = totalRappi,
                     totalEOM = totalEOM,
 
+                    countPickup = countPickup,
+                    countExpress = countExpress,
+                    countShipping = countShipping,
+
                     productosMasVendidos = productosMasVendidos,
                     categoriasMasVendidas = categoriasMasVendidas,
                     itemsPorTicket = itemsPorTicket,
@@ -6583,7 +6889,11 @@ namespace TorreControl.Controllers
                     data = ipickTask.Result,
                     dataRappi = rappiTask.Result,
                     dataEOM = eomTask.Result,
-                    ventasPorDia = ventasPorDia
+                    
+                    ventasPorDia = ventasPorDia,
+                    heatmap = heatmap,
+                    estatusOrden = estatusOrden,
+                    coordenadasTiendas
                 }, JsonRequestBehavior.AllowGet);
 
             }

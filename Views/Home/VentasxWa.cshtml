@@ -6,6 +6,14 @@
     <title>Dashboard de ventas por Whatsapp</title>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-chart-matrix@1.2.0/dist/chartjs-chart-matrix.min.js"></script>
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
 </head>
 <body>
     <main class="report-container">
@@ -35,189 +43,173 @@
         </section>
 
         <section class="summary-section">
-            <div class="summary-card total-orders">
+            <div class="summary-card">
                 <h3>Total de Órdenes</h3>
                 <p id="totalOrdenes">-</p>
             </div>
-            <div class="summary-card total-orders">
+            <div class="summary-card">
                 <h3>Ventas</h3>
                 <p id="totalVentas">-</p>
             </div>
-            <div class="summary-card total-orders">
+            <div class="summary-card">
                 <h3>Ticket promedio</h3>
                 <p id="promedioVentas">-</p>
             </div>
-            <div class="summary-card total-orders">
+            <div class="summary-card">
                 <h3>Items por ticket</h3>
                 <p id="itemsticket">-</p>
             </div>
         </section>
 
-        <!-- Sección de gráfica -->
+        <!-- Sección de gráfica de barras -->
         <section class="chart-section" style="width: 100%; margin: 20px 0;">
             <h3 style="text-align:center;">Ventas por Día</h3>
-
-            <!-- Gráfica: altura controlada -->
-            <div style="width:100%; height:220px;">
+            <div style="width:100%; height:300px;">
                 <canvas id="graficaBarras"></canvas>
             </div>
         </section>
 
-        <!-- Sección de tablas resumen -->
-        <section class="top-lists-section" style="width: 100%; margin: 30px 0; display: flex; gap: 20px;">
+        <section style="width:100%; margin: 40px 0;">
+            <div style="display: flex; gap: 20px; width: 100%; min-height: 600px; height: 80vh;">
+                <!-- MAPA DE CALOR -->
+                <div class="green-card">
+                    <h3>Horarios de venta</h3>
+                    <div class="chart-container">
+                        <canvas id="heatmapVentas"></canvas>
+                    </div>
+                </div>
+                <!-- MÉTODOS DE ENTREGA -->
+                <div class="green-card">
+                    <h3>Métodos de entrega</h3>
+                    <div class="chart-container">
+                        <canvas id="graficatipos" style="width:100%; height:100%;"></canvas>
+                    </div>
+                </div>
+                <!-- ESTATUS DE ENTREGA -->
+                <div class="green-card">
+                    <h3>Estatus de entrega</h3>
+                    <div class="chart-container">
+                        <canvas id="graficaEstatus" style="width:100%; height:100%;"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="top-lists-section">
 
             <!-- Categorías más vendidas -->
-            <div style="
-        flex: 1;
-        background: white;
-        padding: 20px;
-        border-radius: 10px;
-        box-shadow: 0 0 8px rgba(0,0,0,0.1);
-    ">
-                <h3 style="margin-bottom: 15px; text-align: center; color: #128C7E; ">Categorías más vendidas</h3>
+            <div class="top-card">
+                <h3>Categorías más vendidas</h3>
 
-                <table style="width:100%; border-collapse: collapse;">
+                <table>
                     <thead>
-                        <tr style="text-align:left; border-bottom: 2px solid #ddd;">
+                        <tr>
                             <th>Categoria</th>
                             <th>Unidades</th>
                             <th>Venta</th>
                         </tr>
                     </thead>
-                    <tbody id="topCategorias">
-                        
-                    </tbody>
+                    <tbody id="topCategorias"></tbody>
                 </table>
             </div>
 
             <!-- Productos más vendidos -->
-            <div style="
-        flex: 1;
-        background: white;
-        padding: 20px;
-        border-radius: 10px;
-        box-shadow: 0 0 8px rgba(0,0,0,0.1);
-    ">
-                <h3 style="margin-bottom: 15px; text-align: center; color: #128C7E; ">Productos más vendidos</h3>
+            <div class="top-card">
+                <h3>Productos más vendidos</h3>
 
-                <table style="width:100%; border-collapse: collapse;">
+                <table>
                     <thead>
-                        <tr style="text-align:left; border-bottom: 2px solid #ddd;">
+                        <tr>
                             <th>SKU</th>
                             <th>Descripción</th>
                             <th>Unidades</th>
                             <th>Venta</th>
                         </tr>
                     </thead>
-                    <tbody id="topProductos">
-                       
-                    </tbody>
+                    <tbody id="topProductos"></tbody>
                 </table>
             </div>
-
         </section>
 
-        <section class="data-table-section">
-            <div class="tabs-container">
-                <button class="tab-button active" data-tab="shipping">Shipping</button>
-                <button class="tab-button" data-tab="express">Express</button>
-                <button class="tab-button" data-tab="pickup">Pickup</button>
+        <!-- ´MAPA DE UBICACIONES DE ENTREGA -->
+        <section style="width: 100%; margin: 20px 0;">
+            <div class="green-map">
+                <h3>Mapa de ubicaciones de entrega</h3>
+                <div id="mapaEntregas" style="width:100%; height:800px; border-radius:10px;"></div>
             </div>
-
-            <div id="shipping-orders-table" class="table-container tab-content active">
-                <table class="data-table">
-                    <thead>
-                        <tr>
-                            <th>Fecha de orden</th>
-                            <th>Orden</th>
-                            <th>Metodo Entrega</th>
-                            <th>Tienda Surte</th>
-                            <th>Carrier</th>
-                            <th>Guia</th>
-                            <th>Monto</th>
-                            <th>Estatus</th>
-
-                        </tr>
-                    </thead>
-                    <tbody>
-                    </tbody>
-                </table>
-            </div>
-
-            <div id="express-orders-table" class="table-container tab-content hidden">
-                <table class="data-table">
-                    <thead>
-                        <tr>
-                            <th>Fecha de orden</th>
-                            <th>Orden</th>
-                            <th>Metodo Entrega</th>
-                            <th>Tienda Surte</th>
-                            <th>Carrier</th>
-                            <th>Guia</th>
-                            <th>Monto</th>
-                            <th>Estatus</th>
-
-                        </tr>
-                    </thead>
-                    <tbody>
-                    </tbody>
-                </table>
-            </div>
-
-            <div id="pickup-orders-table" class="table-container tab-content hidden">
-                <table class="data-table">
-                    <thead>
-                        <tr>
-                            <th>Fecha de orden</th>
-                            <th>Orden</th>
-                            <th>Metodo Entrega</th>
-                            <th>Monto</th>
-                            <th>Estatus</th>
-
-                        </tr>
-                    </thead>
-                    <tbody>
-                    </tbody>
-                </table>
-            </div>
-
         </section>
-
     </main>
     <div id="overlay" class="overlay">
         <i class="fas fa-spinner fa-spin" style="margin:4px;"></i> Cargando...
-    </div>
-    <div id="windowForAssign3">
     </div>
 </body>
 </html>
 
 <script>
+    var mapa;
+    var greenIcon;
+    var blueIcon;
+    let grafica;
+    let heatmapChart;
+    let graficaEstatus;
+    let graficaTipos;
+
     document.addEventListener('DOMContentLoaded', () => {
 
-        const tabButtons = document.querySelectorAll('.tab-button');
-        const tabContents = document.querySelectorAll('.tab-content');
+        // Mapa centrado en todo México
+        mapa = L.map("mapaEntregas").setView([23.6345, -102.5528], 5);
 
-        tabButtons.forEach(button => {
-            button.addEventListener('click', () => {
-                // Elimina la clase 'active' de todos los botones
-                tabButtons.forEach(btn => btn.classList.remove('active'));
+        // Tiles OSM
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            maxZoom: 19,
+            attribution: "© OpenStreetMap"
+        }).addTo(mapa);
 
-                // Oculta todas las tablas
-                tabContents.forEach(content => content.classList.add('hidden'));
+        // Íconos personalizados
+        //greenIcon = L.divIcon({ className: 'icon-green', iconSize: [20, 20] });
+        //blueIcon = L.divIcon({ className: 'icon-blue', iconSize: [20, 20] });
 
-                // Agrega la clase 'active' al botón clickeado
-                button.classList.add('active');
-
-                // Muestra la tabla correspondiente al botón
-                const targetTab = button.getAttribute('data-tab');
-                const targetTable = document.getElementById(`${targetTab}-orders-table`);
-                if (targetTable) {
-                    targetTable.classList.remove('hidden');
-                }
-            });
+         greenIcon = L.icon({
+            iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-green.png',
+            shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',
+            iconSize: [25, 41],
+            iconAnchor: [12, 41],
+            popupAnchor: [1, -34],
+            shadowSize: [41, 41]
         });
+
+         blueIcon = L.icon({
+            iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-blue.png',
+            shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',
+            iconSize: [25, 41],
+            iconAnchor: [12, 41],
+            popupAnchor: [1, -34],
+            shadowSize: [41, 41]
+         });
+
+        // ====== LEYENDA DE COLORES ======
+        const legend = L.control({ position: "bottomright" });
+
+        legend.onAdd = function (mapa) {
+            const div = L.DomUtil.create("div", "info legend");
+
+            div.innerHTML = `
+                <h4>Métodos de envío</h4>
+                <div class="legend-item">
+                    <img src="https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-blue.png" class="legend-icon">
+                    <span>Pickup</span>
+                </div>
+                <div class="legend-item">
+                    <img src="https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-green.png" class="legend-icon">
+                    <span>Express / Shipping</span>
+                </div>
+            `;
+
+            return div;
+        };
+
+        legend.addTo(mapa);
         ReporteWhatsapp(true);
+
     });
 
     function actualizarGrafica(ventasPorDia) {
@@ -225,14 +217,12 @@
         const valores = ventasPorDia.map(v => v.total);
 
         if (grafica) {
-            // Si ya existe, actualizamos los datos
             grafica.data.labels = labels;
             grafica.data.datasets[0].data = valores;
             grafica.update();
             return;
         }
 
-        // Si no existe, la creamos
         const ctx = document.getElementById('graficaBarras').getContext('2d');
 
         grafica = new Chart(ctx, {
@@ -240,24 +230,232 @@
             data: {
                 labels: labels,
                 datasets: [{
-                    label: "Ventas por día",
                     data: valores,
-                    backgroundColor: "rgba(18, 140, 126, 0.8)"
+                    backgroundColor: "#128C7E",   
+                    borderColor: "#25D366",       
+                    borderWidth: 3,               
+                    hoverBackgroundColor: "#25D366",
+                    hoverBorderColor: "#128C7E" 
                 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
+
+                plugins: {
+                    legend: { display: false }
+                },
+
                 scales: {
                     x: {
                         ticks: { autoSkip: true, maxRotation: 0 }
                     },
-                    y: { beginAtZero: true }
+                    y: {
+                        beginAtZero: true
+                    }
                 }
             }
         });
     }
-    let grafica;
+
+    function dibujarHeatmap(datos) {
+        const ctx = document.getElementById('heatmapVentas').getContext('2d');
+
+        if (heatmapChart) {
+            heatmapChart.destroy();
+        }
+
+        const maxValor = Math.max(...datos.map(d => d.v));
+
+        function escalaColor(valor, maxValor) {
+            const ratio = valor / maxValor;
+
+            const verdeOscuro = [18, 140, 126];
+            const verdeClaro = [220, 248, 198];
+
+            const r = verdeClaro[0] + (verdeOscuro[0] - verdeClaro[0]) * ratio;
+            const g = verdeClaro[1] + (verdeOscuro[1] - verdeClaro[1]) * ratio;
+            const b = verdeClaro[2] + (verdeOscuro[2] - verdeClaro[2]) * ratio;
+
+            return `rgba(${r}, ${g}, ${b}, ${valor === 0 ? 0.15 : 0.95})`;
+        }
+
+        heatmapChart = new Chart(ctx, {
+            type: 'matrix',
+            data: {
+                datasets: [{
+                    label: 'Mapa de calor por ventas',
+                    data: datos,
+                    backgroundColor(ctx) {
+                        const v = ctx.dataset.data[ctx.dataIndex].v;
+                        return escalaColor(v, maxValor);
+                    },
+                    borderWidth: 1.5,
+                    borderColor: "#128C7E",
+                    borderRadius: 6,
+
+                    width: ctx => {
+                        const area = ctx.chart.chartArea;
+                        return area ? area.width / 7 - 4 : 0;  
+                    },
+                    height: ctx => {
+                        const area = ctx.chart.chartArea;
+                        return area ? area.height / 24 - 4 : 0;
+                    }
+                }]
+            },
+            options: {
+                maintainAspectRatio: false,
+                layout: { padding: 10 },
+                scales: {
+
+                    x: {
+                        ticks: {
+                            callback: v => ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'][v],
+                            color: "#444",
+                            font: { size: 12 }
+                        },
+                        title: {
+                            display: true,
+                            text: "Día de la semana",
+                            color: "#222",
+                            font: { weight: 'bold', size: 14 }
+                        },
+                        offset: true,
+                        grid: { display: false }
+                    },
+
+                    y: {
+                        min: 0,
+                        max: 23,
+                        ticks: {
+                            stepSize: 1,
+                            callback: v => `${v}:00`,
+                            color: "#444",
+                            font: { size: 12 }
+                        },
+                        title: {
+                            display: true,
+                            text: "Hora del día",
+                            color: "#222",
+                            font: { weight: 'bold', size: 14 }
+                        },
+                        offset: true,
+                        grid: { display: false }
+                    }
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: "rgba(0,0,0,0.8)",
+                        titleFont: { size: 14, weight: "bold" },
+                        bodyFont: { size: 13 },
+                        padding: 10,
+                        callbacks: {
+                            title: ctx => `Día: ${['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'][ctx[0].raw.x]}`,
+                            label: ctx => `Hora ${ctx.raw.y}:00 – Ventas: ${ctx.raw.v}`
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    function dibujarGraficaTipos(countShipping, countPickup, countExpress) {
+        const ctx = document.getElementById('graficatipos').getContext('2d');
+
+        if (graficaTipos) {
+            graficaTipos.destroy();
+        }
+
+        const datos = [
+            { label: "Shipping", value: countShipping },
+            { label: "Pickup", value: countPickup },
+            { label: "Express", value: countExpress }
+        ];
+
+        // Ordenar de mayor a menor
+        datos.sort((a, b) => b.value - a.value);
+
+        graficaTipos = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: datos.map(x => x.label),
+                datasets: [{
+                    data: datos.map(x => x.value),
+                    backgroundColor: "#128C7E",
+                    borderColor: "#25D366",
+                    borderWidth: 3,
+                    hoverBackgroundColor: "#25D366",
+                    hoverBorderColor: "#128C7E"
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: { beginAtZero: true },
+                    y: {
+                        ticks: {
+                            font: { size: 14, weight: "bold" }
+                        }
+                    }
+                },
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+    }
+
+    function dibujarGraficaEstatus(estatusOrden) {
+        const ctx = document.getElementById('graficaEstatus').getContext('2d');
+
+        if (graficaEstatus) {
+            graficaEstatus.destroy();
+        }
+
+        const labels = estatusOrden.map(x => x.Estatus);
+        const valores = estatusOrden.map(x => x.Cantidad);
+
+        const coloresPastel = [
+            "#25D366",
+            "#128C7E",
+            "#4EF08C",
+            "#76FFB3",
+            "#0EAC50",
+            "#4CD27A",
+            "#7AE499",
+            "#0C8F4A",
+            "#A7F5C1",
+            "#1FB55B"
+        ];
+
+
+        graficaEstatus = new Chart(ctx, {
+            type: 'doughnut', 
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: valores,
+                    backgroundColor: coloresPastel.slice(0, valores.length),
+                    borderColor: "#128C7E",  
+                    borderWidth: 3
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: "50%",
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+    }
 
     function ReporteWhatsapp(soloFechas = false) {
 
@@ -310,53 +508,28 @@
             .then(data => {
 
                 document.getElementById('overlay').style.display = 'none';
-
-                // Limpiar tablas
-                document.querySelector('#shipping-orders-table tbody').innerHTML = "";
-                document.querySelector('#express-orders-table tbody').innerHTML = "";
-                document.querySelector('#pickup-orders-table tbody').innerHTML = "";
-
+                console.log(data);
                 // Totales
                 document.getElementById("totalOrdenes").innerHTML = data.totalGeneral ?? 0;
                 document.getElementById("totalVentas").innerHTML = formatMoney(data.totalVentas ?? 0);
                 document.getElementById("promedioVentas").innerHTML = formatMoney(data.promedioVentas ?? 0);
-                document.getElementById("itemsticket").innerHTML = (data.itemsPorTicket ?? 0).toFixed(0);
+                document.getElementById("itemsticket").innerHTML = (data.itemsPorTicket ?? 0).toFixed(1);
 
                 if (data.ventasPorDia) {
                     actualizarGrafica(data.ventasPorDia);
                 }
-
-                // =======================
-                //   SHIPPING
-                // =======================
-                if (data.data) {
-                    data.data.forEach(o => {
-                        document
-                            .querySelector('#shipping-orders-table tbody')
-                            .insertAdjacentHTML('beforeend', crearFilaShipping(o));
-                    });
+                if (data.heatmap) {
+                    dibujarHeatmap(data.heatmap);
                 }
-
-                // =======================
-                //   EXPRESS
-                // =======================
-                if (data.dataRappi) {
-                    data.dataRappi.forEach(o => {
-                        document
-                            .querySelector('#express-orders-table tbody')
-                            .insertAdjacentHTML('beforeend', crearFilaExpress(o));
-                    });
+                if (data.countShipping !== undefined) {
+                    dibujarGraficaTipos(
+                        data.countShipping,
+                        data.countPickup,
+                        data.countExpress
+                    );
                 }
-
-                // =======================
-                //   PICKUP
-                // =======================
-                if (data.dataEOM) {
-                    data.dataEOM.forEach(o => {
-                        document
-                            .querySelector('#pickup-orders-table tbody')
-                            .insertAdjacentHTML('beforeend', crearFilaPickup(o));
-                    });
+                if (data.estatusOrden !== undefined) {
+                    dibujarGraficaEstatus(data.estatusOrden);
                 }
 
                 // =====================================================
@@ -368,12 +541,12 @@
                 if (data.categoriasMasVendidas && data.categoriasMasVendidas.length > 0) {
                     data.categoriasMasVendidas.forEach(c => {
                         contenedorCategorias.insertAdjacentHTML("beforeend", `
-            <tr>
-                <td>${c.Categoria}</td>
-                <td>${c.Unidades}</td>
-                <td>${formatMoney(c.TotalMonto)}</td>
-            </tr>
-        `);
+                        <tr>
+                            <td>${c.Categoria}</td>
+                            <td>${c.Unidades}</td>
+                            <td>${formatMoney(c.TotalMonto)}</td>
+                        </tr>
+                    `);
                     });
                 } else {
                     contenedorCategorias.innerHTML = `<tr><td colspan="2">No hay datos</td></tr>`;
@@ -388,16 +561,76 @@
                 if (data.productosMasVendidos && data.productosMasVendidos.length > 0) {
                     data.productosMasVendidos.forEach(p => {
                         contenedorTopProductos.insertAdjacentHTML("beforeend", `
-            <tr>
-                <td>${p.SKU}</td>
-                <td>${p.Descripcion}</td>
-                <td>${p.Cantidad}</td>
-                <td>${formatMoney(p.TotalMonto)}</td>
-            </tr>
-        `);
+                        <tr>
+                            <td>${p.SKU}</td>
+                            <td>${p.Descripcion}</td>
+                            <td>${p.Cantidad}</td>
+                            <td>${formatMoney(p.TotalMonto)}</td>
+                        </tr>
+                    `);
                     });
                 } else {
                     contenedorTopProductos.innerHTML = `<tr><td colspan="4">No hay datos</td></tr>`;
+                }
+
+                // =====================================================
+                // MAPA COORDENADAS
+                // =====================================================
+                if (data.coordenadasTiendas && data.coordenadasTiendas.length > 0) {
+
+                    // Limpia marcadores previos (si usas la función)
+                    if (window.markersLayer) {
+                        mapa.removeLayer(window.markersLayer);
+                    }
+                    window.markersLayer = L.layerGroup().addTo(mapa);
+
+                    data.coordenadasTiendas.forEach(t => {
+
+                        if (t.lat && t.lng) {
+
+                            let iconoUsar = greenIcon;
+
+                            if (t.tipo === "pickup") {
+                                iconoUsar = blueIcon;
+                            } else if (t.tipo === "express" || t.tipo === "shipping") {
+                                iconoUsar = greenIcon;
+                            }
+
+                            let popupContenido = "";
+
+                            if (t.tipo === "pickup") {
+                                popupContenido = `
+                                <b>Pickup</b><br>
+                                Tienda: ${t.store_code} - ${t.descripcion}<br>
+                                Órdenes: ${t.total_ordenes || 0}
+                            `;
+                            }
+                            else if (t.tipo === "express") {
+                            popupContenido = `
+                                <b>Express</b><br>
+                                Coordenadas: ${t.lat} - ${t.lng}<br>
+                                Órdenes: ${t.total_ordenes || 0}
+                            `;
+                            }
+                            else if (t.tipo === "shipping") {
+                            popupContenido = `
+                                <b>Shipping</b><br>
+                                Coordenadas: ${t.lat} - ${t.lng}<br>
+                                Órdenes: ${t.total_ordenes || 0}
+                            `;
+                            }
+                            else {
+                            popupContenido = `
+                                Tipo: ${t.tipo}<br>
+                                Órdenes: ${t.total_ordenes || 0}
+                            `;
+                            }
+
+                            L.marker([t.lat, t.lng], { icon: iconoUsar })
+                                .bindPopup(popupContenido)
+                                .addTo(window.markersLayer);
+                        }
+                    });
                 }
             })
             .catch(err => {
@@ -415,142 +648,34 @@
         });
     }
 
-    function crearFilaShipping(o) {
-        return `
-        <tr>
-            <td>${formatearFechaDotNet(o.FechaCreacion)}</td>
-            <td><a class="link" onclick="btnDetalleRecuperadasDetail('${o.NumeroOrden}')">${o.NumeroOrden}</a></td>
-            <td>Shipping</td>
-            <td>${o.TiendaSurte}</td>
-            <td>${o.Carrier}</td>
-            <td>${o.Guia}</td>
-            <td>$${o.Total}</td>
-            <td>${o.EstatusGNC}</td>
-        </tr>`;
-    }
-
-    function crearFilaExpress(o) {
-        return `
-        <tr>
-            <td>${formatearFechaDotNet(o.FechaCreacion)}</td>
-            <td><a class="link" onclick="btnDetalleRecuperadasDetail('${o.NumeroOrden}')">${o.NumeroOrden}</a></td>
-            <td>Express</td>
-            <td>${o.TiendaSurte}</td>
-            <td>${o.Carrier}</td>
-            <td>${o.Guia}</td>
-            <td>$${o.Total}</td>
-            <td>${o.Estatus}</td>
-        </tr>`;
-    }
-
-    function crearFilaPickup(o) {
-        return `
-        <tr>
-            <td>${formatearFechaDotNet(o.fecha_orden)}</td>
-            <td><a class="link" onclick="btnDetalleRecuperadasDetail('${o.orden_number}')">${o.orden_number}</a></td>
-            <td>Pickup</td>
-            <td>$${o.order_total}</td>
-            <td>${o.OrderStatus}</td>
-        </tr>`;
-    }
-    function parseDotNetDate(dotNetDateStr) {
-        if (!dotNetDateStr || typeof dotNetDateStr !== 'string') {
-            return null;
-        }
-
-        var match = dotNetDateStr.match(/\/Date\((\d+)\)\//);
-        if (!match || !match[1]) {
-            return null;
-        }
-
-        var timestamp = parseInt(match[1]);
-        if (isNaN(timestamp)) {
-            return null;
-        }
-
-        var date = new Date(timestamp);
-
-        return date.getFullYear() + '-' +
-            ('0' + (date.getMonth() + 1)).slice(-2) + '-' +
-            ('0' + date.getDate()).slice(-2) + ' ' +
-            ('0' + date.getHours()).slice(-2) + ':' +
-            ('0' + date.getMinutes()).slice(-2) + ':' +
-            ('0' + date.getSeconds()).slice(-2);
-    }
-    function formatearFechaDotNet(fechaDotNet) {
-        if (!fechaDotNet) return "-";
-
-        const timestamp = parseInt(fechaDotNet.replace(/\D/g, ""), 10);
-        const fecha = new Date(timestamp);
-
-        const año = fecha.getFullYear();
-        const mes = String(fecha.getMonth() + 1).padStart(2, "0");
-        const dia = String(fecha.getDate()).padStart(2, "0");
-        const hora = String(fecha.getHours()).padStart(2, "0");
-        const min = String(fecha.getMinutes()).padStart(2, "0");
-        const seg = String(fecha.getSeconds()).padStart(2, "0");
-
-        return `${año}-${mes}-${dia} ${hora}:${min}:${seg}`;
-    }
-
-    // DATOS DE CADA ORDEN
-    function btnDetalleRecuperadasDetail(orden) {
-    $("#windowForAssign3").empty();
-    //var vlorden = Orden;
-
-    $.ajax({
-        url: '@Url.Action("DetalleRecuperadasOrden", "Home")',
-        cache: false,
-        type: 'GET',
-        dataType: 'html',
-        data: { No_pedido: orden },
-        contentType: "application/x-www-form-urlencoded",
-        success: function (response) {
-            $("#windowForAssign3").html(response);
-        }
-    })
-
-    createAndShowPopup3();
-    }
-
-    function createAndShowPopup3() {
-        $("#windowForAssign3").kendoWindow({
-            width: "70%",
-            height: "80%",
-            modal: true,
-            iframe: true,
-            resizable: false,
-            title: "Detalle",
-            visible: false
-        });
-
-        var popup = $("#windowForAssign3").data('kendoWindow');
-        popup.open();
-        popup.center();
-    }
 </script>
 <style>
+    .chart-container {
+        flex: 1;
+        min-height: 500px;
+        height: 70vh; 
+        width: 100%;
+        position: relative;
+        padding-bottom: 20px;
+    }
+
+        .chart-container canvas {
+            width: 100% !important;
+            height: 100% !important;
+        }
     /* Paleta de Colores y Tipografía */
     :root {
         --primary-color: #25D366;
         --secondary-color: #F44336;
         --tertiary-color: #4CAF50;
-        --background-color: #f4f7f9; /* Gris claro de fondo */
-        --card-background: #ffffff; /* Blanco para tarjetas y contenedores */
-        --text-color: #333; /* Negro para el texto principal */
-        --light-text-color: #666; /* Gris oscuro para texto secundario */
+        --background-color: #f4f7f9;
+        --card-background: #ffffff;
+        --text-color: #333;
+        --light-text-color: #666;
         --border-color: #e0e0e0;
         --font-family: 'Helvetica Neue', Arial, sans-serif;
     }
-    .link {
-        color: #128C7E;
-        text-decoration: none;
-        font-weight: bold;
-        cursor: pointer;
-    }
-        .link:hover {
-            color: #075E54;
-        }
+
     body {
         font-family: var(--font-family);
         margin: 0;
@@ -563,183 +688,52 @@
     .report-container {
         padding: 20px;
         width: 100%;
-        /*        max-width: 1200px;*/
         margin: 0 auto;
     }
 
     .section-title {
-        font-size: 1.8rem;
+        font-size: 1.8em;
         color: var(--primary-color);
-        border-bottom: 2px solid #25D366;
-        padding-bottom: 5px;
+        position: relative;
+        padding-bottom: 8px;
         margin: 0;
+        display: inline-block;
     }
+
+        .section-title::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 100%; 
+            height: 2px; 
+            background: linear-gradient(90deg, #128C7E, #25D366); 
+            border-radius: 2px; 
+        }
+
 
     /* Sección de Filtros */
     .filters-section {
-        background-color: var(--card-background);
+        background-color: #ffffff;
         border-radius: 10px;
         padding: 1.5rem;
         box-shadow: 0 4px 12px rgba(0,0,0,0.05);
         margin-bottom: 2rem;
+        border: 3px solid transparent;
+        background-image: linear-gradient(#ffffff, #ffffff), linear-gradient(135deg, #128C7E, #25D366);
+        background-origin: border-box;
+        background-clip: padding-box, border-box;
     }
 
     .filter-group {
         display: flex;
         align-items: center;
         gap: 1rem;
-        padding-top: 0px;
     }
 
-    .filter-select {
-        padding: 0.75rem 1rem;
-        border-radius: 5px;
-        border: 1px solid var(--border-color);
-        font-size: 1rem;
-        cursor: pointer;
-    }
-
-
-
-    /* Sección de Resumen (Tarjetas) */
-    .summary-section {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-        gap: 2rem;
-        margin-bottom: 2rem;
-    }
-
-    /* Estilos de las tarjetas */
-    .summary-card {
-        background-color: var(--card-background);
-        border-radius: 15px;
-        box-shadow: 0 8px 25px rgba(0,0,0,0.1); /* Sombra más pronunciada */
-        text-align: center;
-        color: white; /* Color de texto blanco para los fondos coloridos */
-        transition: transform 0.3s ease, box-shadow 0.3s ease; /* Transición para el hover */
-    }
-
-        /* Efecto al pasar el cursor */
-        .summary-card:hover {
-            transform: translateY(-10px);
-            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
-        }
-
-        .summary-card h3 {
-            margin: 0;
-            padding: 0;
-            padding-top: 10px;
-            font-size: 1.5rem;
-            font-weight: 300; /* Texto más delgado */
-            opacity: 0.9;
-        }
-
-        .summary-card p {
-            font-size: 3.5rem; /* Número más grande */
-            font-weight: 700;
-            margin: 0;
-            padding: 0;
-        }
-
-    /* Fondos con gradiente para cada tarjeta */
-    .total-orders {
-        background: linear-gradient(135deg, #128C7E, #25D366);
-    }
-
-    .outstanding-orders {
-        background: linear-gradient(135deg, #b91c1c, #f75959); /* Rojo a rojo más claro */
-    }
-
-    .released-orders {
-        background: linear-gradient(135deg, #065f46, #10b981); /* Verde oscuro a verde claro */
-    }
-
-    /* Sección de Tabla */
-    .data-table-section {
-        background-color: var(--card-background);
-        border-radius: 10px;
-        padding: 1.5rem;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
-    }
-
-    .tabs-container {
-        display: flex;
-        margin-bottom: 1rem;
-        border-bottom: 2px solid var(--border-color);
-    }
-
-    .tab-button {
-        background-color: transparent;
-        border: none;
-        padding: 1rem 1.5rem;
-        font-size: 1.5rem;
-        cursor: pointer;
-        color: var(--light-text-color);
-        border-bottom: 2px solid transparent;
-        transition: all 0.3s ease;
-    }
-
-        .tab-button.active {
-            color: var(--primary-color);
-            border-bottom-color: var(--primary-color);
-            font-weight: bold;
-        }
-
-        .tab-button:hover {
-            background-color: var(--primary-color);
-            color: white;
-        }
-
-    .table-container {
-        overflow-x: auto; /* Para tablas que no caben en la pantalla */
-    }
-
-    /* Ocultar las tablas */
-    .hidden {
-        display: none;
-    }
-
-    .data-table {
-        width: 100%;
-        border-collapse: collapse;
-    }
-
-        .data-table th, .data-table td {
-            text-align: center;
-            padding: 1rem;
-            border-bottom: 1px solid var(--border-color);
-        }
-
-        .data-table th {
-            background-color: #fafafa;
-            font-weight: bold;
-            color: var(--light-text-color);
-        }
-
-    .status-outstanding {
-        color: var(--secondary-color);
-        font-weight: bold;
-    }
-
-    .status-released {
-        color: var(--tertiary-color);
-        font-weight: bold;
-    }
-
-    /* ESTILO PARA LOS DROPDOWN */
     .dropdown {
         width: 100%;
     }
-
-    .ddTienda {
-        border-radius: 10px;
-        border: 1px solid #666;
-        padding: 0px;
-    }
-
-        .ddTienda:hover {
-            transform: scale(1.02); /* Agranda el icono ligeramente */
-        }
 
     .calendario {
         border-radius: 10px;
@@ -749,61 +743,8 @@
     }
 
         .calendario:hover {
-            transform: scale(1.02); /* Agranda el icono ligeramente */
+            transform: scale(1.02);
         }
-
-    /* Estilo para el contenido del dropdown */
-    .dropdown-content {
-        display: none;
-        position: absolute;
-        color: #333;
-        background-color: #ffffff;
-        height: auto;
-        max-height: 380px;
-        width: 230px;
-        min-width: 250px;
-        box-shadow: 0px 8px 16px rgba(0, 0, 0, 0.5);
-        z-index: 1000;
-        /*border: 1px solid #ccc;*/
-        overflow-y: auto;
-        resize: both; /* Permite cambiar el tamaño */
-        overflow: auto; /* Asegura que el contenido se ajuste al tamaño */
-    }
-
-
-        .dropdown-content label {
-            display: block;
-            font-size: 16px;
-            font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
-            padding: 5px 0 0 10px;
-            cursor: pointer;
-        }
-
-            .dropdown-content label:hover {
-                background-color: #2980b9;
-                color: white;
-            }
-
-    .dropdown button {
-        width: 100%;
-        padding: 7px;
-        text-align: left;
-        display: flex;
-        justify-content: space-between;
-    }
-
-    .show {
-        display: block;
-    }
-    /* Estilo para el ícono de flecha */
-    .arrow {
-        font-size: 16px;
-    }
-
-    /* Estilo para el ícono de flecha */
-    .arrow2, .arrow3, .arrow4 {
-        font-size: 16px;
-    }
 
     .buscador-container {
         display: flex;
@@ -827,20 +768,253 @@
             transform: scale(1.02);
         }
 
-    /***************Swalfire******************/
+    /* Sección de Resumen */
+    .summary-section {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 2rem;
+        /*margin-bottom: 2rem;*/
+    }
+
+    .summary-card {
+        background-color: #ffffff;
+        border-radius: 15px;
+        text-align: center;
+        color: #128C7E;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+        border: 3px solid transparent;
+        background-image: linear-gradient(#ffffff, #ffffff), linear-gradient(135deg, #128C7E, #25D366);
+        background-origin: border-box;
+        background-clip: padding-box, border-box;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+        .summary-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+        }
+
+        .summary-card h3 {
+            text-align: center;
+            color: #128C7E;
+        }
+
+        .summary-card p {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin: 0;
+        }
+
+    /* Sección Gráfica */
+    .chart-section {
+        background-color: #ffffff;
+        border-radius: 15px;
+        padding: 1rem;
+        border: 3px solid transparent;
+        background-image: linear-gradient(#ffffff, #ffffff), linear-gradient(135deg, #128C7E, #25D366);
+        background-origin: border-box;
+        background-clip: padding-box, border-box;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+        .chart-section:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+        }
+
+        .chart-section h3 {
+            text-align: center;
+            margin: 10px;
+            color: #128C7E;
+        }
+
+    /* Tablas */
+    .top-lists-section {
+        width: 100%;
+        margin: 30px 0;
+        display: flex;
+        gap: 20px;
+    }
+
+    .top-card {
+        flex: 1;
+        background-color: #ffffff;
+        padding: 20px;
+        border-radius: 15px;
+        border: 3px solid transparent;
+        background-image: linear-gradient(#ffffff, #ffffff), linear-gradient(135deg, #128C7E, #25D366);
+        background-origin: border-box;
+        background-clip: padding-box, border-box;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+        .top-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+        }
+
+        .top-card h3 {
+            margin-bottom: 15px;
+            text-align: center;
+            color: #128C7E;
+        }
+
+        .top-card table thead th {
+            padding: 10px 6px;
+            font-weight: 600;
+            color: #128C7E;
+            border-bottom: 3px solid #25D366;
+            text-transform: uppercase;
+            font-size: 1.5rem;
+        }
+
+        .top-card table tbody td {
+            padding: 10px 6px;
+            font-size: 1.7rem;
+            color: #333;
+        }
+
+        .top-card table tbody tr:nth-child(even) {
+            background-color: #fafafa;
+        }
+
+        .top-card table tbody tr:hover {
+            background-color: rgba(18, 140, 126, 0.08);
+            cursor: pointer;
+        }
+
+        .top-card table {
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #e3e3e3;
+        }
+
+            .top-card table th,
+            .top-card table td {
+                text-align: left;
+            }
+
+                .top-card table td:nth-child(2),
+                .top-card table td:nth-child(3),
+                .top-card table td:nth-child(4) {
+                    text-align: right;
+                }
+
+    /* Tarjetas con bordes Verdes (heatmap, métodos, estatus) */
+    .green-card {
+        flex: 1;
+        background-color: #ffffff;
+        padding: 20px;
+        border-radius: 15px;
+        border: 3px solid transparent;
+        background-image: linear-gradient(#ffffff, #ffffff), linear-gradient(135deg, #128C7E, #25D366);
+        background-origin: border-box;
+        background-clip: padding-box, border-box;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+        .green-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+        }
+
+        .green-card h3 {
+            text-align: center;
+            margin-bottom: 15px;
+            color: #128C7E;
+        }
+
+    .green-map {
+        flex: 1;
+        background-color: #ffffff;
+        padding: 0px 120px 40px 120px;
+        border-radius: 15px;
+        border: 3px solid transparent;
+        background-image: linear-gradient(#ffffff, #ffffff), linear-gradient(135deg, #128C7E, #25D366);
+        background-origin: border-box;
+        background-clip: padding-box, border-box;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .green-map h3 {
+        text-align: center;
+        margin-bottom: 15px;
+        color: #128C7E;
+    }
+    /*************** Swalfire ******************/
     .swal2-container {
-        z-index: 99999 !important; /* Muy por encima del modal, overlays, etc. */
+        z-index: 99999 !important;
     }
 
     .swal2-popup {
-        font-size: 1.5rem !important; /* Hace más grande el texto del popup */
-        width: 40em !important; /* Ajusta el tamaño del cuadro */
+        font-size: 1.5rem !important;
+        width: 40em !important;
         padding: 0.5em 2em !important;
     }
 
-    /* Para los toasts específicamente */
     .swal2-toast {
         z-index: 99999 !important;
         font-size: 1.5rem !important;
     }
+
+    /* ******************** ICONOS EN MAPA *******************************/
+    .icon-green {
+        background-color: #1db954;
+        border-radius: 50%;
+        width: 20px;
+        height: 20px;
+        display: block;
+        border: 3px solid white;
+        box-shadow: 0 0 4px rgba(0,0,0,0.5);
+    }
+
+    .icon-blue {
+        background-color: #007bff;
+        border-radius: 50%;
+        width: 20px;
+        height: 20px;
+        display: block;
+        border: 3px solid white;
+        box-shadow: 0 0 4px rgba(0,0,0,0.5);
+    }
+    .leaflet-popup-content-wrapper {
+        font-size: 18px;
+        padding: 5px;
+    }
+
+    .leaflet-popup-content {
+        max-width: 300px;
+        font-size: 14px;
+    }
+    /* Legend box en Mapa */
+    .info.legend {
+        background: white;
+        padding: 10px 12px;
+        border-radius: 6px;
+        box-shadow: 0 0 10px rgba(0,0,0,0.3);
+        font-size: 14px;
+        line-height: 18px;
+    }
+
+        .info.legend h4 {
+            margin: 0 0 8px 0;
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+    .legend-item {
+        display: flex;
+        align-items: center;
+        margin-bottom: 6px;
+    }
+
+    .legend-icon {
+        width: 18px;
+        height: 30px;
+        margin-right: 6px;
+    }
+
 </style>
