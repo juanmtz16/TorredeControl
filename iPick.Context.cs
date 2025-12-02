@@ -57,6 +57,9 @@ namespace TorreControl
         public virtual DbSet<InventorySource> InventorySource { get; set; }
         public virtual DbSet<LogEvent> LogEvent { get; set; }
         public virtual DbSet<SuppliedSheet> SuppliedSheet { get; set; }
+        public virtual DbSet<Cobertura_Moova> Cobertura_Moova { get; set; }
+        public virtual DbSet<Cobertura_Teiker> Cobertura_Teiker { get; set; }
+        public virtual DbSet<CoberturaNacional_99minutos> CoberturaNacional_99minutos { get; set; }
     
         public virtual ObjectResult<getEOMSupplyHistory_Result> getEOMSupplyHistory(string eom_order)
         {

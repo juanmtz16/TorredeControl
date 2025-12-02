@@ -94,7 +94,7 @@ namespace TorreControl.Services
                 var boolEmail_EnableSsl = bool.Parse(Email_EnableSsl);
                 var Email_UseDefaultCredentials = ConfigurationManager.AppSettings["Email_UseDefaultCredentials"].ToString();
                 var boolEmail_UseDefaultCredentials = bool.Parse(Email_UseDefaultCredentials);
-                var fromAddress = new MailAddress(Email_Name, "GNC iRoute");
+                var fromAddress = new MailAddress(Email_Name, "GNC iDelivery");
                 string fromPassword = Email_Pass;
 
                 System.Net.Mail.AlternateView htmlView = System.Net.Mail.AlternateView.CreateAlternateViewFromString(bodyTemplate, null, "text/html");
@@ -111,7 +111,7 @@ namespace TorreControl.Services
                 var toAddress = new MailAddress(Email_Dest_Log);
                 using (var msg = new MailMessage(fromAddress, toAddress)
                 {
-                    Subject = "Notificación iRoute",
+                    Subject = "Notificación GNC IDelivery",
                     IsBodyHtml = true
                 })
                 {
