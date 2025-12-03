@@ -6034,32 +6034,42 @@ namespace TorreControl.Controllers
                 using (var db = new iRouteEntities())
                 {
                     string baseQuery = @"
-                SELECT
-                    ph.rappi_order_id AS rappi_order_id,
-                    ph.no_pedido AS NumeroOrden,
-                    ph.id_tienda_origen AS TiendaSurte,
-                    ph.cantidad_articulos AS Articulos,
-                    ph.total_pedido AS Monto,
-                    ph.create_date AS FechaCreacion,
-                    ph.last_update AS FechaSurtido,
-                    lc.motivo AS MotivoCancelacion,
-                    lc.fecha AS FechaCancelacion,
-                    ph.DevolucionPOS AS Devuelto
-                FROM PedidoHeader ph
-                JOIN HistoricoEstatusRappi her 
-                    ON ph.no_pedido = her.no_pedido 
-                    AND her.estatus_rappi = '9'
-                LEFT JOIN (
-                    SELECT no_pedido, MAX(fecha) AS MaxFecha
-                    FROM LogCancelacion
-                    WHERE motivo <> 'Cancelacion total por tienda'
-                    GROUP BY no_pedido
-                ) lc_max ON ph.no_pedido = lc_max.no_pedido
-                LEFT JOIN LogCancelacion lc 
-                    ON ph.no_pedido = lc.no_pedido 
-                    AND lc.fecha = lc_max.MaxFecha
-                JOIN EstatusPedido ep ON ph.status_id = ep.id
-                WHERE ph.status_id IN (9, 12, 7, 10)";
+                    SELECT
+                        ph.rappi_order_id AS rappi_order_id,
+                        ph.no_pedido AS NumeroOrden,
+                        ph.id_tienda_origen AS TiendaSurte,
+                        ph.cantidad_articulos AS Articulos,
+                        ph.total_pedido AS Monto,
+                        ph.create_date AS FechaCreacion,
+                        ph.last_update AS FechaSurtido,
+                        lc.motivo AS MotivoCancelacion,
+                        lc.fecha AS FechaCancelacion,
+                        ph.DevolucionPOS AS Devuelto
+                    FROM PedidoHeader ph
+                    JOIN (
+                        SELECT no_pedido, MAX(create_date) AS MaxFecha
+                        FROM HistoricoEstatusRappi
+                        WHERE estatus_rappi = '9'
+                        GROUP BY no_pedido
+                    ) her_max 
+                        ON ph.no_pedido = her_max.no_pedido
+                    JOIN HistoricoEstatusRappi her
+                        ON her.no_pedido = her_max.no_pedido
+                        AND her.create_date = her_max.MaxFecha
+                    LEFT JOIN (
+                        SELECT no_pedido, MAX(fecha) AS MaxFecha
+                        FROM LogCancelacion
+                        WHERE motivo <> 'Cancelacion total por tienda'
+                        GROUP BY no_pedido
+                    ) lc_max 
+                        ON ph.no_pedido = lc_max.no_pedido
+                    LEFT JOIN LogCancelacion lc 
+                        ON ph.no_pedido = lc.no_pedido 
+                        AND lc.fecha = lc_max.MaxFecha
+                    JOIN EstatusPedido ep 
+                        ON ph.status_id = ep.id
+                    WHERE ph.status_id IN (9, 12, 7, 10)
+                    ";
 
                     if (filtros.Tiendas?.Any() == true)
                         baseQuery += $" AND ph.id_tienda_origen IN ({string.Join(",", filtros.Tiendas)})";
