@@ -279,6 +279,7 @@
 <!-- Script para capturar el número de pedido y redirigir -->
 @*<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>*@
 <script>
+    var currentAjaxRequest = null;
     var myDataTable = null;
     DataTable.Buttons.defaults.dom.button.className = 'btn btn-default btn-md export-btn';
 
@@ -601,8 +602,14 @@
 
     // Función para cargar datos via AJAX
     function cargarDatos(parametros = {}) {
+        if (currentAjaxRequest && currentAjaxRequest.readyState !== 4) {
+            currentAjaxRequest.abort();
+            console.log('Petición anterior cancelada');
+        }
+
         initializeDataTable();
-        $.ajax({
+
+        currentAjaxRequest = $.ajax({
             url: '@Url.Action("ObtenerOrdenes")',
             cache: false,
             type: 'GET',
@@ -636,6 +643,10 @@
             },
             error: function (xhr, status, error) {
                 $("#overlay").hide();
+                if (status === 'abort') {
+                    console.log('Petición cancelada por el usuario');
+                    return;
+                }
                 console.error('Error details:', xhr.responseText);
                 alert("Hubo un error al procesar la solicitud: " + error);
             }
@@ -650,7 +661,8 @@
             prmFechaFin: $('#FechaHasta').val(),
             sel_estatus: $('#sel_estatus').val(),
             sel_metodo_compra: $('#sel_metodo_compra').val(),
-            sel_metodo: $('#sel_metodo').val()
+            sel_metodo: $('#sel_metodo').val(),
+            showOrderNextDay: 'false',
         };
 
         cargarDatos(parametros);
@@ -671,7 +683,8 @@
             prmFechaFin: $('#FechaHasta').val(),
             sel_estatus: $('#sel_estatus').val(),
             sel_metodo_compra: $('#sel_metodo_compra').val(),
-            sel_metodo: $('#sel_metodo').val()
+            sel_metodo: $('#sel_metodo').val(),
+            showOrderNextDay: 'false',
         };
         cargarDatos(parametros);
 

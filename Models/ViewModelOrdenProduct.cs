@@ -17,5 +17,6 @@ namespace TorreControl.Models
 
         public Decimal item_price { get; set; }
         public Decimal item_total { get; set; }
+        public string item_status { get; set; }
     }
 }

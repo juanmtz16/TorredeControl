@@ -102,6 +102,15 @@
             .logout-icon:hover {
                 color: #721c24;
             }
+
+        /** Evitar que ventas se habra junto con menu Ordenes **/
+        #ventasSub {
+            display: none !important;
+        }
+
+        .sidebar-item:hover > #ventasSub {
+            display: block !important;
+        }
     </style>
 </head>
 
@@ -243,6 +252,21 @@
                                     Consulta Individual
                                 </a>
                             </li>
+                            <li class="sidebar-item">
+                                <a href="#" class="sidebar-link collapsed has-dropdown sub-btn" data-bs-toggle="collapse"
+                                   data-bs-target="#ventasSub" aria-expanded="false" aria-controls="ventasSub">
+                                    <span>Ventas</span>
+                                </a>
+
+                                <ul id="ventasSub" class="sidebar-dropdown list-unstyled collapse sub-menu">
+                                    <li class="sidebar-items">
+                                        <a href="@Url.Action("VentasxWa", "Home")" class="sidebar-link">
+                                            Ventas por WhatsApp
+                                        </a>
+                                    </li>
+                                </ul>
+                            </li>
+
                         </ul>
                     </li>
                 }
