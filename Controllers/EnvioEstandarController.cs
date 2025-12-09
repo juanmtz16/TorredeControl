@@ -1631,6 +1631,12 @@ namespace TorreControl.Controllers
                         modelo.OrderTotals.OrderDiscountDetailsTotal = (dataMagento?.base_subtotal_incl_tax ?? 0) - (dataMagento?.base_grand_total ?? 0);
                         modelo.OrderTotals.OrderAmountTotal = dataMagento?.base_grand_total ?? 0;
                     }
+                    else if (orderData != null)
+                    {
+                        if (orderData.OrderTotals != null)
+                            modelo.OrderTotals = orderData.OrderTotals;
+
+                    }
 
                     return modelo;
                 }
