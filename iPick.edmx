@@ -85,6 +85,35 @@
           <Property Name="sla_carrier" Type="int" />
           <Property Name="sla_gnc" Type="int" />
         </EntityType>
+        <!--Errores durante la generación:
+advertencia 6002: La tabla o vista 'GNCiPick.dbo.Cobertura_Moova' no tiene definida ninguna clave principal. Se ha inferido la clave y la definición se creado como una vista o tabla de solo lectura.-->
+        <EntityType Name="Cobertura_Moova">
+          <Key>
+            <PropertyRef Name="Region" />
+          </Key>
+          <Property Name="Code" Type="nvarchar" MaxLength="100" />
+          <Property Name="Type" Type="nvarchar" MaxLength="100" />
+          <Property Name="Region" Type="nvarchar" MaxLength="100" Nullable="false" />
+        </EntityType>
+        <!--Errores durante la generación:
+advertencia 6002: La tabla o vista 'GNCiPick.dbo.Cobertura_Teiker' no tiene definida ninguna clave principal. Se ha inferido la clave y la definición se creado como una vista o tabla de solo lectura.-->
+        <EntityType Name="Cobertura_Teiker">
+          <Key>
+            <PropertyRef Name="Code" />
+            <PropertyRef Name="Type" />
+          </Key>
+          <Property Name="Code" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="Type" Type="nvarchar" MaxLength="100" Nullable="false" />
+        </EntityType>
+        <!--Errores durante la generación:
+advertencia 6002: La tabla o vista 'GNCiPick.dbo.CoberturaNacional_99minutos' no tiene definida ninguna clave principal. Se ha inferido la clave y la definición se creado como una vista o tabla de solo lectura.-->
+        <EntityType Name="CoberturaNacional_99minutos">
+          <Key>
+            <PropertyRef Name="Code" />
+          </Key>
+          <Property Name="Code" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="Type" Type="nvarchar" MaxLength="100" />
+        </EntityType>
         <EntityType Name="DestinationType">
           <Key>
             <PropertyRef Name="DestinationId" />
@@ -543,6 +572,8 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
             </Dependent>
           </ReferentialConstraint>
         </Association>
+        <!--Errores durante la generación:
+advertencia 6037: La restricción de clave externa 'FK__PRESuppli__Reque__1446FBA6' se ha omitido en el modelo de almacenamiento. La columna 'RequestId' de la tabla 'GNCiPickModel.Store.PRESuppliedSheet' es una clave externa que participa en varias relaciones. No se validará un modelo de entidad de uno a uno, ya que puede existir incoherencia en los datos.
         <Association Name="FK__PRESuppli__Reque__1446FBA6">
           <End Role="PRERequest" Type="Self.PRERequest" Multiplicity="1" />
           <End Role="PRESuppliedSheet" Type="Self.PRESuppliedSheet" Multiplicity="*" />
@@ -554,7 +585,7 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
               <PropertyRef Name="RequestId" />
             </Dependent>
           </ReferentialConstraint>
-        </Association>
+        </Association>-->
         <Association Name="FK__PRESupply__Group__02284B6B">
           <End Role="GroupingReference" Type="Self.GroupingReference" Multiplicity="1" />
           <End Role="PRESupplyOrder" Type="Self.PRESupplyOrder" Multiplicity="*" />
@@ -603,6 +634,8 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
             </Dependent>
           </ReferentialConstraint>
         </Association>
+        <!--Errores durante la generación:
+advertencia 6037: La restricción de clave externa 'FK__Request__Destina__3E723F9C' se ha omitido en el modelo de almacenamiento. La columna 'DestinationId' de la tabla 'GNCiPickModel.Store.Request' es una clave externa que participa en varias relaciones. No se validará un modelo de entidad de uno a uno, ya que puede existir incoherencia en los datos.
         <Association Name="FK__Request__Destina__3E723F9C">
           <End Role="DestinationType" Type="Self.DestinationType" Multiplicity="1" />
           <End Role="Request" Type="Self.Request" Multiplicity="*" />
@@ -614,7 +647,9 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
               <PropertyRef Name="DestinationId" />
             </Dependent>
           </ReferentialConstraint>
-        </Association>
+        </Association>-->
+        <!--Errores durante la generación:
+advertencia 6037: La restricción de clave externa 'FK__Request__Destina__498EEC8D' se ha omitido en el modelo de almacenamiento. La columna 'DestinationId' de la tabla 'GNCiPickModel.Store.Request' es una clave externa que participa en varias relaciones. No se validará un modelo de entidad de uno a uno, ya que puede existir incoherencia en los datos.
         <Association Name="FK__Request__Destina__498EEC8D">
           <End Role="DestinationType" Type="Self.DestinationType" Multiplicity="1" />
           <End Role="Request" Type="Self.Request" Multiplicity="*" />
@@ -626,7 +661,7 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
               <PropertyRef Name="DestinationId" />
             </Dependent>
           </ReferentialConstraint>
-        </Association>
+        </Association>-->
         <Association Name="FK__Request__OrderSo__2704CA5F">
           <End Role="InventorySource" Type="Self.InventorySource" Multiplicity="0..1" />
           <End Role="Request" Type="Self.Request" Multiplicity="*" />
@@ -639,6 +674,8 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
             </Dependent>
           </ReferentialConstraint>
         </Association>
+        <!--Errores durante la generación:
+advertencia 6037: La restricción de clave externa 'FK__Request__OrderSo__3AA1AEB8' se ha omitido en el modelo de almacenamiento. La columna 'OrderSourceId' de la tabla 'GNCiPickModel.Store.Request' es una clave externa que participa en varias relaciones. No se validará un modelo de entidad de uno a uno, ya que puede existir incoherencia en los datos.
         <Association Name="FK__Request__OrderSo__3AA1AEB8">
           <End Role="InventorySource" Type="Self.InventorySource" Multiplicity="0..1" />
           <End Role="Request" Type="Self.Request" Multiplicity="*" />
@@ -650,7 +687,9 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
               <PropertyRef Name="OrderSourceId" />
             </Dependent>
           </ReferentialConstraint>
-        </Association>
+        </Association>-->
+        <!--Errores durante la generación:
+advertencia 6037: La restricción de clave externa 'FK__Request__OrderSo__3F6663D5' se ha omitido en el modelo de almacenamiento. La columna 'OrderSourceId' de la tabla 'GNCiPickModel.Store.Request' es una clave externa que participa en varias relaciones. No se validará un modelo de entidad de uno a uno, ya que puede existir incoherencia en los datos.
         <Association Name="FK__Request__OrderSo__3F6663D5">
           <End Role="InventorySource" Type="Self.InventorySource" Multiplicity="0..1" />
           <End Role="Request" Type="Self.Request" Multiplicity="*" />
@@ -662,7 +701,7 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
               <PropertyRef Name="OrderSourceId" />
             </Dependent>
           </ReferentialConstraint>
-        </Association>
+        </Association>-->
         <Association Name="FK__Request__SourceI__3B95D2F1">
           <End Role="InventorySource" Type="Self.InventorySource" Multiplicity="1" />
           <End Role="Request" Type="Self.Request" Multiplicity="*" />
@@ -675,6 +714,8 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
             </Dependent>
           </ReferentialConstraint>
         </Association>
+        <!--Errores durante la generación:
+advertencia 6037: La restricción de clave externa 'FK__Request__SourceI__405A880E' se ha omitido en el modelo de almacenamiento. La columna 'SourceId' de la tabla 'GNCiPickModel.Store.Request' es una clave externa que participa en varias relaciones. No se validará un modelo de entidad de uno a uno, ya que puede existir incoherencia en los datos.
         <Association Name="FK__Request__SourceI__405A880E">
           <End Role="InventorySource" Type="Self.InventorySource" Multiplicity="1" />
           <End Role="Request" Type="Self.Request" Multiplicity="*" />
@@ -686,7 +727,9 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
               <PropertyRef Name="SourceId" />
             </Dependent>
           </ReferentialConstraint>
-        </Association>
+        </Association>-->
+        <!--Errores durante la generación:
+advertencia 6037: La restricción de clave externa 'FK__Request__SourceI__4A8310C6' se ha omitido en el modelo de almacenamiento. La columna 'SourceId' de la tabla 'GNCiPickModel.Store.Request' es una clave externa que participa en varias relaciones. No se validará un modelo de entidad de uno a uno, ya que puede existir incoherencia en los datos.
         <Association Name="FK__Request__SourceI__4A8310C6">
           <End Role="InventorySource" Type="Self.InventorySource" Multiplicity="1" />
           <End Role="Request" Type="Self.Request" Multiplicity="*" />
@@ -698,7 +741,7 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
               <PropertyRef Name="SourceId" />
             </Dependent>
           </ReferentialConstraint>
-        </Association>
+        </Association>-->
         <Association Name="FK__SuppliedS__Reque__442B18F2">
           <End Role="Request" Type="Self.Request" Multiplicity="1" />
           <End Role="SuppliedSheet" Type="Self.SuppliedSheet" Multiplicity="*" />
@@ -711,6 +754,8 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
             </Dependent>
           </ReferentialConstraint>
         </Association>
+        <!--Errores durante la generación:
+advertencia 6037: La restricción de clave externa 'FK__SuppliedS__Reque__4E53A1AA' se ha omitido en el modelo de almacenamiento. La columna 'RequestId' de la tabla 'GNCiPickModel.Store.SuppliedSheet' es una clave externa que participa en varias relaciones. No se validará un modelo de entidad de uno a uno, ya que puede existir incoherencia en los datos.
         <Association Name="FK__SuppliedS__Reque__4E53A1AA">
           <End Role="Request" Type="Self.Request" Multiplicity="1" />
           <End Role="SuppliedSheet" Type="Self.SuppliedSheet" Multiplicity="*" />
@@ -722,7 +767,7 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
               <PropertyRef Name="RequestId" />
             </Dependent>
           </ReferentialConstraint>
-        </Association>
+        </Association>-->
         <Association Name="FK__SupplyOrd__Group__4F47C5E3">
           <End Role="GroupingReference" Type="Self.GroupingReference" Multiplicity="1" />
           <End Role="SupplyOrder" Type="Self.SupplyOrder" Multiplicity="*" />
@@ -1014,6 +1059,25 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
           <EntitySet Name="SupplyOrderDetail" EntityType="Self.SupplyOrderDetail" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="TrackShipmentCarrier" EntityType="Self.TrackShipmentCarrier" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="TrackShipmentDHL" EntityType="Self.TrackShipmentDHL" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Cobertura_Moova" EntityType="Self.Cobertura_Moova" store:Type="Tables" store:Schema="dbo">
+            <DefiningQuery>SELECT 
+    [Cobertura_Moova].[Code] AS [Code], 
+    [Cobertura_Moova].[Type] AS [Type], 
+    [Cobertura_Moova].[Region] AS [Region]
+    FROM [dbo].[Cobertura_Moova] AS [Cobertura_Moova]</DefiningQuery>
+          </EntitySet>
+          <EntitySet Name="Cobertura_Teiker" EntityType="Self.Cobertura_Teiker" store:Type="Tables" store:Schema="dbo">
+            <DefiningQuery>SELECT 
+    [Cobertura_Teiker].[Code] AS [Code], 
+    [Cobertura_Teiker].[Type] AS [Type]
+    FROM [dbo].[Cobertura_Teiker] AS [Cobertura_Teiker]</DefiningQuery>
+          </EntitySet>
+          <EntitySet Name="CoberturaNacional_99minutos" EntityType="Self.CoberturaNacional_99minutos" store:Type="Tables" store:Schema="dbo">
+            <DefiningQuery>SELECT 
+    [CoberturaNacional_99minutos].[Code] AS [Code], 
+    [CoberturaNacional_99minutos].[Type] AS [Type]
+    FROM [dbo].[CoberturaNacional_99minutos] AS [CoberturaNacional_99minutos]</DefiningQuery>
+          </EntitySet>
           <EntitySet Name="PostalCode" EntityType="Self.PostalCode" store:Type="Tables" store:Schema="dbo">
             <DefiningQuery>SELECT 
     [PostalCode].[Code] AS [Code], 
@@ -1100,10 +1164,6 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
             <End Role="PRERequest" EntitySet="PRERequest" />
             <End Role="PRESuppliedSheet" EntitySet="PRESuppliedSheet" />
           </AssociationSet>
-          <AssociationSet Name="FK__PRESuppli__Reque__1446FBA6" Association="Self.FK__PRESuppli__Reque__1446FBA6">
-            <End Role="PRERequest" EntitySet="PRERequest" />
-            <End Role="PRESuppliedSheet" EntitySet="PRESuppliedSheet" />
-          </AssociationSet>
           <AssociationSet Name="FK__PRESupply__Group__02284B6B" Association="Self.FK__PRESupply__Group__02284B6B">
             <End Role="GroupingReference" EntitySet="GroupingReference" />
             <End Role="PRESupplyOrder" EntitySet="PRESupplyOrder" />
@@ -1120,23 +1180,7 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
             <End Role="DestinationType" EntitySet="DestinationType" />
             <End Role="Request" EntitySet="Request" />
           </AssociationSet>
-          <AssociationSet Name="FK__Request__Destina__3E723F9C" Association="Self.FK__Request__Destina__3E723F9C">
-            <End Role="DestinationType" EntitySet="DestinationType" />
-            <End Role="Request" EntitySet="Request" />
-          </AssociationSet>
-          <AssociationSet Name="FK__Request__Destina__498EEC8D" Association="Self.FK__Request__Destina__498EEC8D">
-            <End Role="DestinationType" EntitySet="DestinationType" />
-            <End Role="Request" EntitySet="Request" />
-          </AssociationSet>
           <AssociationSet Name="FK__Request__OrderSo__2704CA5F" Association="Self.FK__Request__OrderSo__2704CA5F">
-            <End Role="InventorySource" EntitySet="InventorySource" />
-            <End Role="Request" EntitySet="Request" />
-          </AssociationSet>
-          <AssociationSet Name="FK__Request__OrderSo__3AA1AEB8" Association="Self.FK__Request__OrderSo__3AA1AEB8">
-            <End Role="InventorySource" EntitySet="InventorySource" />
-            <End Role="Request" EntitySet="Request" />
-          </AssociationSet>
-          <AssociationSet Name="FK__Request__OrderSo__3F6663D5" Association="Self.FK__Request__OrderSo__3F6663D5">
             <End Role="InventorySource" EntitySet="InventorySource" />
             <End Role="Request" EntitySet="Request" />
           </AssociationSet>
@@ -1144,19 +1188,7 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
             <End Role="InventorySource" EntitySet="InventorySource" />
             <End Role="Request" EntitySet="Request" />
           </AssociationSet>
-          <AssociationSet Name="FK__Request__SourceI__405A880E" Association="Self.FK__Request__SourceI__405A880E">
-            <End Role="InventorySource" EntitySet="InventorySource" />
-            <End Role="Request" EntitySet="Request" />
-          </AssociationSet>
-          <AssociationSet Name="FK__Request__SourceI__4A8310C6" Association="Self.FK__Request__SourceI__4A8310C6">
-            <End Role="InventorySource" EntitySet="InventorySource" />
-            <End Role="Request" EntitySet="Request" />
-          </AssociationSet>
           <AssociationSet Name="FK__SuppliedS__Reque__442B18F2" Association="Self.FK__SuppliedS__Reque__442B18F2">
-            <End Role="Request" EntitySet="Request" />
-            <End Role="SuppliedSheet" EntitySet="SuppliedSheet" />
-          </AssociationSet>
-          <AssociationSet Name="FK__SuppliedS__Reque__4E53A1AA" Association="Self.FK__SuppliedS__Reque__4E53A1AA">
             <End Role="Request" EntitySet="Request" />
             <End Role="SuppliedSheet" EntitySet="SuppliedSheet" />
           </AssociationSet>
@@ -1511,6 +1543,9 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
             <End Role="Request" EntitySet="Request" />
             <End Role="SuppliedSheet" EntitySet="SuppliedSheet" />
           </AssociationSet>
+          <EntitySet Name="Cobertura_Moova" EntityType="GNCiPickModel.Cobertura_Moova" />
+          <EntitySet Name="Cobertura_Teiker" EntityType="GNCiPickModel.Cobertura_Teiker" />
+          <EntitySet Name="CoberturaNacional_99minutos" EntityType="GNCiPickModel.CoberturaNacional_99minutos" />
         </EntityContainer>
         <ComplexType Name="getEOMSupplyHistory_Result">
           <Property Type="String" Name="pedido" Nullable="true" MaxLength="255" />
@@ -2548,6 +2583,29 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
             </Dependent>
           </ReferentialConstraint>
         </Association>
+        <EntityType Name="Cobertura_Moova">
+          <Key>
+            <PropertyRef Name="Region" />
+          </Key>
+          <Property Name="Code" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="Type" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="Region" Type="String" Nullable="false" MaxLength="100" FixedLength="false" Unicode="true" />
+        </EntityType>
+        <EntityType Name="Cobertura_Teiker">
+          <Key>
+            <PropertyRef Name="Code" />
+            <PropertyRef Name="Type" />
+          </Key>
+          <Property Name="Code" Type="String" Nullable="false" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="Type" Type="String" Nullable="false" MaxLength="100" FixedLength="false" Unicode="true" />
+        </EntityType>
+        <EntityType Name="CoberturaNacional_99minutos">
+          <Key>
+            <PropertyRef Name="Code" />
+          </Key>
+          <Property Name="Code" Type="String" Nullable="false" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="Type" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+        </EntityType>
       </Schema>
     </edmx:ConceptualModels>
     <!-- C-S mapping content -->
@@ -3157,6 +3215,31 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
+          <EntitySetMapping Name="Cobertura_Moova">
+            <EntityTypeMapping TypeName="GNCiPickModel.Cobertura_Moova">
+              <MappingFragment StoreEntitySet="Cobertura_Moova">
+                <ScalarProperty Name="Region" ColumnName="Region" />
+                <ScalarProperty Name="Type" ColumnName="Type" />
+                <ScalarProperty Name="Code" ColumnName="Code" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Cobertura_Teiker">
+            <EntityTypeMapping TypeName="GNCiPickModel.Cobertura_Teiker">
+              <MappingFragment StoreEntitySet="Cobertura_Teiker">
+                <ScalarProperty Name="Type" ColumnName="Type" />
+                <ScalarProperty Name="Code" ColumnName="Code" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="CoberturaNacional_99minutos">
+            <EntityTypeMapping TypeName="GNCiPickModel.CoberturaNacional_99minutos">
+              <MappingFragment StoreEntitySet="CoberturaNacional_99minutos">
+                <ScalarProperty Name="Type" ColumnName="Type" />
+                <ScalarProperty Name="Code" ColumnName="Code" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
         </EntityContainerMapping>
       </Mapping>
     </edmx:Mappings>
@@ -3171,8 +3254,8 @@ advertencia 6002: La tabla o vista 'GNCiPick.dbo.VIEW_IPICK_TIENDAS_INV' no tien
     <Options>
       <DesignerInfoPropertySet>
         <DesignerProperty Name="ValidateOnBuild" Value="true" />
-        <DesignerProperty Name="EnablePluralization" Value="False" />
-        <DesignerProperty Name="IncludeForeignKeysInModel" Value="True" />
+        <DesignerProperty Name="EnablePluralization" Value="True" />
+        <DesignerProperty Name="IncludeForeignKeysInModel" Value="False" />
         <DesignerProperty Name="UseLegacyProvider" Value="false" />
         <DesignerProperty Name="CodeGenerationStrategy" Value="Ninguno" />
       </DesignerInfoPropertySet>

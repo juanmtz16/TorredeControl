@@ -308,6 +308,15 @@
     <Compile Include="Categoria.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
     </Compile>
+    <Compile Include="CoberturaNacional_99minutos.cs">
+      <DependentUpon>iPick.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Cobertura_Moova.cs">
+      <DependentUpon>iPick.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Cobertura_Teiker.cs">
+      <DependentUpon>iPick.tt</DependentUpon>
+    </Compile>
     <Compile Include="ConfigRappi.cs">
       <DependentUpon>iRoute.tt</DependentUpon>
     </Compile>

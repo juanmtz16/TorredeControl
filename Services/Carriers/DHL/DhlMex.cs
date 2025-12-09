@@ -172,24 +172,24 @@ namespace TorreControl.Services.Carriers
                     return null;
                 }
 
-                /* "iPick Tiendas" = 1 && "iPick eComm"   = 2 */
-                var _fechaactiva = db.GetnextDayAvailableCarrier(DateTime.Now, 2).FirstOrDefault();
+                DateTime? _fechaactiva = DateTime.Now;
 
-                //Fecha de programación: proximo lunes disponible
+                //Fecha de programación: proximo dia disponible
+                // _fechaactiva = new DateTime(2025,3,16);
                 DateTime oDate = DateTime.Parse(_fechaactiva.ToString());
                 var parameters = db.GetConfigParameter().ToDictionary(t => t.Name, t => t.Value);
                 List<string> dias_indisponibles = parameters["dias_nodisponibles_DHL"].Split(',').ToList();
                 var culture = new System.Globalization.CultureInfo("es-ES");
                 string dia_actual = culture.DateTimeFormat.GetDayName(oDate.DayOfWeek);
                 int siguiente_lunes;
-
                 if (dias_indisponibles.Contains(dia_actual) == true)
                 {
-
                     siguiente_lunes = ((int)DayOfWeek.Monday - (int)oDate.DayOfWeek + 7) % 7;
                     _fechaactiva = oDate.AddDays(siguiente_lunes);
                 }
 
+                /* "iPick Tiendas" = 1 && "iPick eComm"   = 2 */
+                _fechaactiva = db.GetnextDayAvailableCarrier(DateTime.Now, 1).FirstOrDefault();
 
                 DHLRateRequest _DHLRateRequest = new DHLRateRequest()
                 {
@@ -421,9 +421,25 @@ namespace TorreControl.Services.Carriers
                     return null;
                 }
 
-                /* "iPick Tiendas" = 1 && "iPick eComm"   = 2 */
+                DateTime? _fechaactiva = DateTime.Now;
 
-                var _fechaactiva = db.GetnextDayAvailableCarrier(DateTime.Now, 2).FirstOrDefault();
+                //Fecha de programación: proximo dia disponible
+                // _fechaactiva = new DateTime(2025,3,16);
+                DateTime oDate = DateTime.Parse(_fechaactiva.ToString());
+                var parameters = db.GetConfigParameter().ToDictionary(t => t.Name, t => t.Value);
+                List<string> dias_indisponibles = parameters["dias_nodisponibles_DHL"].Split(',').ToList();
+                var culture = new System.Globalization.CultureInfo("es-ES");
+                string dia_actual = culture.DateTimeFormat.GetDayName(oDate.DayOfWeek);
+                int siguiente_lunes;
+                if (dias_indisponibles.Contains(dia_actual) == true)
+                {
+                    siguiente_lunes = ((int)DayOfWeek.Monday - (int)oDate.DayOfWeek + 7) % 7;
+                    _fechaactiva = oDate.AddDays(siguiente_lunes);
+                }
+
+                /* "iPick Tiendas" = 1 && "iPick eComm"   = 2 */
+                _fechaactiva = db.GetnextDayAvailableCarrier(DateTime.Now, 1).FirstOrDefault();
+
 
                 DHLShipmentRequest _DHLShipmentRequest = new DHLShipmentRequest()
                 {
@@ -719,7 +735,7 @@ namespace TorreControl.Services.Carriers
 
         }
 
-        public static bool DHLSaveNewShipmentTracking(DHLShipmentResponse _DHLShipmentResponse, int RequestId)
+        public bool DHLSaveNewShipmentTracking(DHLShipmentResponse _DHLShipmentResponse, int RequestId)
         {
             using (var db = new iPickEntities())
             {
@@ -729,6 +745,7 @@ namespace TorreControl.Services.Carriers
                 // Obtener guias anterirores
                 var guias_anteriores = db.ShipmentTrackings.Where(x => x.RequestId == RequestId).ToList();
                 var tracking = db.TrackShipmentDHLs.Where(x => x.RequestId == RequestId).ToList();
+                var tracking_carrier = db.TrackShipmentCarrier.Where(x => x.RequestId == RequestId).ToList();
 
                 using (var com = db.Database.BeginTransaction())
                 {
@@ -755,6 +772,7 @@ namespace TorreControl.Services.Carriers
 
                             if(tracking != null) { 
                                 db.TrackShipmentDHLs.RemoveRange(tracking);
+                                db.TrackShipmentCarrier.RemoveRange(tracking_carrier);
                             }
                             // Eliminar guias existentes despues de respaldar info
                             db.ShipmentTrackings.RemoveRange(guias_anteriores);
