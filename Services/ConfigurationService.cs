@@ -1,4 +1,5 @@
-﻿using DocumentFormat.OpenXml.Wordprocessing;
+﻿using DocumentFormat.OpenXml.Vml.Office;
+using DocumentFormat.OpenXml.Wordprocessing;
 using System;
 using System.Collections.Generic;
 using System.Data.Entity;
@@ -55,7 +56,7 @@ namespace TorreControl.Services
                     join cont in _context_me.contact
                         on loc.location_id equals cont.parent_id
                     where loc.active_flag == true
-                          && loc.allow_customer_shipment_flag == true
+                          //&& loc.allow_customer_shipment_flag == true
                           && addr.address_type_id == 1
                           && addr.parent_type == 2
                     select new
@@ -63,6 +64,7 @@ namespace TorreControl.Services
                         loc.location_code,
                         loc.location_name,
                         loc.allow_customer_shipment_flag,
+                        loc.allow_customer_pickup_flag,
                         address = addr.address_line1 + ", " + addr.address_line2 + ", " + addr.address_city,
                         zip_code = addr.address_zip_code,
                         email = addr.address_email,
@@ -72,21 +74,65 @@ namespace TorreControl.Services
                     }
                 ).ToListAsync();
 
-                // Unir location con sus carriers
-                var result = locations
-                    .Select(loc => new LocationWithCarriersDTO
+                // 1. Mapear storeShippingAndPickup
+                var storeShippingAndPickup = locations
+                    .Select(loc =>
                     {
-                        location_code = loc.location_code,
-                        location_name = loc.location_name,
-                        address = loc.address,
-                        zip_code = loc.zip_code,
-                        email = loc.email,
-                        phone_number = loc.phone_number,
-                        latitude = loc.latitude,
-                        longitude = loc.longitude,
-                        allow_customer_shipment_flag = loc.allow_customer_shipment_flag,
+                        var types = new List<string>();
+                        if (loc.allow_customer_shipment_flag == true)
+                        {
+                            types.Add("Shipping");
+                        }
+                        if (loc.allow_customer_pickup_flag == true)
+                        {
+                            types.Add("Pickup");
+                        }
+                        return new LocationWithCarriersDTO
+                        {
+                            location_code = loc.location_code,
+                            location_name = loc.location_name,
+                            address = loc.address,
+                            zip_code = loc.zip_code,
+                            email = loc.email,
+                            phone_number = loc.phone_number,
+                            latitude = loc.latitude,
+                            longitude = loc.longitude,
+                            //allow_customer_shipment_flag = loc.allow_customer_shipment_flag,
+                            collection_point_type = types,
+                            carriers = carriers
+                                .Where(c => c.storeId == loc.location_code)
+                                .Select(c => new ConfCarrierByStoreDTO
+                                {
+                                    storeId = c.storeId,
+                                    carrierId = c.carrierId,
+                                    carrierName = c.carrierName,
+                                    priority = c.priority,
+                                    active = c.active
+                                })
+                                .ToList()
+                        };
+                    })
+                    .OrderBy(x => x.carriers.Any())
+                    //.Where(l => l.carriers.Any()) // Si se desea solo los que tienen al menos un carrier
+                    .ToList();
+
+                var queryStoreExpress = await _context_iRoute.Tienda.Where(x => x.rappi_store_status == true).ToArrayAsync();
+
+                // 2. Mapear StoreExpress
+                var StoreExpress = queryStoreExpress
+                    .Select(ti => new LocationWithCarriersDTO
+                    {
+                        location_code = ti.store_code.ToString("D4"),
+                        location_name = ti.description,
+                        address = ti.address1 + ", " + ti.address2 + ", " + ti.city,
+                        zip_code = ti.zipcode.ToString(),
+                        email = ti.email,
+                        phone_number = ti.phone,
+                        longitude = (decimal?)ti.longitude,
+                        latitude = (decimal?)ti.longitude,
+                        collection_point_type = new List<string> { "Express" },
                         carriers = carriers
-                            .Where(c => c.storeId == loc.location_code)
+                            .Where(c => c.storeId == ti.store_code.ToString("D4"))
                             .Select(c => new ConfCarrierByStoreDTO
                             {
                                 storeId = c.storeId,
@@ -96,10 +142,46 @@ namespace TorreControl.Services
                                 active = c.active
                             })
                             .ToList()
+                    }).ToList();
+
+                var allLocations = storeShippingAndPickup.Concat(StoreExpress);
+
+                var groupedLocations = allLocations
+                    .GroupBy(loc => loc.location_code)
+                    .Select(group =>
+                    {
+                        var firstLocation = group.First();
+
+                        return new LocationWithCarriersDTO
+                        {
+                            location_code = firstLocation.location_code, // Usar la clave del grupo
+                            location_name = firstLocation.location_name,
+                            address = firstLocation.address,
+                            zip_code = firstLocation.zip_code,
+                            email = firstLocation.email,
+                            phone_number = firstLocation.phone_number,
+                            latitude = firstLocation.latitude,
+                            longitude = firstLocation.longitude,
+                            //allow_customer_shipment_flag = firstLocation.allow_customer_shipment_flag,
+
+                            // COMBINAR TIPOS DE RECOLECCIÓN
+                            collection_point_type = group
+                                .SelectMany(l => l.collection_point_type ?? new List<string>()) // Selecciona y aplana todas las listas de tipos
+                                .Distinct()
+                                .ToList(),
+
+                            // COMBINAR TODOS LOS CARRIERS ÚNICOS DEL GRUPO
+                            carriers = group
+                                .SelectMany(l => l.carriers ?? new List<ConfCarrierByStoreDTO>()) // Asegura que la lista de carriers no sea null
+                                .GroupBy(c => new { c.storeId, c.carrierId }) // Agrupar por ID de tienda y Carrier para desduplicar
+                                .Select(g => g.First()) // Tomar la primera instancia de cada carrier único
+                                .ToList()
+                        };
                     })
-                    .OrderBy(x => x.carriers.Any())
-                    //.Where(l => l.carriers.Any()) // Si se desea solo los que tienen al menos un carrier
+                    .OrderBy(or => or.location_code)
                     .ToList();
+
+                var result = groupedLocations;
 
                 var carriersListData = carriersCatalog.Select(x => new ConfCarrierDTO
                 {
