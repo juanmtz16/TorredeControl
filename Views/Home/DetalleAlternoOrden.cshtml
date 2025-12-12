@@ -1,0 +1,121 @@
+﻿@model TorreControl.Models.VMOrdRec
+@{
+    Layout = null;
+    int counter = 1;
+}
+
+<div class="contenedor">
+    <div class="detallesPedido">
+        <h2>Detalles del Pedido</h2>
+        <div class="row-datos">
+            <div class="col-dato">
+                <p class="negritas">
+                    Número de Pedido:
+                    <span class="colorTexto">@Model.No_pedido</span>
+                </p>
+            </div>
+
+            <div class="col-dato">
+                <p class="negritas">
+                    Fecha de creación:
+                    <span class="colorTexto">@Model.Order_date</span>
+                </p>
+            </div>
+
+            <div class="col-dato">
+                <p class="negritas">
+                    Total del pedido:
+                    <span class="colorTexto">$ @Model.Total.ToString("N2")</span>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div style="margin-top: 30px;">
+    <h3 style="text-align: center; color: #b81c34;">Productos</h3>
+</div>
+
+<div class="contenedorTable">
+    <div class="table-responsive">
+        <table class="table table-bordered" id="table">
+            <thead>
+                <tr>
+                    <th></th>
+                    <th>SKU</th>
+                    <th>Producto</th>
+                    <th>Cantidad</th>
+                    <th>Precio Unitario</th>
+                </tr>
+            </thead>
+            <tbody id="DataContent" style="text-align: center;">
+                @if (Model.Productos != null && Model.Productos.Any())
+                {
+                    foreach (var reg in Model.Productos)
+                    {
+                        <tr>
+                            <td>@counter</td>
+                            <td>@reg.SKU</td>
+                            <td>@reg.Descripcion</td>
+                            <td>@reg.Cantidad</td>
+                            <td>$@reg.Precio.ToString("N2")</td>
+                        </tr>
+                        counter++;
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="7" style="text-align: center;">No hay datos por el momento...</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+    .contenedorTable {
+        margin: 20px;
+    }
+
+    .contenedor {
+        display: flex;
+        justify-content: center;
+        margin:20px;
+    }
+
+        .contenedor > div {
+            background-color: #f9f9f9;
+            border-radius: 10px;
+            padding: 30px;
+            width: 100%;
+            border-left: 5px groove red;
+            border-bottom: 5px groove red;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+    h2 {
+        text-align:center;
+    }
+
+    .row-datos {
+        display: flex;
+        justify-content: space-between;
+        gap: 20px;
+        margin:50px 0px 0px 30px;
+    }
+
+    .col-dato {
+        width: 30%;
+    }
+
+    .negritas {
+        font-size: 18px;
+    }
+
+    .colorTexto {
+        color: #b81c34;
+        font-weight: bold;
+    }
+</style>

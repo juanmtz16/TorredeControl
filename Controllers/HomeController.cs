@@ -3637,6 +3637,70 @@ namespace TorreControl.Controllers
 
         }
 
+        public ActionResult DetalleAlternoOrden(string No_pedido)
+        {
+            var detalle = new VMOrdRec { Productos = new List<VMdetprod>() };
+
+            using (var db = new iRouteEntities())
+            {
+                // 1. Obtener encabezado del pedido alterno
+                var pedido = db.PedidoHeader_Alterno
+                    .Where(w => w.no_pedido == No_pedido)
+                    .OrderByDescending(w => w.create_date)
+                    .FirstOrDefault();
+
+                if (pedido == null)
+                {
+                    detalle.No_pedido = "Pedido no encontrado";
+                    return View(detalle);
+                }
+
+                // Llenar cabecera del ViewModel
+                detalle.No_pedido = pedido.no_pedido;
+                detalle.OrderStatus = pedido.status_id.ToString();
+                detalle.Order_date = pedido.create_date;
+                detalle.Order_type = "En espera de conversión";
+                detalle.Email = "prueba@gnc.com";
+                detalle.Nombres = "Hola";
+                detalle.Apellidos = "Juanito";
+                detalle.Total = pedido.total_pedido ?? 0;
+
+                // 2. Obtener detalle de productos
+                var productos = db.PedidoDetail_Alterno
+                    .Where(w => w.no_pedido == No_pedido)
+                    .ToList();
+
+                if (productos.Count == 0)
+                    return View(detalle);
+
+                // 3. Obtener descripciones desde tabla Producto
+                var skus = productos.Select(p => p.sku).ToList();
+
+                var descripciones = db.Producto
+                    .Where(p => skus.Contains(p.sku))
+                    .ToDictionary(p => p.sku, p => p.description);
+
+                // 4. Crear ViewModel de productos
+                foreach (var p in productos)
+                {
+                    var vm = new VMdetprod
+                    {
+                        SKU = p.sku,
+                        Descripcion = descripciones.TryGetValue(p.sku, out var desc) ? desc : "Sin descripción",
+                        Cantidad = p.cantidad ?? 0,
+                        Estatus = "Hola",
+                        Precio = Convert.ToDecimal(p.precio ?? 0),
+                        TotalProducto = Convert.ToDecimal(p.impuesto ?? 0)
+                    };
+
+                    detalle.Productos.Add(vm);
+                }
+
+                return View(detalle);
+            }
+        }
+
+
         public ActionResult DetalleCanceladasOrden(string No_pedido)
         {
             // Crea el ViewModel para almacenar el número de pedido
@@ -5384,6 +5448,7 @@ namespace TorreControl.Controllers
                 var db = new iPickEntities();
                 var db2 = new iRouteEntities();
                 var db3 = new EOMNotifyEntities();
+                var db4 = new iRouteEntities();
 
                 var relCanalVentaTienda = db2.Rel_CanalVentaTienda.ToList();
                 var CanalVentaCatalogo = db2.CanalVentaCatalogo.ToList();
@@ -5422,7 +5487,7 @@ namespace TorreControl.Controllers
                     SELECT 
                         so.ExternalOrderId as ExternalOrderId,
                         SUBSTRING(SO.ExternalOrderId, CHARINDEX('|', SO.ExternalOrderId) + 1, 100) AS NumeroOrden,
-                        ss.OrderDate as FechaCreacion,
+                        DATEADD(HOUR, -1, ss.OrderDate) AS FechaCreacion,
                         so.StartDateSupply as FechaInicio,
                         so.EndDateSupplied as FechaFinal,
                         sosc.ShortName as EstatusSupplyOrder,
@@ -5492,7 +5557,7 @@ namespace TorreControl.Controllers
                             (contador_ordenes.total_registros > 1 AND so.RequestQtty = so.SuppliedQtty)
                             OR contador_ordenes.total_registros = 1
                         )
-	                AND CAST(ss.OrderDate AS DATE) BETWEEN @FechaIni AND @FechaFin
+	                AND CAST(DATEADD(HOUR, -1, ss.OrderDate) AS DATE) BETWEEN @FechaIni AND @FechaFin
                 ";
                 var queryRappi = @"
                 WITH UltimoEventoRappi AS (
@@ -5503,7 +5568,7 @@ namespace TorreControl.Controllers
                 select 
                 DISTINCT
                 ph.no_pedido as NumeroOrden,
-                ph.create_date as FechaCreacion,
+                DATEADD(HOUR, -1, ed.fecha_creacion) AS FechaCreacion,
                 ph.acepted_date as FechaInicio,
                 ph.last_update as FechaFinal,
                 '1198' AS TiendaVende,
@@ -5520,9 +5585,9 @@ namespace TorreControl.Controllers
                 LEFT JOIN EstatusPedido ep ON ep.id = ph.status_id
                 LEFT JOIN (SELECT * FROM UltimoEventoRappi WHERE rn = 1) uer ON uer.no_pedido = ph.no_pedido
                 LEFT JOIN EstatusPedidoRappi epr ON epr.id = uer.estatus_rappi
-                LEFT JOIN ExternalDestination ed ON ed.no_pedido = ph.no_pedido
+                INNER JOIN ExternalDestination ed ON ed.no_pedido = ph.no_pedido
                 LEFT JOIN LastMiller lm ON lm.id = 1
-                where ph.status_id NOT IN (7, 8) AND CAST(ph.last_update AS DATE) BETWEEN @FechaIni AND @FechaFin
+                where ph.status_id NOT IN (8) AND CAST(ed.fecha_creacion AS DATE) BETWEEN @FechaIni AND @FechaFin
                 ";
                 var queryEOM = @"
                  WITH UltimoEstatusEOM AS (
@@ -5548,10 +5613,23 @@ namespace TorreControl.Controllers
                 )
                 SELECT a.*, hpu.canal_venta
                 FROM UltimoEstatusEOM a
-                LEFT JOIN [dbo].[EOMNotification_HeaderPickUp] hpu ON hpu.OrderNumber = a.orden_number
+                INNER JOIN [dbo].[EOMNotification_HeaderPickUp] hpu ON hpu.OrderNumber = a.orden_number
                 WHERE a.rn = 1
-                  AND CAST(a.fecha_orden AS DATE) BETWEEN @FechaIni AND @FechaFin
+                  AND CAST(hpu.OrderDate AS DATE) BETWEEN @FechaIni AND @FechaFin
                 ";
+                var queryAlterno = @"
+                SELECT 
+                    ph.no_pedido AS NumeroOrden,
+                    ph.create_date AS FechaCreacion,
+                    ph.last_update AS FechaFinal,
+                    ph.id_tienda_origen AS TiendaOrigen,
+                    ph.status_id AS Estatus,
+                    ph.total_pedido AS Total
+                FROM PedidoHeader_Alterno ph
+                WHERE ph.status_id = 9
+                  AND CAST(ph.last_update AS DATE) BETWEEN @FechaIni AND @FechaFin
+                ";
+
                 // Funciones para construir condiciones
                 Func<string, string, string, string> construirCondiciones = (string tiendaCol, string carrierCol, string metCom) =>
                 {
@@ -5669,8 +5747,6 @@ namespace TorreControl.Controllers
 
                     return condiciones;
                 };
-
-
                 // Versión actualizada para PickUp con canal_venta
                 Func<string, string, string, string> construirCondicionesSoloTienda = (tiendaCol, canalVentaCol, metCom) =>
                 {
@@ -5759,13 +5835,14 @@ namespace TorreControl.Controllers
                 };
 
                 var queryPrincipal = baseQuery + construirCondiciones("req.SourceId", "csla.carrier_name", "ss.SalesChannel") + " ORDER BY FechaCreacion DESC";
-                var queryRappiCompleta = queryRappi + construirCondicionesRappiFinal("ph.id_tienda_origen", "lm.description", "ph.sales_channel") + " ORDER BY ph.create_date DESC";
+                var queryRappiCompleta = queryRappi + construirCondicionesRappiFinal("ph.id_tienda_origen", "lm.description", "ph.sales_channel") + " ORDER BY DATEADD(HOUR, -1, ed.fecha_creacion) DESC";
                 var queryEOMcompleto = queryEOM + construirCondicionesSoloTienda("a.affiliate_externalid", "hpu.canal_venta", "a.affiliate_externalid") + " ORDER BY a.fecha_orden DESC";
 
                 // Ejecución de tareas SQL de manera paralela
                 var ipickTask = db.Database.SqlQuery<VMPickPack>(queryPrincipal, new SqlParameter("@FechaIni", fechaIni), new SqlParameter("@FechaFin", fechaFin)).ToListAsync();
                 var rappiTask = db2.Database.SqlQuery<VMRappi>(queryRappiCompleta, new SqlParameter("@FechaIni", fechaIni), new SqlParameter("@FechaFin", fechaFin)).ToListAsync();
                 var eomTask = db3.Database.SqlQuery<VMeom>(queryEOMcompleto, new SqlParameter("@FechaIni", fechaIni), new SqlParameter("@FechaFin", fechaFin)).ToListAsync();
+                var alternoTask = db4.Database.SqlQuery<VMEnEspera>(queryAlterno,new SqlParameter("@FechaIni", fechaIni),new SqlParameter("@FechaFin", fechaFin)).ToListAsync();
 
                 // Manejo de errores individuales
                 var tasks = new List<Task>
@@ -5784,6 +5861,11 @@ namespace TorreControl.Controllers
                     {
                         if (t.IsFaulted) return new List<VMeom>();
                         return t.Result;
+                    }),
+                    alternoTask.ContinueWith(t =>
+                    {
+                        if (t.IsFaulted) return new List<VMEnEspera>();
+                        return t.Result;
                     })
                 };
 
@@ -5792,6 +5874,7 @@ namespace TorreControl.Controllers
                 var result = ipickTask.Result;
                 var rappiResult = rappiTask.Result;
                 var eomResult = eomTask.Result;
+                var alternoResult = alternoTask.Result;
 
                 // Filtrado por métodos
                 if (metodos?.Any() == true)
@@ -5811,6 +5894,8 @@ namespace TorreControl.Controllers
                         eomResult = new List<VMeom>();
                     }
                 }
+                // ******************************** VARIABLES PARA ORDENES EN ESPERA DE CONVERSION *********************************** 
+                int alternoTotal = alternoResult.Count;
 
                 // ******************************** VARIABLES PARA ORDENES EN IPICK *********************************** 
 
@@ -5953,7 +6038,9 @@ namespace TorreControl.Controllers
                         canceladasEOM,
                         data = result,
                         dataRappi = rappiResult,
-                        dataEOM = eomResult
+                        dataEOM = eomResult,
+                        dataEnEspera = alternoResult,
+                        alternoTotal
                     },
                     JsonRequestBehavior = JsonRequestBehavior.AllowGet,
                     MaxJsonLength = int.MaxValue

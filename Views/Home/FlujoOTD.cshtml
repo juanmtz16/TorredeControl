@@ -108,17 +108,13 @@
                             <div class="inline-content">
                                 <i class="fas fa-motorcycle value"></i>
                                 <span class="title">Método Express <br />(Mismo Día)</span>
-
                             </div>
-
                         </div>
                         <div class="card-metric green" data-tipo="diasig">
                             <div class="inline-content">
                                 <i class="fas fa-truck-fast value"></i>
                                 <span class="title">Método Express <br />(Día siguiente)</span>
-
                             </div>
-
                         </div>
                         <div class="card-metric red" data-tipo="pickup">
                             <div class="inline-content">
@@ -134,6 +130,14 @@
                             </div>
 
                         </div>
+                    </div>
+                    <div class="stats-section">
+                        <div class="card-metric gray"><span class="title">En espera de conversión</span></div>
+                        <div class="card-metric blue" data-tipo="conversion"><span class="value" id="totalOrdenesConversion">--</span><span class="title" id="porcentajefijoConversion">--</span></div>
+                        <div class="card-metric eemd"><span class="value" id="ee1">--</span><span class="title" id="porcentaje1">--</span></div>
+                        <div class="card-metric green"><span class="value green" id="ee2">--</span><span class="title" id="porcentaje2">--</span></div>
+                        <div class="card-metric red"><span class="value" id="ee3">--</span><span class="title" id="porcentaje3">--</span></div>
+                        <div class="card-metric gold"><span class="value" id="ee4">--</span><span class="title" id="porcentaje4">--</span></div>
                     </div>
                     <div class="stats-section">
                         <div class="card-metric gray"><span class="title">Recibidas</span></div>
@@ -535,11 +539,13 @@
                 const data = result.data;
                 const dataRappi = result.dataRappi;
                 const dataEOM = result.dataEOM;
-
+                const dataEnEspera = result.dataEnEspera;
+                console.log(result);
                 window.datosEstandar = data;
                 window.datosRappi = result.rappiMismoDia
                 window.datosRappiDS = result.rappiDiaSiguiente;
                 window.datosEOM = result.dataEOM;
+                window.datosEnEspera = result.dataEnEspera;
 
                 // Escuchar todos los clics en tarjetas con clase `card-metric` que tienen `data-tipo`
                 document.querySelectorAll('.card-metric[data-tipo]').forEach(card => {
@@ -557,6 +563,8 @@
                             datos = window.datosRappiDS;
                         } else if (tipo.startsWith('pickup')) {
                             datos = window.datosEOM;
+                        } else if (tipo.startsWith('conversion')) {
+                            datos = window.datosEnEspera;
                         } else {
                             alert('No hay datos configurados para este tipo: ' + tipo);
                             return;
@@ -579,6 +587,18 @@
                     document.getElementById('enSurtido').textContent = result.enSurtido;
                     document.getElementById('conguia').textContent = result.conguia;
                     document.getElementById('canceladas').textContent = result.cancel;
+
+                    // EN ESPERA DE CONVERSION
+                    document.getElementById('totalOrdenesConversion').textContent = result.alternoTotal; 
+                    document.getElementById('porcentajefijoConversion').textContent = "100 %";
+                    document.getElementById('porcentaje1').textContent = "0 %";
+                    document.getElementById('porcentaje2').textContent = "0 %";
+                    document.getElementById('porcentaje3').textContent = "0 %";
+                    document.getElementById('porcentaje4').textContent = "100 %";
+                    document.getElementById('ee1').textContent = "0";
+                    document.getElementById('ee2').textContent = "0";
+                    document.getElementById('ee3').textContent = "0";
+                    document.getElementById('ee4').textContent = result.alternoTotal;
 
                     // PORCENTAJES
                     document.getElementById('porcentajefijo').textContent = "100 %";
@@ -973,7 +993,7 @@
                         options: {
                             responsive: true,
                             maintainAspectRatio: false,
-                            indexAxis: 'y', // 🔁 Barras horizontales
+                            indexAxis: 'y', // Barras horizontales
                             plugins: {
                                 title: {
                                     display: true,
@@ -1154,7 +1174,9 @@
             textoExtra = ' Surtidas - ';
         } else if (tipo.includes('Recibidas')) {
             textoExtra = ' Recibidas - ';
-        } 
+        } else if (tipo.includes('conversion')) {
+            textoExtra = ' Ordenes en espera de conversión - ';
+        }
 
         // Asignar título con texto extra
         document.getElementById("modalTitulo").innerText = textoExtra + titulo;
@@ -1223,6 +1245,9 @@
             case 'pickupCanceladas':
                 datosFiltrados = datos.filter(x => x.OrderStatus === "Order Cancelled");
                 break;
+            case 'conversion':
+                datosFiltrados = datos;
+                break;
         }
 
         const mostrarGrafico = tiposConGrafico.includes(tipo);
@@ -1232,8 +1257,8 @@
 
         if (tipo.includes('pickup')) {
             htmlTabla = `
-    <div>
-        <table style="width: 100%; border-collapse: collapse;">
+            <div>
+            <table style="width: 100%; border-collapse: collapse;">
             <thead>
                 <tr style="background-color: #f2f2f2;">
                     <th style="padding: 8px; border: 1px solid #ccc;">Orden</th>
@@ -1268,7 +1293,34 @@
             </tr>`;
             });
             htmlTabla += `</tbody></table></div>`;
-        } else {
+        } else if (tipo.includes('conversion')) {
+            htmlTabla = `
+            <div>
+            <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="background-color: #f2f2f2;">
+                    <th style="padding: 8px; border: 1px solid #ccc;">Orden</th>
+                    <th style="padding: 8px; border: 1px solid #ccc;">Fecha</th>
+                    <th style="padding: 8px; border: 1px solid #ccc;">Tienda Origen</th>
+                    <th style="padding: 8px; border: 1px solid #ccc;">Total</th>
+                </tr>
+            </thead>
+            <tbody>`;
+
+            datosParaTabla.forEach(item => {
+                let fecha = parseDotNetDate(item.FechaCreacion);
+
+                htmlTabla += `
+            <tr>
+                <td style="padding: 8px; border: 1px solid #ccc;"><a class="link" onclick="btnDetalleAlternoDetail('${item.NumeroOrden || ''}')">${item.NumeroOrden || ''}</a></td>
+                <td style="padding: 8px; border: 1px solid #ccc;">${fecha}</td>
+                <td style="padding: 8px; border: 1px solid #ccc;">${item.TiendaOrigen}</td>
+                <td style="padding: 8px; border: 1px solid #ccc;">${item.Total}</td>
+            </tr>`;
+            });
+            htmlTabla += `</tbody></table></div>`;
+        }
+        else {
             htmlTabla = `
             <div>
             <table style="width: 100%; border-collapse: collapse;">
@@ -1445,7 +1497,7 @@
 
         const ids = [
             // ENVÍO ESTÁNDAR
-            'totalOrdenes', 'entregadas', 'enTransito', 'enSurtido', 'conguia', 'canceladas',
+            'totalOrdenes', 'entregadas', 'enTransito', 'enSurtido', 'conguia', 'canceladas', 'totalOrdenesConversion', 'ee4',
             'porcentajefijo', 'porcentajeEnSurtido', 'porcentajeConguia', 'porcentajeEntregadas', 'porcentajeEnTransito', 'porcentajeCanceladas',
 
             // RAPPI MISMO DÍA
@@ -1522,22 +1574,47 @@
 
     createAndShowPopup3();
     }
+    // DATOS DE CADA ORDEN (ALTERN0)
+    function btnDetalleAlternoDetail(orden) {
+        $("#windowForAssign3").empty();
 
-    function createAndShowPopup3() {
-        $("#windowForAssign3").kendoWindow({
-            width: "70%",
-            height: "80%",
-            modal: true,
-            iframe: true,
-            resizable: false,
-            title: "Detalle",
-            visible: false
+        $.ajax({
+            url: '@Url.Action("DetalleAlternoOrden", "Home")',
+            cache: false,
+            type: 'GET',
+            dataType: 'html',
+            data: { No_pedido: orden },
+            contentType: "application/x-www-form-urlencoded",
+            success: function (response) {
+                $("#windowForAssign3").html(response);
+            }
         });
 
-        var popup = $("#windowForAssign3").data('kendoWindow');
-        popup.open();
-        popup.center();
+        createAndShowPopup3();
     }
+
+
+    function createAndShowPopup3() {
+
+        var popup = $("#windowForAssign3")
+            .kendoWindow({
+                modal: true,
+                iframe: true,
+                resizable: false,
+                title: "Detalle de la orden",
+                visible: false
+            })
+            .data("kendoWindow");
+
+        popup.wrapper.css({
+            width: "70%",
+            height: "80%"
+        });
+
+        popup.center();
+        popup.open();
+    }
+
 
     // ********* FUNCIONES PARA EXPORTAR TABLA *********************
     function toggleExportDropdown() {
