@@ -16,7 +16,7 @@
     .tab-content {
         border-top: none;
         border-radius: 0 0 5px 5px;
-        background-color: #fff;
+        @* background-color: #fff; *@
         padding: 0;
     }
 
@@ -38,10 +38,7 @@
         .nav-tabs .nav-link {
             color: #495057;
             background-color: #f8f9fa;
-            border: 1px solid #dee2e6;
-            border-bottom: none;
             border-radius: 8px 8px 0 0;
-            padding: 12px 24px;
             margin-right: 5px;
             font-weight: 500;
             transition: all 0.3s ease;
@@ -53,26 +50,23 @@
             }
 
             .nav-tabs .nav-link.active,
-            .nav-tabs > li.active > a:focus {
+            .nav-tabs > li.active > a:focus,
+            .nav-tabs > li.active > a:hover {
                 color: #fff;
-                background-color: #007bff;
-                border-color: #007bff;
+                background-color: red;
+                border-color: red;
                 /*                font-weight: bold;*/
-                box-shadow: 0 2px 4px rgba(0,123,255,0.3);
+                box-shadow: 0 2px 4px rgba(255, 0, 0, 0.3);
             }
 
             .nav-tabs .nav-link i {
-                margin-right: 8px;
+                @* margin-right: 8px; *@
                 font-size: 18px;
             }
 
     /* Estilos para los filtros */
     .filters-container {
-        background-color: #f8f9fa;
-        padding: 15px 20px;
-        border-radius: 8px;
         margin-bottom: 20px;
-        border: 1px solid #dee2e6;
     }
 
     .filters-title {
@@ -90,7 +84,7 @@
 
     .filter-btn {
         padding: 8px 20px;
-        border: 2px solid #dee2e6;
+        border: 1px solid #dee2e6;
         background-color: #fff;
         color: #495057;
         border-radius: 20px;
@@ -103,17 +97,17 @@
     }
 
         .filter-btn:hover {
-            border-color: #007bff;
-            color: #007bff;
-            transform: translateY(-2px);
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border-color: red;
+            color: red;
+            @* transform: translateY(-2px); *@
+            @* box-shadow: 0 2px 4px rgba(0,0,0,0.1); *@
         }
 
         .filter-btn.active {
-            background-color: #007bff;
-            color: #fff;
-            border-color: #007bff;
-            box-shadow: 0 2px 6px rgba(0,123,255,0.4);
+            background-color: #ebebeb;
+            color: #000000;
+            border-color: #d1d1d1;
+            @* box-shadow: 0 2px 6px rgba(0,123,255,0.4); *@
         }
 
         .filter-btn i {
@@ -152,7 +146,7 @@
     }
 </style>
 
-<div>
+<div style="background-color: white;">
     <div class="padding-2">
         <h2 class="title-font">Configuración de puntos de recolección</h2>
         <div>
@@ -188,24 +182,26 @@
                         <i class='bx bxs-circle' style="color: #fd7e14;"></i>
                         Pickup
                     </button>
+                    <button class="filter-btn" data-filter="notHas">
+                        <i class='bx bxs-circle' style="color: #fd1414;"></i>
+                        Sin tipo
+                    </button>
                 </div>
             </div>
 
             <!-- Tabs Content -->
             <div class="tab-content" id="viewTabsContent">
                 <!-- Vista de Tabla -->
-                <div class="tab-pane fade show active" id="tableView" role="tabpanel" aria-labelledby="table-tab">
+                <div class="tab-pane fade active in" id="tableView" role="tabpanel" aria-labelledby="table-tab">
                     <table id="table" class="table table-responsive">
                         <thead class="p-datatable-thead" role="rowgroup">
                             <tr role="row">
-                                <th>Id</th>
-                                <th>Tienda</th>
-                                <th>Dirección</th>
-                                <th>Teléfono</th>
-                                <th>Email</th>
-                                <th>Código Postal</th>
-                                <th>Tipo</th>
-                                <th>Carriers asignados</th>
+                                <th>ID</th>
+                                <th>TIENDA</th>
+                                <th>DIRECCIÓN</th>
+                                <th>CONTACTO</th>
+                                <th>TIPO</th>
+                                <th>CARRIERS ASIGNADOS</th>
                             </tr>
                         </thead>
                         <tbody>

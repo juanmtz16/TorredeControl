@@ -15,30 +15,29 @@ var currentStoreData = null;
 var selectedFilters = {
     express: false,
     shipping: false,
-    pickup: false
+    pickup: false,
+    notHas: false,
 };
 
 // Función para aplicar filtros
 function applyFilters() {
     console.log('Aplicando filtros:', selectedFilters);
-
+    $("#overlay").show();
     // Si no hay filtros seleccionados, mostrar todo
-    if (!selectedFilters.express && !selectedFilters.shipping && !selectedFilters.pickup) {
+    if (!selectedFilters.express && !selectedFilters.shipping && !selectedFilters.pickup && !selectedFilters.notHas) {
         DataTableGeneralFiltered = [...DataTableGeneral];
     } else {
         // Filtrar datos según los tipos seleccionados
         DataTableGeneralFiltered = DataTableGeneral.filter(store => {
-            if (!store.collection_point_type || store.collection_point_type.length === 0) {
-                return false;
-            }
-
             const hasExpress = store.collection_point_type.includes('Express');
             const hasShipping = store.collection_point_type.includes('Shipping');
             const hasPickup = store.collection_point_type.includes('Pickup');
+            const notHas = !store.collection_point_type || store.collection_point_type.length === 0;
 
             return (selectedFilters.express && hasExpress) ||
                 (selectedFilters.shipping && hasShipping) ||
-                (selectedFilters.pickup && hasPickup);
+                (selectedFilters.pickup && hasPickup) ||
+                (selectedFilters.notHas && notHas);
         });
     }
 
@@ -47,8 +46,15 @@ function applyFilters() {
     // Actualizar tabla
     refreshTable();
 
-    // Actualizar mapa siempre
-    initializeAllStoresMap();
+    // Solo actualizar marcadores si el mapa ya existe
+    if (allStoresMap) {
+        updateMapMarkers();
+    } else {
+        initializeAllStoresMap();
+    }
+    setTimeout(() => {
+        $("#overlay").hide();
+    }, 300)
 }
 
 // Función para refrescar la tabla con datos filtrados
@@ -101,16 +107,6 @@ function initializeDataTable() {
                 targets: 5,
                 width: "150px",
                 className: "text-center"
-            },
-            {
-                targets: 6,
-                width: "180px",
-                className: "text-center"
-            },
-            {
-                targets: 7,
-                width: "150px",
-                className: "text-center"
             }
         ],
         language: {
@@ -118,7 +114,9 @@ function initializeDataTable() {
             emptyTable: "No hay datos disponibles"
         },
         layout: {
-            topStart: {},
+            topStart: {
+                search: true
+            },
             topEnd: {}
         }
     });
@@ -133,6 +131,14 @@ function buildTableRows(data) {
         const address = reg.address;
         const maxLength = 30;
 
+        var estadoCarriersAsignados = `<div class="badge-card b-default"><i class='bx bx-truck'></i> No aplica</div>`
+        if (reg.collection_point_type.includes('Shipping')) {
+
+            estadoCarriersAsignados = reg.carriers.length > 0
+                ? `<div class="badge-card b-success"><i class='bx bx-truck'></i> Asignados</div>`
+                : `<div class="badge-card b-warning"><i class='bx bx-truck'></i> Pendiente</div>`
+        }
+
         rows += `
             <tr tabindex="-1" role="row" data-index="${index}" style="cursor: pointer;">
                 <td style="max-width: 120px;" role="cell">
@@ -142,25 +148,31 @@ function buildTableRows(data) {
                     ${reg.location_name}
                 </td>
                 <td data-toggle="tooltip" data-placement="top" title="${address}">
-                    ${address && address.length > maxLength ? address.substring(0, maxLength) + '...' : address}
+                    <div class="d_flex flex-column">
+                        <div>
+                            <i class='bx bxs-location'></i> ${address && address.length > maxLength ? address.substring(0, maxLength) + '...' : address}
+                        </div>
+                        <div>
+                            CP: ${reg.zip_code}
+                        </div>
+                    </div>
                 </td>
                 <td>
-                    ${reg.phone_number}
-                </td>
-                <td style="width: 225px; word-wrap: break-word;">
-                    ${reg.email}
-                </td>
-                <td style="width: 150px;">
-                    ${reg.zip_code}
+                    <div class="d_flex flex-column">
+                        <div>
+                            <i class='bx bxs-phone'></i> ${reg.phone_number}
+                        </div>
+                        <div>
+                            <i class='bx bxs-envelope'></i> ${reg.email ? reg.email : 'Sin correo'}
+                        </div>
+                    </div>
                 </td>
                 <td style="width: 180px;">
                     ${generateTypeBadges(reg.collection_point_type)}
                 </td>
                 <td>
-                    <div class="d_flex">
-                        ${reg.carriers.length > 0
-                ? `<div class="badge-card b-success"><i class='bx bx-truck'></i> Asignados</div>`
-                : `<div class="badge-card b-warning"><i class='bx bx-truck'></i> Pendiente de asignar</div>`}
+                    <div class="content-center">
+                        ${estadoCarriersAsignados}
                     </div>
                 </td>
             </tr>
@@ -175,12 +187,13 @@ function getMarkerColor(collectionPointTypes) {
     if (!collectionPointTypes || collectionPointTypes.length === 0) {
         return 'http://maps.google.com/mapfiles/ms/icons/red-dot.png';
     }
-
+    console.log("selectedFilters ", selectedFilters);
     const hasExpress = collectionPointTypes.includes('Express');
     const hasShipping = collectionPointTypes.includes('Shipping');
     const hasPickup = collectionPointTypes.includes('Pickup');
 
-    if (hasExpress && hasShipping) {
+    // (selectedFilters['express'] && selectedFilters['shipping'] && selectedFilters['pickup'])
+    if (hasExpress && hasShipping && hasPickup) {
         return 'http://maps.google.com/mapfiles/ms/icons/ltblue-dot.png';
     } else if (hasExpress) {
         return 'http://maps.google.com/mapfiles/ms/icons/blue-dot.png';
@@ -196,16 +209,16 @@ function getMarkerColor(collectionPointTypes) {
 // Función para generar badges de tipo
 function generateTypeBadges(collectionPointTypes) {
     if (!collectionPointTypes || collectionPointTypes.length === 0) {
-        return '<span class="badge-type" style="background-color: #ddd;">Sin tipo</span>';
+        return '<span class="badge-type" style="background-color: red; color: white">Sin tipo</span>';
     }
 
     const hasExpress = collectionPointTypes.includes('Express');
     const hasShipping = collectionPointTypes.includes('Shipping');
     const hasPickup = collectionPointTypes.includes('Pickup');
 
-    if (hasExpress && hasShipping && !hasPickup) {
-        return '<span class="badge-type badge-express-shipping">Express & Shipping</span>';
-    }
+    // if (hasExpress && hasShipping && !hasPickup) {
+    //     return '<span class="badge-type badge-express-shipping">Express & Shipping</span>';
+    // }
 
     let badges = '';
     if (hasExpress) {
@@ -249,93 +262,130 @@ function initializeAllStoresMap() {
         return;
     }
 
-    // Usar datos filtrados
     const dataToShow = DataTableGeneralFiltered;
 
     if (!dataToShow || dataToShow.length === 0) {
-        console.log('No hay datos para mostrar en el mapa');
-        $('#all-stores-map').html('<div class="alert alert-info text-center mt-5" style="padding: 40px;">No hay tiendas disponibles para mostrar en el mapa con los filtros seleccionados.</div>');
-        // Limpiar marcadores
-        if (allStoresMarkers.length > 0) {
-            allStoresMarkers.forEach(marker => marker.setMap(null));
-            allStoresMarkers = [];
-        }
+        console.log('No hay datos para inicializar el mapa');
         return;
     }
 
     if (typeof google === 'undefined' || typeof google.maps === 'undefined') {
         console.log('Google Maps no está cargado, esperando...');
-        $('#all-stores-map').html('<div class="alert alert-warning text-center mt-5" style="padding: 40px;">Cargando Google Maps...</div>');
         setTimeout(initializeAllStoresMap, 500);
         return;
     }
 
-    console.log('Inicializando mapa con', dataToShow.length, 'tiendas');
-
-    // Limpiar marcadores previos
-    if (allStoresMarkers.length > 0) {
-        allStoresMarkers.forEach(marker => marker.setMap(null));
-        allStoresMarkers = [];
-    }
-
-    let totalLat = 0;
-    let totalLng = 0;
-    let validStores = 0;
-
-    dataToShow.forEach(store => {
-        const lat = parseFloat(store.latitude);
-        const lng = parseFloat(store.longitude);
-        if (!isNaN(lat) && !isNaN(lng)) {
-            totalLat += lat;
-            totalLng += lng;
-            validStores++;
-        }
-    });
-
-    if (validStores === 0) {
-        $('#all-stores-map').html('<div class="alert alert-warning text-center mt-5" style="padding: 40px;">No hay coordenadas válidas para mostrar en el mapa.</div>');
-        return;
-    }
-
-    const centerLat = totalLat / validStores;
-    const centerLng = totalLng / validStores;
-
-    // Limpiar el contenedor antes de crear el mapa
-    $('#all-stores-map').empty();
-
-    // Crear o actualizar el mapa
+    // Solo crear el mapa si no existe
     if (!allStoresMap) {
-        console.log('Creando nuevo mapa');
-        allStoresMap = new google.maps.Map(document.getElementById("all-stores-map"), {
-            zoom: 6,
+        console.log('Creando mapa por primera vez');
+
+        let totalLat = 0;
+        let totalLng = 0;
+        let validStores = 0;
+
+        dataToShow.forEach(store => {
+            const lat = parseFloat(store.latitude);
+            const lng = parseFloat(store.longitude);
+            // Validar que las coordenadas estén en un rango razonable para México
+            // Latitud: 14.5 a 32.7, Longitud: -118.4 a -86.7
+            if (!isNaN(lat) && !isNaN(lng) &&
+                lat >= 14.5 && lat <= 32.7 &&
+                lng >= -118.4 && lng <= -86.7) {
+                totalLat += lat;
+                totalLng += lng;
+                validStores++;
+            } else if (!isNaN(lat) && !isNaN(lng)) {
+                console.warn('Coordenada fuera de rango para México:', store.location_code, lat, lng);
+            }
+        });
+
+        const centerLat = validStores > 0 ? totalLat / validStores : 23.6345;
+        const centerLng = validStores > 0 ? totalLng / validStores : -102.5528;
+
+        console.log("Centro calculado:", centerLat, centerLng, "- Tiendas válidas:", validStores);
+
+        allStoresMap = new google.maps.Map(mapContainer, {
+            zoom: 5,
             center: { lat: centerLat, lng: centerLng },
             mapTypeControl: true,
             streetViewControl: true,
             fullscreenControl: true,
             maxZoom: 18,
-            minZoom: 3,
-            restriction: {
-                latLngBounds: {
-                    north: 85,
-                    south: -85,
-                    west: -180,
-                    east: 180
-                },
-                strictBounds: true
-            }
+            minZoom: 4,
+            // restriction: {
+            //     latLngBounds: {
+            //         north: 33,
+            //         south: 14,
+            //         west: -119,
+            //         east: -86
+            //     },
+            //     strictBounds: false
+            // }
         });
-    } else {
-        console.log('Actualizando mapa existente');
-        allStoresMap.setCenter({ lat: centerLat, lng: centerLng });
+
+        addMapLegend();
+    }
+
+    // Actualizar marcadores
+    updateMapMarkers();
+
+    console.log('Mapa inicializado');
+}
+
+// Función para actualizar solo los marcadores
+function updateMapMarkers() {
+    const dataToShow = DataTableGeneralFiltered;
+
+    // Limpiar marcadores existentes
+    if (allStoresMarkers.length > 0) {
+        allStoresMarkers.forEach(marker => marker.setMap(null));
+        allStoresMarkers = [];
+    }
+
+    // Validar que hay datos
+    if (!dataToShow || dataToShow.length === 0) {
+        $('#all-stores-map').html(
+            '<div class="alert alert-info text-center" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 1000; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.15);">' +
+            '<i class="bx bx-info-circle" style="font-size: 48px; color: #17a2b8;"></i>' +
+            '<p style="margin-top: 10px; margin-bottom: 0;">No hay tiendas disponibles con los filtros seleccionados.</p>' +
+            '</div>'
+        );
+        return;
+    }
+
+    // Si el contenedor tiene mensaje de error, limpiarlo
+    const mapContainer = document.getElementById('all-stores-map');
+    if (mapContainer && mapContainer.querySelector('.alert')) {
+        mapContainer.innerHTML = '';
+        // Recrear el mapa si fue eliminado
+        allStoresMap = new google.maps.Map(mapContainer, {
+            zoom: 5,
+            center: { lat: 23.6345, lng: -102.5528 },
+            mapTypeControl: true,
+            streetViewControl: true,
+            fullscreenControl: true,
+            maxZoom: 18,
+            minZoom: 3
+        });
+        // Volver a agregar la leyenda
+        if (allStoresMap.controls[google.maps.ControlPosition.RIGHT_BOTTOM].getLength() === 0) {
+            addMapLegend();
+        }
     }
 
     const bounds = new google.maps.LatLngBounds();
+    let validMarkers = 0;
 
+    // Crear nuevos marcadores con validación de coordenadas
     dataToShow.forEach((store, index) => {
         const lat = parseFloat(store.latitude);
         const lng = parseFloat(store.longitude);
 
-        if (!isNaN(lat) && !isNaN(lng)) {
+        // Validar coordenadas dentro de México (aproximado)
+        if (!isNaN(lat) && !isNaN(lng) &&
+            lat >= 14.5 && lat <= 32.7 &&
+            lng >= -118.4 && lng <= -86.7) {
+
             const position = { lat: lat, lng: lng };
 
             const markerIcon = {
@@ -348,8 +398,12 @@ function initializeAllStoresMap() {
                 map: allStoresMap,
                 title: store.location_name,
                 icon: markerIcon,
-                animation: google.maps.Animation.DROP
+                // animation: google.maps.Animation.DROP
             });
+
+            const iconColorAndText = store.carriers.length > 0
+                ? '<i class="bx bxs-circle" style="color: #00c96c;"></i> <span>' + store.carriers.length + 'Asignados</span>'
+                : '<i class="bx bxs-circle" style="color: #fd1414;"></i> <span>Pendiente</span>'
 
             const infoWindow = new google.maps.InfoWindow({
                 content: `
@@ -367,17 +421,29 @@ function initializeAllStoresMap() {
                             <strong>Tipo:</strong> ${generateTypeBadges(store.collection_point_type)}
                         </p>
                         <p style="margin: 5px 0;">
-                            <strong>Carriers asignados:</strong> 
-                            <span style="color: ${store.carriers.length > 0 ? '#28a745' : '#ffc107'};">
-                                ${store.carriers.length > 0 ? store.carriers.length : 'Pendiente'}
-                            </span>
+                            <strong>Contacto:</strong> ${store.phone_number} | ${store.email ? store.email : 'Sin correo'}
                         </p>
-                        <button 
-                            onclick="openCarrierModalFromMap('${store.location_code}')" 
-                            class="btn btn-primary btn-sm mt-2" 
-                            style="width: 100%;">
-                            <i class='bx bx-edit'></i> Gestionar Carriers
-                        </button>
+                        ${store.collection_point_type.includes('Shipping')
+                        ? `<p style="margin: 5px 0;">
+                            <strong>Carriers asignados:</strong>
+                            ${iconColorAndText}
+                        </p>`
+                        : ''}
+                        <div>
+                            <a
+                                href="https://www.google.com/maps?q=${store.latitude},${store.longitude}"
+                                target="_blank"
+                                class="btn btn-primary btn-sm mt-2"
+                            >
+                                <i class='bx bx-location'></i> Ver en maps
+                            </a>
+                            <button 
+                                onclick="openCarrierModalFromMap('${store.location_code}')" 
+                                class="btn btn-primary btn-sm mt-2"
+                            >
+                                <i class='bx bx-edit'></i> Gestionar Carriers
+                            </button>
+                        </div>
                     </div>
                 `
             });
@@ -394,26 +460,41 @@ function initializeAllStoresMap() {
             marker.infoWindow = infoWindow;
             allStoresMarkers.push(marker);
             bounds.extend(position);
+            validMarkers++;
+        } else if (!isNaN(lat) && !isNaN(lng)) {
+            console.warn('Coordenada inválida ignorada:', store.location_code, lat, lng);
         }
     });
 
-    // Ajustar el zoom para mostrar todos los marcadores
-    if (validStores > 1) {
-        allStoresMap.fitBounds(bounds);
-    } else if (validStores === 1) {
-        allStoresMap.setCenter({
-            lat: parseFloat(dataToShow[0].latitude),
-            lng: parseFloat(dataToShow[0].longitude)
+    // Ajustar el mapa solo si hay marcadores válidos
+    if (validMarkers > 0) {
+        // Agregar padding al fitBounds para que los marcadores no queden en los bordes
+        const padding = { top: 50, right: 50, bottom: 50, left: 50 };
+        allStoresMap.fitBounds(bounds, padding);
+
+        // Limitar el zoom máximo después de fitBounds
+        google.maps.event.addListenerOnce(allStoresMap, 'bounds_changed', function () {
+            const currentZoom = allStoresMap.getZoom();
+            if (currentZoom > 15) {
+                allStoresMap.setZoom(15);
+            }
+            // Para muchos puntos (>100), usar un zoom más alejado
+            if (validMarkers > 100 && currentZoom > 6) {
+                allStoresMap.setZoom(6);
+            }
         });
-        allStoresMap.setZoom(12);
+
+        // Si solo hay un marcador, hacer zoom apropiado
+        if (validMarkers === 1) {
+            allStoresMap.setZoom(12);
+        }
+    } else {
+        // Si no hay marcadores válidos, centrar en México
+        allStoresMap.setCenter({ lat: 23.6345, lng: -102.5528 });
+        allStoresMap.setZoom(5);
     }
 
-    // Limpiar controles previos antes de agregar la leyenda
-    if (allStoresMap.controls[google.maps.ControlPosition.RIGHT_BOTTOM].getLength() === 0) {
-        addMapLegend();
-    }
-
-    console.log('Mapa inicializado con', allStoresMarkers.length, 'marcadores');
+    console.log('Marcadores actualizados:', validMarkers, 'de', dataToShow.length, 'tiendas');
 }
 
 function addMapLegend() {
@@ -428,6 +509,10 @@ function addMapLegend() {
     legend.innerHTML = `
         <div style="font-weight: bold; margin-bottom: 8px;">Leyenda de Tipos</div>
         <div style="margin-bottom: 5px;">
+            <img src="http://maps.google.com/mapfiles/ms/icons/ltblue-dot.png" style="width: 20px; height: 20px; vertical-align: middle;">
+            <span style="margin-left: 5px;">Express, Shipping y Pickup</span>
+        </div>
+        <div style="margin-bottom: 5px;">
             <img src="http://maps.google.com/mapfiles/ms/icons/blue-dot.png" style="width: 20px; height: 20px; vertical-align: middle;">
             <span style="margin-left: 5px;">Express</span>
         </div>
@@ -439,13 +524,9 @@ function addMapLegend() {
             <img src="http://maps.google.com/mapfiles/ms/icons/orange-dot.png" style="width: 20px; height: 20px; vertical-align: middle;">
             <span style="margin-left: 5px;">Pickup</span>
         </div>
-        <div style="margin-bottom: 5px;">
-            <img src="http://maps.google.com/mapfiles/ms/icons/ltblue-dot.png" style="width: 20px; height: 20px; vertical-align: middle;">
-            <span style="margin-left: 5px;">Express & Shipping</span>
-        </div>
         <div>
             <img src="http://maps.google.com/mapfiles/ms/icons/red-dot.png" style="width: 20px; height: 20px; vertical-align: middle;">
-            <span style="margin-left: 5px;">Sin tipo definido</span>
+            <span style="margin-left: 5px;">Sin tipo</span>
         </div>
     `;
 
@@ -459,51 +540,6 @@ window.openCarrierModalFromMap = function (locationCode) {
         showCarrierModal(store);
     }
 };
-
-$(document).ready(function () {
-    $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
-        console.log('Tab cambiado a:', e.target.id);
-        if (e.target.id === 'map-tab') {
-            console.log('Activando vista de mapa...');
-            setTimeout(function () {
-                initializeAllStoresMap();
-                if (allStoresMap) {
-                    google.maps.event.trigger(allStoresMap, 'resize');
-
-                    // Reajustar bounds después del resize
-                    if (DataTableGeneralFiltered && DataTableGeneralFiltered.length > 0) {
-                        const bounds = new google.maps.LatLngBounds();
-                        let validCoords = 0;
-
-                        DataTableGeneralFiltered.forEach(store => {
-                            const lat = parseFloat(store.latitude);
-                            const lng = parseFloat(store.longitude);
-                            if (!isNaN(lat) && !isNaN(lng)) {
-                                bounds.extend({ lat: lat, lng: lng });
-                                validCoords++;
-                            }
-                        });
-
-                        if (validCoords > 1) {
-                            allStoresMap.fitBounds(bounds);
-                        } else if (validCoords === 1) {
-                            const store = DataTableGeneralFiltered.find(s =>
-                                !isNaN(parseFloat(s.latitude)) && !isNaN(parseFloat(s.longitude))
-                            );
-                            if (store) {
-                                allStoresMap.setCenter({
-                                    lat: parseFloat(store.latitude),
-                                    lng: parseFloat(store.longitude)
-                                });
-                                allStoresMap.setZoom(12);
-                            }
-                        }
-                    }
-                }
-            }, 300);
-        }
-    });
-});
 
 function updateCarriersSinAsignar() {
     if (carriersAsignados.length > 0) {
@@ -653,21 +689,11 @@ function buildFinalCarrierArray() {
 function showCarrierModal(data) {
     currentStoreData = data;
 
-    carriersAsignados = data.carriers ? data.carriers.sort((a, b) => a.priority - b.priority).map(carrier => ({
-        carrierId: carrier.carrierId,
-        carrierName: carrier.carrierName,
-        storeId: data.location_code,
-        priority: carrier.priority
-    })) : [];
-
-    carriersSinAsignar = [...DataListGeneralCarrier];
-    updateCarriersSinAsignar();
-
     const address = data.address;
-    const maxLength = 30;
+    const maxLength = 80;
 
-    $('#AddStore .modal-title').text('Carriers del Punto de Recolección');
-
+    $('#AddStore .modal-title').text('Punto de Recolección');
+    console.log("data =====> ", data);
     const modalContent = `
         <div class="d_flex flex-column">
             <div class="card-intern">
@@ -690,13 +716,18 @@ function showCarrierModal(data) {
                             <div class="d_flex gap-1">
                                 <i class='bx bxs-envelope-open font-size-20'></i>
                                 <div>
-                                    ${data.email}
+                                    ${data.email ? data.email : 'Sin correo'}
                                 </div>
                             </div>
                             <div class="d_flex gap-1">
                                 <i class='bx bxs-phone font-size-20'></i>
                                 <div>
                                     ${data.phone_number}
+                                </div>
+                            </div>
+                            <div class="d_flex gap-1">
+                                <div>
+                                    ${generateTypeBadges(data.collection_point_type)}
                                 </div>
                             </div>
                         </div>
@@ -709,7 +740,19 @@ function showCarrierModal(data) {
     `;
 
     $('#bodyContentModal').html(modalContent);
-    refreshCarrierContent();
+    if (data.collection_point_type.includes('Shipping')) {
+        carriersAsignados = data.carriers ? data.carriers.sort((a, b) => a.priority - b.priority).map(carrier => ({
+            carrierId: carrier.carrierId,
+            carrierName: carrier.carrierName,
+            storeId: data.location_code,
+            priority: carrier.priority
+        })) : [];
+
+        carriersSinAsignar = [...DataListGeneralCarrier];
+        updateCarriersSinAsignar();
+        refreshCarrierContent();
+    }
+
     showCustomModal('AddStore');
 }
 
@@ -794,9 +837,25 @@ $("#confirmButton").on("click", function () {
     saveDataCarriers(dataToSend);
 });
 
+$('#table-tab').on('click', function () {
+    console.log("Hola tabla")
+    $('a#map-tab.nav-link').removeClass('active');
+    $('a#table-tab.nav-link').addClass('active');
+});
+
+$('#map-tab').on('click', function () {
+    console.log("Hola mapa");
+    $('a#map-tab.nav-link').addClass('active');
+    $('a#table-tab.nav-link').removeClass('active');
+});
+
 $(document).ready(function () {
     console.log('Documento listo');
     initializeDataTable();
     getDataTable();
     initializeFilters();
+
+    setTimeout(() => {
+        console.log("Mostrar tabla")
+    }, 1000)
 });

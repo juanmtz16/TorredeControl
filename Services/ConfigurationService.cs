@@ -33,6 +33,14 @@ namespace TorreControl.Services
                     .Where(x => x.IsActive == true)
                     .ToListAsync();
 
+                var excludedLocationCodes = new List<string>
+                    {
+                        "9101", "9102", "9103", "9104", "9105", "9106", "9107",
+                        "9109", "9110", "9111", "9112", "9113", "9999",
+                        "0001", "0002", "1158", "1905", "2379", "2579", "2580"
+                    };
+
+
                 // Mapear información combinada de carrier + catálogo
                 var carriers = carriersByStore
                     .Join(carriersCatalog,
@@ -59,12 +67,15 @@ namespace TorreControl.Services
                           //&& loc.allow_customer_shipment_flag == true
                           && addr.address_type_id == 1
                           && addr.parent_type == 2
+                          && loc.closed_date == null
+                          && !loc.location_name.ToLower().Contains("cerrada")
+                          && !excludedLocationCodes.Contains(loc.location_code)
                     select new
                     {
                         loc.location_code,
                         loc.location_name,
                         loc.allow_customer_shipment_flag,
-                        loc.allow_customer_pickup_flag,
+                        loc.es_allow_customer_pickup_order_flag,
                         address = addr.address_line1 + ", " + addr.address_line2 + ", " + addr.address_city,
                         zip_code = addr.address_zip_code,
                         email = addr.address_email,
@@ -83,7 +94,7 @@ namespace TorreControl.Services
                         {
                             types.Add("Shipping");
                         }
-                        if (loc.allow_customer_pickup_flag == true)
+                        if (loc.es_allow_customer_pickup_order_flag == true)
                         {
                             types.Add("Pickup");
                         }
