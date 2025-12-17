@@ -4,6 +4,7 @@ var DataTableGeneralFiltered = []; // Datos filtrados
 var DataListGeneralCarrier = [];
 var allStoresMap = null;
 var allStoresMarkers = [];
+var myMarkerClusterer = null;
 DataTable.Buttons.defaults.dom.button.className = 'btn btn-default btn-md export-btn';
 
 var storeSelected = "";
@@ -21,7 +22,6 @@ var selectedFilters = {
 
 // Función para aplicar filtros
 function applyFilters() {
-    console.log('Aplicando filtros:', selectedFilters);
     $("#overlay").show();
     // Si no hay filtros seleccionados, mostrar todo
     if (!selectedFilters.express && !selectedFilters.shipping && !selectedFilters.pickup && !selectedFilters.notHas) {
@@ -40,8 +40,6 @@ function applyFilters() {
                 (selectedFilters.notHas && notHas);
         });
     }
-
-    console.log('Datos filtrados:', DataTableGeneralFiltered.length, 'de', DataTableGeneral.length);
 
     // Actualizar tabla
     refreshTable();
@@ -187,7 +185,7 @@ function getMarkerColor(collectionPointTypes) {
     if (!collectionPointTypes || collectionPointTypes.length === 0) {
         return 'http://maps.google.com/mapfiles/ms/icons/red-dot.png';
     }
-    console.log("selectedFilters ", selectedFilters);
+
     const hasExpress = collectionPointTypes.includes('Express');
     const hasShipping = collectionPointTypes.includes('Shipping');
     const hasPickup = collectionPointTypes.includes('Pickup');
@@ -277,7 +275,6 @@ function initializeAllStoresMap() {
 
     // Solo crear el mapa si no existe
     if (!allStoresMap) {
-        console.log('Creando mapa por primera vez');
 
         let totalLat = 0;
         let totalLng = 0;
@@ -301,8 +298,6 @@ function initializeAllStoresMap() {
 
         const centerLat = validStores > 0 ? totalLat / validStores : 23.6345;
         const centerLng = validStores > 0 ? totalLng / validStores : -102.5528;
-
-        console.log("Centro calculado:", centerLat, centerLng, "- Tiendas válidas:", validStores);
 
         allStoresMap = new google.maps.Map(mapContainer, {
             zoom: 5,
@@ -329,12 +324,15 @@ function initializeAllStoresMap() {
     // Actualizar marcadores
     updateMapMarkers();
 
-    console.log('Mapa inicializado');
 }
 
 // Función para actualizar solo los marcadores
 function updateMapMarkers() {
     const dataToShow = DataTableGeneralFiltered;
+
+    if (myMarkerClusterer) {
+        myMarkerClusterer.clearMarkers();
+    }
 
     // Limpiar marcadores existentes
     if (allStoresMarkers.length > 0) {
@@ -393,16 +391,20 @@ function updateMapMarkers() {
                 scaledSize: new google.maps.Size(40, 40)
             };
 
+            // const marker = new google.maps.Marker({
+            //     position: position,
+            //     map: allStoresMap,
+            //     title: store.location_name,
+            //     icon: markerIcon,
+            // });
             const marker = new google.maps.Marker({
                 position: position,
-                map: allStoresMap,
                 title: store.location_name,
-                icon: markerIcon,
-                // animation: google.maps.Animation.DROP
+                icon: markerIcon
             });
 
             const iconColorAndText = store.carriers.length > 0
-                ? '<i class="bx bxs-circle" style="color: #00c96c;"></i> <span>' + store.carriers.length + 'Asignados</span>'
+                ? '<i class="bx bxs-circle" style="color: #00c96c;"></i> <span>' + store.carriers.length + ' Asignados</span>'
                 : '<i class="bx bxs-circle" style="color: #fd1414;"></i> <span>Pendiente</span>'
 
             const infoWindow = new google.maps.InfoWindow({
@@ -466,6 +468,44 @@ function updateMapMarkers() {
         }
     });
 
+    // Crear agrupamiento (clustering)
+    myMarkerClusterer = new markerClusterer.MarkerClusterer({
+        map: allStoresMap,
+        markers: allStoresMarkers,
+        algorithm: new markerClusterer.SuperClusterAlgorithm({
+            minPoints: 10, // No agrupar hasta tener 50 o más
+            radius: 90     // Radio de píxeles para agrupar
+        }),
+        renderer: {
+            render: ({ count, position }) => {
+                // Color para todos los grupos
+                const clusterColor = "#000000";
+
+                return new google.maps.Marker({
+                    position: position,
+                    label: {
+                        text: String(count),
+                        color: "white",
+                        fontSize: "14px",
+                        fontWeight: "bold"
+                    },
+                    icon: {
+                        path: google.maps.SymbolPath.CIRCLE,
+                        fillColor: clusterColor,
+                        fillOpacity: 0.6,
+                        scale: 25, // Tamaño base del círculo
+                        strokeColor: clusterColor,
+                        strokeWeight: 12, // Esto crea el efecto de "aura" o resplandor exterior
+                        strokeOpacity: 0.3 // Opacidad baja para el borde exterior
+                    },
+                    // Aseguramos que el cluster esté por encima de los pines individuales 
+                    zIndex: Number(google.maps.Marker.MAX_ZINDEX) + count
+                });
+            }
+        }
+    });
+
+
     // Ajustar el mapa solo si hay marcadores válidos
     if (validMarkers > 0) {
         // Agregar padding al fitBounds para que los marcadores no queden en los bordes
@@ -494,7 +534,6 @@ function updateMapMarkers() {
         allStoresMap.setZoom(5);
     }
 
-    console.log('Marcadores actualizados:', validMarkers, 'de', dataToShow.length, 'tiendas');
 }
 
 function addMapLegend() {
@@ -693,7 +732,7 @@ function showCarrierModal(data) {
     const maxLength = 80;
 
     $('#AddStore .modal-title').text('Punto de Recolección');
-    console.log("data =====> ", data);
+
     const modalContent = `
         <div class="d_flex flex-column">
             <div class="card-intern">
@@ -805,7 +844,6 @@ function saveDataCarriers(data) {
         },
         success: function (response) {
             $("#overlay").hide();
-            console.log("response ==> ", response);
             getDataTable();
             hideCustomModal('AddStore');
             Swal.fire({
@@ -828,7 +866,7 @@ function saveDataCarriers(data) {
 
 $("#confirmButton").on("click", function () {
     const finalArray = buildFinalCarrierArray();
-    console.log("Arreglo final para guardar:", finalArray);
+    // console.log("Arreglo final para guardar:", finalArray);
 
     const dataToSend = {
         storeId: storeSelected,
@@ -838,24 +876,17 @@ $("#confirmButton").on("click", function () {
 });
 
 $('#table-tab').on('click', function () {
-    console.log("Hola tabla")
     $('a#map-tab.nav-link').removeClass('active');
     $('a#table-tab.nav-link').addClass('active');
 });
 
 $('#map-tab').on('click', function () {
-    console.log("Hola mapa");
     $('a#map-tab.nav-link').addClass('active');
     $('a#table-tab.nav-link').removeClass('active');
 });
 
 $(document).ready(function () {
-    console.log('Documento listo');
     initializeDataTable();
     getDataTable();
     initializeFilters();
-
-    setTimeout(() => {
-        console.log("Mostrar tabla")
-    }, 1000)
 });

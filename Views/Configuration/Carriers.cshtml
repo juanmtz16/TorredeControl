@@ -255,5 +255,18 @@
             script.defer = true;
             document.head.appendChild(script);
         })();
+
+        (function () {
+            var script = document.createElement('script');
+            script.src = 'https://unpkg.com/' + String.fromCharCode(64) + 'googlemaps/markerclusterer/dist/index.min.js';
+            script.onload = function() {
+                console.log('MarkerClusterer cargado correctamente');
+                window.markerClustererLoaded = true;
+            };
+            script.onerror = function() {
+                console.error('Error al cargar MarkerClusterer');
+            };
+            document.head.appendChild(script);
+        })();
     </script>
 }
