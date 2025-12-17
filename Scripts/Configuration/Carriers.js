@@ -738,7 +738,7 @@ function showCarrierModal(data) {
             <div class="card-intern">
                 <div class="d_flex col-lg-12 col-md-12">
                     <div class="col-md-6 col-sm-12 border-color-right">
-                        <div class="d_flex">
+                        <div class="d_flex" style="align-items: flex-start;">
                             <div class="icon-body icon-dark">
                                 <i class='bx bx-store text-white'></i>
                             </div>
