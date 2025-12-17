@@ -2090,6 +2090,10 @@ namespace TorreControl.Controllers
                     }
                 }
             }
+            if (modelo.OrderTotals == null)
+                modelo.OrderTotals = new OrderTotals();
+
+            modelo.OrderTotals.OrderAmountTotal = modelo.total_orden ?? 0;
         }
 
         private async Task ObtenerUTFViewModelOrdenes(ViewModelOrdenes modelo)
