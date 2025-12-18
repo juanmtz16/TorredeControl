@@ -53,6 +53,7 @@ namespace TorreControl.Controllers
         private static DateTime vgFechaIni = vgFechaFin.AddDays(-1);
         private static DateTime vgFechaFin2 = DateTime.Today;
         private static DateTime vgFechaIni2 = DateTime.Today;
+        private readonly UtfOrdersService _utfService = new UtfOrdersService();
 
         [HttpGet]
         [OutputCache(NoStore = true, Duration = 0)]
@@ -5494,32 +5495,41 @@ namespace TorreControl.Controllers
                         req.SourceId as TiendaSurte,
                         req.OrderSourceId as TiendaVende,
                         reqec.ShortName as EstatusSurtido,
-                        (
-                            SELECT TOP 1 g.estatus_gnc
-                            FROM RelServicioEstatusGNC rsg
-                            JOIN EstatusGNC g ON g.Id = rsg.id_estatus_gnc
-                            WHERE rsg.id_servicio = 1 AND (
-                                rsg.id_estatus_servicio = rec2.EventCodeIPick
-                                OR (rec2.EventCodeIPick IS NULL AND rsg.id_estatus_servicio = rec.EventCodeIPick)
-                                OR (
-                                    rec2.EventCodeIPick IS NULL AND rec.EventCodeIPick IS NULL 
-                                    AND ga.GuiasConcatenadas IS NOT NULL 
-                                    AND rsg.id_estatus_servicio = 'Guia generada'
-                                )
-                                OR (
-                                    rec2.EventCodeIPick IS NULL AND rec.EventCodeIPick IS NULL 
-                                    AND ga.GuiasConcatenadas IS NULL
-                                    AND TRY_CAST(rsg.id_estatus_servicio AS INT) = so.StatusId
-                                )
+                        CASE 
+                            WHEN so.StatusId = 6 THEN (
+                                SELECT TOP 1 g.estatus_gnc
+                                FROM RelServicioEstatusGNC rsg
+                                JOIN EstatusGNC g ON g.Id = rsg.id_estatus_gnc
+                                WHERE rsg.id_servicio = 1
+                                  AND TRY_CAST(rsg.id_estatus_servicio AS INT) = so.StatusId
                             )
-                            ORDER BY 
-                                CASE 
-                                    WHEN rsg.id_estatus_servicio = rec2.EventCodeIPick THEN 1
-                                    WHEN rsg.id_estatus_servicio = rec.EventCodeIPick THEN 2
-                                    WHEN rsg.id_estatus_servicio = 'Guia generada' THEN 3
-                                    ELSE 4
-                                END
-                        ) AS EstatusGNC,
+                            ELSE (
+                                SELECT TOP 1 g.estatus_gnc
+                                FROM RelServicioEstatusGNC rsg
+                                JOIN EstatusGNC g ON g.Id = rsg.id_estatus_gnc
+                                WHERE rsg.id_servicio = 1 AND (
+                                    rsg.id_estatus_servicio = rec2.EventCodeIPick
+                                    OR (rec2.EventCodeIPick IS NULL AND rsg.id_estatus_servicio = rec.EventCodeIPick)
+                                    OR (
+                                        rec2.EventCodeIPick IS NULL AND rec.EventCodeIPick IS NULL 
+                                        AND ga.GuiasConcatenadas IS NOT NULL 
+                                        AND rsg.id_estatus_servicio = 'Guia generada'
+                                    )
+                                    OR (
+                                        rec2.EventCodeIPick IS NULL AND rec.EventCodeIPick IS NULL 
+                                        AND ga.GuiasConcatenadas IS NULL
+                                        AND TRY_CAST(rsg.id_estatus_servicio AS INT) = so.StatusId
+                                    )
+                                )
+                                ORDER BY 
+                                    CASE 
+                                        WHEN rsg.id_estatus_servicio = rec2.EventCodeIPick THEN 1
+                                        WHEN rsg.id_estatus_servicio = rec.EventCodeIPick THEN 2
+                                        WHEN rsg.id_estatus_servicio = 'Guia generada' THEN 3
+                                        ELSE 4
+                                    END
+                            )
+                        END AS EstatusGNC,
                         REPLACE(req.Description, 'PEDIDO ', '') AS Correo,
                         ss.PayMethod AS MetodoPago,
                         ss.Subtotal as Subtotal,
@@ -5876,6 +5886,59 @@ namespace TorreControl.Controllers
                 var eomResult = eomTask.Result;
                 var alternoResult = alternoTask.Result;
 
+                // ===================== OBTENER ORDENES UTF =====================
+                var utfOrders = await _utfService.ObtenerPedidosUTF(
+                    fechaIni.Value,
+                    fechaFin.Value,
+                    null,
+                    null
+                );
+
+                // ===================== SET DE ORDENES UTF =====================
+                var utfOrdenesSet = new HashSet<string>(utfOrders.Select(x => x.orden));
+
+                // ===================== ELIMINAR DE iPick las órdenes que existen en UTF y están Pendiente =====================
+                result = result
+                    .Where(r => !(utfOrdenesSet.Contains(r.NumeroOrden) && r.EstatusGNC == "Pendiente"))
+                    .ToList();
+
+                // ===================== MAPEO UTF =====================
+                var ipickNumeros = new HashSet<string>(result.Select(r => r.NumeroOrden));
+
+                var utfAsUtf = utfOrders
+                    // Solo agregar UTF que no existan en estándar
+                    .Where(x => !ipickNumeros.Contains(x.orden))
+                    .Select(x => new VMPickPack
+                    {
+                        ExternalOrderId = x.orden,
+                        NumeroOrden = x.orden,
+
+                        FechaCreacion = x.fecha_orden ?? fechaIni.Value,
+                        FechaInicio = null,
+                        FechaFinal = null,
+
+                        EstatusSupplyOrder = "UTF",
+                        EstatusGNC = x.estatus,
+
+                        TiendaSurte = x.tienda_origen,
+                        TiendaVende = x.tienda_origen,
+
+                        Correo = x.cliente_correo,
+                        MetodoPago = x.metodo_pago,
+
+                        Subtotal = x.total_orden,
+                        Total = x.total_orden,
+
+                        Guia = null,
+                        Carrier = "UTF",
+
+                        EventCodeIPick = null,
+                        EventCodeIPickDHL = null
+                    }).ToList();
+
+                // ===================== MERGE FINAL =====================
+                result.AddRange(utfAsUtf);
+
                 // Filtrado por métodos
                 if (metodos?.Any() == true)
                 {
@@ -5972,7 +6035,7 @@ namespace TorreControl.Controllers
                 int rappiConGuia = rappiMismoDia.Count(x => x.Estatus == "CreadoRappi_EOM");
                 int rappiEnTransito = rappiMismoDia.Count(x => x.Estatus == "En transito");
                 int rappiEntregadas = rappiMismoDia.Count(x => x.Estatus == "Terminado");
-                int rappiCanceladas = rappiMismoDia.Count(x => x.Estatus == "Cancelado" || x.Estatus == "Rechazado");
+                int rappiCanceladas = rappiMismoDia.Count(x => x.Estatus == "Cancelado" || x.Estatus == "Rechazado" || x.Estatus == "Recuperado");
 
                 // ENTREGA EXPRESS DIA SIGUIENTE
                 var rappiDiaSiguiente = rappiResult.Where(x => x.DiaSiguiente == true).ToList();
@@ -5982,7 +6045,7 @@ namespace TorreControl.Controllers
                 int rappiConGuiaDS = rappiDiaSiguiente.Count(x => x.Estatus == "CreadoRappi_EOM");
                 int rappiEnTransitoDS = rappiDiaSiguiente.Count(x => x.Estatus == "En transito");
                 int rappiEntregadasDS = rappiDiaSiguiente.Count(x => x.Estatus == "Terminado");
-                int rappiCanceladasDS = rappiDiaSiguiente.Count(x => x.Estatus == "Cancelado" || x.Estatus == "Rechazado");
+                int rappiCanceladasDS = rappiDiaSiguiente.Count(x => x.Estatus == "Cancelado" || x.Estatus == "Rechazado" || x.Estatus == "Recuperado");
 
                 // ********************************* VARIABLES PARA ORDENES EN EOM ( PICKUP ) *****************************************************
                 int eomTotal = eomResult.Count;

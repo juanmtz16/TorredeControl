@@ -2714,6 +2714,24 @@ namespace TorreControl.Controllers
                 // Combinar resultados
                 var headers = resultados.SelectMany(r => r).ToList();
 
+                // -------------------- ELIMINAR UTF DUPLICADAS SI EXISTE ESTÁNDAR --------------------
+
+                // Obtener números de orden que vienen de Estándar
+                var ordenesEstandar = headers
+                    .Where(o => o.estatus_id != "40") // Estándar
+                    .Select(o => o.orden)
+                    .Distinct()
+                    .ToHashSet();
+
+                // Eliminar órdenes UTF cuando ya existe Estándar
+                headers = headers
+                    .Where(o =>
+                        o.estatus_id != "40" ||           // conservar Estándar
+                        !ordenesEstandar.Contains(o.orden) // conservar UTF solo si no existe Estándar
+                    )
+                    .ToList();
+                // ------------------------------------------------------------------------------------
+
                 // Aplicar filtros (si es necesario)
                 if (!string.IsNullOrEmpty(sel_metodo_compra))
                 {

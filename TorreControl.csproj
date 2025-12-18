@@ -705,6 +705,7 @@
     <Compile Include="Services\SaveData.cs" />
     <Compile Include="Services\ShippingOrderModel.cs" />
     <Compile Include="Services\TorreControlService.cs" />
+    <Compile Include="Services\UtfOrdersService.cs" />
     <Compile Include="Services\VentasService.cs" />
     <Compile Include="ShipmentDetail.cs">
       <DependentUpon>iPick.tt</DependentUpon>
