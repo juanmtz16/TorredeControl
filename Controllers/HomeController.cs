@@ -13,6 +13,7 @@ using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
 using Renci.SshNet;
 using Renci.SshNet.Common;
+using Serilog;
 using System;
 using System.Collections.Generic;
 using System.Configuration;
@@ -36,6 +37,7 @@ using System.Threading.Tasks;
 using System.Web;
 using System.Web.Configuration;
 using System.Web.Mvc;
+using System.Web.Routing;
 using System.Web.Services.Protocols;
 using System.Web.UI.WebControls;
 using System.Xml.Serialization;
@@ -88,6 +90,8 @@ namespace TorreControl.Controllers
                 }
             }
 
+         
+
             return View();
         }
 
@@ -102,6 +106,7 @@ namespace TorreControl.Controllers
             string vlUsername = model.Username;
             string vlPassword = model.Password;
 
+            Log.Information("LogIn Usuario {0}", vlUsername);
             Usuarios login = db.Usuarios.FirstOrDefault(w => w.Username == vlUsername);
 
             if (login != null)
@@ -672,6 +677,8 @@ namespace TorreControl.Controllers
         {
             try
             {
+                Log.Information("Recuperar  {0} | Inicio de recuperacion del pedido, proceso: {1}", no_pedido,System.Diagnostics.Process.GetCurrentProcess().Id);
+               
                 BOrders bo = new BOrders();
                 var db = new iRouteEntities();
                 Serializer S = new Serializer();
@@ -691,6 +698,7 @@ namespace TorreControl.Controllers
                 int saved = bo.GuardarXML_OUT_Shipping(nuevo_no_pedido, shippingxml, String.Format("{0}_{1}{2}{3}{4}{5}{6}_OUT.xml", header.no_pedido_nuevo, t.Year, t.Month, t.Day, t.Hour, t.Minute, t.Second));
                 if (saved != 1)
                 {
+                    Log.Information("Recuperar {0} | fallo en validacion, no se recupera la orden", no_pedido);
                     return Json("No se recuperó la orden, inténtelo más tarde.", JsonRequestBehavior.AllowGet);
                 }
                 db.SaveChanges();
@@ -698,6 +706,7 @@ namespace TorreControl.Controllers
             }
             catch (Exception ex)
             {
+                Log.Information("Recuperar  {0} | excepcion: {1}", no_pedido,String.Concat(ex.Message," ",ex.InnerException));
                 Console.WriteLine("Error al intentar recuperar la orden, Error: " + ex.Message);
                 return Json("No se recuperó la orden, inténtelo más tarde.", JsonRequestBehavior.AllowGet);
             }

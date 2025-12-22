@@ -15,6 +15,7 @@ using Renci.SshNet;
 using System.IO;
 using System.Runtime;
 using TorreControl.Properties;
+using Serilog;
 
 namespace TorreControl.Services
 {
@@ -198,10 +199,11 @@ namespace TorreControl.Services
                     fileLocal.Close();
 
                     StreamWriter file = client.CreateText(remotePath + "/iRoute/OUT/" + filename);
-                    //StreamWriter file = client.CreateText(remotePath + "/iRoute/"+filename);
+
                     file.Write(xml);
                     file.Close();
 
+                    Log.Information("Recuperar | Se genero orden {0} y se envia archivo al SFTP {remotePath + \"/iRoute/OUT/\" + filename}", nuevo_no_pedido, remotePath,filename);
                     List<string> pathFiles = Directory.GetFiles(pathLocal).ToList();
                     foreach (string path in pathFiles)
                     {
@@ -210,7 +212,6 @@ namespace TorreControl.Services
                             File.Delete(path);
                         }
                     }
-                    //Loggs.File_errors($"Se genero el siguiente archivo en el SFTP {remotePath + "/iRoute/OUT/" + filename}", 17);
 
                     Boolean responseValidate = _envioEstandarService.EsOrdenValida(nuevo_no_pedido);
                     if (responseValidate)
@@ -224,11 +225,8 @@ namespace TorreControl.Services
                 }
                 catch (Exception ex)
                 {
-                    Loggs.File_errors(ex.Message, 17);
-                    if (ex.InnerException != null)
-                    {
-                        Loggs.File_errors(ex.InnerException.Message, 17);
-                    }
+                    Log.Error("Recuperar | Excepción en orden {0}: {1}, {2}", nuevo_no_pedido, String.Concat(ex.Message," ",ex.InnerException), System.Diagnostics.Process.GetCurrentProcess().ProcessName);
+                  
                     return 0;
                 }
                 finally
@@ -238,7 +236,8 @@ namespace TorreControl.Services
             }
             else
             {
-                Loggs.File_errors("Error de conexion", 17);
+                Log.Error("Recuperar | Error de conexion al SFTP en la orden {0}", nuevo_no_pedido);
+               // Loggs.File_errors("Error de conexion", 17);
                 return 0;
             }
         }
