@@ -2711,26 +2711,50 @@ namespace TorreControl.Controllers
                 // Esperar todas las consultas en paralelo
                 var resultados = await Task.WhenAll(tasks);
 
-                // Combinar resultados
-                var headers = resultados.SelectMany(r => r).ToList();
+                // -------------------- SEPARAR RESULTADOS --------------------
 
-                // -------------------- ELIMINAR UTF DUPLICADAS SI EXISTE ESTÁNDAR --------------------
+                var pedidosEstandar = new List<ViewModelOrdenes>();
+                var pedidosUtf = new List<ViewModelOrdenes>();
+                var pedidosOtros = new List<ViewModelOrdenes>();
 
-                // Obtener números de orden que vienen de Estándar
-                var ordenesEstandar = headers
-                    .Where(o => o.estatus_id != "40") // Estándar
+                foreach (var lista in resultados)
+                {
+                    foreach (var o in lista)
+                    {
+                        if (o.metodo_entrega == "shipping")
+                        {
+                            pedidosEstandar.Add(o);
+                        }
+                        else if (o.metodo_entrega == "UTF")
+                        {
+                            pedidosUtf.Add(o);
+                        }
+                        else
+                        {
+                            pedidosOtros.Add(o);
+                        }
+                    }
+                }
+
+                // -------------------- LIMPIAR SHIPPING SI EXISTE UTF --------------------
+
+                var ordenesUtf = pedidosUtf
                     .Select(o => o.orden)
-                    .Distinct()
                     .ToHashSet();
 
-                // Eliminar órdenes UTF cuando ya existe Estándar
-                headers = headers
-                    .Where(o =>
-                        o.estatus_id != "40" ||           // conservar Estándar
-                        !ordenesEstandar.Contains(o.orden) // conservar UTF solo si no existe Estándar
-                    )
+                pedidosEstandar = pedidosEstandar
+                    .Where(ship => !ordenesUtf.Contains(ship.orden))
                     .ToList();
-                // ------------------------------------------------------------------------------------
+
+
+                // -------------------- UNIR TODO --------------------
+
+                var headers = pedidosEstandar
+                    .Concat(pedidosUtf)
+                    .Concat(pedidosOtros)
+                    .ToList();
+
+                // ----------------------------------------------------------------------------------------
 
                 // Aplicar filtros (si es necesario)
                 if (!string.IsNullOrEmpty(sel_metodo_compra))
@@ -3261,18 +3285,20 @@ namespace TorreControl.Controllers
                     // PASO 2: Obtener los números de orden que queremos procesar
                     var ordenesNumeros = headersQuery.Select(h => h.orden_number).ToList();
 
-                    // PASO 3: Filtrar por detalles que cumplen las condiciones
-                    var detallesValidos = db.EOMNotification_Detail
-                        .Where(d => ordenesNumeros.Contains(d.order_number) &&
-                                d.item_status_id == "40" &&
-                                (
-                                (!string.IsNullOrEmpty(orden) && d.order_number == orden)
-                                ||
-                                (string.IsNullOrEmpty(orden) &&
-                                    d.fecha_creacion.HasValue &&
-                                    d.fecha_creacion >= fechaIniDate &&
-                                    d.fecha_creacion <= fechaFinDate)
-                            ))
+                    // 1. Detalles históricos SOLO para validar UTF
+                    var detallesHistoricos = db.EOMNotification_Detail
+                        .Where(d => ordenesNumeros.Contains(d.order_number))
+                        .AsEnumerable()
+                        .GroupBy(d => d.order_number)
+                        .Where(g => g.Any(x => x.item_status_id == "40")) // ALGUNA VEZ UTF
+                        .SelectMany(g => g)
+                        .ToList();
+
+                    // 2. Último estatus REAL (sin filtro de fecha)
+                    var detallesValidos = detallesHistoricos
+                        .GroupBy(d => d.order_number)
+                        .Select(g => g.OrderByDescending(x => x.fecha_creacion).FirstOrDefault())
+                        .Where(d => d != null)
                         .ToList();
 
                     // Filtrar headers que tienen detalles válidos
@@ -3286,9 +3312,7 @@ namespace TorreControl.Controllers
                     {
                         // Obtener el último detalle para esta orden
                         var ultimoDetalle = detallesValidos
-                            .Where(d => d.order_number == header.orden_number)
-                            .OrderByDescending(d => d.fecha_creacion)
-                            .FirstOrDefault();
+                            .FirstOrDefault(d => d.order_number == header.orden_number);
 
                         // Calcular total de piezas para esta orden
                         var totalPiezas = db.EOMNotification_Detail
@@ -3345,7 +3369,7 @@ namespace TorreControl.Controllers
                             cliente_telefono = null,
                             cliente_correo = x.t1.customer_email,
                             metodo_pago = null,
-                            metodo_entrega = null,
+                            metodo_entrega = "UTF",
                             piezas = x.totalPiezas,
                             estatus_id = x.t2?.item_status_id,
                             estatus = (

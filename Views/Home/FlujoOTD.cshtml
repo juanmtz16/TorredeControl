@@ -508,6 +508,14 @@
         }
 
         if (!primeraCarga) {
+            if (metodos.length === 0) {
+                alert("Debe seleccionar al menos un metodo de entrega.");
+                return;
+            }
+            if (metodosCompra.length === 0) {
+                alert("Debe seleccionar al menos un metodo de compra.");
+                return;
+            }
             if (tiendas.length === 0) {
                 alert("Debe seleccionar al menos una tienda.");
                 return;

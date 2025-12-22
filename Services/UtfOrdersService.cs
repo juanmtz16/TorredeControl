@@ -55,19 +55,22 @@ public class UtfOrdersService
                 // PASO 2: Obtener los números de orden que queremos procesar
                 var ordenesNumeros = headersQuery.Select(h => h.orden_number).ToList();
 
-                // PASO 3: Filtrar por detalles que cumplen las condiciones
-                var detallesValidos = db.EOMNotification_Detail
-                    .Where(d => ordenesNumeros.Contains(d.order_number) &&
-                            d.item_status_id == "40" &&
-                            (
-                            (!string.IsNullOrEmpty(orden) && d.order_number == orden)
-                            ||
-                            (string.IsNullOrEmpty(orden) &&
-                                d.fecha_creacion.HasValue &&
-                                d.fecha_creacion >= fechaIniDate &&
-                                d.fecha_creacion <= fechaFinDate)
-                        ))
+                // 1. Detalles históricos SOLO para validar UTF
+                var detallesHistoricos = db.EOMNotification_Detail
+                    .Where(d => ordenesNumeros.Contains(d.order_number))
+                    .AsEnumerable()
+                    .GroupBy(d => d.order_number)
+                    .Where(g => g.Any(x => x.item_status_id == "40")) // ALGUNA VEZ UTF
+                    .SelectMany(g => g)
                     .ToList();
+
+                // 2. Último estatus REAL (sin filtro de fecha)
+                var detallesValidos = detallesHistoricos
+                    .GroupBy(d => d.order_number)
+                    .Select(g => g.OrderByDescending(x => x.fecha_creacion).FirstOrDefault())
+                    .Where(d => d != null)
+                    .ToList();
+
 
                 // Filtrar headers que tienen detalles válidos
                 var ordenesConDetalles = detallesValidos.Select(d => d.order_number).Distinct().ToList();
@@ -80,9 +83,7 @@ public class UtfOrdersService
                 {
                     // Obtener el último detalle para esta orden
                     var ultimoDetalle = detallesValidos
-                        .Where(d => d.order_number == header.orden_number)
-                        .OrderByDescending(d => d.fecha_creacion)
-                        .FirstOrDefault();
+                        .FirstOrDefault(d => d.order_number == header.orden_number);
 
                     // Calcular total de piezas para esta orden
                     var totalPiezas = db.EOMNotification_Detail

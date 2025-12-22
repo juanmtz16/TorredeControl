@@ -5897,9 +5897,9 @@ namespace TorreControl.Controllers
                 // ===================== SET DE ORDENES UTF =====================
                 var utfOrdenesSet = new HashSet<string>(utfOrders.Select(x => x.orden));
 
-                // ===================== ELIMINAR DE iPick las órdenes que existen en UTF y están Pendiente =====================
+                // ===================== ELIMINAR DE iPick las órdenes que existen en UTF =====================
                 result = result
-                    .Where(r => !(utfOrdenesSet.Contains(r.NumeroOrden) && r.EstatusGNC == "Pendiente"))
+                    .Where(r => !(utfOrdenesSet.Contains(r.NumeroOrden)))
                     .ToList();
 
                 // ===================== MAPEO UTF =====================
