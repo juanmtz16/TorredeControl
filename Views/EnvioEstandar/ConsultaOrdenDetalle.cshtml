@@ -560,6 +560,15 @@
                             </span>
                         </div>
                     }
+                    @if (String.IsNullOrEmpty(Model.distancia.ToString()) == false)
+                    {
+                        <div class="detail-row">
+                            <span class="detail-label">Distancia:</span>
+                            <span class="detail-value">
+                                @Model.distancia.ToString() KM
+                            </span>
+                        </div>
+                    }
 
                     @* @if (Model.metodo_entrega != "pickup")
                         {
