@@ -781,6 +781,11 @@ namespace TorreControl.Controllers
                 {
                     vlEstatus.Add(new SelectListItem { Value = item.Id.ToString(), Text = item.estatus_gnc });
                 }
+                vlEstatus.Add(new SelectListItem
+                {
+                    Value = "9",
+                    Text = "Conversion"
+                });
                 ViewData["Estatus"] = vlEstatus;
             }
 
@@ -2708,6 +2713,17 @@ namespace TorreControl.Controllers
                     tasks.Add(ObtenerPedidosPickup(fechaIni, fechaFin, orden, sel_estatus));
                 }
 
+                // Órdenes en espera de conversión
+                if (
+                    (sel_metodo == "all" || sel_metodo == "Conversion") &&
+                    (sel_estatus == "all" || sel_estatus == "9")
+                )
+                {
+                    tasks.Add(
+                        ObtenerPedidosEnEsperaConversion(fechaIni, fechaFin, orden, sel_estatus)
+                    );
+                }
+
                 // Esperar todas las consultas en paralelo
                 var resultados = await Task.WhenAll(tasks);
 
@@ -3534,6 +3550,60 @@ namespace TorreControl.Controllers
                 Console.WriteLine("Error: " + ex.Message);
                 return new List<ViewModelOrdenes>();
             }
+        }
+        private async Task<List<ViewModelOrdenes>> ObtenerPedidosEnEsperaConversion(DateTime fechaIni, DateTime fechaFin, string orden, string estatus)
+        {
+            if (estatus != "all" && estatus != "9")
+                return new List<ViewModelOrdenes>();
+
+            var pedidos = new List<ViewModelOrdenes>();
+
+            using (var db = new iRouteEntities())
+            {
+                var fechaIniDate = fechaIni.Date;
+                var fechaFinDate = fechaFin.Date;
+
+                var query = db.PedidoHeader_Alterno
+                    .Where(ph =>
+                        ph.status_id == 9 &&
+                        (
+                            string.IsNullOrEmpty(orden) ||
+                            ph.no_pedido == orden
+                        )
+                    )
+                    .ToList();
+
+                pedidos = query.Select(ph => new ViewModelOrdenes
+                {
+                    orden = ph.no_pedido,
+                    fecha_orden = ph.create_date,
+                    metodo_entrega = "Conversion",
+                    estatus = "En espera de conversión",
+                    estatus_id = "9",
+                    total_orden = ph.total_pedido,
+
+                    tienda_origen = ph.id_tienda_origen.ToString(),
+                    tienda_surtido = "Sin tienda de surtido",
+
+                    cliente_nombre = null,
+                    cliente_correo = null,
+                    cliente_telefono = null,
+                    cliente_direccion = null,
+
+                    piezas = ph.cantidad_articulos,
+                    metodo_compra = null,
+                    metodo_pago = null,
+
+                    tiempo_preparacion = 0f,
+                    tiempo_recoleccion = 0f,
+                    tiempo_transito = 0f,
+                    tiempo_total = 0f,
+
+                    recuperado = false
+                }).ToList();
+            }
+
+            return pedidos;
         }
 
         public ActionResult DetalleOrdenUTF(string No_pedido, string email, OrderServ.Orders orden_eom)
