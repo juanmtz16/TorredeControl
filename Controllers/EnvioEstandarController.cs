@@ -3561,14 +3561,19 @@ namespace TorreControl.Controllers
             using (var db = new iRouteEntities())
             {
                 var fechaIniDate = fechaIni.Date;
-                var fechaFinDate = fechaFin.Date;
+                var fechaFinDate = fechaFin.Date.AddDays(1); // incluir todo el día final
 
                 var query = db.PedidoHeader_Alterno
                     .Where(ph =>
                         ph.status_id == 9 &&
                         (
-                            string.IsNullOrEmpty(orden) ||
-                            ph.no_pedido == orden
+                            // Si viene número de orden, buscar solo esa
+                            (!string.IsNullOrEmpty(orden) && ph.no_pedido == orden)
+                            ||
+                            // Si NO viene orden, filtrar por rango de fechas
+                            (string.IsNullOrEmpty(orden) &&
+                             ph.create_date >= fechaIniDate &&
+                             ph.create_date < fechaFinDate)
                         )
                     )
                     .ToList();
