@@ -7,50 +7,350 @@
 
 <div id="windowForAssign"></div>
 
-<div style="padding-left:30px !important;width:98%;">
-    <br />
-    <h2 style="text-align:center;">Ordenes Express Canceladas</h2>
-    <br />
-    <div class="form_custom_control">
-        <br />
+<style>
+    .header-section {
+        background: white;
+        border-radius: 15px;
+        padding: 30px;
+        margin: 10px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+    }
+
+    .page-title {
+        color: #c62641;
+        font-weight: 700;
+        font-size: 2rem;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+        .page-title i {
+            font-size: 1.8rem;
+        }
+
+    .filter-card {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        margin: 10px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+    }
+
+    .filter-title {
+        color: #2c3e50;
+        font-weight: 600;
+        margin-bottom: 20px;
+        font-size: 1.1rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: #495057;
+        margin-bottom: 8px;
+        font-size: 0.9rem;
+    }
+
+    .form-control, .form-select {
+        border: 2px solid #e9ecef;
+        border-radius: 10px;
+        padding: 1px 15px;
+        transition: all 0.3s ease;
+        display: block;
+        height: 34px;
+        width: 100%;
+    }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #c62641;
+            box-shadow: 0 0 0 0.2rem rgba(198, 38, 65, 0.15);
+        }
+
+    .btn-search {
+        background: linear-gradient(135deg, #c62641 0%, #a01f35 100%);
+        border: none;
+        border-radius: 10px;
+        padding: 12px 35px;
+        font-weight: 600;
+        color: white;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(198, 38, 65, 0.3);
+        margin-top: 10px;
+    }
+
+        .btn-search:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(198, 38, 65, 0.4);
+        }
+
+    .btn-export {
+        border: 2px solid var(#dee2e6);
+        border-radius: 10px;
+        padding: 10px 20px;
+        background: white;
+        color: #495057;
+        transition: all 0.3s ease;
+        font-weight: 500;
+    }
+
+        .btn-export:hover {
+            background: #f8f9fa;
+            border-color: #c62641;
+            color: #c62641;
+            transform: translateY(-2px);
+        }
+
+    .table-card {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        margin: 10px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+    }
+
+    .table-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .search-box {
+        position: relative;
+        flex: 1;
+        min-width: 250px;
+        max-width: 400px;
+    }
+
+        .search-box input {
+            padding-left: 45px;
+            border-radius: 25px;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #adb5bd;
+        }
+
+    .table-wrapper {
+        overflow-x: auto;
+        border-radius: 10px;
+    }
+
+    .custom-table {
+        margin-bottom: 0;
+    }
+
+        .custom-table thead {
+            background: linear-gradient(135deg, #c62641 0%, #a01f35 100%);
+            color: white;
+        }
+
+            .custom-table thead th {
+                border: none;
+                padding: 15px;
+                font-weight: 600;
+                text-transform: uppercase;
+                font-size: 0.85rem;
+                letter-spacing: 0.5px;
+                white-space: nowrap;
+            }
+
+        .custom-table tbody td {
+            padding: 15px;
+            vertical-align: middle;
+            border-bottom: 1px solid #f1f3f5;
+        }
+
+        .custom-table tbody tr {
+            transition: all 0.3s ease;
+        }
+
+            .custom-table tbody tr:hover {
+                background-color: #f8f9fa;
+                transform: scale(1.01);
+                box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #6c757d;
+    }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        .empty-state h5 {
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+    .pagination-wrapper {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 20px;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .pagination-info {
+        color: #6c757d;
+        font-size: 0.9rem;
+    }
+
+    .pagination {
+        margin-bottom: 0;
+    }
+
+    .page-link {
+        border: 2px solid #e9ecef;
+        color: #c62641;
+        padding: 8px 16px;
+        margin: 0 3px;
+        border-radius: 8px;
+        font-weight: 500;
+    }
+
+        .page-link:hover {
+            background-color: #c62641;
+            border-color: #c62641;
+            color: white;
+        }
+
+    .page-item.active .page-link {
+        background-color: #c62641;
+        border-color: #c62641;
+    }
+
+    .badge-status {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-weight: 500;
+        font-size: 0.8rem;
+    }
+
+    /* Estilo para boton exportar a excel*/
+    .tooltip-text {
+        visibility: hidden; /* Ocultar el mensaje por defecto */
+        position: absolute;
+        top: -30px; /* Ajusta la posición vertical del mensaje */
+        left: 50%;
+        transform: translateX(-50%); /* Centra el mensaje horizontalmente */
+        background-color: rgba(0, 0, 0, 0.7); /* Fondo del mensaje */
+        color: white; /* Color del texto */
+        padding: 5px 10px;
+        border-radius: 5px; /* Bordes redondeados */
+        font-size: 12px; /* Tamaño del texto */
+        white-space: nowrap; /* Evita el salto de línea */
+        opacity: 0;
+        transition: opacity 0.3s; /* Transición suave */
+    }
+
+    .btn:hover .tooltip-text {
+        visibility: visible;
+        opacity: 1; /* Muestra el mensaje al hacer hover */
+    }
+
+    .export-btn {
+        transition: background-color 0.3s, transform 0.2s; /* Efecto de transición para el hover */
+    }
+
+        .export-btn:hover {
+            transform: scale(1.02); /* Efecto de agrandado al pasar el mouse */
+        }
+</style>
+
+<div class="container-custom px-3">
+    <!-- Header -->
+    <div class="header-section">
+        <h1 class="page-title">
+            <i class="fas fa-ban"></i>
+            Ordenes Express Canceladas
+        </h1>
     </div>
-    <div class="row" style="display: flex; justify-content:normal; align-items:center;">
-        <div class="col-md-2">
-            <label class="col-form-label">Fecha desde:</label>
-            <div class="form-floating">
-                <input class="calendario" type="date" id="FechaDesde" value="@ViewBag.FechaIni" />
+
+    <!-- Filtros -->
+    <div class="filter-card">
+        <h5 class="filter-title">
+            <i class="fas fa-filter"></i>
+            Filtros de Búsqueda
+        </h5>
+        <div class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label">
+                    <i class="far fa-calendar-alt me-1"></i>
+                    Fecha desde:
+                </label>
+                <input type="date" id="FechaDesde" class="form-control" value="@ViewBag.FechaIni">
             </div>
-        </div>
-        <div class="col-md-2">
-            <label class="col-form-label">Fecha Hasta:</label>
-            <div class="form-floating">
-                <input class="calendario" type="date" id="FechaHasta" value="@ViewBag.FechaFin" />
+            <div class="col-md-3">
+                <label class="form-label">
+                    <i class="far fa-calendar-check me-1"></i>
+                    Fecha hasta:
+                </label>
+                <input type="date" id="FechaHasta" class="form-control" value="@ViewBag.FechaFin">
             </div>
-        </div>
-        <div class="col-md-2">
-            <label for="sel_metodo" class="col-form-label">Tipo</label>
-            <div class="form-floating">
-                <select class="form-control custom-dropdown" id="sel_tipo">
+            <div class="col-md-4">
+                <label class="form-label">
+                    <i class="fas fa-list me-1"></i>
+                    Tipo
+                </label>
+                <select id="sel_tipo" class="form-select">
                     <option value="all">Todos</option>
                     <option value="PRE-PICKUP">PRE-PICKUP</option>
                     <option value="POST-PICKUP">POST-PICKUP</option>
                 </select>
             </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button class="btn btn-search w-100" onclick="Refresh()">
+                    <i class="fas fa-search me-2"></i>
+                    Buscar
+                </button>
+            </div>
         </div>
-        <div class="col-md-2">
-            <button class="btn btn-lg btn-block custom-btn" type="button" onclick="Refresh()">Buscar</button>
-        </div>
-        @*<div class="col-md-2">
-                  <button type="button" onclick="htmlExcel()">Exportar a Excel</button>
-            </div>*@
     </div>
+  
+    <!-- Tabla -->
+    <div class="table-card">
+    
+        @*<div class="table-header">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" class="form-control" placeholder="Buscar en resultados...">
+            </div>
+            <div class="d-flex gap-2">
+                <button class="btn btn-export" title="Exportar a Excel">
+                    <i class="far fa-file-excel me-2"></i>
+                    Excel
+                </button>
+                <button class="btn btn-export" title="Exportar a CSV">
+                    <i class="fas fa-file-csv me-2"></i>
+                    CSV
+                </button>
+                <button class="btn btn-export" title="Exportar a PDF">
+                    <i class="far fa-file-pdf me-2"></i>
+                    PDF
+                </button>
+            </div>
+        </div>*@
 
-    <br />
-    <br />
-    <div class="row" id="Refresh">
-        <div class="table-responsive" style="margin: 30px 30px 0px 0px; ">
+        <div class="table-wrapper" id="Refresh">
             <br />
-            <table class="table table-bordered" id="table">
+            <table class="table custom-table" id="table">
                 <thead>
                     <tr>
                         <th>Orden</th>
@@ -85,13 +385,17 @@
                                 @if (ViewBag.Status_ID != 10 && reg.EstatusId != 7 && Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 1 || Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 5)
                                 {
                                     @*<button type="button" class="btn btn-danger btn-block info-btn" onclick="showConfirmationModal('¿Desea cancelar la orden?', function() { btnCancelar('@reg.Orden'); })">
-                                            <i class="fas fa-times"></i>
-                                            <span class="tooltip-text">Cancelar</span>
-                                        </button>*@
-                                    @*<button type="button" class="btn btn-warning btn-block info-btn" onclick="showConfirmationModal('¿Desea recuperar la orden?', function() { btnRecuperar('@reg.Orden'); })">
-                                            <i class="fas fa-sync-alt"></i>
-                                            <span class="tooltip-text">Recuperar</span>
-                                        </button>*@
+                                    <i class="fas fa-times"></i>
+                                    <span class="tooltip-text">Cancelar</span>
+                                </button>
+                                                <button type="button" class="btn btn-warning btn-block info-btn" onclick="showConfirmationModal('¿Desea recuperar la orden?', function() { btnRecuperar('@reg.Orden'); })">
+                                    <i class="fas fa-sync-alt"></i>
+                                    <span class="tooltip-text">Recuperar</span>
+                                </button>*@
+                                    @*<button type="button" class="btn btn-danger btn-block info-btn" onclick="btnCancelar('@reg.Orden')">
+                                    <i class="fas fa-times"></i>
+                                    <span class="tooltip-text">Cancelar</span>
+                                </button>*@
                                     <button type="button" class="btn btn-warning btn-block info-btn" onclick="btnRecuperar('@reg.Orden')">
                                         <i class="fas fa-sync-alt"></i>
                                         <span class="tooltip-text">Recuperar</span>
@@ -100,15 +404,24 @@
                             </td>
                         </tr>
                     }
+                    @*<tr>
+                    <td colspan="9">
+                        <div class="empty-state">
+                            <i class="fas fa-inbox"></i>
+                            <h5>No hay datos disponibles</h5>
+                            <p>No se encontraron órdenes canceladas en el rango de fechas seleccionado.</p>
+                            <small class="text-muted">Intenta ajustar los filtros de búsqueda</small>
+                        </div>
+                    </td>
+                </tr>*@
                 </tbody>
             </table>
         </div>
     </div>
-
 </div>
-<script>
 
-    var myDataTable = null;
+<script>
+    var myDataTable = null
     DataTable.Buttons.defaults.dom.button.className = 'btn btn-default btn-md export-btn';
 
     var myDataTable = new DataTable('#table', {
@@ -151,9 +464,6 @@
         }
     });
 
-    //$(document).ready(function () {
-    //    //resizeGrid();
-    //});
     var kendoWindowAssign = $("#windowForAssign");
     var vltitle = "Detalle";
 
@@ -171,37 +481,6 @@
         var popup = $("#windowForAssign").data('kendoWindow');
         popup.open();
         popup.center();
-    }
-
-    function htmlExcel(nombreArchivo = '') {
-        let linkDescarga;
-        let tipoDatos = 'application/vnd.ms-excel';
-        let tablaDatos = document.getElementById("Refresh");
-        let tablaHTML = tablaDatos.outerHTML.replace(/ /g, '%20');
-
-        // Nombre del archivo
-        nombreArchivo = nombreArchivo ? nombreArchivo + '.xlsx' : 'PedidosCancelados.xlsx';
-
-        // Crear el link de descarga
-        linkDescarga = document.createElement("a");
-
-        document.body.appendChild(linkDescarga);
-
-        if (navigator.msSaveOrOpenBlob) {
-            let blob = new Blob(['\ufeff', tablaHTML], {
-                type: tipoDatos
-            });
-            navigator.msSaveOrOpenBlob(blob, nombreArchivo);
-        } else {
-            // Crear el link al archivo
-            linkDescarga.href = 'data:' + tipoDatos + ', ' + tablaHTML;
-
-            // Setear el nombre de archivo
-            linkDescarga.download = nombreArchivo;
-
-            //Ejecutar la función
-            linkDescarga.click();
-        }
     }
 
     function btnDetalleTienda(Orden) {
@@ -268,8 +547,6 @@
             }
         })
     }
-//jQuery.noConflict();
-
 
     function btnRecuperar(no_pedido) {
         var vlnoPedido = no_pedido;
@@ -324,6 +601,7 @@
             success: function (response) {
                 $("#overlay").hide();
                 $("#Refresh").html(response);
+
             },
             error: function () {
                 // En caso de error también ocultar el overlay
@@ -336,8 +614,6 @@
 </script>
 
 <script>
-    //var jq$ = jQuery.noConflict();
-
     function showConfirmationModal(message, confirmCallback) {
         jq$('#confirmationMessage').text(message);
         jq$('#confirmationModal').modal('show');
@@ -349,279 +625,4 @@
             }
         });
     };
-
 </script>
-
-<style>
-    td.link {
-        text-decoration: underline;
-        color: blue;
-        cursor: pointer;
-    }
-    /* Estilo para boton buscar*/
-    .custom-btn {
-        background-color: #b81c34;
-        color: white;
-        font-family: 'Gotham Rounded Book', Arial, sans-serif;
-        transition: background-color 0.3s, transform 0.2s; /* Efecto de transición para el hover */
-    }
-
-        .custom-btn:hover {
-            background-color: #ea1d2d; /* Cambio de color de fondo al pasar el mouse */
-            color: white;
-            transform: scale(1.02); /* Efecto de agrandado al pasar el mouse */
-        }
-
-    .btn:hover .tooltip-text {
-        visibility: visible;
-        opacity: 1; /* Muestra el mensaje al hacer hover */
-    }
-
-    .export-btn {
-        transition: background-color 0.3s, transform 0.2s; /* Efecto de transición para el hover */
-    }
-
-        .export-btn:hover {
-            transform: scale(1.02); /* Efecto de agrandado al pasar el mouse */
-        }
-
-    /* Estilo para calendario*/
-    .calendario {
-        border-radius: 10px;
-        border: 2px solid #FF0060;
-        padding: 10px;
-    }
-
-        .calendario:hover {
-            transform: scale(1.02); /* Agranda el icono ligeramente */
-        }
-    /* Estilo para el Dropdown */
-    .custom-dropdown {
-        /* width: 130px;  Ancho fijo */
-        height: auto; /* Alto fijo */
-        border-radius: 8px; /* Bordes redondeados */
-        background-color: white; /* Fondo suave */
-        border: 2px solid #FF0060;
-        padding: 10px; /* Relleno interno */
-        font-size: 16px; /* Tamaño de la fuente */
-        color: black;
-        transition: background-color 0.3s ease, border-color 0.3s ease; /* Transiciones suaves */
-    }
-
-        /* Estilo al pasar el mouse por encima del dropdown */
-        .custom-dropdown:hover, .custom-dropdown:focus {
-            background-color: #e9ecef; /* Fondo ligeramente más oscuro al pasar el mouse */
-            border-color: red; /* Color de borde más visible */
-            outline: none; /* Elimina el borde azul predeterminado */
-            transform: scale(1.02); /* Agranda el icono ligeramente */
-        }
-
-        /* Estilo de los elementos dentro del Dropdown */
-        .custom-dropdown option {
-            padding: 8px 12px; /* Relleno interno */
-            font-size: 14px; /* Tamaño de fuente para las opciones */
-        }
-
-            /* Efecto de hover sobre las opciones */
-            .custom-dropdown option:hover {
-                background-color: #ff9191; /* Fondo azul para la opción */
-                color: white; /* Color de texto blanco */
-            }
-
-    .info-btn {
-        /*background-color: yellow;*/
-        /*font-size: 15px;*/
-        /*color: white;*/
-        border: none;
-        /*border-radius: 5%;*/
-        transition: background-color 0.3s, transform 0.2s; /* Efecto de transición para el hover */
-    }
-
-        .info-btn:hover {
-            background-color: #00b2a7;
-            color: white;
-            transform: scale(1.08); /* Efecto de agrandado al pasar el mouse */
-        }
-
-    .tooltip-text {
-        visibility: hidden; /* Ocultar el mensaje por defecto */
-        position: absolute;
-        left: -70%;
-        transform: translateX(-50%); /* Centra el mensaje horizontalmente */
-        background-color: rgba(0, 0, 0, 0.7); /* Fondo del mensaje */
-        color: white; /* Color del texto */
-        padding: 5px 10px;
-        border-radius: 5px; /* Bordes redondeados */
-        font-size: 12px; /* Tamaño del texto */
-        white-space: nowrap; /* Evita el salto de línea */
-        opacity: 0;
-        transition: opacity 0.3s; /* Transición suave */
-    }
-
-        .tooltip-text::before {
-            content: ''; /* Sin contenido, solo el triángulo */
-            position: absolute;
-            top: 50%; /* Centrado verticalmente */
-            left: 99%;
-            transform: translateY(-50%); /* Centra la flecha verticalmente */
-            border-width: 5px; /* Tamaño de la flecha */
-            border-style: solid;
-            border-color: transparent transparent transparent rgba(0, 0, 0, 0.7); /* Flecha en el color del tooltip */
-        }
-
-    .btn:hover .tooltip-text {
-        visibility: visible;
-        opacity: 1; /* Muestra el mensaje al hacer hover */
-    }
-
-    /* Estilo común para todas las tablas */
-    table {
-        width: 100%;
-        border-collapse: collapse;
-        margin: 0px;
-        font-family: Arial, sans-serif;
-    }
-
-    table, th, td {
-        border: 1px solid #b81c34;
-    }
-
-    th {
-        background-color: #b81c34;
-        color: white;
-        text-align: center;
-        padding: 10px;
-        align-content: center;
-        position: sticky;
-        top: 0;
-        z-index: 1; /* Asegura que los encabezados se mantengan sobre el contenido */
-    }
-
-    td {
-        text-align: center;
-        align-content: center;
-        padding: 0px;
-        font-size: 12px;
-        color: black;
-        border: 2px solid #b81c34;
-        background-color: white;
-    }
-
-    tr {
-        background-color: white;
-    }
-
-        tr:nth-child(even) {
-            background-color: #fff0f0;
-        }
-
-        tr:hover {
-            background-color: #ffd3d3;
-        }
-    /* Estilo para boton buscar*/
-    .custom-btn {
-        background-color: #b81c34;
-        color: white;
-        font-family: 'Gotham Rounded Book', Arial, sans-serif;
-        transition: background-color 0.3s, transform 0.2s; /* Efecto de transición para el hover */
-    }
-
-        .custom-btn:hover {
-            background-color: #ea1d2d; /* Cambio de color de fondo al pasar el mouse */
-            color: white;
-            transform: scale(1.02); /* Efecto de agrandado al pasar el mouse */
-        }
-
-    /* Estilo para boton exportar a excel*/
-    .tooltip-text {
-        visibility: hidden; /* Ocultar el mensaje por defecto */
-        position: absolute;
-        top: -30px; /* Ajusta la posición vertical del mensaje */
-        left: 50%;
-        transform: translateX(-50%); /* Centra el mensaje horizontalmente */
-        background-color: rgba(0, 0, 0, 0.7); /* Fondo del mensaje */
-        color: white; /* Color del texto */
-        padding: 5px 10px;
-        border-radius: 5px; /* Bordes redondeados */
-        font-size: 12px; /* Tamaño del texto */
-        white-space: nowrap; /* Evita el salto de línea */
-        opacity: 0;
-        transition: opacity 0.3s; /* Transición suave */
-    }
-
-    .btn:hover .tooltip-text {
-        visibility: visible;
-        opacity: 1; /* Muestra el mensaje al hacer hover */
-    }
-
-    .export-btn {
-        transition: background-color 0.3s, transform 0.2s; /* Efecto de transición para el hover */
-    }
-
-        .export-btn:hover {
-            transform: scale(1.02); /* Efecto de agrandado al pasar el mouse */
-        }
-
-
-
-    /* Estilo para calendario*/
-    .calendario {
-        border-radius: 10px;
-        border: 2px solid #FF0060;
-        padding: 10px;
-    }
-
-        .calendario:hover {
-            transform: scale(1.02); /* Agranda el icono ligeramente */
-        }
-
-    .info-btn {
-        /*background-color: yellow;*/
-        /*font-size: 15px;*/
-        /*color: white;*/
-        border: none;
-        /*border-radius: 5%;*/
-        transition: background-color 0.3s, transform 0.2s; /* Efecto de transición para el hover */
-    }
-
-        .info-btn:hover {
-            background-color: #00b2a7;
-            color: white;
-            transform: scale(1.08); /* Efecto de agrandado al pasar el mouse */
-        }
-
-    .tooltip-text {
-        visibility: hidden; /* Ocultar el mensaje por defecto */
-        position: absolute;
-        top: -30px; /* Ajusta la posición vertical del mensaje */
-        left: 50%;
-        transform: translateX(-50%); /* Centra el mensaje horizontalmente */
-        background-color: rgba(0, 0, 0, 0.7); /* Fondo del mensaje */
-        color: white; /* Color del texto */
-        padding: 5px 10px;
-        border-radius: 5px; /* Bordes redondeados */
-        font-size: 12px; /* Tamaño del texto */
-        white-space: nowrap; /* Evita el salto de línea */
-        opacity: 0;
-        transition: opacity 0.3s; /* Transición suave */
-    }
-
-    .btn:hover .tooltip-text {
-        visibility: visible;
-        opacity: 1; /* Muestra el mensaje al hacer hover */
-    }
-    /* Estilo del loader (spinner) */
-    .overlay {
-        background-color: rgba(0, 0, 0, 0.8);
-        color: white;
-        padding: 20px;
-        position: fixed;
-        border-radius: 80px;
-        top: 50%;
-        left: 55%;
-        transform: translate(-50%, -50%);
-        font-size: 20px;
-        z-index: 9999;
-        display: none; /* Inicialmente oculto */
-    }
-</style>

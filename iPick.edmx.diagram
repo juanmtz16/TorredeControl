@@ -75,6 +75,9 @@
         <EntityTypeShape EntityType="GNCiPickModel.LogEvent" Width="1.5" PointX="7.375" PointY="3.75" />
         <EntityTypeShape EntityType="GNCiPickModel.SuppliedSheet" Width="1.5" PointX="3" PointY="23.625" />
         <AssociationConnector Association="GNCiPickModel.FK__SuppliedS__Reque__4E53A1AA" />
+        <EntityTypeShape EntityType="GNCiPickModel.Cobertura_Moova" Width="1.5" PointX="7.375" PointY="14.75" />
+        <EntityTypeShape EntityType="GNCiPickModel.Cobertura_Teiker" Width="1.5" PointX="9.375" PointY="14.75" />
+        <EntityTypeShape EntityType="GNCiPickModel.CoberturaNacional_99minutos" Width="1.5" PointX="14.375" PointY="12.75" />
       </Diagram>
     </edmx:Diagrams>
   </edmx:Designer>

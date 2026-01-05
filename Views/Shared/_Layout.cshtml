@@ -261,7 +261,7 @@
                                 <ul id="ventasSub" class="sidebar-dropdown list-unstyled collapse sub-menu">
                                     <li class="sidebar-items">
                                         <a href="@Url.Action("VentasxWa", "Home")" class="sidebar-link">
-                                            Ventas por WhatsApp
+                                            Dashboard de ventas
                                         </a>
                                     </li>
                                 </ul>
@@ -414,6 +414,14 @@
                                     <a class="sidebar-link"
                                        href="@Url.Action("CanceladosExpress", "Home")">Cancelados</a>
                                 </li>
+                            }
+                            @if (HttpContext.Current.Session["Usuario_ID"] != null &&
+                                                Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 1 ||
+                                                Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 5 ||
+                                                Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 6 ||
+                                                Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 8 ||
+                                                Convert.ToInt32(HttpContext.Current.Session["Usuario_ID"]) == 3)
+                            {
                                 <li class="sidebar-items">
                                     <a class="sidebar-link"
                                        href="@Url.Action("ReporteAdeudo", "Home")">Rep. Ordenes con Adeudo</a>

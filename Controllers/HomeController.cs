@@ -13,6 +13,7 @@ using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
 using Renci.SshNet;
 using Renci.SshNet.Common;
+using Serilog;
 using System;
 using System.Collections.Generic;
 using System.Configuration;
@@ -36,6 +37,7 @@ using System.Threading.Tasks;
 using System.Web;
 using System.Web.Configuration;
 using System.Web.Mvc;
+using System.Web.Routing;
 using System.Web.Services.Protocols;
 using System.Web.UI.WebControls;
 using System.Xml.Serialization;
@@ -89,6 +91,8 @@ namespace TorreControl.Controllers
                 }
             }
 
+
+
             return View();
         }
 
@@ -103,6 +107,7 @@ namespace TorreControl.Controllers
             string vlUsername = model.Username;
             string vlPassword = model.Password;
 
+            Log.Information("LogIn Usuario {0}", vlUsername);
             Usuarios login = db.Usuarios.FirstOrDefault(w => w.Username == vlUsername);
 
             if (login != null)
@@ -673,6 +678,8 @@ namespace TorreControl.Controllers
         {
             try
             {
+                Log.Information("Recuperar  {0} | Inicio de recuperacion del pedido, proceso: {1}", no_pedido, System.Diagnostics.Process.GetCurrentProcess().Id);
+
                 BOrders bo = new BOrders();
                 var db = new iRouteEntities();
                 Serializer S = new Serializer();
@@ -692,6 +699,7 @@ namespace TorreControl.Controllers
                 int saved = bo.GuardarXML_OUT_Shipping(nuevo_no_pedido, shippingxml, String.Format("{0}_{1}{2}{3}{4}{5}{6}_OUT.xml", header.no_pedido_nuevo, t.Year, t.Month, t.Day, t.Hour, t.Minute, t.Second));
                 if (saved != 1)
                 {
+                    Log.Information("Recuperar {0} | fallo en validacion, no se recupera la orden", no_pedido);
                     return Json("No se recuperó la orden, inténtelo más tarde.", JsonRequestBehavior.AllowGet);
                 }
                 db.SaveChanges();
@@ -699,6 +707,7 @@ namespace TorreControl.Controllers
             }
             catch (Exception ex)
             {
+                Log.Information("Recuperar  {0} | excepcion: {1}", no_pedido, String.Concat(ex.Message, " ", ex.InnerException));
                 Console.WriteLine("Error al intentar recuperar la orden, Error: " + ex.Message);
                 return Json("No se recuperó la orden, inténtelo más tarde.", JsonRequestBehavior.AllowGet);
             }
@@ -6301,6 +6310,11 @@ namespace TorreControl.Controllers
 
         public ActionResult VentasxWa()
         {
+            var whatsaapAndTeleperformance = new List<int>
+                    {
+                        2, 3
+                    };
+
             DateTime fechaIni = new DateTime();
             DateTime fechaFin = new DateTime();
 
@@ -6319,6 +6333,18 @@ namespace TorreControl.Controllers
             {
                 ViewBag.FechaIni = "" + fechaIni.Year.ToString() + "-" + fechaIni.Month.ToString("D2") + "-" + fechaIni.Day.ToString("D2");
                 ViewBag.FechaFin = "" + fechaFin.Year.ToString() + "-" + fechaFin.Month.ToString("D2") + "-" + fechaFin.Day.ToString("D2");
+
+                using (var db = new iRouteEntities())
+                {
+                    var vlMetodoCompra = new List<SelectListItem>();
+                    //vlMetodoCompra.Add(new SelectListItem { Value = "", Text = "Todos" });
+                    var lista_canal = db.CanalVentaCatalogo.Where(x => whatsaapAndTeleperformance.Contains(x.id)).ToList();
+                    foreach (var item in lista_canal)
+                    {
+                        vlMetodoCompra.Add(new SelectListItem { Value = item.nombreCanal, Text = item.nombreCanal });
+                    }
+                    ViewBag.MetodosCompra = vlMetodoCompra;
+                }
             }
             catch (Exception ex)
             {
@@ -6328,7 +6354,7 @@ namespace TorreControl.Controllers
         }
 
         [HttpPost]
-        public async Task<JsonResult> OrdenesWhatsApp(string fechaIni, string fechaFin)
+        public async Task<JsonResult> OrdenesWhatsApp(string fechaIni, string fechaFin, string metodo_compra)
         {
             try
             {
@@ -6340,8 +6366,18 @@ namespace TorreControl.Controllers
                 var db2 = new iRouteEntities();
                 var db3 = new EOMNotifyEntities();
 
+                // =============== CONSULTA CATALOGOS ===============
+                var CanalVentaCatalogo = db2.CanalVentaCatalogo.Where(x => x.nombreCanal == metodo_compra).FirstOrDefault();
+                var idTienda = CanalVentaCatalogo.id == 3
+                    ? 1198
+                    : db2.Rel_CanalVentaTienda
+                    .Where(x => x.canal_venta_id == CanalVentaCatalogo.id)
+                    .Select(x => x.tienda_id)
+                    .FirstOrDefault();
+
+
                 // =============== CONSULTA IPICK (Shipping) SOLO WHATSAPP ===============
-                var queryIPick = @"
+                var queryIPick = $@"
                     WITH UltimoTSC AS (
                         SELECT *
                         FROM (
@@ -6446,12 +6482,12 @@ namespace TorreControl.Controllers
                             OR contador_ordenes.total_registros = 1
                         )
 	                AND CAST(ss.OrderDate AS DATE) BETWEEN @FechaIni AND @FechaFin
-                    AND req.OrderSourceId = 2874
+                    AND SS.SalesChannel = {CanalVentaCatalogo.id}
                     ORDER BY FechaCreacion DESC
                 ";
 
                 // =============== CONSULTA RAPPI (Express) SOLO WHATSAPP ===============
-                var queryRappi = @"
+                var queryRappi = $@"
                 WITH UltimoEventoRappi AS (
                     SELECT *,
                            ROW_NUMBER() OVER (PARTITION BY no_pedido ORDER BY create_date DESC) AS rn
@@ -6480,13 +6516,13 @@ namespace TorreControl.Controllers
                 LEFT JOIN ExternalDestination ed ON ed.no_pedido = ph.no_pedido
                 LEFT JOIN LastMiller lm ON lm.id = 1
                 WHERE ph.status_id NOT IN (7,8)
-                AND ph.sales_channel = 2
-                AND CAST(ph.create_date AS DATE) BETWEEN @FechaIni AND @FechaFin
+                AND ph.sales_channel = {CanalVentaCatalogo.id}
+                AND CAST(ed.fecha_creacion AS DATE) BETWEEN @FechaIni AND @FechaFin
                 ORDER BY ph.create_date DESC
                 ";
 
                 // =============== CONSULTA EOM (Pickup) SOLO WHATSAPP ===============
-                var queryEOM = @"
+                var queryEOM = $@"
                 WITH UltimoEstatusEOM AS (
                     SELECT *,
                            ROW_NUMBER() OVER (
@@ -6506,7 +6542,7 @@ namespace TorreControl.Controllers
                 FROM UltimoEstatusEOM a
                 INNER JOIN [dbo].[EOMNotification_HeaderPickUp] hpu ON hpu.OrderNumber = a.orden_number
                 WHERE a.rn = 1
-                AND a.affiliate_externalid = 2874
+                AND hpu.canal_venta = ${CanalVentaCatalogo.id}
                 AND CAST(a.fecha_orden AS DATE) BETWEEN @FechaIni AND @FechaFin
                 ORDER BY a.fecha_orden DESC
                 ";
@@ -6651,7 +6687,7 @@ namespace TorreControl.Controllers
                          Descripcion = p?.description ?? "SIN DESCRIPCIÓN",
                          Categoria = p?.category_id ?? "SIN CATEGORIA",
                          Cantidad = d.Cantidad,
-                         TotalMonto = d.ItemTotal  
+                         TotalMonto = d.ItemTotal
                      })
                     .Take(5)
                     .ToList();
@@ -6665,7 +6701,7 @@ namespace TorreControl.Controllers
                          {
                              p.category_id,
                              d.Cantidad,
-                             d.ItemTotal 
+                             d.ItemTotal
                          })
                     .GroupBy(x => x.category_id)
                     .Select(g => new
@@ -6771,12 +6807,16 @@ namespace TorreControl.Controllers
                     if (estatus == "CANCELADA" || estatus == "CANCELADO" || estatus == "ORDER CANCELLED")
                         return "CANCELADO";
 
+                    if (estatus == "ORDERED")
+                        return "PENDIENTE";
+
                     return estatus;
                 }
                 // iPick
                 var estatusIPick = ipickTask.Result
                     .GroupBy(x => JuntarEstatus(x.EstatusGNC))
-                    .Select(g => new {
+                    .Select(g => new
+                    {
                         Estatus = g.Key,
                         Cantidad = g.Count()
                     });
@@ -6784,7 +6824,8 @@ namespace TorreControl.Controllers
                 // Rappi
                 var estatusRappi = rappiTask.Result
                     .GroupBy(x => JuntarEstatus(x.Estatus))
-                    .Select(g => new {
+                    .Select(g => new
+                    {
                         Estatus = g.Key,
                         Cantidad = g.Count()
                     });
@@ -6792,7 +6833,8 @@ namespace TorreControl.Controllers
                 // EOM
                 var estatusEOM = eomTask.Result
                     .GroupBy(x => JuntarEstatus(x.OrderStatus))
-                    .Select(g => new {
+                    .Select(g => new
+                    {
                         Estatus = g.Key,
                         Cantidad = g.Count()
                     });
@@ -6802,7 +6844,8 @@ namespace TorreControl.Controllers
                     .Concat(estatusRappi)
                     .Concat(estatusEOM)
                     .GroupBy(x => x.Estatus)
-                    .Select(g => new {
+                    .Select(g => new
+                    {
                         Estatus = g.Key,
                         Cantidad = g.Sum(z => z.Cantidad)
                     })
@@ -7049,7 +7092,7 @@ namespace TorreControl.Controllers
                     data = ipickTask.Result,
                     dataRappi = rappiTask.Result,
                     dataEOM = eomTask.Result,
-                    
+
                     ventasPorDia = ventasPorDia,
                     heatmap = heatmap,
                     estatusOrden = estatusOrden,

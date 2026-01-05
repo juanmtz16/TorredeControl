@@ -17,47 +17,103 @@ namespace TorreControl.Services
 {
     public class CarrierService
     {
+        //public  List<PostalCodeAndStoreViewModel> GetAllCarrierPriority(int OrderId, int requestId)
+        //{
+        //    try
+        //    {
+        //        //var user = UserBC.GetUserById(userId);
+
+        //        using (var db = new iPickEntities())
+        //        {
+
+        //            //Seccion para obtener lista de carriers habilitados por codigo postal y tienda origen. Para cada orden surtida. [Azeneth]
+        //            var response = new List<PostalCodeAndStoreViewModel>();
+        //            var CatCarriers = db.CarriersCatalog
+        //                           .Where(w => w.IsActive == true).ToList();
+
+        //            var postalCodeDest = db.ExternalDestination.Where(w => w.SupplyOrder.Id == OrderId).Select(s => s.PostalCode).FirstOrDefault();
+        //            var sourceId = db.Request.Where(w => w.Id == requestId).Select(s => s.SourceId).FirstOrDefault();
+        //            var postalCode = db.PostalCode.Where(s => s.Code == postalCodeDest).Select(x => x.ServiceLocal).FirstOrDefault();
+        //            var postalCodeCarrier = db.PostalCode.Where(s => s.Code == postalCodeDest).Select(x => x.CarriersCatalog.Id).FirstOrDefault();
+
+        //            var d = CatCarriers.Where(w => w.Id == postalCodeCarrier).ToList();
+
+        //            var data = db.PostalCodeAndStore.Where(s => s.Code == postalCodeDest && s.SourceId == sourceId).OrderBy(c => c.Priority).ToList();
+        //            var relCodeAndStore = db.PostalCodeAndStore.Where(s => s.Code == postalCodeDest && s.SourceId == sourceId).OrderBy(c => c.Priority).Select(x => x.CarrierId).FirstOrDefault();
+
+        //            foreach (var item in data)
+        //            {
+        //                response.Add(new PostalCodeAndStoreViewModel()
+        //                {
+        //                    intento = 0,
+        //                    Code = item.Code,
+        //                    SourceId = item.SourceId,
+        //                    CarrierId = item.CarrierId,
+        //                    Priority = item.Priority
+        //                });
+        //            }
+        //            if (!response.Any())
+        //            {
+        //                //List<PostalCodeAndStore> items = new List<PostalCodeAndStore>
+        //                //    {
+        //                //       new PostalCodeAndStore { CarrierId=(int)postalCodeCarrier, Priority =1, intento=0 }
+        //                //    };
+        //                response.Add(new PostalCodeAndStoreViewModel { CarrierId = (int)postalCodeCarrier, Priority = 1, intento = 0 });
+        //            }
+
+        //            return response;
+        //        }
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        return null;
+        //    }
+        //}
+
         public static List<PostalCodeAndStoreViewModel> GetAllCarrierPriority(int OrderId, int requestId)
         {
             try
             {
-                //var user = UserBC.GetUserById(userId);
-
                 using (var db = new iPickEntities())
                 {
+                    var db_iRoute = new iRouteEntities();
 
                     //Seccion para obtener lista de carriers habilitados por codigo postal y tienda origen. Para cada orden surtida. [Azeneth]
                     var response = new List<PostalCodeAndStoreViewModel>();
                     var CatCarriers = db.CarriersCatalog
-                                   .Where(w => w.IsActive == true).ToList();
-
+                        .Where(w => w.IsActive == true)
+                        .Select(s => s.Id)
+                        .ToList();
+                    // Se obtiene el código postal del destino.
                     var postalCodeDest = db.ExternalDestination.Where(w => w.SupplyOrder.Id == OrderId).Select(s => s.PostalCode).FirstOrDefault();
+                    // Se obtiene el id (SourceId) de la tienda que surte.
                     var sourceId = db.Request.Where(w => w.Id == requestId).Select(s => s.SourceId).FirstOrDefault();
-                    var postalCode = db.PostalCode.Where(s => s.Code == postalCodeDest).Select(x => x.ServiceLocal).FirstOrDefault();
+
+                    // Obtener los carriers y prioridades de la tienda que surte.
+                    var dataCarriersByStore = db_iRoute.Carrier_By_Store.Where(x => x.storeId == sourceId && CatCarriers.Contains(x.carrierId)).OrderBy(x => x.priority).ToList();
+
                     var postalCodeCarrier = db.PostalCode.Where(s => s.Code == postalCodeDest).Select(x => x.CarriersCatalog.Id).FirstOrDefault();
 
-                    var d = CatCarriers.Where(w => w.Id == postalCodeCarrier).ToList();
-
-                    var data = db.PostalCodeAndStore.Where(s => s.Code == postalCodeDest && s.SourceId == sourceId).OrderBy(c => c.Priority).ToList();
-                    var relCodeAndStore = db.PostalCodeAndStore.Where(s => s.Code == postalCodeDest && s.SourceId == sourceId).OrderBy(c => c.Priority).Select(x => x.CarrierId).FirstOrDefault();
-
-                    foreach (var item in data)
+                    foreach (var item in dataCarriersByStore)
                     {
-                        response.Add(new PostalCodeAndStoreViewModel()
+
+                        if ((SearchPostalCodeInDHL(postalCodeDest) && item.carrierId == 1) // DHL
+                            || (SearchPostalCodeIn99minutos(postalCodeDest) && item.carrierId == 3) // 99minutos
+                            || (SearchPostalCodeInTeiker(postalCodeDest) && item.carrierId == 5) // Teiker
+                            || (SearchPostalCodeInMoova(postalCodeDest) && item.carrierId == 6)) // Moova
                         {
-                            intento = 0,
-                            Code = item.Code,
-                            SourceId = item.SourceId,
-                            CarrierId = item.CarrierId,
-                            Priority = item.Priority
-                        });
+                            response.Add(new PostalCodeAndStoreViewModel()
+                            {
+                                intento = 0,
+                                Code = postalCodeDest,
+                                SourceId = item.storeId,
+                                CarrierId = item.carrierId,
+                                Priority = item.priority
+                            });
+                        }
                     }
                     if (!response.Any())
                     {
-                        //List<PostalCodeAndStore> items = new List<PostalCodeAndStore>
-                        //    {
-                        //       new PostalCodeAndStore { CarrierId=(int)postalCodeCarrier, Priority =1, intento=0 }
-                        //    };
                         response.Add(new PostalCodeAndStoreViewModel { CarrierId = (int)postalCodeCarrier, Priority = 1, intento = 0 });
                     }
 
@@ -69,6 +125,7 @@ namespace TorreControl.Services
                 return null;
             }
         }
+
 
         public static string GetCarrier(int CarrierId)
         {
@@ -139,6 +196,57 @@ namespace TorreControl.Services
             }
         }
 
+        // Método para buscar código postal en DHL (ID 1)
+        public static Boolean SearchPostalCodeInDHL(string code)
+        {
+            Boolean value = false;
+            var db = new iPickEntities();
+            var isContent = db.PostalCode.Where(x => x.CarriersCatalog.Id == 1 && x.Code == code).Select(x => x.Code).FirstOrDefault();
+            if (!String.IsNullOrEmpty(isContent))
+            {
+                value = true;
+            }
+            return value;
+        }
+
+        // Método para buscar código postal en 99minutos (ID 3)
+        public static Boolean SearchPostalCodeIn99minutos(string code)
+        {
+            Boolean value = false;
+            var db = new iPickEntities();
+            var isContent = db.CoberturaNacional_99minutos.Where(x => x.Code == code).Select(x => x.Code).FirstOrDefault();
+            if (!String.IsNullOrEmpty(isContent))
+            {
+                value = true;
+            }
+            return value;
+        }
+
+        // Método para buscar código postal en Teiker (ID 5)
+        public static Boolean SearchPostalCodeInTeiker(string code)
+        {
+            Boolean value = false;
+            var db = new iPickEntities();
+            var isContent = db.Cobertura_Teiker.Where(x => x.Code == code).Select(x => x.Code).FirstOrDefault();
+            if (!String.IsNullOrEmpty(isContent))
+            {
+                value = true;
+            }
+            return value;
+        }
+
+        // Método para buscar código postal en Moova (ID 6)
+        public static Boolean SearchPostalCodeInMoova(string code)
+        {
+            Boolean value = false;
+            var db = new iPickEntities();
+            var isContent = db.Cobertura_Moova.Where(x => x.Code == code).Select(x => x.Code).FirstOrDefault();
+            if (!String.IsNullOrEmpty(isContent))
+            {
+                value = true;
+            }
+            return value;
+        }
 
         #region Metodos Generales
 
@@ -512,6 +620,8 @@ namespace TorreControl.Services
             }
         }
 
+
+
         //public static bool CarrierSaveNewShipmentTracking(CarrierShipmentResponse _carrierShipmentResponse, int RequestId, int CarrierId)
         //{
         //    using (var db = DBHelper.GetDatabase())
@@ -623,6 +733,7 @@ namespace TorreControl.Services
                         // Obtener guias anterirores
                         var guias_anteriores = db.ShipmentTrackings.Where(x => x.RequestId == RequestId).ToList();
                         var tracking = db.TrackShipmentCarrier.Where(x => x.RequestId == RequestId).ToList();
+                        var tracking_dhl = db.TrackShipmentDHLs.Where(x => x.RequestId == RequestId).ToList();
 
                         //  Si existen guias, guardarlas en el historial
                         if (guias_anteriores.Any())
@@ -648,6 +759,7 @@ namespace TorreControl.Services
                             if (tracking != null)
                             {
                                 db.TrackShipmentCarrier.RemoveRange(tracking);
+                                db.TrackShipmentDHLs.RemoveRange(tracking_dhl);
                             }
 
                             // Eliminar guias existentes despues de respaldar info

@@ -1636,6 +1636,12 @@ namespace TorreControl.Controllers
                         modelo.OrderTotals.OrderDiscountDetailsTotal = (dataMagento?.base_subtotal_incl_tax ?? 0) - (dataMagento?.base_grand_total ?? 0);
                         modelo.OrderTotals.OrderAmountTotal = dataMagento?.base_grand_total ?? 0;
                     }
+                    else if (orderData != null)
+                    {
+                        if (orderData.OrderTotals != null)
+                            modelo.OrderTotals = orderData.OrderTotals;
+
+                    }
 
                     return modelo;
                 }
@@ -2089,6 +2095,10 @@ namespace TorreControl.Controllers
                     }
                 }
             }
+            if (modelo.OrderTotals == null)
+                modelo.OrderTotals = new OrderTotals();
+
+            modelo.OrderTotals.OrderAmountTotal = modelo.total_orden ?? 0;
         }
 
         private async Task ObtenerUTFViewModelOrdenes(ViewModelOrdenes modelo)
@@ -2320,11 +2330,11 @@ namespace TorreControl.Controllers
         }
 
 
-        public JsonResult GenerateAutoLabel(int RequestId)
+        public async Task<JsonResult> GenerateAutoLabel(int RequestId)
         {
             VMAlert avm = new VMAlert();
             var listaCarrier = new List<PostalCodeAndStoreViewModel>();
-            var orden = _contextiPick.SupplyOrder.Where(w => w.RequestId == RequestId).FirstOrDefault();
+            var orden = await _contextiPick.SupplyOrder.Where(w => w.RequestId == RequestId).FirstOrDefaultAsync();
 
 
             if (ModelState.IsValid)
@@ -2411,10 +2421,10 @@ namespace TorreControl.Controllers
             return Json(avm);
         }
 
-        public JsonResult GenerateCarrierLabel(int RequestId, int CarrierId)
+        public async Task<JsonResult> GenerateCarrierLabel(int RequestId, int CarrierId)
         {
             VMAlert avm = new VMAlert();
-            var orden = _contextiPick.SupplyOrder.Where(w => w.RequestId == RequestId).FirstOrDefault();
+            var orden = await _contextiPick.SupplyOrder.Where(w => w.RequestId == RequestId).FirstOrDefaultAsync();
             var paqueteria = CarrierService.GetCarrier(CarrierId);
 
             if (ModelState.IsValid)

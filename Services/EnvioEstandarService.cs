@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Serilog;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -85,6 +86,7 @@ namespace TorreControl.Services
                 }
                 catch (Exception ex)
                 {
+                    Log.Error("Excepcion | Consulta orden {0} en EOM: {1}", no_pedido, String.Concat(ex.Message," ",ex.InnerException));
                     // Si es el último intento, lanzar la excepción
                     if (intento == maxIntentos)
                         throw;
@@ -103,5 +105,6 @@ namespace TorreControl.Services
             return xml.Contains("No Orders meet criteria") &&
                    xml.Contains("ResponseHasErrors>true");
         }
+
     }
 }
