@@ -1,6 +1,7 @@
 using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
 using Newtonsoft.Json.Serialization;
+using Serilog;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -55,6 +56,23 @@ namespace TorreControl
             };
 
             ConfigureJsonSettings();
+
+            // Instancia logger
+            Log.Logger = new LoggerConfiguration()
+                //.ReadFrom.AppSettings() // Opcional
+                .WriteTo.File(
+                    path: @"C:\inetpub\wwwroot\TorreControl\Logs\LogTC.txt",
+                    rollingInterval: RollingInterval.Day,
+                    rollOnFileSizeLimit: true,
+                    shared: true // Enable shared access for multiple processes/AppDomains if needed
+                )
+                .CreateLogger();
+
+            //AreaRegistration.RegisterAllAreas();
+            //RouteConfig.RegisterRoutes(RouteTable.Routes);
+
+            // Log an application start event
+            Log.Information("Inicio de aplicación ...");
         }
 
         private void ConfigureJsonSettings()
