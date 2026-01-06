@@ -5895,6 +5895,9 @@ namespace TorreControl.Controllers
                 var eomResult = eomTask.Result;
                 var alternoResult = alternoTask.Result;
 
+                // ===================== FECHA ACTUAL =====================
+                var hoy = DateTime.Today;
+
                 // ===================== OBTENER ORDENES UTF =====================
                 var utfOrders = await _utfService.ObtenerPedidosUTF(
                     fechaIni.Value,
@@ -5903,50 +5906,54 @@ namespace TorreControl.Controllers
                     null
                 );
 
-                // ===================== SET DE ORDENES UTF =====================
-                var utfOrdenesSet = new HashSet<string>(utfOrders.Select(x => x.orden));
+                // ===================== SET DE TODAS LAS ÓRDENES UTF (INCLUYE HOY) =====================
+                var utfOrdenesSet = new HashSet<string>(
+                    utfOrders.Select(x => x.orden)
+                );
 
-                // ===================== ELIMINAR DE iPick las órdenes que existen en UTF =====================
+                // ===================== ELIMINAR DE iPick LAS ÓRDENES QUE EXISTEN EN UTF =====================
                 result = result
-                    .Where(r => !(utfOrdenesSet.Contains(r.NumeroOrden)))
+                    .Where(r => !utfOrdenesSet.Contains(r.NumeroOrden))
+                    .ToList();
+
+                // ===================== FILTRAR UTF (EXCLUIR ÓRDENES DEL DÍA ACTUAL) =====================
+                var utfOrdersSinHoy = utfOrders
+                    .Where(x => x.fecha_orden == null || x.fecha_orden.Value.Date != hoy)
                     .ToList();
 
                 // ===================== MAPEO UTF =====================
-                var ipickNumeros = new HashSet<string>(result.Select(r => r.NumeroOrden));
+                var ipickNumeros = new HashSet<string>(
+                    result.Select(r => r.NumeroOrden)
+                );
 
-                var utfAsUtf = utfOrders
-                    // Solo agregar UTF que no existan en estándar
+                var utfAsUtf = utfOrdersSinHoy
+                    // Solo agregar UTF que no existan en iPick
                     .Where(x => !ipickNumeros.Contains(x.orden))
                     .Select(x => new VMPickPack
                     {
                         ExternalOrderId = x.orden,
                         NumeroOrden = x.orden,
-
                         FechaCreacion = x.fecha_orden ?? fechaIni.Value,
                         FechaInicio = null,
                         FechaFinal = null,
-
                         EstatusSupplyOrder = "UTF",
                         EstatusGNC = x.estatus,
-
                         TiendaSurte = x.tienda_origen,
                         TiendaVende = x.tienda_origen,
-
                         Correo = x.cliente_correo,
                         MetodoPago = x.metodo_pago,
-
                         Subtotal = x.total_orden,
                         Total = x.total_orden,
-
                         Guia = null,
                         Carrier = "UTF",
-
                         EventCodeIPick = null,
                         EventCodeIPickDHL = null
-                    }).ToList();
+                    })
+                    .ToList();
 
                 // ===================== MERGE FINAL =====================
                 result.AddRange(utfAsUtf);
+
 
                 // Filtrado por métodos
                 if (metodos?.Any() == true)

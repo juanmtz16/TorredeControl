@@ -1255,7 +1255,7 @@ namespace TorreControl.Controllers
             try
             {
                 DateTime fechaOrdenActual = Convert.ToDateTime(Result.fecha_orden);
-                var jsonResult = await this.ObtenerOrdenes(Result.orden, fechaOrdenActual, fechaOrdenActual, "all", Result.metodo_entrega, "", true);
+                var jsonResult = await this.ObtenerOrdenes(Result.orden, fechaOrdenActual, fechaOrdenActual, "all", "all", "", true);
                 dynamic jsonData = jsonResult.Data;
                 ViewModelOrdenes modelo = new ViewModelOrdenes();
                 if (jsonData.success)
@@ -1389,7 +1389,7 @@ namespace TorreControl.Controllers
                             fecha_reg = modelo.fecha_orden
                         });
                     }
-                    if (modelo.metodo_entrega == null) //preguntar que tantas ordenes tienen el metodo_entrega como null
+                    if (modelo.metodo_entrega == "UTF")
                     {
                         await AsignarProductos(modelo, dataClickAndCoollect);
                         AsignarTracking(modelo, dataClickAndCoollect);
@@ -3494,7 +3494,7 @@ namespace TorreControl.Controllers
                             cliente_telefono = null,
                             cliente_correo = x.t1.customer_email,
                             metodo_pago = null,
-                            metodo_entrega = null,
+                            metodo_entrega = "UTF",
                             piezas = x.totalPiezas,
                             estatus_id = x.t2?.item_status_id,
                             estatus = (

@@ -20,14 +20,13 @@ public class UtfOrdersService
         var fechaIniDate = fechaIni;
         var fechaFinDate = fechaFin.AddDays(1);
 
-        /* 17/09/2025
-         Si la fecha final incluye el dia actual se le debe de restar un dia.
-         La recuperación de pedidos UTF solo aplica para ordenes con fecha de orden anterior a la fecha actual.
-         De esta forma se asegura que se haya ejecutado la actualizacion de inventario en EOM.
+        /* 06/01/2026
+         Se realiza el filtro de no mostrar ordenes UTF del dia actual desde el HomeController.
+         Esto para poder quitar ordenes con otro estatus obtenidas desde ipick y que pueda empatar con el visor en el conteo de ordenes.
         */
         if (fechaFinDate >= DateTime.Now)
         {
-            fechaFinDate = DateTime.Now.AddDays(-1);
+            fechaFinDate = DateTime.Now; /*  antes: fechaFinDate = DateTime.Now.AddDays(-1);  */
         }
         using (var db = new EOMNotifyEntities())
         {

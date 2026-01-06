@@ -376,7 +376,7 @@
             <button class="btn btn-danger icon-center" type="button" style="display: none;">
                 <i class='bx  bx-x'></i> Cancelar
             </button>
-            @if (Model.metodo_entrega == null && Model.estatus_id == "40")
+            @if (Model.metodo_entrega == "UTF" && Model.estatus_id == "40")
             {
                 <button class="btn btn-warning icon-center" type="button" onclick="btnDetalleUTF('@Model.orden','@Model.cliente_correo')">
                     <i class='bx  bx-store-alt'></i> Reasignar tienda UTF
