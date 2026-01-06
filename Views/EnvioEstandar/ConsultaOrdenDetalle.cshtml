@@ -105,6 +105,18 @@
             };
         }
     }
+    else if (Model.metodo_entrega == "UTF")
+    {
+        estadosSeguimiento = new List<string>
+        {
+            "Orden Creada",
+            "Pendiente",
+            "Con Guia",
+            "Surtida",
+            "Recolectado",
+            "Entregado al cliente"
+        };
+    }
     else
     {
         if (Model.recuperado)
