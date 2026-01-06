@@ -14,8 +14,9 @@ namespace TorreControl.Models.DTO
         public string phone_number { get; set; }
         public string address { get; set; }
         public string zip_code { get; set; }
+        public List<string> collection_point_type { get; set; } = new List<string>();
         public Nullable<decimal> latitude { get; set; }
         public Nullable<decimal> longitude { get; set; }
-        public List<ConfCarrierByStoreDTO> carriers { get; set; }
+        public List<ConfCarrierByStoreDTO> carriers { get; set; } = new List<ConfCarrierByStoreDTO>();
     }
 }

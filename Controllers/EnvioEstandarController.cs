@@ -1303,7 +1303,7 @@ namespace TorreControl.Controllers
                             fecha_orden = ordenDetalle.fecha_orden,
                             fecha_recolectada = ordenDetalle.fecha_recolectada,
                             fecha_entrega = ordenDetalle.fecha_entrega,
-
+                            distancia = ordenDetalle.distancia,
                             recuperado = ordenDetalle.recuperado,
                         };
                     }
@@ -2929,6 +2929,7 @@ namespace TorreControl.Controllers
                     p.fecha_entrega,
                     p.estatus_carrier,
                     p.estatus_recoleccion,
+                    p.distancia,
                     p.recuperado
                 }).ToList();
 
@@ -3049,7 +3050,7 @@ namespace TorreControl.Controllers
 
                             tracking_url = "",
                             id_tienda_surtido = item.id_tienda_surtido,
-
+                            distancia = item.distancia,
                             recuperado = esRecuperado,
                         };
                     }).ToList();
@@ -3137,7 +3138,7 @@ namespace TorreControl.Controllers
 
                                 tracking_url = item.tracking_url,
                                 id_tienda_surtido = item.id_tienda_surtido.ToString(),
-
+                                distancia = item.distancia,
                                 recuperado = esRecuperado
                             };
                         }).ToList();
