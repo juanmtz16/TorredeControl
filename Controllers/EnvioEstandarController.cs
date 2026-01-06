@@ -1377,7 +1377,23 @@ namespace TorreControl.Controllers
                             });
                         }
                     }
+                    if (modelo.metodo_entrega == "Conversion")
+                    {
+                        await AsignarProductosAlterno(modelo);
 
+                        modelo.tracking = new List<ViewModelOrdenTracking>();
+                        modelo.tracking.Add(new ViewModelOrdenTracking()
+                        {
+                            no_pedido = modelo.orden,
+                            descripcion_evento = "Orden Creada",
+                            fecha_reg = modelo.fecha_orden
+                        });
+                    }
+                    if (modelo.metodo_entrega == null) //preguntar que tantas ordenes tienen el metodo_entrega como null
+                    {
+                        await AsignarProductos(modelo, dataClickAndCoollect);
+                        AsignarTracking(modelo, dataClickAndCoollect);
+                    }
                 }
                 else
                 {
@@ -1394,7 +1410,7 @@ namespace TorreControl.Controllers
                     }
                     else
                     {
-
+                       
                         dataMagento = await getDataMagento(Result.orden);
                         if (dataMagento != null)
                         {
@@ -1590,6 +1606,89 @@ namespace TorreControl.Controllers
             }
 
             System.Diagnostics.Debug.WriteLine($"AsignarProductos: Se listaron {modelo.products.Count} productos. Inventario consultado: {tiendaValida}");
+        }
+
+        private async Task AsignarProductosAlterno(ViewModelOrdenes modelo)
+        {
+            int tienda = 0;
+            bool tiendaValida = false;
+
+            // Obtener tienda
+            if (!string.IsNullOrEmpty(modelo.id_tienda_surtido) &&
+                int.TryParse(modelo.id_tienda_surtido, out tienda))
+            {
+                tiendaValida = true;
+            }
+            else if (!string.IsNullOrEmpty(modelo.tienda_surtido))
+            {
+                var parts = modelo.tienda_surtido.Split('-');
+                if (parts.Length > 0 && int.TryParse(parts[0].Trim(), out tienda))
+                    tiendaValida = true;
+            }
+
+            modelo.products = new List<ViewModelOrdenProduct>();
+
+            using (var db = new iRouteEntities())
+            {
+                // Encabezado
+                var pedido = db.PedidoHeader_Alterno
+                    .Where(w => w.no_pedido == modelo.orden)
+                    .OrderByDescending(w => w.create_date)
+                    .FirstOrDefault();
+
+                if (pedido == null)
+                    return;
+
+                // Detalle
+                var productos = db.PedidoDetail_Alterno
+                    .Where(w => w.no_pedido == modelo.orden)
+                    .ToList();
+
+                if (!productos.Any())
+                    return;
+
+                var skus = productos.Select(p => p.sku).ToList();
+
+                var descripciones = db.Producto
+                    .Where(p => skus.Contains(p.sku))
+                    .ToDictionary(p => p.sku, p => p.description);
+
+                List<dynamic> inventario = new List<dynamic>();
+
+                if (tiendaValida)
+                {
+                    inventario = db.Inventario
+                        .Where(i => i.store == tienda && skus.Contains(i.sku))
+                        .ToList<dynamic>();
+                }
+
+                foreach (var p in productos)
+                {
+                    var inv = tiendaValida
+                        ? inventario.FirstOrDefault(i => i.sku == p.sku)
+                        : null;
+
+                    decimal precio = Convert.ToDecimal(p.precio ?? 0);
+                    int cantidad = p.cantidad ?? 0;
+
+                    modelo.products.Add(new ViewModelOrdenProduct
+                    {
+                        sku = p.sku,
+                        descripcion = descripciones.TryGetValue(p.sku, out var desc)
+                                        ? desc
+                                        : "Sin descripción",
+                        qttyOrdered = cantidad,
+                        qttySupply = cantidad,
+                        item_status = "En espera",
+                        inventario_disponible = inv?.balance ?? 0,
+                        item_price = precio,
+                        item_total = precio * cantidad
+                    });
+                }
+            }
+
+            System.Diagnostics.Debug.WriteLine(
+                $"AsignarProductosAlterno: {modelo.products.Count} productos cargados. Inventario: {tiendaValida}");
         }
 
         private void AsignarTracking(ViewModelOrdenes modelo, VMapi orderData)
@@ -3395,7 +3494,7 @@ namespace TorreControl.Controllers
                             cliente_telefono = null,
                             cliente_correo = x.t1.customer_email,
                             metodo_pago = null,
-                            metodo_entrega = "UTF",
+                            metodo_entrega = null,
                             piezas = x.totalPiezas,
                             estatus_id = x.t2?.item_status_id,
                             estatus = (
