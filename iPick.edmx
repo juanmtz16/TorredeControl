@@ -2542,6 +2542,7 @@ advertencia 6037: La restricción de clave externa 'FK__SuppliedS__Reque__4E53A1
           <Property Type="String" Name="tienda_ubicacion" Nullable="false" MaxLength="141" />
           <Property Type="String" Name="opening_hour" Nullable="false" />
           <Property Type="String" Name="closing_hour" Nullable="false" />
+          <Property Type="Double" Name="distancia" Nullable="true" />
         </ComplexType>
         <EntityType Name="LogEvent">
           <Key>

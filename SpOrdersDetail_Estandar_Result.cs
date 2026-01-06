@@ -42,5 +42,6 @@ namespace TorreControl
         public string tienda_ubicacion { get; set; }
         public string opening_hour { get; set; }
         public string closing_hour { get; set; }
+        public Nullable<double> distancia { get; set; }
     }
 }

@@ -255,22 +255,28 @@ body.modal-open {
     gap: 5px;
 }
 
+.b-default {
+    background-color: #a7a7a7;
+    border: solid #b3b3b3 1px;
+    color: #ffffff;
+}
+
 .b-success {
-    background-color: #dcfce7;
-    border: solid #9fefbd 1px;
-    color: #166534;
+    background-color: #30ef72;
+    border: solid #4de786 1px;
+    color: #ffffff;
 }
 
 .b-warning {
-    background-color: #fff5e2;
-    border: solid #e9ca92 1px;
-    color: #bb7b06;
+    background-color: #fdbb3e;
+    border: solid #edb756 1px;
+    color: #ffffff;
 }
 
 .b-danger {
-    background-color: #ffe2e2;
-    border: solid #fbb8b8 1px;
-    color: #740b0b;
+    background-color: #ff3e3e;
+    border: solid #e95a5a 1px;
+    color: #ffffff;
 }
 
 .width-100 {
