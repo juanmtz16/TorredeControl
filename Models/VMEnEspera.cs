@@ -11,7 +11,8 @@ namespace TorreControl.Models
         public DateTime? FechaCreacion { get; set; }
         public DateTime? FechaFinal { get; set; }
         public int? TiendaOrigen { get; set; }
-        public int Estatus { get; set; }
+        public string TiendaDescripcion { get; set; }
+        public string Estatus { get; set; }
         public decimal Total { get; set; }
     }
 }

@@ -1530,6 +1530,9 @@ namespace TorreControl.Controllers
 
         private async Task AsignarProductos(ViewModelOrdenes modelo, VMapi orderData)
         {
+            if (orderData == null)
+                return;
+
             if (orderData?.OrderItems == null || !orderData.OrderItems.Any())
                 return;
 
@@ -1693,6 +1696,9 @@ namespace TorreControl.Controllers
 
         private void AsignarTracking(ViewModelOrdenes modelo, VMapi orderData)
         {
+            if (orderData == null)
+                return;
+
             if (orderData.OrderSupplierEvents == null || !orderData.OrderSupplierEvents.Any())
                 return;
 

@@ -3575,6 +3575,7 @@ namespace TorreControl.Controllers
         {
             var detalle = new VMOrdRec { Productos = new List<VMdetprod>() };
 
+            using (var dbiroute = new iRouteEntities())
             using (var iPick = new iPickEntities())
             using (var db = new EOMNotifyEntities())
             {
@@ -3630,21 +3631,153 @@ namespace TorreControl.Controllers
 
                     return View(detalle);
                 }
+                // SI NO EXISTE EN EOM NOTIFY BUSCAR EN IROUTE
+                var pedidoiRoute = dbiroute.PedidoHeader
+                                    .Where(w => w.no_pedido == No_pedido)
+                                    .OrderByDescending(w => w.create_date)
+                                    .FirstOrDefault();
 
-                //var pedidoSO = iPick.SupplyOrder
-                //    .Where(w => w.ExternalOrderId == No_pedido)
-                //    .OrderByDescending(w => w.CreatedDate)
-                //    .FirstOrDefault();
+                if (pedidoiRoute != null)
+                {
+                    detalle.No_pedido = pedidoiRoute.no_pedido;
 
-                //if (pedidoSO != null)
-                //{
+                    // Estatus
+                    var estatusiRoute = dbiroute.EstatusPedido
+                        .Where(w => w.id == pedidoiRoute.status_id)
+                        .FirstOrDefault();
+                    detalle.OrderStatus = estatusiRoute.descripcion;
 
-                //}
+                    detalle.Order_date = pedidoiRoute.create_date;
+                    detalle.Order_type = "express";
+                    detalle.Total = pedidoiRoute.total_pedido ?? 0;
 
+                    // Datos de cliente
+                    var cliente = dbiroute.ExternalDestination
+                        .Where(w => w.no_pedido == No_pedido)
+                        .OrderByDescending(w => w.fecha_creacion)
+                        .FirstOrDefault();
+                    if (cliente != null)
+                    {
+                        detalle.Email = cliente.email;
+                        detalle.Nombres = cliente.nombre;
+                        detalle.Apellidos = cliente.apellido;
+                    }
+                    else
+                    {
+                        detalle.Email = "No disponible";
+                        detalle.Nombres = "No";
+                        detalle.Apellidos = "disponible";
+                    }
+
+                    // Productos
+                    var productos = dbiroute.PedidoDetail
+                        .Where(w => w.no_pedido == No_pedido)
+                        .ToList();
+                    var skus = productos.Select(p => p.sku).ToList();
+                    var descripciones = dbiroute.Producto
+                        .Where(p => skus.Contains(p.sku))
+                        .ToDictionary(p => p.sku, p => p.description);
+
+                    foreach (var p in productos)
+                    {
+                        var cantidad = p.cantidad ?? 0;
+                        var precio = Convert.ToDecimal(p.precio ?? 0);
+
+                        detalle.Productos.Add(new VMdetprod
+                        {
+                            SKU = p.sku,
+                            Descripcion = descripciones.TryGetValue(p.sku, out var desc)
+                                ? desc
+                                : "Sin descripción",
+                            Estatus = estatusiRoute.descripcion,
+                            Cantidad = cantidad,
+                            Precio = precio,
+                            TotalProducto = precio * cantidad
+                        });
+                    }
+
+                    return View(detalle);
+                }
+                // SI NO EXISTE EN EOM NOTIFY NI IROUTE BUSCAR EN IPICK
+                var pedidoiPick = iPick.SupplyOrder
+                    .Where(w =>
+                        w.ExternalOrderId == No_pedido ||
+                        w.ExternalOrderId.EndsWith("|" + No_pedido)
+                    )
+                    .OrderByDescending(w => w.CreatedDate)
+                    .FirstOrDefault();
+
+                if (pedidoiPick != null)
+                {
+                    detalle.No_pedido = No_pedido;
+
+                    // Estatus
+                    var estatusiPick = iPick.EstatusGNC
+                        .Where(w => w.Id == pedidoiPick.StatusId)
+                        .FirstOrDefault();
+                    detalle.OrderStatus = estatusiPick.estatus_gnc;
+
+                    detalle.Order_date = pedidoiPick.CreatedDate;
+                    detalle.Order_type = "shipping";
+
+                    // Total
+                    var totaliPick = iPick.SuppliedSheet
+                       .Where(w => w.RequestId == pedidoiPick.RequestId)
+                       .OrderByDescending(w => w.OrderDate)
+                       .FirstOrDefault();
+                    detalle.Total = totaliPick.Total ?? 0;
+
+                    // Datos de cliente
+                    var cliente = iPick.ExternalDestination
+                        .Where(w => w.SupplyOrder.Id == pedidoiPick.Id)
+                        .OrderByDescending(w => w.CreatedDate)
+                        .FirstOrDefault();
+
+                    if (cliente != null)
+                    {
+                        detalle.Email = cliente.ExternalId;
+                        detalle.Nombres = cliente.Name;
+                        detalle.Apellidos = cliente.Phone;
+                    }
+                    else
+                    {
+                        detalle.Email = "No disponible";
+                        detalle.Nombres = "No disponible";
+                        detalle.Apellidos = "No disponible";
+                    }
+
+                    // Productos
+                    var productos = iPick.SupplyOrderDetail
+                        .Where(w => w.SupplyOrder.Id == pedidoiPick.Id)
+                        .ToList();
+                    var skus = productos.Select(p => p.SKU).ToList();
+                    var descripciones = dbiroute.Producto
+                        .Where(p => skus.Contains(p.sku))
+                        .ToDictionary(p => p.sku, p => p.description);
+
+                    foreach (var p in productos)
+                    {
+                        decimal precio = Convert.ToDecimal(p.Price ?? 0);
+                        int cantidad = p.ToSendQtty;
+
+                        detalle.Productos.Add(new VMdetprod
+                        {
+                            SKU = p.SKU,
+                            Descripcion = descripciones.TryGetValue(p.SKU, out var desc)
+                                ? desc
+                                : "Sin descripción",
+                            Estatus = estatusiPick.estatus_gnc,
+                            Cantidad = cantidad,
+                            Precio = precio,
+                            TotalProducto = precio * cantidad
+                        });
+                    }
+
+                    return View(detalle);
+                }
                 detalle.No_pedido = "Pedido no encontrado";
                 return View(detalle);
             }
-
         }
 
         public ActionResult DetalleAlternoOrden(string No_pedido)
@@ -3653,7 +3786,6 @@ namespace TorreControl.Controllers
 
             using (var db = new iRouteEntities())
             {
-                // 1. Obtener encabezado del pedido alterno
                 var pedido = db.PedidoHeader_Alterno
                     .Where(w => w.no_pedido == No_pedido)
                     .OrderByDescending(w => w.create_date)
@@ -3665,51 +3797,57 @@ namespace TorreControl.Controllers
                     return View(detalle);
                 }
 
-                // Llenar cabecera del ViewModel
                 detalle.No_pedido = pedido.no_pedido;
-                detalle.OrderStatus = pedido.status_id.ToString();
+                detalle.OrderStatus = "En espera de conversión a express";
                 detalle.Order_date = pedido.create_date;
-                detalle.Order_type = "En espera de conversión";
-                detalle.Email = "prueba@gnc.com";
-                detalle.Nombres = "Hola";
-                detalle.Apellidos = "Juanito";
+                detalle.Order_type = "Shipping";
                 detalle.Total = pedido.total_pedido ?? 0;
 
-                // 2. Obtener detalle de productos
+                var pedidoEDA = db.ExternalDestination_Alterno
+                                    .Where(w => w.no_pedido == No_pedido)
+                                    .OrderByDescending(w => w.fecha_creacion)
+                                    .FirstOrDefault();
+
+                if (pedidoEDA != null)
+                {
+                    detalle.Email = pedidoEDA.email;
+                    detalle.Nombres = pedidoEDA.nombre;
+                    detalle.Apellidos = pedidoEDA.apellido;
+                }
+                else
+                {
+                    detalle.Email = "No disponible";
+                    detalle.Nombres = "No";
+                    detalle.Apellidos = "disponible";
+                }
+
+                // Productos
                 var productos = db.PedidoDetail_Alterno
                     .Where(w => w.no_pedido == No_pedido)
                     .ToList();
 
-                if (productos.Count == 0)
-                    return View(detalle);
-
-                // 3. Obtener descripciones desde tabla Producto
                 var skus = productos.Select(p => p.sku).ToList();
 
                 var descripciones = db.Producto
                     .Where(p => skus.Contains(p.sku))
                     .ToDictionary(p => p.sku, p => p.description);
 
-                // 4. Crear ViewModel de productos
                 foreach (var p in productos)
                 {
-                    var vm = new VMdetprod
+                    detalle.Productos.Add(new VMdetprod
                     {
                         SKU = p.sku,
                         Descripcion = descripciones.TryGetValue(p.sku, out var desc) ? desc : "Sin descripción",
                         Cantidad = p.cantidad ?? 0,
-                        Estatus = "Hola",
+                        Estatus = "En espera de conversión",
                         Precio = Convert.ToDecimal(p.precio ?? 0),
                         TotalProducto = Convert.ToDecimal(p.impuesto ?? 0)
-                    };
-
-                    detalle.Productos.Add(vm);
+                    });
                 }
 
                 return View(detalle);
             }
         }
-
 
         public ActionResult DetalleCanceladasOrden(string No_pedido)
         {
@@ -5637,16 +5775,19 @@ namespace TorreControl.Controllers
                   AND CAST(hpu.OrderDate AS DATE) BETWEEN @FechaIni AND @FechaFin
                 ";
                 var queryAlterno = @"
-                SELECT 
-                    ph.no_pedido AS NumeroOrden,
-                    ph.create_date AS FechaCreacion,
-                    ph.last_update AS FechaFinal,
-                    ph.id_tienda_origen AS TiendaOrigen,
-                    ph.status_id AS Estatus,
-                    ph.total_pedido AS Total
-                FROM PedidoHeader_Alterno ph
-                WHERE ph.status_id = 9
-                  AND CAST(ph.last_update AS DATE) BETWEEN @FechaIni AND @FechaFin
+                    SELECT 
+                        ph.no_pedido AS NumeroOrden,
+                        ph.create_date AS FechaCreacion,
+                        ph.last_update AS FechaFinal,
+                        ph.id_tienda_origen AS TiendaOrigen,
+	                    ti.description AS TiendaDescripcion,
+                        epa.descripcion AS Estatus,
+                        ph.total_pedido AS Total
+                    FROM PedidoHeader_Alterno ph
+                    INNER JOIN Tienda ti ON ph.id_tienda_origen = ti.store_code
+                    INNER JOIN EstatusPedido_Alterno epa ON ph.status_id = epa.id
+                    WHERE ph.status_id = 9
+                    AND CAST(ph.last_update AS DATE) BETWEEN @FechaIni AND @FechaFin
                 ";
 
                 // Funciones para construir condiciones

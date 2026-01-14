@@ -229,7 +229,7 @@
 
         <div id="tablas" style="background-color: white;">
             <div class="fancy-divider" style="padding-top: 20px;">
-                <span><i class="fas fa-truck-fast"></i> Ordenes Shipping <i class="fas fa-truck-fast"></i></span>
+                <span><i class="fas fa-truck-fast"></i> Ordenes Shipping / Express <i class="fas fa-truck-fast"></i></span>
             </div>
             <div style="display: flex; justify-content: flex-end; align-items: center; margin: 0px 20px 10px 0;">
                 <input type="text" id="buscador" class="form-control" placeholder="Buscar en resultados..." style="max-width: 300px; display: inline-block;" onkeyup="filtrarTabla()" />
@@ -710,6 +710,25 @@
                     html += '<th>EstatusCarrier</th>';
                     html += '<th>EstatusGNC</th>';
                     html += '</tr></thead><tbody>';
+
+                    result.dataEnEspera.forEach(function (item) {
+                        var horas = getHoursDifference(item.FechaCreacion, item.FechaCreacion);
+                        var limiteHoras = 2;
+
+                        html += `<tr>`;
+                        html += `<td><a class="link" onclick="btnDetalleAlternoDetail('${item.NumeroOrden}')">${item.NumeroOrden}</a></td>`;
+                        html += '<td>' + parseDotNetDate(item.FechaCreacion) + '</td>';
+                        html += '<td>' + "Sin fecha" + '</td>';
+                        html += '<td>' + parseDotNetDate(item.FechaFinal) + '</td>';
+                        let colorClass = horas > limiteHoras ? 'rojo-tiempo' : '';
+                        let tiempoFormateado = formatearHorasDecimal(horas);
+                        html += `<td class="${colorClass}">${tiempoFormateado}</td>`;
+                        html += '<td>Sin tienda</td>';
+                        html += '<td>Sin carrier</td>';
+                        html += '<td>Sin evento</td>';
+                        html += '<td>En espera de conversión a Express</td>';
+                        html += '</tr>';
+                    });
 
                     result.data.forEach(function (item) {
                         var horas = getHoursDifference(item.FechaInicio, item.FechaFinal);
@@ -1309,7 +1328,8 @@
                 <tr style="background-color: #f2f2f2;">
                     <th style="padding: 8px; border: 1px solid #ccc;">Orden</th>
                     <th style="padding: 8px; border: 1px solid #ccc;">Fecha</th>
-                    <th style="padding: 8px; border: 1px solid #ccc;">Tienda Origen</th>
+                    <th style="padding: 8px; border: 1px solid #ccc;">Tiempo de Espera</th>
+                    <th style="padding: 8px; border: 1px solid #ccc;">Tienda que vende</th>
                     <th style="padding: 8px; border: 1px solid #ccc;">Total</th>
                 </tr>
             </thead>
@@ -1318,11 +1338,20 @@
             datosParaTabla.forEach(item => {
                 let fecha = parseDotNetDate(item.FechaCreacion);
 
+                // TIEMPO EN ESPERA = creación -> actual
+                let tiempo = getHoursDifference(item.FechaCreacion, item.FechaCreacion);
+
+                // Tienda
+                let tienda = item.TiendaOrigen || '';
+                if (item.TiendaDescripcion) {
+                    tienda += (tienda ? ' - ' : '') + item.TiendaDescripcion;
+                }
                 htmlTabla += `
             <tr>
                 <td style="padding: 8px; border: 1px solid #ccc;"><a class="link" onclick="btnDetalleAlternoDetail('${item.NumeroOrden || ''}')">${item.NumeroOrden || ''}</a></td>
                 <td style="padding: 8px; border: 1px solid #ccc;">${fecha}</td>
-                <td style="padding: 8px; border: 1px solid #ccc;">${item.TiendaOrigen}</td>
+                <td style="padding: 8px; border: 1px solid #ccc;">${formatearHorasDecimal(tiempo)}</td>
+                <td style="padding: 8px; border: 1px solid #ccc;">${tienda}</td>
                 <td style="padding: 8px; border: 1px solid #ccc;">${item.Total}</td>
             </tr>`;
             });
